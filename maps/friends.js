@@ -2,7 +2,7 @@
 const friendLook=(()=>{
  const original=head.children.find(o=>o.material===portrait)
  const model=group(head,0,0,0)
- const blond=group(model,0,0,0),cap=group(model,0,0,0),party=group(model,0,0,0)
+ const blond=group(model,0,0,0),cap=group(model,0,0,0)
  // Eye centre, horizontal radius on either side, chin and crown in texture space.
  const landmarks=[
   [.505,.51,.288,.288,.951,.015],
@@ -65,14 +65,6 @@ const friendLook=(()=>{
  sections(cap,[[.048,.11,.119],[.089,.108,.118],[.128,.087,.097],[.153,.051,.056],[.16,.001,.001]],dark)
  oval(cap,dark,0,.047,.125,.103,.007,.08).rotation.x=.14
  oval(cap,dark,0,.161,0,.009,.005,.009)
- const cone=group(party,.012,.104,0)
- cone.rotation.z=-.29
- const gold=new T.MeshStandardMaterial({color:0xffbb39,metalness:.38,roughness:.32})
- const cream=cloth(0xfff9df)
- for(let j=0;j<7;j++){
-  make(cone,new T.CylinderGeometry(.012*(6-j),.012*(7-j),.025,40),j%2?gold:cream,0,.025*(j+.5))
- }
- oval(cone,gold,0,.178,0,.012,.012,.012)
  // A single skinned garment with a continuous print across the chest.
  function shirt(i){
   const c=document.createElement('canvas');c.width=c.height=512
@@ -110,7 +102,7 @@ const friendLook=(()=>{
   const look=index===3?3:i
   faces.forEach((face,j)=>face.visible=j===look)
   bandana.visible=look===0||look===2
-  cap.visible=look===1;party.visible=look===3;blond.visible=!party.visible
+  cap.visible=look===1;blond.visible=index===2
   body.material=shirts[look]
   for(const sleeve of sleeves){
    sleeve.material=[shirts[look],look===0||look===2?flesh:shirts[look]]
