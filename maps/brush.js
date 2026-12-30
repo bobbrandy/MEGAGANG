@@ -239,6 +239,7 @@ const combatFX=(()=>{
   targets.sort((a,b)=>priority(a.m)-priority(b.m)||a.dist-b.dist)
   exposure=Math.max(0,exposure-dt)
   casting.step(dt,targets,({id,target,damage})=>{
+   if(id==='revo'){hit(target,damage,revo.red,id);return}
    const range=arsenal.weapons[id][4]
    const eligible=targets.filter(t=>t.dist<=range&&t.m.body.visible&&casting.inArc(id,t))
    if(id==='iqos'){

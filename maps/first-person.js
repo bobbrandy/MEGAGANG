@@ -13,6 +13,16 @@ function createViewHand(){
   model.rotation.set(0,0,0)
   return model
  })
+ const drink=revo.can.clone()
+ pivot.add(drink)
+ const hot=cloth(0xe94832)
+ hot.emissive.setHex(0x750600)
+ const gloves=[-1,1].map(side=>{
+  const hand=fist(stage,hot,side,true)
+  const sleeve=group(stage,0,0,0)
+  sections(sleeve,[[-.018,.034,.034],[0,.034,.034],[.04,.04,.04],[.06,.049,.048],[.35,.07,.07]],cloth(0x942024))
+  return {hand,sleeve,side}
+ })
  const bristles=models[1].getObjectByProperty('geometry',brush.bundle.geometry)
  const destination=new V()
  const knuckles=group(pivot,0,0,0)
@@ -27,7 +37,9 @@ function createViewHand(){
  return (t,dt,speed)=>{
   const slot=items.findIndex(item=>item.visible)
   models.forEach((m,i)=>m.visible=i===slot)
-  knuckles.visible=slot<0
+  drink.visible=revo.can.visible
+  pivot.visible=cuff.visible=!revo.active
+  knuckles.visible=slot<0&&!drink.visible
   palm.position.x=slot===0?.077:.014
   stride+=speed*dt*2.7
   sway+=(speed/6.8-sway)*(1-Math.exp(-dt*12))
@@ -72,6 +84,10 @@ function createViewHand(){
      move(.04,-.09,-.26,lift)
      pivot.rotation.x=.15+1.94*lift
      break
+    case 'revo':
+     move(.022,-.077,-.155,lift)
+     pivot.rotation.x=.12+1.6*lift
+     break
     case 'coffee':
      move(.018,-.073,-.127,lift)
      pivot.rotation.x=.1+1.35*lift
@@ -97,6 +113,17 @@ function createViewHand(){
   wrist.set(slot===0?.066:.014,0,.035).applyQuaternion(pivot.quaternion)
   cuff.position.copy(pivot.position).add(wrist)
   cuff.quaternion.setFromUnitVectors(up,elbow.set(x+.12,-.33,-.05).sub(cuff.position).normalize())
+  for(const {hand,sleeve,side} of gloves){
+   hand.visible=sleeve.visible=revo.active
+   if(!revo.active)continue
+   const jab=revo.punch(a,side)
+   hand.position.set(side*x*(.78-.57*jab),-.108+.052*jab,-.30-.32*jab)
+   hand.rotation.set(1.38+.23*jab,side*.26,side*.18)
+   sleeve.position.copy(hand.position)
+   elbow.set(side*(x+.11),-.30,-.04).sub(hand.position)
+   sleeve.scale.y=elbow.length()/.35
+   sleeve.quaternion.setFromUnitVectors(up,elbow.normalize())
+  }
   if(lens.aspect!==camera.aspect){lens.aspect=camera.aspect;lens.updateProjectionMatrix()}
   renderer.autoClear=false
   renderer.clearDepth()

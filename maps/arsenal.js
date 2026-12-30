@@ -3,6 +3,7 @@ const arsenal={
  nikita:['voice','camera','paint'],
  bogdan:['beer','camera','phone'],
  weapons:{
+  revo:['REVO','Випиває банку й червоніє. До 4 с сам біжить до найближчих ворогів і б’є кулаками. Отримує на 50% менше шкоди.',4,14,10,'#ff3344'],
   coffee:['Кава 3 в 1','П’є каву й біжить удвічі швидше. Наприкінці на 0,5 с паморочиться голова й швидкість падає до 40%.',0,14,0,'#ffb466'],
   iqos:['Айкос','Після затяжки спрямовує тонкий струмінь пари в одного ворога попереду до 14 м. Шість ударів.',1.2,4.6,14,'#bbe3f5'],
   shawarma:['Шаурма','З’їдає шаурму й випускає гази назад. П’ять ударів у секторі 120° позаду до 5 м.',1.4,6,5,'#eec060'],
@@ -51,6 +52,7 @@ const battle=(()=>{
   draw()
  }
  const icons={
+  revo:'<g transform="rotate(15 24 24)"><rect x="13" y="4" width="22" height="40" rx="5" fill="#ed2339"/><path stroke="#eee" stroke-width="3" d="M15 5h18M15 43h18"/><path fill="#241324" d="M13 17l22-6v17l-22 8z"/><path fill="#ffefcb" d="M26 10L16 26h7l-2 12 11-18h-8z"/></g>',
   coffee:'<path fill="#cb3929" d="M8 13h32l-5 31H13Z"/><path fill="#fff3d3" d="M6 9h36v7H6Z"/><path stroke="#fff1cb" d="M17 23h6l-4 5q7 6-2 7m13-12v12"/><path stroke="#ffdda6" d="M15 5l-2-3m11 3-2-3m11 3-2-3"/>',
   iqos:'<g transform="rotate(32 24 24)"><rect x="17" y="15" width="13" height="30" rx="5" fill="#435871"/><path fill="#fff3d4" d="M20 6h7v10h-7z"/><path stroke="#bcefff" d="M18 19h11m-8 19h5M31 11q10-2 2-9m5 11q8-2 5-8"/></g>',
   shawarma:'<g transform="rotate(21 24 24)"><path fill="#edb86b" d="M12 9h24l-4 34H16Z"/><path fill="#94be43" d="M12 10l2-6 7 2 4-4 5 4 5-1 1 6Z"/><path fill="#fff5db" d="M14 21l21-4-3 26H16Z"/><path stroke="#db4b32" stroke-width="4" d="M16 28l17-4M17 35l15-3"/></g>',
@@ -147,7 +149,7 @@ const battle=(()=>{
   status.classList.toggle('boss',boss)
   if(boss)status.style.setProperty('--life',Math.max(0,leader.hp??leader.maxHp)/leader.maxHp*100+'%')
   const action=casting.current
-  const label=state.coffee>.5?'Кава ×2 · '+(state.coffee-.5).toFixed(1)+' с':state.coffee>0?'Запаморочення':action?.id==='iqos'?(action.time<action.wind?'Затяжка':'Струмінь пари'):action?.id==='shawarma'?(action.time<action.wind?'Їсть шаурму':'Гази позаду'):action?.id==='jug'?(action.time<action.wind?'П’є пиво':'Відрижка '+(action.duration-action.time).toFixed(1)+' с'):state.call>0?'Захист '+state.call.toFixed(1)+' с':action?name(action.id):classes[subclass]==='Синій'?'Швидкість '+Math.round(stagger(state.abilityTime).speed*100)+'%':'Шкода +'+boost+'%'
+  const label=revo.active?'REVO · −50% шкоди · '+(action.duration-action.time).toFixed(1)+' с':state.coffee>.5?'Кава ×2 · '+(state.coffee-.5).toFixed(1)+' с':state.coffee>0?'Запаморочення':action?.id==='iqos'?(action.time<action.wind?'Затяжка':'Струмінь пари'):action?.id==='shawarma'?(action.time<action.wind?'Їсть шаурму':'Гази позаду'):action?.id==='jug'?(action.time<action.wind?'П’є пиво':'Відрижка '+(action.duration-action.time).toFixed(1)+' с'):state.call>0?'Захист '+state.call.toFixed(1)+' с':action?name(action.id):classes[subclass]==='Синій'?'Швидкість '+Math.round(stagger(state.abilityTime).speed*100)+'%':'Шкода +'+boost+'%'
   if(ui('.passive strong').textContent!==label)ui('.passive strong').textContent=label
   for(const w of state.items)w.bar.style.transform='scaleX('+(1-Math.max(0,w.time)/arsenal.weapons[w.id][3])+')'
  }
@@ -161,7 +163,8 @@ const battle=(()=>{
  }
  function contact(damage=10){
   if(state.immune>0||state.call>0)return
-  const reduced=Math.max(1,Math.round(damage*(1-Math.min(.6,.08*districtRun.stat('armor')))))
+  const armored=Math.max(1,Math.round(damage*(1-Math.min(.6,.08*districtRun.stat('armor')))))
+  const reduced=revo.active?armored/2:armored
   const absorbed=Math.min(state.shield,reduced)
   sfx.play(absorbed?'shield':'hurt')
   state.shield-=absorbed;state.hp=Math.max(0,state.hp-reduced+absorbed);state.immune=1
@@ -213,7 +216,7 @@ const battle=(()=>{
    const [label,desc,damage,interval]=skill||arsenal.weapons[id]||['Перепочинок','+30 здоров’я та 5 секунд захисту']
    const [quality,color]=D.tiers[tier]
    const stats=aid?'Лікування':skill?'Ранг '+rank+' → '+(rank+gain):id==='coffee'?'Біг ×2 · '+coffeeDuration(rank+gain)+' с / '+interval+' с':id==='phone'?'Захист '+callDuration(rank+gain)+' с':
-     (id==='iqos'?'Шкода за 1,2 с ':id==='shawarma'?'Шкода за 1,5 с ':'Шкода ')+Math.round((id==='jug'?12:id==='iqos'?6:id==='shawarma'?5:1)*power(damage,rank+gain)*100)/100+' · '+interval+' с'
+     (id==='revo'?'Шкода за удар ':id==='iqos'?'Шкода за 1,2 с ':id==='shawarma'?'Шкода за 1,5 с ':'Шкода ')+Math.round((id==='jug'?12:id==='iqos'?6:id==='shawarma'?5:1)*power(damage,rank+gain)*100)/100+' · '+interval+' с'
    const btn=document.createElement('button')
    btn.dataset.weight=aid?0:gain*10+(short&&ranged.includes(id)?50:0)+(rank?2:1)
    btn.style.setProperty('--accent',color)
@@ -301,6 +304,7 @@ const battle=(()=>{
    districtRun.say('Відродження · захист на 4 с');draw()
   }
   if(!state.hp||state.won){
+   if(casting.current?.id==='revo')casting.reset()
    sfx.stop()
    sfx.play(state.won&&state.hp?'level':'loss',1.25,.84)
    career.settle(state)

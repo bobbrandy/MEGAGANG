@@ -1,12 +1,14 @@
 // Wind-up and total occupation of the character, in simulation seconds.
 // Projectile flight is independent once the projectile leaves the hand.
 const actionTimes={
+ revo:[.85,4.85],
  voice:[.13,.46],paint:[0,.59],camera:[.31,.65],beer:[.43,.94],
  phone:[0,0],coffee:[.68,.94],iqos:[.96,2.16],shawarma:[1.02,2.52],mud:[.86,1.22],spit:[.19,.47],jug:[1.1,4.1]
 }
 const casting=(()=>{
  let active=null,next=0
  function reset(){
+  revo.reset()
   active=null;next=0
   coffeeCup.visible=thinJet.visible=heatStick.visible=false
   wrapMeal.visible=rearGas.visible=jug.visible=handMud.visible=false
@@ -35,6 +37,7 @@ const casting=(()=>{
     next=(i+1)%items.length
     w.time=cooldown
     if(id==='coffee')sfx.play('drink',.7,1.3,.25)
+    if(id==='revo')sfx.play('drink',.9,1.14,.18)
     if(id==='phone')sfx.play('phone')
     if(id==='jug')sfx.play('drink',.85,.9)
     if(id==='shawarma')sfx.play('bite',1,1,.28)
@@ -48,7 +51,10 @@ const casting=(()=>{
   if(!active)return
   const a=active
   a.time=Math.min(a.duration,a.time+dt)
-  if(a.id==='coffee'){
+  if(a.id==='revo'){
+   if(a.time+1e-8<a.duration)revo.step(a,release)
+   if(a.time+1e-8>=a.duration){revo.reset();active=null}
+  }else if(a.id==='coffee'){
    if(!a.fired&&a.time+1e-8>=a.wind){
     a.fired=true;battle.coffee=coffeeDuration(a.rank)+.5
    }
@@ -108,6 +114,7 @@ function weaponMotion(a){
  const hold=(up,down,end)=>ease(0,up)-ease(down,end)
  let lift=0
  switch(a.id){
+  case 'revo':lift=hold(.31,.62,.85);break
   case 'coffee':lift=hold(.3,.68,.94);break
   case 'iqos':lift=hold(.29,.68,.96);break
   case 'shawarma':lift=hold(.35,.63,.98);break
@@ -263,7 +270,8 @@ function actionPose(){
  const a=casting.current
  if(!a)return
  const {ease,lift,snap}=weaponMotion(a)
- if(a.id==='coffee')sipPose(lift)
+ if(a.id==='revo')revo.pose(a)
+ else if(a.id==='coffee')sipPose(lift)
  else if(a.id==='iqos')steamPose(a,ease,lift)
  else if(a.id==='shawarma')eatPose(a,ease,lift)
  else if(a.id==='voice'){
