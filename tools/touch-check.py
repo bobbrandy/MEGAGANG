@@ -1,0 +1,80 @@
+"""Simulate simultaneous fingers in Chrome. Run against the local web build."""
+import os
+from playwright.sync_api import sync_playwright
+
+url='http://127.0.0.1:'+os.environ.get('PORT','18792')+'/'
+with sync_playwright() as pw:
+    browser=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
+    page=browser.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True)
+    page.set_default_timeout(60000)
+    errors=[]
+    page.on('pageerror',lambda error: (errors.append(str(error)),print(error,flush=True)))
+    # Step the simulation deterministically between touch events.
+    page.add_init_script("const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=fn=>fn.name==='loop'?0:raf(fn)")
+    page.goto(url)
+    page.wait_for_selector('#waitWeb',state='detached')
+    page.tap('#enterGuest')
+    page.tap('#arsenalOpen')
+    page.tap('#nextWeapon')
+    page.tap('#closeArsenal')
+    page.tap('#trainingStart')
+    assert page.is_visible('#stick')
+    assert 'джойстик' in page.inner_text('#lesson')
+    client=page.context.new_cdp_session(page)
+    def fingers(event,*points):
+        client.send('Input.dispatchTouchEvent',dict(type='touch'+event,touchPoints=[
+            dict(x=x,y=y,id=i) for i,(x,y) in enumerate(points)]))
+    def advance(n):
+        page.evaluate('n=>{for(let i=0;i<n;i++)simulateRun(i*50,.05,false,false)}',n)
+    def center(selector):
+        box=page.locator(selector).bounding_box()
+        return (box['x']+box['width']/2,box['y']+box['height']/2)
+    x,y=center('#stick')
+    yaw=page.evaluate('yaw')
+    fingers('Start',(x,y))
+    fingers('Move',(x,y-50))
+    fingers('Start',(x,y-50),(225,390))
+    fingers('Move',(x,y-50),(249,400))
+    page.wait_for_function('keys.ShiftLeft')
+    page.wait_for_function('start=>Math.abs(yaw-start)>.1',arg=yaw)
+    advance(48)
+    fingers('End')
+    page.wait_for_function('!keys.KeyW&&!keys.ShiftLeft')
+    assert 'Стрибок' in page.inner_text('#lesson')
+    page.tap('#touchJump')
+    advance(2)
+    assert page.evaluate('battle.air>0')
+    page.tap('#radar')
+    assert not page.is_visible('#stick')
+    page.tap('#touchZoom button:last-child')
+    assert page.evaluate('mapWidth<fullWidth')
+    page.tap('#closeMap')
+    assert 'Перший бій' in page.inner_text('#lesson')
+    page.tap('#touchView')
+    assert page.evaluate('firstPerson')
+    page.tap('#touchDash')
+    assert page.evaluate('battle.dash>0')
+    page.tap('#mode')
+    page.tap('#leaveRun')
+    page.tap('#confirmRun')
+    page.set_viewport_size({'width':844,'height':390})
+    assert not page.is_visible('#route')
+    page.tap('#start')
+    advance(4)
+    assert page.is_visible('#touchJump')
+    page.evaluate("""()=>{
+      const [,x,z]=minibusData[0][Object.values(minibusData[1])[0][0][0]]
+      hero.position.set(x,footHeight(x,z),z);transport.step(.01)
+    }""")
+    page.tap('#board')
+    assert page.evaluate('minibus.riding')
+    advance(1)
+    page.tap('#board')
+    assert not page.evaluate('minibus.riding')
+    page.evaluate('battle.xp=battle.need;battle.update(.05)')
+    assert not page.is_visible('#touchJump')
+    page.tap('#reward section>div button:first-child')
+    assert page.is_visible('#touchJump')
+    assert not errors,errors
+    browser.close()
+    print('Touch movement, camera, tutorial, actions, map, pause, bus and upgrades passed.')

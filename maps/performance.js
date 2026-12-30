@@ -1,6 +1,10 @@
 const webLight=document.createElement('input')
 webLight.type='checkbox'
-try{webLight.checked=localStorage.getItem('megagang.lowGPU')==='1'}catch{}
+webLight.checked=touchMode
+try{
+ const setting=localStorage.getItem('megagang.lowGPU')
+ if(setting!==null)webLight.checked=setting==='1'
+}catch{}
 const webSetting=document.createElement('label')
 webSetting.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0;color:#dec397;cursor:pointer'
 webSetting.append(webLight,'Знизити навантаження на графіку')

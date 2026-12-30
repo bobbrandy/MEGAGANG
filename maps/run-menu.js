@@ -123,7 +123,7 @@ function resumeRun(){
  closeRunMenu()
  if(tutorial.complete){menu(true);return}
  keys={}
- if(!battle.paused)scene.requestPointerLock?.()?.catch(()=>{})
+ if(!battle.paused)lockCamera()
 }
 resumeButton.onclick=()=>pendingRunAction?pauseRun():resumeRun()
 runMenu.oncancel=e=>{e.preventDefault();resumeButton.click()}

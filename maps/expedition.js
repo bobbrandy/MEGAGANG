@@ -163,7 +163,13 @@ const districtRun=(()=>{
   const line=names.join(' · ')
   if(hud.children[1].textContent!==line)hud.children[1].textContent=line
   const dash=s.dashCd>0?'Ривок '+s.dashCd.toFixed(1)+' с':'Q · Ривок'
-  if(hud.lastChild.textContent!==dash)hud.lastChild.textContent=dash
+  if(hud.lastChild.textContent!==dash){
+   hud.lastChild.textContent=dash
+   if(touchMode){
+    const button=document.getElementById('touchDash')
+    if(button)button.textContent=s.dashCd>0?s.dashCd.toFixed(1)+' с':'Ривок'
+   }
+  }
  }
  function damageReport(){
   const rows=Object.entries(battle.damageByWeapon).sort((a,b)=>b[1]-a[1])
@@ -179,7 +185,7 @@ const districtRun=(()=>{
    damageReport(),
    'Речі · '+(Object.entries(s.loot).map(([k,v])=>k+' ×'+v).join(', ')||'поки немає'),
    'Вилучено · '+(s.banished.map(id=>skills[id]?.[0]||arsenal.weapons[id][0]).join(', ')||'нічого'),
-   'Пробіл · подвійний стрибок　 Q · ривок'
+   touchMode?'Джойстик до краю · біг　 Двічі натисни «Стрибок» для подвійного стрибка':'Пробіл · подвійний стрибок　 Q · ривок'
   ].join('\n')
  }
  function input(code){

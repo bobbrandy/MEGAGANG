@@ -1,0 +1,68 @@
+body.touch{overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.touch input{font-size:16px!important;user-select:text;-webkit-user-select:text}
+.touch button,.touch select{touch-action:manipulation}
+.touch #scene,.touch #touchControls *{touch-action:none}
+.selecting #touchControls,body:has(#route:not([hidden]),#reward:not([hidden]),#runMenu[open]) #touchControls{display:none}
+#touchControls{position:fixed;inset:0;pointer-events:none;z-index:4;--base:max(26px,env(safe-area-inset-bottom));--side:20px}
+#touchControls button,#stick{pointer-events:auto;position:absolute;inset:auto;transform:none;box-shadow:0 2px 8px #0004;background:#0d2025c9;border:1px solid #fff9;border-radius:50%;color:#fff7e6;font:bold 13px system-ui;display:grid;place-items:center;padding:0}
+#touchControls [hidden]{display:none}
+#stick{width:clamp(112px,28vmin,146px);aspect-ratio:1;bottom:var(--base);left:var(--side);background:#10222470;box-shadow:inset 0 0 0 11px #ffffff18}
+#stick i{width:43%;aspect-ratio:1;background:#e8ce9ce0;border:2px solid #fff8;border-radius:50%;pointer-events:none}
+#stick.running{border-color:#f8cf82;box-shadow:inset 0 0 0 11px #e5b25c66}
+#touchControls button:active{background:#e2bf86;color:#142426}
+#touchControls #touchJump{right:var(--side);bottom:var(--base);width:76px;height:76px;border-color:#e9cf9d;background:#57462bd9}
+#touchControls #touchDash{right:calc(var(--side) + 82px);bottom:calc(var(--base) + 6px);width:59px;height:59px}
+#touchControls #touchView{right:calc(var(--side) + 10px);bottom:calc(var(--base) + 84px);width:50px;height:50px}
+#busActions:not([hidden]){position:absolute;display:flex;gap:8px;top:170px;left:50%;transform:translateX(-50%)}
+#busActions button{position:static;border-radius:6px;min-width:76px;height:44px;background:#d8be91;color:#131b1e}
+.touch #mode{top:26px;right:9px;min-height:40px;font-size:13px;border-radius:5px}
+.touch #nav{right:9px;top:72px;width:clamp(72px,18vmin,110px);font-size:0;line-height:0;letter-spacing:0;border-radius:6px}
+.touch #combatHud{--slot:30px;bottom:0}
+.touch .loadout{top:35px;left:9px;gap:10px;flex-direction:row}
+.touch .loadout strong{font-size:11px;right:-5px;padding:2px 3px}
+.touch .loadout span,.touch .passive,.touch #runInventory,.touch.training .loadout,.touch.training .vitals{display:none}
+.touch .vitals{top:78px;left:9px;width:114px;bottom:auto}
+.touch .healthTrack{height:19px;font-size:12px}
+.touch .healthTrack svg{width:13px}
+.touch .runClock time{font-size:16px;padding:5px 10px}
+.touch .runClock div{font-size:12px;min-width:48px}
+.touch .runClock svg{width:16px}
+.touch .waveStatus{top:73px;font-size:11px;padding:5px 8px}
+.touch .goal,.touch .xpGain,.touch #streetPrompt:not(:empty){bottom:165px;font-size:12px;max-width:85vw}
+.touch #busNotice:not(:empty){top:110px;width:min(60vw,340px);font:600 12px/1.35 system-ui;padding:5px 7px}
+.touch #lesson{top:9px;padding:9px 12px 12px;font-size:13px;pointer-events:none}
+.touch #lesson strong{font-size:16px}
+.touch #reward{padding:10px;align-items:safe center;overscroll-behavior:contain}
+.touch #reward h2{margin-bottom:10px;font-size:24px}
+.touch #reward button{padding:10px;gap:5px;min-height:44px}
+.touch #reward span{font-size:13px}
+.touch #reward button:hover{transform:none}
+.touch #route{gap:7px;overflow:auto;padding:8px;justify-content:safe center}
+.touch #route button{margin:2px;padding:9px;font-size:12px;min-height:38px;border-radius:5px}
+.touch #route strong{font-size:15px}
+.touch #bigMap{flex:none;width:min(93vw,60dvh)}
+.touch #touchZoom button{width:48px;font-size:20px;padding:4px}
+.touch #busLegend{font-size:12px}
+.touch:not(.selecting) a{font-size:8px;bottom:1px;padding:2px 4px;right:4px}
+@media(max-width:570px){
+ .touch .waveStatus{top:103px;max-width:calc(100vw - 172px);white-space:normal;text-align:center}
+ .touch #busNotice:not(:empty){top:151px;width:85vw}
+ #busActions:not([hidden]){top:212px}
+ .touch #lesson{width:calc(100vw - 102px)}
+ .touch #panel select,.touch #choices button{min-width:0}
+ .touch #panel{padding-bottom:62px}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .touch #panel{padding:18px 0 30px}
+ .touch #panel h1{font-size:38px;margin-bottom:6px}
+ .touch #panel label,.touch #panel h2{margin:10px 0 6px}
+ .touch #panel select,.touch #panel button{padding:9px}
+ .touch #route:not([hidden]){display:grid;grid-template-columns:min(94dvh,52vw) 1fr;grid-template-rows:auto auto auto auto;gap:4px;align-content:center}
+ .touch #bigMap{grid-column:1;grid-row:1/5;width:100%}
+ .touch #route strong,.touch #route div{grid-column:2}
+ .touch #reward section>div{flex-direction:row;gap:6px}
+ .touch #reward section>div button{width:30vw}
+ .touch #reward button strong{font-size:15px;padding-right:25px}
+ .touch .goal,.touch .xpGain,.touch #streetPrompt:not(:empty){bottom:12px;max-width:42vw}
+ .touch #lesson{left:50%;transform:translateX(-50%);width:60vw}
+}

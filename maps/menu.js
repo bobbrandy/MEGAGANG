@@ -83,7 +83,7 @@ function menu(open,training=tutorial.active){
   menuPortrait.release()
   sfx.play('shield',.7,.77)
   document.activeElement.blur()
-  scene.requestPointerLock?.()?.catch(()=>{})
+  lockCamera()
  }
 }
 lobby.onpointermove=e=>{
