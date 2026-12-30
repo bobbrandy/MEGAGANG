@@ -5,6 +5,7 @@ const arsenal={
  weapons:{
   coffee:['Кава 3 в 1','П’є каву й біжить удвічі швидше. Наприкінці на 0,5 с паморочиться голова й швидкість падає до 40%.',0,14,0,'#ffb466'],
   iqos:['Айкос','Після затяжки спрямовує тонкий струмінь пари в одного ворога попереду до 14 м. Шість ударів.',1.2,4.6,14,'#bbe3f5'],
+  cheburek:['Чебурек','З’їдає чебурек і залишає купку. Через 2 с вона вибухає та оббризкує ворогів у радіусі 3,5 м.',8,7,3.5,'#ffb632'],
   shawarma:['Шаурма','З’їдає шаурму й випускає гази назад. П’ять ударів у секторі 120° позаду до 5 м.',1.4,6,5,'#eec060'],
   jug:['Пиво 3 л','Випиває пиво й 3 с б’є відрижкою в секторі перед собою. Інші здібності на паузі.',1,13,6,'#ddbe62'],
   mud:['Багнюка','Присідає, підбирає грудку землі й кидає у ворога на відстань до 16 м.',5,2.4,16,'#bd8b64'],
@@ -53,6 +54,7 @@ const battle=(()=>{
  const icons={
   coffee:'<path fill="#cb3929" d="M8 13h32l-5 31H13Z"/><path fill="#fff3d3" d="M6 9h36v7H6Z"/><path stroke="#fff1cb" d="M17 23h6l-4 5q7 6-2 7m13-12v12"/><path stroke="#ffdda6" d="M15 5l-2-3m11 3-2-3m11 3-2-3"/>',
   iqos:'<g transform="rotate(32 24 24)"><rect x="17" y="15" width="13" height="30" rx="5" fill="#435871"/><path fill="#fff3d4" d="M20 6h7v10h-7z"/><path stroke="#bcefff" d="M18 19h11m-8 19h5M31 11q10-2 2-9m5 11q8-2 5-8"/></g>',
+  cheburek:'<g transform="rotate(-32 24 24)"><path fill="#ed9b33" stroke="#a34c1b" stroke-width="3" d="M3 16h42a21 21 0 0 1-42 0Z"/><path fill="none" stroke="#ffda79" stroke-width="4" stroke-dasharray="3 2" d="M7 17a17 17 0 0 0 34 0"/><circle fill="#b65b20" cx="21" cy="23" r="3"/><circle fill="#ffda79" cx="30" cy="26" r="3"/></g>',
   shawarma:'<g transform="rotate(21 24 24)"><path fill="#edb86b" d="M12 9h24l-4 34H16Z"/><path fill="#94be43" d="M12 10l2-6 7 2 4-4 5 4 5-1 1 6Z"/><path fill="#fff5db" d="M14 21l21-4-3 26H16Z"/><path stroke="#db4b32" stroke-width="4" d="M16 28l17-4M17 35l15-3"/></g>',
   jug:'<path fill="#9d5121" d="M19 3h10v9l11 9v22H8V21l11-9Z"/><path fill="#efcb71" d="M8 23h32v14H8z"/>',
   mud:'<path fill="#a16b46" d="M4 35l8-18 10-5 11 4 11 19-16 5Z"/><circle fill="#cf9963" cx="30" cy="7" r="4"/>',

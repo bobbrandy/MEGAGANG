@@ -2,13 +2,14 @@
 // Projectile flight is independent once the projectile leaves the hand.
 const actionTimes={
  voice:[.13,.46],paint:[0,.59],camera:[.31,.65],beer:[.43,.94],
- phone:[0,0],coffee:[.68,.94],iqos:[.96,2.16],shawarma:[1.02,2.52],mud:[.86,1.22],spit:[.19,.47],jug:[1.1,4.1]
+ phone:[0,0],coffee:[.68,.94],iqos:[.96,2.16],cheburek:[1.2,1.52],shawarma:[1.02,2.52],mud:[.86,1.22],spit:[.19,.47],jug:[1.1,4.1]
 }
 const casting=(()=>{
  let active=null,next=0
  function reset(){
   active=null;next=0
   coffeeCup.visible=thinJet.visible=heatStick.visible=false
+  pastry.visible=false
   wrapMeal.visible=rearGas.visible=jug.visible=handMud.visible=false
   if(!rearSound.paused)rearSound.pause()
   breathCloud.visible=false
@@ -37,7 +38,7 @@ const casting=(()=>{
     if(id==='coffee')sfx.play('drink',.7,1.3,.25)
     if(id==='phone')sfx.play('phone')
     if(id==='jug')sfx.play('drink',.85,.9)
-    if(id==='shawarma')sfx.play('bite',1,1,.28)
+    if(id==='shawarma'||id==='cheburek')sfx.play('bite',1,1,.28)
     if(id==='mud')sfx.play('scoop',.8,1,.36)
     if(id!=='phone'&&id!=='coffee')attacks++
     break
@@ -110,6 +111,7 @@ function weaponMotion(a){
  switch(a.id){
   case 'coffee':lift=hold(.3,.68,.94);break
   case 'iqos':lift=hold(.29,.68,.96);break
+  case 'cheburek':
   case 'shawarma':lift=hold(.35,.63,.98);break
   case 'jug':lift=hold(.4,.85,1.1);break
   case 'phone':lift=hold(.28,a.duration-.3,a.duration);break
@@ -192,23 +194,100 @@ const wrapMeal=group(right.hand,0,0,0)
  }
  grip(wrapMeal,.006,-.025,0,.048)
 }
+const pastry=group(right.hand,0,0,0)
+{
+ const crust=cloth(0xe49a36),toast=cloth(0xb56321)
+ // Half-moon pastry, crimped edge and fried blisters.
+ const shape=new T.Shape()
+ shape.absarc(-.046,.01,.111,-Math.PI/2,Math.PI/2,false)
+ shape.closePath()
+ make(pastry,new T.ExtrudeGeometry(shape,{depth:.026,bevelSize:.006,bevelThickness:.006,bevelSegments:3}),crust,0,0,-.013)
+ oval(pastry,crust,-.001,.01,0,.052,.09,.033)
+ for(let i=0;i<24;i++){
+  const a=Math.PI*(i/23-.5)
+  oval(pastry,toast,-.046+.108*Math.cos(a),.01+.108*Math.sin(a),0,.009,.009,.021)
+ }
+ for(let i=0;i<18;i++){
+  const r=Math.sqrt((i+.5)/18),a=i*2.4
+  for(const side of [-1,1])oval(pastry,i%3?crust:toast,.044*r*Math.cos(a),.01+.084*r*Math.sin(a),side*Math.max(.019,.032*Math.sqrt(1-r*r)),.008,.009,.005)
+ }
+ grip(pastry,0,-.025,0,.033)
+}
+const pastryTrap=(()=>{
+ const pile=group(world,0,0,0),brown=cloth(0x753815)
+ const points=[]
+ for(let i=0;i<=80;i++){
+  const t=i/80,r=.205*(1-t),angle=16*t
+  points.push(new V(r*Math.cos(angle),.085+.315*t,r*Math.sin(angle)))
+ }
+ make(pile,new T.TubeGeometry(new T.CatmullRomCurve3(points),80,.096,10,false),brown)
+ oval(pile,brown,0,.077,0,.28,.092,.28)
+ const ring=make(pile,new T.RingGeometry(.36,.395,48),new T.MeshBasicMaterial({color:0xffb632,side:T.DoubleSide}),0,.024,0)
+ ring.rotation.x=-Math.PI/2
+ let age,damage
+ function reset(){pile.visible=false}
+ function place(amount){
+  const p=hero.position,yaw=hero.rotation.y
+  const x=p.x+.52*Math.sin(yaw),z=p.z+.52*Math.cos(yaw)
+  const q=pile.position
+  q.set(x,0,z)
+  if(!free(x,z)||!clearPath(p,q))q.copy(p)
+  q.y=footHeight(q.x,q.z)
+  age=0;damage=amount;pile.visible=true
+  pile.scale.setScalar(1)
+  sfx.play('splash',.5,.75)
+ }
+ function step(dt,hit){
+  if(!pile.visible)return
+  age+=dt
+  const pulse=.5+.5*Math.sin(10*age+6*age*age)
+  pile.scale.y=1+.22*pulse
+  ring.scale.setScalar(1+.22*pulse)
+  ring.material.color.setHex(age>1.5?0xff4924:0xffb632)
+  if(age+1e-8<2)return
+  reset()
+  const origin=pile.position.clone()
+  origin.y+=.23
+  const radius=arsenal.weapons.cheburek[4]
+  for(const m of mobs){
+   const q=m.body.position
+   if(m.body.visible&&Math.hypot(q.x-origin.x,q.z-origin.z)<=radius&&clearPath(origin,q))
+    hit(m,damage,brown.color,'cheburek')
+  }
+  for(let i=0;i<72;i++){
+   const a=i*2.4,v=2+Math.random()*5
+   drop(origin,brown.color,.034+Math.random()*.086,.85,new V(v*Math.sin(a),2+Math.random()*4,v*Math.cos(a)))
+  }
+  const volume=1/(1+.08*origin.distanceTo(hero.position))
+  sfx.play('splash',volume,.54)
+  sfx.play('splash',volume,.89,.075)
+ }
+ reset()
+ return {place,step,reset,get active(){return pile.visible}}
+})()
 const rearGas=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),
  new T.MeshBasicMaterial({color:0xb8bd49,transparent:true,opacity:.22,depthWrite:false}),80)
 rearGas.frustumCulled=false;world.add(rearGas)
 function eatPose(a,ease,lift){
  const chew=ease(.38,.47)-ease(.47,.59)
  head.rotation.x-=.21*lift+.085*chew
- const push=ease(.85,1.13)-ease(2.12,2.52)
+ const snack=a.id==='cheburek'
+ const meal=snack?pastry:wrapMeal
+ const push=ease(.85,1.13)-(snack?ease(1.2,1.52):ease(2.12,2.52))
+ if(snack){
+  pelvis.position.y-=.24*push
+  for(const ankle of ankles)plantFoot(ankle,.24*push)
+ }
  spine.rotation.x-=.29*push
  spine.rotation.z+=.075*push*Math.sin((a.time-a.wind)*Math.PI*2/.3)
  idleArm.rotation.z-=.46*push
- if(wrapMeal.visible){
+ if(meal.visible){
   const rot=new T.Quaternion().setFromAxisAngle(new V(1,0,0),.18+.86*lift)
   const mouth=new V(0,-.067,-.116).applyQuaternion(head.quaternion).add(head.position)
   const origin=new V(.16,.29,-.32).lerp(mouth.sub(new V(0,.124,0).applyQuaternion(rot)),lift)
   reachWrist(arm,right,1,new V(.022,-.025,.018).applyQuaternion(rot).add(origin))
-  wrapMeal.quaternion.copy(arm.quaternion).multiply(right.elbow.quaternion).invert().multiply(rot)
-  right.hand.worldToLocal(wrapMeal.position.copy(spine.localToWorld(origin)))
+  meal.quaternion.copy(arm.quaternion).multiply(right.elbow.quaternion).invert().multiply(rot)
+  right.hand.worldToLocal(meal.position.copy(spine.localToWorld(origin)))
  }
  if(!rearGas.visible)return
  const p=hero.position.clone(),yaw=hero.rotation.y
@@ -265,7 +344,7 @@ function actionPose(){
  const {ease,lift,snap}=weaponMotion(a)
  if(a.id==='coffee')sipPose(lift)
  else if(a.id==='iqos')steamPose(a,ease,lift)
- else if(a.id==='shawarma')eatPose(a,ease,lift)
+ else if(a.id==='shawarma'||a.id==='cheburek')eatPose(a,ease,lift)
  else if(a.id==='voice'){
   spine.rotation.x-=.19*snap
   head.rotation.x+=.12*lift

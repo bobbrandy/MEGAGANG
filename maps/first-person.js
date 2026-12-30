@@ -5,7 +5,7 @@ function createViewHand(){
  key.position.set(-2,3,1)
  stage.add(key,new T.HemisphereLight(0xfffaff,0x939fa9,1.9))
  const pivot=group(stage,0,0,0)
- const items=[handCamera,brush,bottle,phone,jug,handMud,wrapMeal,heatStick,coffeeCup]
+ const items=[handCamera,brush,bottle,phone,jug,handMud,wrapMeal,heatStick,coffeeCup,pastry]
  const models=items.map(item=>{
   const model=item.clone()
   pivot.add(model)
@@ -79,6 +79,10 @@ function createViewHand(){
     case 'iqos':
      move(.024,-.085,-.146,lift)
      pivot.rotation.x=.22+1.08*lift
+     break
+    case 'cheburek':
+     move(.045,-.088,-.235,lift)
+     pivot.rotation.set(.14+.56*lift+.15*(ease(.38,.47)-ease(.47,.59)),.18,.32*lift)
      break
     case 'shawarma':
      move(.028,-.147,-.157,lift)

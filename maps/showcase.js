@@ -17,7 +17,7 @@ const showroom=(()=>{
   const dummy=mobs[0],p=hero.position
   dummy.body.visible=!battle.running
   dummy.hp=Infinity
-  dummy.body.position.set(p.x,p.y+.9,p.z+(id==='shawarma'?2.7:-2.7))
+  dummy.body.position.set(p.x,p.y+.9,p.z+(id==='shawarma'||id==='cheburek'?2.7:-2.7))
   panel.querySelector('p').textContent=arsenal.weapons[id][1]
  }
  function close(){
@@ -62,7 +62,7 @@ const showroom=(()=>{
   combat(dt)
   const a=casting.current
   // Shorten idle time between demonstrations, leaving the full attack intact.
-  if(a&&a.time>=a.duration)battle.items[0].time=a.id==='coffee'?3.7:1
+  if(a&&a.time>=a.duration)battle.items[0].time=a.id==='coffee'?3.7:a.id==='cheburek'?2.65:1
   animateStyle(t,battle.running,dt,speed)
   return speed
  }
@@ -76,7 +76,7 @@ const showroom=(()=>{
    camera.position.set(p.x,p.y+1.64,p.z)
    camera.rotation.set(-.12,0,0,'YXZ')
   }else{
-   const side=battle.demo==='shawarma'?1:battle.running?0:-1
+   const side=battle.demo==='shawarma'||battle.demo==='cheburek'?1:battle.running?0:-1
    const distance=Math.max(1,1.35/camera.aspect)
    camera.position.set(p.x+2.55*distance,p.y+1.58,p.z+side*1.6*distance)
    camera.lookAt(p.x,p.y+.59,p.z+side*1.19)
