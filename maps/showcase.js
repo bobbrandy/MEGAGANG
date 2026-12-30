@@ -62,7 +62,7 @@ const showroom=(()=>{
   combat(dt)
   const a=casting.current
   // Shorten idle time between demonstrations, leaving the full attack intact.
-  if(a&&a.time>=a.duration)battle.items[0].time=a.id==='nasvay'?3.4:a.id==='coffee'?3.7:1
+  if(a&&a.time>=a.duration)battle.items[0].time=a.id==='coffee'?3.7:1
   animateStyle(t,battle.running,dt,speed)
   return speed
  }

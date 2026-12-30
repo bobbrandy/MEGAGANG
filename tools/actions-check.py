@@ -45,29 +45,25 @@ for(const [j,ids] of [['jug','phone','spit'],['mud','beer','camera'],['paint','v
  }
  audit.push(row)
 }
-// A green spit leaves a stationary cloud. Keep two enemies inside for all six ticks.
+// Check mouth origin and single-target damage for ordinary spit.
 menu(true);picker.selectedIndex=0;picker.onchange();choose(2);menu(false,false)
 for(const m of mobs){m.body.visible=false;m.delay=999}
 const base=hero.position,near=mobs.slice(0,3)
 battle.immune=99
-battle.items=['nasvay','spit'].map(id=>({id,time:0,rank:1,bar:document.createElement('i')}))
+battle.items=['spit'].map(id=>({id,time:0,rank:1,bar:document.createElement('i')}))
 for(const m of near){m.body.visible=true;m.hp=100}
 let launched=false
 for(let k=0;k<72;k++){
  near.forEach((m,j)=>m.body.position.set(base.x+[0,1.3,3.8][j],base.y+.9,base.z-3))
  combat(.05);animateStyle(k*50,false,.05,0)
- if(nasvayBall.visible&&!launched){
+ if(spitBall.visible&&!launched){
   const origin=head.localToWorld(new V(0,-.067,-.116))
-  if(nasvayBall.start.distanceTo(origin)>.32)throw Error('mouth origin')
+  if(spitBall.start.distanceTo(origin)>.32)throw Error('mouth origin')
   launched=true
  }
  if(k===16)renderer.render(world,camera)
 }
-const tickDamage=battle.power(.7,1)*1.25
-if(!launched||!battle.damageByWeapon.spit||Math.abs(battle.damageByWeapon.nasvay-12*tickDamage)>.001||near[2].hp!==100)throw Error('mist damage')
-nasvayMist.start(near[0].body.position,1)
-reset()
-nasvayMist.step(.51,()=>{throw Error('mist survived reset')})
+if(!launched||!battle.damageByWeapon.spit||near[1].hp!==100||near[2].hp!==100)throw Error('spit should hit one target')
 // The snack winds up only when chased. Damage stays behind the hero.
 reset()
 for(const m of mobs){m.body.visible=false;m.delay=999}
@@ -149,8 +145,6 @@ for(let k=0;k<45;k++){
  combat(.05)
 }
 if(target.hp!==100)throw Error('jet crossed wall')
-nasvayMist.start(new V(pos.x,pos.y+.9,pos.z-.85),1)
-nasvayMist.step(.51,()=>{throw Error('mist crossed wall')})
 document.body.setAttribute('data-audit',JSON.stringify(audit))
 """
 source=(root/'maps/center.html').read_text()

@@ -88,9 +88,8 @@ function createViewHand(){
      move(.11,-.023,-.235,lift)
      pivot.rotation.z+=.84*lift
      break
-    case 'nasvay':
     case 'spit':
-     move(.082,-.092,-.29,(ease(0,.12)-ease(.12,.22))*(a.id==='nasvay'?1:.45))
+     move(.082,-.092,-.29,(ease(0,.12)-ease(.12,.22))*.45)
      pivot.position.y-=.066*snap
      pivot.rotation.z+=.57*snap
    }

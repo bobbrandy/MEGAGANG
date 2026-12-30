@@ -2,7 +2,7 @@
 // Projectile flight is independent once the projectile leaves the hand.
 const actionTimes={
  voice:[.13,.46],paint:[0,.59],camera:[.31,.65],beer:[.43,.94],
- phone:[0,0],coffee:[.68,.94],iqos:[.96,2.16],shawarma:[1.02,2.52],mud:[.86,1.22],spit:[.19,.47],nasvay:[.19,.47],jug:[1.1,4.1]
+ phone:[0,0],coffee:[.68,.94],iqos:[.96,2.16],shawarma:[1.02,2.52],mud:[.86,1.22],spit:[.19,.47],jug:[1.1,4.1]
 }
 const casting=(()=>{
  let active=null,next=0
@@ -11,7 +11,6 @@ const casting=(()=>{
   coffeeCup.visible=thinJet.visible=heatStick.visible=false
   wrapMeal.visible=rearGas.visible=jug.visible=handMud.visible=false
   if(!rearSound.paused)rearSound.pause()
-  nasvayMist.reset()
   breathCloud.visible=false
   for(const s of projectiles)s.visible=false
  }
@@ -253,60 +252,7 @@ saliva.roughness=.08
 oval(spitBall,saliva,0,0,0,.051,.05,.106)
 for(let i=1;i<=5;i++)oval(spitBall,saliva,.022*Math.sin(i),.009*i,-.063*i,.022/i,.026/i,.052/i)
 world.add(mudBall)
-// The mouth projectile has its own flight and cooldown, independent of spit.
-const nasvayBall=spitBall.clone()
-const nasvayTint=new T.Color(0x9aca49)
-const nasvayMaterial=cloth(0x6d972b)
-nasvayMaterial.emissive.copy(nasvayTint).multiplyScalar(.25)
-nasvayBall.children.forEach(o=>o.material=nasvayMaterial)
-nasvayBall.scale.setScalar(1.45)
-world.add(nasvayBall)
-
-const nasvayMist=(()=>{
- const radius=2.5,count=42
- const geometry=new T.IcosahedronGeometry(1,1)
- const node=new T.Object3D()
- const zones=Array.from({length:3},()=>{
-  const material=new T.MeshBasicMaterial({color:0x9ecc55,transparent:true,opacity:.2,depthWrite:false})
-  const cloud=new T.InstancedMesh(geometry,material,count)
-  cloud.frustumCulled=false;cloud.visible=false;world.add(cloud)
-  return {cloud,age:0,ticks:0}
- })
- function reset(){for(const z of zones)z.cloud.visible=false}
- function start(point,damage){
-  const z=zones.find(z=>!z.cloud.visible)||zones.reduce((a,b)=>a.age>b.age?a:b)
-  z.cloud.position.copy(point);z.cloud.visible=true
-  z.age=0;z.ticks=0;z.damage=damage
- }
- function step(dt,hit){
-  for(const z of zones){
-   const cloud=z.cloud
-   if(!cloud.visible)continue
-   z.age+=dt
-   while(z.ticks<6&&z.age+1e-8>=(z.ticks+1)*.5){
-    z.ticks++
-    for(const enemy of mobs){
-     if(!enemy.body.visible)continue
-     const q=enemy.body.position
-     if(q.distanceToSquared(cloud.position)<=radius*radius&&clearPath(cloud.position,q))
-      hit(enemy,z.damage,nasvayTint,'nasvay')
-    }
-   }
-   if(z.ticks===6){cloud.visible=false;continue}
-   cloud.material.opacity=.19*Math.min(1,(3-z.age)*1.8)
-   for(let i=0;i<count;i++){
-    const a=2.4*i+z.age*.32,r=2.14*Math.sqrt((i+.5)/count)*Math.min(1,.35+z.age*4)
-    node.position.set(Math.sin(a)*r,-.56+.86*((i*.618+z.age*.45)%1),Math.cos(a)*r)
-    const size=.27+.12*Math.sin(i+z.age*3)
-    node.scale.set(size,.7*size,size)
-    node.updateMatrix();cloud.setMatrixAt(i,node.matrix)
-   }
-   cloud.instanceMatrix.needsUpdate=true
-  }
- }
- return {start,step,reset}
-})()
-const projectiles=[mudBall,spitBall,nasvayBall]
+const projectiles=[mudBall,spitBall]
 const breathCloud=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),
  new T.MeshBasicMaterial({color:0xc2cb73,transparent:true,opacity:.16,depthWrite:false}),96)
 breathCloud.frustumCulled=false;world.add(breathCloud)
@@ -326,14 +272,13 @@ function actionPose(){
   const cheek=new V(.115,-.09,-.13).applyQuaternion(head.quaternion).add(head.position)
   reachWrist(arm,right,1,new V(.25,-.16,-.18).lerp(cheek,lift))
   idleArm.rotation.z-=.36*snap
- }else if(a.id==='spit'||a.id==='nasvay'){
+ }else if(a.id==='spit'){
   const wind=ease(0,.12)-ease(.12,.23)
-  const force=a.id==='nasvay'?1.5:1
   head.rotation.x+=.19*wind-.15*snap
-  spine.rotation.x+=(.1*wind-.17*snap)*force
-  spine.rotation.y+=.14*(wind-snap)*force
-  idleArm.rotation.x-=.43*snap*force
-  arm.rotation.z+=.3*wind*force
+  spine.rotation.x+=(.1*wind-.17*snap)
+  spine.rotation.y+=.14*(wind-snap)
+  idleArm.rotation.x-=.43*snap
+  arm.rotation.z+=.3*wind
  }else if(a.id==='paint'||a.id==='beer'){
   const peak=a.id==='paint'?.23:a.wind
   const twist=ease(0,peak-.09)-2*ease(peak-.09,peak+.06)+ease(peak+.06,a.duration)

@@ -135,8 +135,7 @@ const combatFX=(()=>{
   if((m.hp-=damage)<=1e-6){m.collapse();m.delay=tutorial.active?Infinity:3;battle.kill(m);rotateEnemy(m)}
  }
  function launch(obj,m,origin,damage,weapon){
-  if(weapon==='nasvay')sfx.play('spit',.92,.68)
-  else sfx.play(weapon)
+  sfx.play(weapon)
   obj.weapon=weapon
   obj.target=m;obj.damage=damage;obj.position.copy(origin);obj.visible=true
  }
@@ -256,8 +255,8 @@ const combatFX=(()=>{
     }
     for(const t of eligible)hit(t.m,damage,id==='camera'?ice:id==='shawarma'?rearGas.material.color:foam,id)
    }else if(!m)return
-   else if(id==='mud'||id==='spit'||id==='nasvay'){
-    const obj=id==='mud'?mudBall:id==='nasvay'?nasvayBall:spitBall
+   else if(id==='mud'||id==='spit'){
+    const obj=id==='mud'?mudBall:spitBall
     const origin=id==='mud'?right.hand.getWorldPosition(new V()):head.localToWorld(new V(0,-.067,-.116))
     launch(obj,m,origin,damage,id)
     obj.start=origin.clone();obj.age=0;obj.duration=Math.max(.08,origin.distanceTo(m.body.position)/(id==='mud'?17:24))
@@ -278,7 +277,7 @@ const combatFX=(()=>{
     hue=(hue+.15+Math.random()*.7)%1
     tip.material.color.setHSL(hue,.66,.42,T.SRGBColorSpace)
    }
-  },id=>({voice:word.visible,paint:shot.visible||pending,beer:thrown.visible,mud:mudBall.visible,spit:spitBall.visible,nasvay:nasvayBall.visible})[id])
+  },id=>({voice:word.visible,paint:shot.visible||pending,beer:thrown.visible,mud:mudBall.visible,spit:spitBall.visible})[id])
   const action=casting.current,id=action?.id
   const prepare=id==='camera'&&!action.fired
   if(id==='beer'&&!action.fired)throwPhase=action.time-action.wind
@@ -290,11 +289,10 @@ const combatFX=(()=>{
   jug.visible=id==='jug'&&action.time<action.wind
   breathCloud.visible=id==='jug'&&!jug.visible
   handMud.visible=id==='mud'&&action.time>.34&&!action.fired
-  speech.value=id==='iqos'?(action.time>=action.wind?.48:.12):wrapMeal.visible?Math.max(0,Math.sin((action.time-.27)*9)):breathCloud.visible?1:(id==='spit'||id==='nasvay')?Math.sin(action.time*6.6):T.MathUtils.smoothstep(vocalAge+.02,0,.1)*(1-T.MathUtils.smoothstep(vocalAge,.22,.38))*(.77+.23*Math.sin(vocalAge*41))
-  if(!transport.locked)nasvayMist.step(dt,hit)
+  speech.value=id==='iqos'?(action.time>=action.wind?.48:.12):wrapMeal.visible?Math.max(0,Math.sin((action.time-.27)*9)):breathCloud.visible?1:(id==='spit')?Math.sin(action.time*6.6):T.MathUtils.smoothstep(vocalAge+.02,0,.1)*(1-T.MathUtils.smoothstep(vocalAge,.22,.38))*(.77+.23*Math.sin(vocalAge*41))
   for(const obj of projectiles)if(obj.visible){
    const m=obj.target,q=m.body.position,isMud=obj===mudBall
-   const color=isMud?earth.color:obj===nasvayBall?nasvayTint:saliva.color
+   const color=isMud?earth.color:saliva.color
    const f=Math.min(1,(obj.age+=dt)/obj.duration)
    const pos=obj.start.clone().lerp(q,f)
    pos.y+=(isMud?4:.35)*f*(1-f)*obj.duration
@@ -308,8 +306,7 @@ const combatFX=(()=>{
    if(f===1){
     sfx.impact(obj.weapon,q.distanceTo(p))
     for(let i=0;i<15;i++)drop(q,color,.008+Math.random()*.034,.45,new V(Math.random()*5-2.5,Math.random()*4,Math.random()*5-2.5))
-    if(obj===nasvayBall)nasvayMist.start(q,obj.damage)
-    else hit(m,obj.damage,color,obj.weapon)
+    hit(m,obj.damage,color,obj.weapon)
     obj.visible=false
    }
   }
