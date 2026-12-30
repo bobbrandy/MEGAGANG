@@ -1,4 +1,4 @@
-const heldModels=[handCamera,brush,bottle,phone,jug,handMud,wrapMeal,heatStick,coffeeCup]
+const heldModels=[handCamera,brush,bottle,phone,jug,handMud,wrapMeal,heatStick,coffeeCup,pastry]
 // The held item has its own depth buffer so walls cannot cut through the hand.
 function createViewHand(){
  const stage=new T.Scene(),lens=new T.PerspectiveCamera(62,1,.015,2)
@@ -80,6 +80,10 @@ function createViewHand(){
     case 'iqos':
      move(.024,-.085,-.146,lift)
      pivot.rotation.x=.22+1.08*lift
+     break
+    case 'cheburek':
+     move(.045,-.088,-.235,lift)
+     pivot.rotation.set(.14+.56*lift+.15*(ease(.38,.47)-ease(.47,.59)),.18,.32*lift)
      break
     case 'shawarma':
      move(.028,-.147,-.157,lift)

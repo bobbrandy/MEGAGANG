@@ -93,6 +93,7 @@ const combatFX=(()=>{
  function reset(next=false){
   sfx.stop()
   casting.reset()
+  pastryTrap.reset()
   vocalAge=1;speech.value=0
   throwAge=throwPhase=1;thrown.visible=false
   brokenGlass.reset()
@@ -238,7 +239,9 @@ const combatFX=(()=>{
   const priority=m=>m.boss?0:1
   targets.sort((a,b)=>priority(a.m)-priority(b.m)||a.dist-b.dist)
   exposure=Math.max(0,exposure-dt)
+  pastryTrap.step(dt,hit)
   casting.step(dt,targets,({id,target,damage})=>{
+   if(id==='cheburek'){pastryTrap.place(damage);return}
    const range=arsenal.weapons[id][4]
    const eligible=targets.filter(t=>t.dist<=range&&t.m.body.visible&&casting.inArc(id,t))
    if(id==='iqos'){
@@ -277,19 +280,20 @@ const combatFX=(()=>{
     hue=(hue+.15+Math.random()*.7)%1
     tip.material.color.setHSL(hue,.66,.42,T.SRGBColorSpace)
    }
-  },id=>({voice:word.visible,paint:shot.visible||pending,beer:thrown.visible,mud:mudBall.visible,spit:spitBall.visible})[id])
+  },id=>({cheburek:pastryTrap.active,voice:word.visible,paint:shot.visible||pending,beer:thrown.visible,mud:mudBall.visible,spit:spitBall.visible})[id])
   const action=casting.current,id=action?.id
   const prepare=id==='camera'&&!action.fired
   if(id==='beer'&&!action.fired)throwPhase=action.time-action.wind
   thinJet.visible=false
   coffeeCup.visible=id==='coffee'
   heatStick.visible=id==='iqos'&&action.time<action.wind
+  pastry.visible=id==='cheburek'&&action.time<.98
   wrapMeal.visible=id==='shawarma'&&action.time<action.wind
   rearGas.visible=id==='shawarma'&&action.time>=action.wind
   jug.visible=id==='jug'&&action.time<action.wind
   breathCloud.visible=id==='jug'&&!jug.visible
   handMud.visible=id==='mud'&&action.time>.34&&!action.fired
-  speech.value=id==='iqos'?(action.time>=action.wind?.48:.12):wrapMeal.visible?Math.max(0,Math.sin((action.time-.27)*9)):breathCloud.visible?1:(id==='spit')?Math.sin(action.time*6.6):T.MathUtils.smoothstep(vocalAge+.02,0,.1)*(1-T.MathUtils.smoothstep(vocalAge,.22,.38))*(.77+.23*Math.sin(vocalAge*41))
+  speech.value=id==='iqos'?(action.time>=action.wind?.48:.12):(wrapMeal.visible||pastry.visible)?Math.max(0,Math.sin((action.time-.27)*9)):breathCloud.visible?1:(id==='spit')?Math.sin(action.time*6.6):T.MathUtils.smoothstep(vocalAge+.02,0,.1)*(1-T.MathUtils.smoothstep(vocalAge,.22,.38))*(.77+.23*Math.sin(vocalAge*41))
   for(const obj of projectiles)if(obj.visible){
    const m=obj.target,q=m.body.position,isMud=obj===mudBall
    const color=isMud?earth.color:saliva.color

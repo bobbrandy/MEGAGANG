@@ -501,7 +501,7 @@ function animateStyle(t,moving,dt=0,speed=0){
  idleArm.rotation.set(-drawBack-swing,0,-.116-.038*weight+.009*breath)
  left.elbow.rotation.x=elbowDrive-.23*swing
  arm.rotation.z=.116+.03*weight
- const relaxed=!brush.visible&&!handCamera.visible&&!bottle.visible&&!phone.visible&&!jug.visible&&!handMud.visible&&!wrapMeal.visible&&!heatStick.visible&&!coffeeCup.visible
+ const relaxed=!brush.visible&&!handCamera.visible&&!bottle.visible&&!phone.visible&&!jug.visible&&!handMud.visible&&!pastry.visible&&!wrapMeal.visible&&!heatStick.visible&&!coffeeCup.visible
  for(const part of right.hand.userData.relaxed)part.visible=relaxed
  if(relaxed){
   arm.rotation.x=-drawBack+swing

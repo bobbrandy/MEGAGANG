@@ -18,7 +18,32 @@ for(const id of Object.keys(arsenal.weapons)){
  if(!started||battle.elapsed||battle.totalXp)throw Error('showcase '+id)
  if(arsenal.weapons[id][2]&&!battle.damageByWeapon[id])throw Error('missed dummy '+id)
 }
+// The trap stays where it landed even if the hero runs away.
+list.value='cheburek';list.onchange()
+{
+ const p=hero.position,targets=mobs.slice(0,3)
+ for(let i=0;i<29;i++){
+  showroom.advance(i*50,.05)
+  if(i===12){if(!pastry.visible)throw Error('missing pastry');createViewHand()(650,.05,0)}
+  if(i<28&&pastryTrap.active)throw Error('early placement')
+ }
+ if(!pastryTrap.active||pastry.visible)throw Error('trap placement')
+ targets.forEach((m,i)=>{
+  m.body.visible=true;m.hp=100
+  m.body.position.set(p.x,p.y+.9,p.z+[2.5,-2,4.7][i])
+ })
+ p.x+=6
+ for(let i=0;i<39;i++)showroom.advance(1500+i*50,.05)
+ if(!pastryTrap.active||targets.some(m=>m.hp!==100))throw Error('early explosion')
+ showroom.advance(3450,.05)
+ if(pastryTrap.active||targets[0].hp>=100||targets[1].hp!==targets[0].hp||targets[2].hp!==100)throw Error('blast radius')
+ const hp=targets[0].hp
+ showroom.advance(3500,.05)
+ if(targets[0].hp!==hp)throw Error('repeat blast')
+ pastryTrap.place(8)
+}
 document.querySelector('#closeArsenal').click()
+if(pastryTrap.active)throw Error('trap survived reset')
 if(battle.demo||lobby.hidden||battle.items[0].id!=='voice'||casting.current)throw Error('showcase reset')
 document.querySelector('#start').click()
 window.requestAnimationFrame=()=>0
@@ -145,6 +170,8 @@ for(let k=0;k<45;k++){
  combat(.05)
 }
 if(target.hp!==100)throw Error('jet crossed wall')
+pastryTrap.place(8)
+pastryTrap.step(2,m=>{if(m===target)throw Error('blast crossed wall')})
 document.body.setAttribute('data-audit',JSON.stringify(audit))
 """
 source=(root/'maps/center.html').read_text()
