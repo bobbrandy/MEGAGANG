@@ -1,0 +1,384 @@
+// The shoulder turns independently of movement so Nikita can strafe.
+const arm=new T.Bone()
+hero.add(arm)
+arm.position.set(.205,1.397,0)
+function part(parent,x,y,z,w,h,d,color){
+ return mesh(new T.BoxGeometry(w,h,d),color,x,y,z,parent)
+}
+const right=sleeve(arm)
+right.elbow.rotation.x=1.48
+const {brush,tip,handCamera,flash}=equipment(right.hand)
+const kit=fieldBag()
+const streetCrew=['alt','vape','office','dog','rocker','shawarma','grandma','dealer','addict',null].map((kind,slot)=>({
+ ...(kind==='dog'?streetDog():hooligan(slot%5,false,kind)),slot
+}))
+const leader={...hooligan(2,true,'natasha'),boss:true,slot:0,maxHp:150}
+// Reuse rigs. Rotate one waiting opponent into each vacated wave slot.
+function rotateEnemy(m){
+ if(m.boss||tutorial.active)return
+ const waiting=streetCrew.filter(n=>!n.body.visible&&n.slot>=battle.wave.count)
+ if(!waiting.length)return
+ waiting.sort((a,b)=>a.slot-b.slot)
+ const incoming=waiting[0],slot=m.slot
+ for(let j=1;j<waiting.length;j++)waiting[j].slot--
+ m.slot=streetCrew.length-1
+ incoming.slot=slot;incoming.delay=3;incoming.relocating=false
+}
+const mobs=[...streetCrew,leader]
+function spawn(m,relocate=false){
+ const p=hero.position,wave=battle.wave
+ const first=battle.elapsed<.1
+ const bearing=tutorial.active?(m.slot-.5)*.54:first?(m.slot-1.5)*.4:m.boss ? 0.34 : (Math.random()-.5)*(wave.count<6?3.4:6.28)
+ for(let j=0;j<36;j++){
+  const angle=yaw+bearing+j*2.4,r=tutorial.active?Math.max(1.8,7-j*.25):j>24?5:8+Math.random()*5
+  const x=p.x+Math.sin(angle)*r,z=p.z-Math.cos(angle)*r
+  if(!free(x,z)||!clearPath(p,new V(x,p.y,z)))continue
+  m.guard()
+  m.body.position.set(x,footHeight(x,z)+.9*m.body.scale.y,z)
+  m.body.visible=true;m.flash=0;m.stuck=0;m.skin.material.color.setHex(m.base)
+  if(!relocate){
+   m.elite=!m.boss&&battle.elapsed-battle.stageStart>=30&&Math.random()<.12
+   m.hp=m.boss?m.maxHp:Math.ceil(wave.hp*(1+.45*(battle.stage-1)+.012*runRules.overtime)*(m.elite?1.8:1))
+   m.xp=m.elite?3:wave.xp
+  }
+  m.relocating=false
+  return
+ }
+ m.body.visible=false;m.delay=.6;m.relocating=relocate
+}
+const drops=Array.from({length:90},()=>Object.assign(new T.Object3D(),{color:new T.Color(),visible:false}))
+const splashBatch=new T.InstancedMesh(new T.SphereGeometry(1,8,6),cloth(0xffffff),drops.length)
+splashBatch.material.roughness=.26
+splashBatch.instanceMatrix.setUsage(T.DynamicDrawUsage)
+splashBatch.frustumCulled=false
+splashBatch.count=0
+world.add(splashBatch)
+let cursor=0
+function drop(pos,color,size,life,velocity=new T.Vector3()){
+ const d=drops[cursor++%drops.length]
+ d.position.copy(pos);d.color.copy(color).multiplyScalar(.89);d.scale.setScalar(size)
+ d.visible=true;d.life=life;d.velocity=velocity;d.size=size
+}
+const shot=mesh(new T.SphereGeometry(.123,18,12),0xffffff,0,0,0)
+shot.material=cloth(0xffffff)
+shot.material.roughness=.21
+shot.material.emissiveIntensity=.08
+function clearPath(from,to){
+ const n=Math.ceil(from.distanceTo(to)*2)
+ for(let i=1;i<n;i++){
+  const x=from.x+(to.x-from.x)*i/n,z=from.z+(to.z-from.z)*i/n
+  if(insideWall(x,z))return false
+ }
+ return true
+}
+const combatFX=(()=>{
+ const effects=impacts()
+ const words=['ФАКТ!','ПОМИЛКА!','ДЕ ДАНІ?'].map(text=>{
+  const c=document.createElement('canvas'),ctx=c.getContext('2d')
+  c.width=768;c.height=160
+  ctx.font='600 92px Arial';ctx.textAlign='center';ctx.lineJoin='round'
+  ctx.shadowBlur=12;ctx.shadowColor='#080c0e';ctx.lineWidth=3;ctx.strokeStyle='#17212199';ctx.strokeText(text,384,116,726)
+  ctx.fillStyle='#f4e5c4';ctx.fillText(text,384,116,726)
+  const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
+  return map
+ })
+ const word=new T.Sprite(new T.SpriteMaterial({map:words[0],depthWrite:false}))
+ word.scale.set(1.65,.345,1);world.add(word)
+ const foam=new T.Color(0xc9cf78)
+ const spark=new T.SpotLight(0xfff7ea,0,7,T.MathUtils.degToRad(50),.45,1.6)
+ world.add(spark,spark.target)
+ let vocalAge=1
+ let throwAge=1,throwPhase=1
+ let exposure=0,age=1,hue=0,pending=null
+ function reset(next=false){
+  sfx.stop()
+  casting.reset()
+  vocalAge=1;speech.value=0
+  throwAge=throwPhase=1;thrown.visible=false
+  brokenGlass.reset()
+  effects.reset()
+  flash.emissive.setScalar(0)
+  handCamera.userData.display(0,0)
+  transport.reset()
+  battle.reset(next)
+  handCamera.userData.raise=0
+  recoil.time=0
+  streetCrew.forEach((m,i)=>m.slot=i)
+  for(const m of mobs){
+   m.guard();m.body.visible=false;m.hp=m.maxHp??0;m.delay=0;m.relocating=false
+   if(!m.boss&&m.slot<battle.wave.count)spawn(m)
+  }
+  splashBatch.count=0
+  for(const d of drops)d.visible=false
+  for(const o of [shot,word,spark])o.visible=false
+  pending=shot.target=word.target=null;exposure=0;age=1
+ }
+ function hit(m,damage,color,id){
+  const q=m.body.position
+  if(!m.body.visible)return
+  // The flash rewards turning to face the boss at short range.
+  if(id==='camera'&&m.boss)damage*=1.5
+  const critical=Math.random()<districtRun.stat('precision')*.06
+  damage*=(1+.12*districtRun.stat('force'))*(critical?2:1)
+  const dealt=Math.min(m.hp,damage)
+  battle.damageByWeapon[id]=(battle.damageByWeapon[id]||0)+dealt
+  battle.damageAt(q,dealt,critical?new T.Color(0xffcd38):color)
+  m.flash=.25
+  const isPaint=color===shot.material.color
+  effects.emit(q,color,isPaint)
+  if(color===ice)m.skin.material.color.lerp(ice,.35)
+  if(isPaint)m.stain(color)
+  if(isPaint){
+   const splash=q.clone().add(new V(.16*Math.sin(m.body.rotation.y),.15,.16*Math.cos(m.body.rotation.y)))
+   for(let i=0;i<31;i++)drop(splash,color,.005+Math.random()**2*.023,.52,new V(Math.random()*7-3.5,Math.random()*5.4-1.7,Math.random()*7-3.5))
+  }
+  if((m.hp-=damage)<=1e-6){m.collapse();m.delay=tutorial.active?Infinity:3;battle.kill(m);rotateEnemy(m)}
+ }
+ function launch(obj,m,origin,damage,weapon){
+  if(weapon==='nasvay')sfx.play('spit',.92,.68)
+  else sfx.play(weapon)
+  obj.weapon=weapon
+  obj.target=m;obj.damage=damage;obj.position.copy(origin);obj.visible=true
+ }
+ function fly(obj,dt,speed,color){
+  if(!obj.visible)return
+  const m=obj.target,q=m.body.position,delta=q.clone().sub(obj.position)
+  const arrived=delta.length()<=dt*speed+.55
+  const next=arrived?q:obj.position.clone().addScaledVector(delta.normalize(),dt*speed)
+  if(!m.body.visible||!clearPath(obj.position,next))obj.visible=false
+  else if(arrived){sfx.impact(obj.weapon,q.distanceTo(hero.position));hit(m,obj.damage,color,obj.weapon);obj.visible=false}
+  else{
+   if(obj===shot){
+    obj.lookAt(q);obj.scale.set(.49,.54,1.68)
+    for(let k=0;k<6;k++){
+     const v=delta.clone().multiplyScalar(3+Math.random()*8)
+     v.x+=Math.random()-.5;v.y+=Math.random()-.3;v.z+=Math.random()-.5
+     drop(obj.position.clone().lerp(next,k/6),color,.008+.021*Math.random(),.13,v)
+    }
+   }
+   obj.position.copy(next)
+  }
+ }
+ const gold=new T.Color(0xe0c694),ice=new T.Color(0xe9f3ff)
+ // Negative time is the wind-up during the existing cooldown.
+ function throwPose(t=throwPhase){
+  const ease=(a,b)=>T.MathUtils.smoothstep(t,a,b)
+  const lift=ease(-.43,-.14),snap=ease(-.14,.026),fall=ease(.01,.21),recover=ease(.18,.5)
+  const shoulder=.45+.21*lift+1.23*snap-1.42*fall-.02*recover
+  const elbow=1.48+1.03*lift-2.27*snap+.32*fall+.92*recover
+  arm.rotation.set(shoulder,-.74*lift+.77*snap+.46*fall-.49*recover,.12+.7*lift-.73*snap+.03*fall,'YXZ')
+  right.elbow.rotation.set(elbow,0,0)
+  bottle.rotation.set(-shoulder-elbow+.84*lift-1.21*snap+.37*recover,0,-.26*lift+.26*snap)
+ }
+ // The tip faces forward at release. The forearm continues across the body afterwards.
+ function paintPose(){
+  const wind=T.MathUtils.smoothstep(age,0,.137)
+  const cast=T.MathUtils.smoothstep(age,.137,.239)
+  const finish=T.MathUtils.smoothstep(age,.23,.356)
+  const rest=T.MathUtils.smoothstep(age,.335,.61)
+  const w=wind-rest,c=cast-rest,f=finish-rest
+  brush.bundle.morphTargetInfluences[0]=4*(cast*(1-cast)-.38*wind*(1-wind)-.48*finish*(1-finish))
+  const shoulder=.47+.42*w+.68*c-.8*f
+  const bend=1.48+.65*w-1.72*c+.44*f
+  arm.rotation.set(shoulder,-.51*w+.53*c+.47*f,.15+.17*w-.22*c,'YXZ')
+  right.elbow.rotation.set(bend,0,0)
+  brush.rotation.set(-shoulder-bend+.09+.92*w-2.27*c-.51*f,0,-.12+.31*w-.36*c)
+ }
+ function step(dt){
+  vocalAge+=dt
+  throwAge+=dt;throwPhase=throwAge
+  brokenGlass.step(dt)
+  effects.step(dt)
+  const p=hero.position
+  if(transport.locked){
+   pending=null;age=1;exposure=0
+   thrown.visible=shot.visible=word.visible=false
+  }
+  age+=dt
+  if(!casting.drinking&&!transport.locked){period+=dt;battle.abilityTime+=dt}
+  if(period>=3){period-=3;bonus=1+Math.max(0,4-attacks)*.25;attacks=0}
+  const targets=[]
+  for(const m of mobs){
+   const q=m.body.position
+   m.settle(dt)
+   if(transport.locked)continue
+   if(!m.body.visible){
+    if(m.boss?battle.endless||(battle.elapsed-battle.stageStart<runRules.final)||battle.won:m.slot>=battle.wave.count)continue
+    if((m.delay-=dt)<=0)spawn(m,m.relocating)
+    continue
+   }
+   const dist=Math.hypot(p.x-q.x,p.z-q.z)
+   if(dist>40){spawn(m,true);continue}
+   m.body.rotation.y=Math.atan2(p.x-q.x,p.z-q.z)
+   const visible=dist<=23&&clearPath(p,q)
+   const pressure=Math.min(5,Math.max(0,runRules.overtime-10)*.045)
+   const speed=(m.boss?3.65:battle.wave.speed*(m.elite?1.18:1)*(m.kind==='dog'?1.44:streetTypes[m.kind]?.[4]??1))+pressure
+   if(visible&&dist<=1.12&&battle.air<1.25&&battle.call&&battle.elapsed>=battle.blockReady){
+    battle.pendingXp+=battle.wave.xp
+    battle.blockReady=battle.elapsed+1.5
+   }
+   if(visible&&dist<=1.12&&battle.air<1.25&&!battle.call&&battle.immune<=0){
+    m.strike(dist)
+    recoil.time=.34
+    recoil.direction.set(p.x-q.x,0,p.z-q.z).normalize()
+    battle.contact(m.boss?18+2*battle.stage:Math.round(battle.wave.damage*(1+.09*(battle.stage-1)+.014*runRules.overtime)*(m.elite?1.3:1)))
+   }
+   const contactIn=visible?Math.max(battle.immune,(dist-1.12)/speed):Infinity
+   m.flash-=dt
+   let travelSpeed=0
+   if(m.flash<=0)m.skin.material.color.setHex(m.elite?0xd07918:m.base)
+   if(dist>1){
+    const x=q.x+(p.x-q.x)*dt*speed/dist,z=q.z+(p.z-q.z)*dt*speed/dist
+    if(free(x,z)){
+     q.set(x,footHeight(x,z)+.9*m.body.scale.y,z);m.stuck=0;travelSpeed=speed
+    }else if((m.stuck+=dt)>2){spawn(m,true);continue}
+   }
+   m.walk(dt,travelSpeed>0,contactIn,dist,travelSpeed)
+   if(visible)targets.push({m,dist})
+  }
+  const priority=m=>m.boss?0:1
+  targets.sort((a,b)=>priority(a.m)-priority(b.m)||a.dist-b.dist)
+  exposure=Math.max(0,exposure-dt)
+  casting.step(dt,targets,({id,target,damage})=>{
+   const range=arsenal.weapons[id][4]
+   const eligible=targets.filter(t=>t.dist<=range&&t.m.body.visible&&casting.inArc(id,t))
+   if(id==='iqos'){
+    if(eligible.some(t=>t.m===target)&&clearPath(head.localToWorld(new V(0,-.067,-.116)),target.body.position))
+     hit(target,damage,thinJet.material.color,id)
+    return
+   }
+   const m=eligible.find(t=>t.m===target)?.m||eligible[0]?.m
+   if(id==='camera'||id==='jug'||id==='shawarma'){
+    if(id==='camera'){
+     sfx.play('camera')
+     exposure=.22
+     spark.target.position.set(p.x-5*Math.sin(hero.rotation.y),p.y+1,p.z-5*Math.cos(hero.rotation.y))
+    }
+    for(const t of eligible)hit(t.m,damage,id==='camera'?ice:id==='shawarma'?rearGas.material.color:foam,id)
+   }else if(!m)return
+   else if(id==='mud'||id==='spit'||id==='nasvay'){
+    const obj=id==='mud'?mudBall:id==='nasvay'?nasvayBall:spitBall
+    const origin=id==='mud'?right.hand.getWorldPosition(new V()):head.localToWorld(new V(0,-.067,-.116))
+    launch(obj,m,origin,damage,id)
+    obj.start=origin.clone();obj.age=0;obj.duration=Math.max(.08,origin.distanceTo(m.body.position)/(id==='mud'?17:24))
+   }else if(id==='beer'){
+    throwAge=throwPhase=0
+    throwPose(0)
+    launch(thrown,m,bottle.getWorldPosition(new V()),damage,id)
+    thrown.origin=thrown.position.clone()
+    thrown.duration=Math.max(.24,thrown.origin.distanceTo(m.body.position)/16)
+    bottle.getWorldQuaternion(thrown.quaternion)
+    thrown.axis=new V().subVectors(m.body.position,thrown.origin).cross(new V(0,1,0)).normalize()
+   }else if(id==='voice'){
+    word.material.map=words[Math.floor(Math.random()*words.length)]
+    vocalAge=0
+    launch(word,m,p.clone().add(new V(0,1.87,0)),damage,id)
+   }else if(id==='paint'){
+    pending={m,damage};age=0
+    hue=(hue+.15+Math.random()*.7)%1
+    tip.material.color.setHSL(hue,.66,.42,T.SRGBColorSpace)
+   }
+  },id=>({voice:word.visible,paint:shot.visible||pending,beer:thrown.visible,mud:mudBall.visible,spit:spitBall.visible,nasvay:nasvayBall.visible})[id])
+  const action=casting.current,id=action?.id
+  const prepare=id==='camera'&&!action.fired
+  if(id==='beer'&&!action.fired)throwPhase=action.time-action.wind
+  thinJet.visible=false
+  coffeeCup.visible=id==='coffee'
+  heatStick.visible=id==='iqos'&&action.time<action.wind
+  wrapMeal.visible=id==='shawarma'&&action.time<action.wind
+  rearGas.visible=id==='shawarma'&&action.time>=action.wind
+  jug.visible=id==='jug'&&action.time<action.wind
+  breathCloud.visible=id==='jug'&&!jug.visible
+  handMud.visible=id==='mud'&&action.time>.34&&!action.fired
+  speech.value=id==='iqos'?(action.time>=action.wind?.48:.12):wrapMeal.visible?Math.max(0,Math.sin((action.time-.27)*9)):breathCloud.visible?1:(id==='spit'||id==='nasvay')?Math.sin(action.time*6.6):T.MathUtils.smoothstep(vocalAge+.02,0,.1)*(1-T.MathUtils.smoothstep(vocalAge,.22,.38))*(.77+.23*Math.sin(vocalAge*41))
+  if(!transport.locked)nasvayMist.step(dt,hit)
+  for(const obj of projectiles)if(obj.visible){
+   const m=obj.target,q=m.body.position,isMud=obj===mudBall
+   const color=isMud?earth.color:obj===nasvayBall?nasvayTint:saliva.color
+   const f=Math.min(1,(obj.age+=dt)/obj.duration)
+   const pos=obj.start.clone().lerp(q,f)
+   pos.y+=(isMud?4:.35)*f*(1-f)*obj.duration
+   if(!m.body.visible||!clearPath(obj.position,pos)){obj.visible=false;continue}
+   obj.position.copy(pos)
+   if(isMud)obj.rotation.x+=dt*14
+   else {
+    obj.lookAt(q)
+    if(f<1)drop(pos,color,.018,.14,new V(0,.27,0))
+   }
+   if(f===1){
+    sfx.impact(obj.weapon,q.distanceTo(p))
+    for(let i=0;i<15;i++)drop(q,color,.008+Math.random()*.034,.45,new V(Math.random()*5-2.5,Math.random()*4,Math.random()*5-2.5))
+    if(obj===nasvayBall)nasvayMist.start(q,obj.damage)
+    else hit(m,obj.damage,color,obj.weapon)
+    obj.visible=false
+   }
+  }
+  spark.visible=exposure>0
+  const burst=(exposure/.22)**3
+  spark.intensity=burst*30
+  flash.emissive.setScalar(burst*6)
+  const aim=handCamera.userData.raise||0
+  handCamera.userData.display(aim,burst)
+  handCamera.userData.raise=exposure>0?1:aim+((prepare?1:0)-aim)*(1-Math.exp(-dt*(prepare?14:7)))
+  const held=id||(!transport.locked&&battle.items[0]?.id)
+  phone.visible=id==='phone'
+  handCamera.visible=held==='camera'
+  bottle.visible=held==='beer'&&(id==='beer'?!action.fired:throwAge>.5)
+  brush.visible=held==='paint'
+  arm.rotation.set(.12,0,.116,'XYZ')
+  if(brush.visible)paintPose()
+  if(pending&&!pending.m.body.visible)pending=null
+  if(pending&&age>.12)drop(tip.getWorldPosition(new V()),tip.material.color,.021,.14,new V(0,.3,0))
+  if(pending&&age>=.23){
+   shot.material.color.copy(tip.material.color)
+   launch(shot,pending.m,tip.getWorldPosition(new V()),pending.damage,'paint');pending=null
+  }
+  if(thrown.visible){
+   const f=Math.min(1,throwAge/thrown.duration),m=thrown.target
+   const dest=thrown.origin.clone().lerp(m.body.position,f)
+   dest.y+=4*f*(1-f)*Math.min(2,thrown.duration*1.6)
+   if(!m.body.visible||!clearPath(thrown.position,dest))thrown.visible=false
+   else if(f===1){
+    const point=m.body.position.clone()
+    point.addScaledVector(thrown.origin.clone().sub(point).normalize(),.17)
+    sfx.impact('beer',point.distanceTo(p))
+    brokenGlass.burst(point)
+    for(let i=0;i<24;i++)drop(point,new T.Color(i%4?0xd39b46:0xf9ecc4),.004+.013*Math.random(),.45,new V(Math.random()*5-2.5,Math.random()*4,Math.random()*5-2.5))
+    hit(m,thrown.damage,new T.Color(0xe4ac48),'beer')
+    thrown.visible=false
+   }else{
+    thrown.position.copy(dest)
+    thrown.rotateOnWorldAxis(thrown.axis,-dt*13)
+   }
+  }
+
+  word.userData.age=vocalAge
+  fly(word,dt,16,gold);fly(shot,dt,29,shot.material.color)
+  let count=0
+  for(const d of drops)if(d.visible){
+   d.life-=dt;d.velocity.y-=14*dt;d.position.addScaledVector(d.velocity,dt)
+   const r=d.size*Math.min(1,Math.max(0,d.life*6))
+   const stretch=1+Math.min(2.4,d.velocity.length()*.26)
+   const width=r/Math.sqrt(stretch)
+   d.scale.set(width,width,r*stretch)
+   if(d.velocity.lengthSq()>.01)d.lookAt(d.position.x+d.velocity.x,d.position.y+d.velocity.y,d.position.z+d.velocity.z)
+   d.visible=d.life>0&&d.position.y>elevation(d.position.x,d.position.z)
+   if(!d.visible)continue
+   d.updateMatrix()
+   splashBatch.setMatrixAt(count,d.matrix)
+   splashBatch.setColorAt(count++,d.color)
+  }
+  splashBatch.count=count
+  if(count){
+   splashBatch.instanceMatrix.needsUpdate=true
+   splashBatch.instanceColor.needsUpdate=true
+  }
+  battle.update(dt)
+ }
+ function alignFlash(){
+  if(exposure>0)handCamera.localToWorld(spark.position.set(-.012,.061,-.14))
+ }
+ return {voice:word,reset,step,alignFlash,paintPose,throwPose,throwing:()=>throwPhase<.5}
+})()
+function resetCombat(){combatFX.reset()}
+function combat(dt){combatFX.step(dt)}

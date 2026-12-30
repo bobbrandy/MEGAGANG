@@ -1,0 +1,192 @@
+// Street-facing elevations. Positions are projections onto the mapped outlines.
+const clubFronts=new Map([
+ [108637779,[485,139,'ГУРТОЖИТОК №2','#203f64']],
+ [288154271,[439,31,'ДЕРЖАВНА НОТАРІАЛЬНА КОНТОРА','#193757']],
+ [223252124,[611,175,'КНИЖКОВА ФАБРИКА','#314558']],
+])
+function clubLane(id,edges,h){
+ const institution=clubFronts.get(id)
+ if(!institution&&![108637775,223287531,288204932,288154265,288204933,1058013869].includes(id))return
+ const targets={
+  108637775:[421,117],223287531:[546,60],288204932:[507,64],
+  288154265:[490,73],288204933:[566,8],1058013869:[565,159]
+ }
+ const [x,z,title,ink]=institution||targets[id]
+ const score=e=>Math.hypot(e.x+e.dx*e.l/2-x,e.z+e.dz*e.l/2-z)
+ const face=edges.reduce((a,b)=>score(a)<score(b)?a:b)
+ const {l,boxAt:box,at,A}=face,m=l/2
+ function label(t,d,y,w,height,text,color){
+  const [X,Z]=at(t,d)
+  letters(text,w,height,color,X,y,Z,A+Math.PI)
+ }
+ if(id===1058013869){
+  for(const e of edges){
+   e.boxAt(e.l/2,.085,.19,e.l,.38,.22,'#68665d')
+   e.boxAt(e.l/2,.12,h+.27,e.l+.22,.15,.36,'#4e4b46')
+  }
+  const n=Math.max(1,Math.floor(l/3.3)),step=l/n
+  for(let i=0;i<n;i++){
+   const t=(i+.5)*step
+   box(t,.13,1.21,step-.16,2.4,.28,'#383d40')
+   for(const side of [-1,1]){
+    box(t+side*step*.23,.3,1.22,step*.45,2.29,.08,['#565f58','#6c5245','#4f5d68'][i%3])
+    box(t+side*.1,.38,1.18,.05,.22,.07,'#272729')
+   }
+  }
+  return
+ }
+ if(institution){
+  const factory=id===223252124
+  if(factory){
+   for(const e of edges){
+    if(e.l<9)continue
+    for(let i=.35;i<e.l;i+=6)e.boxAt(i,.21,h/2,.56,h,.53,'#bf987c')
+    e.boxAt(e.l/2,.32,h-.1,e.l,.42,.71,'#9b795e')
+   }
+   box(m+8,.48,1.83,5.1,3.7,1,'#474545')
+   for(let j=0;j<14;j++)box(m+8,1, .2+j*.25,4.76,.22,.07,'#757975')
+  }
+  const w=factory?8:4.7
+  box(m,.27,1.74,w,3.48,.57,factory?'#b28162':'#ead9b9')
+  box(m,.65,1.42,2.46,2.75,.34,'#473934')
+  for(const s of [-1,1]){
+   box(m+s*.56,.86,1.73,1,1.81,.06,'#46545d')
+   box(m+s*.13,.95,1.36,.04,.47,.12,'#cfbda3')
+   box(m+s*1.52,1.66,1.57,.14,3.14,.14,'#555353')
+  }
+  box(m,.97,2.87,w,.17,2.12,'#5f5751')
+  box(m,.7,3.28,w,.69,.32,ink)
+  label(m,.88,3.28,w-.08,.61,title,ink)
+  label(m-1.83,.61,1.97,.73,.41,houseNumbers[id],ink)
+  box(m,1.1,-.28,3.55,.91,2.32,'#a39c90')
+  return
+ }
+ if(id===108637775){
+  for(const t of [m-8,m+8]){
+   box(t,.27,1.44,6.8,2.82,.38,'#453337')
+   for(let j=-2;j<=2;j++)box(t+j*1.26,.5,1.49,1.15,2.33,.12,'#465057')
+   box(t,1.04,3.09,7.19,.21,2.32,'#583b33')
+   for(let j=-7;j<=7;j++)box(t+j*.47,2.12,2.92,.47,.37,.14,j%2?'#77382e':'#dfc392')
+   for(const s of [-1,1])box(t+s*3.31,1.94,1.5,.1,3,.1,'#37292c')
+  }
+ }else if(id===223287531){
+  box(m,.32,h-.08,l,.74,.72,'#33383c')
+  for(const s of [-1,1]){
+   box(m+s*6,.31,1.56,4.54,2.99,.53,'#383a3c')
+   for(let j=-1;j<=1;j++)box(m+s*6+j*1.42,.61,1.58,1.32,2.67,.09,'#52636d')
+   box(m+s*6,.73,3.19,4.69,.2,1.25,'#e3ac37')
+  }
+ }else if(id===288154265){
+  // Parcel locker, number from the delivery point listing.
+  box(m-6,.66,1.05,3,2.1,1.17,'#ce3834')
+  for(let i=0;i<6;i++)for(let j=0;j<6;j++)
+   box(m-7.22+i*.49,1.26,.19+j*.29,.47,.27,.045,'#e4dfd9')
+  label(m-6,1.29,1.94,2.72,.24,'ПОШТОМАТ №39974','#b72626')
+ }else{
+  box(m,.66,3.52,l,.16,1.42,id===288204932?'#922b31':'#743b5a')
+ }
+}
+
+// Front edge index, estimated window spacing and trim. The 54 storefront
+// follows the named OSM business. Other shop occupancy is unknown.
+const clubRows={
+ 98649724:[5,3.54,'#58636b'],
+ 288092137:[1,3.8,'#5d4946'],288092138:[0,4.2,'#645549'],
+ 288092139:[3,3.4,'#52605c'],288092140:[6,4.25,'#63574f'],
+ 288154266:[1,3.92,'#415961'],288154267:[1,3.28,'#665244'],
+ 288154268:[2,3.7,'#515453'],288154272:[3,3.23,'#735e51'],
+ 288204929:[1,3.41,'#494744'],288204939:[2,4.1,'#646057']
+}
+function clubRow(id,edges,levels,roof){
+ const [face,spacing,trim]=clubRows[id],front=edges[face],h=levels.at(-1)
+ const shop=[288154266,288204929,288092137,288092138].includes(id)
+ const light='#eee5cd',stone='#83776d'
+ pitchedRoof(id,h,roof,edges)
+ for(const e of edges){
+  const {boxAt:b,l}=e,street=e===front
+  b(l/2,.119,.32,l,.64,.27,stone)
+  b(l/2,.18,h-.18,l+.17,.24,.43,light)
+  if(l<3.6)continue
+  const n=Math.max(1,Math.round(l/(street?spacing:4.39))),w=l/n
+  for(const t of [.38,l-.38]){
+   b(t,.13,h*.5,.53,h,.28,light)
+   const [x,z]=e.at(t,.37)
+   batch(new T.CylinderGeometry(.062,.075,h,7),'#747570',x,h*.5,z)
+  }
+  for(let j=0;j<n;j++){
+   const t=w*(j+.5)
+   const door=street&&(j===Math.floor(n/2)||id===288092137&&j===1)
+   const wide=shop&&street
+   const frame=wide?trim:'#e2ded1'
+   boulevardPane(b,t,.05,door?1.39:wide?1.62:1.88,w*(wide?.8:.51),door?2.67:wide?2.07:1.7,frame,wide?3:2)
+   if(door){
+    if(id===98649724){
+     // An opaque entrance avoids the automatic shop display on tall panes.
+     for(const side of [-1,1]){
+      const leaf=t+side*w*.1275
+      b(leaf,.192,1.01,w*.255-.085,1.72,.068,trim)
+      b(leaf,.232,.67,w*.255-.21,.74,.035,'#465359')
+      b(leaf,.19,2.34,w*.255-.085,.68,.054,'#364650')
+      b(t+side*(w*.5-.25),.42,2.66,.08,.42,.09,trim)
+      b(t+side*(w*.5-.25),.81,2.81,.08,.12,1.52,trim)
+     }
+    }
+    b(t,.65,.055,w-.13,.15,1.42,stone)
+    b(t,.84,2.95,w+.13,.16,1.85,trim)
+    for(const s of [-1,1])b(t+s*.134,.34,1.24,.058,.49,.092,'#c6ad83')
+   }
+   if(wide){
+    b(w*j+.15,.23,1.63,.32,3.26,.48,trim)
+    b(t,.39,3.48,w,.67,.24,trim)
+   }
+   for(let k=1;k<levels.length-1;k++){
+    const y=levels[k]+1.68
+    boulevardPane(b,t,.035,y,Math.min(w-.9,1.92),1.81,frame,3)
+    if(street){
+     b(t,.22,y+1.11,2.26,.15,.46,light)
+     if(id===288092138||id===288092137)for(const s of [-1,1])
+      b(t+s*.96,.17,y,.2,2.06,.36,light)
+    }
+   }
+  }
+  if(street&&levels.length>2)b(l/2,.21,levels[1],l,.19,.47,light)
+ }
+ if(id===288154266){
+  const [x,z]=front.at(front.l*.5,.56)
+  letters('СУПЕРМАРКЕТ ВІКОН',8.51,.64,trim,x,3.48,z,front.A+Math.PI)
+  displayedBusinesses.push(['Супермаркет Вікон',x,z])
+ }
+}
+
+// Service yards along Zamkova. The openings and cladding are reconstructed.
+function zamWorkshop(id,edges,h,roof){
+ const [face,,paint]=zamWorks[id],storage=id===284906160,garage=id===284906147
+ pitchedRoof(id,h,roof,edges)
+ for(const [i,e] of edges.entries()){
+  const {boxAt:b,l}=e,loading=i===face
+  if((id===131542633&&i===3)||(id===131542632&&i===1))continue
+  const n=Math.max(1,Math.round(l/(garage?3.5:storage?8.9:6.4))),step=l/n
+  b(l/2,.08,.28,l,.56,.25,'#76726c')
+  b(l/2,.13,h-.22,l,.24,.31,'#827f76')
+  for(let j=0;j<=n;j++){
+   const t=Math.max(.15,Math.min(l-.15,j*step))
+   b(t,.105,h/2,.33,h,.28,'#aca493')
+   if(j===0||j===n){
+    const [x,z]=e.at(t,.31)
+    batch(new T.CylinderGeometry(.076,.076,h,8),'#676968',x,h/2,z)
+   }
+   if(j===n||step<3)continue
+   const c=(j+.5)*step
+   if(loading&&(garage||storage||j%3===0)){
+    const w=Math.min(step-.49,storage?4.6:3.72),y=Math.min(h-.42,3.8)
+    b(c,.1,y/2,w+.2,y+.2,.21,'#373937')
+    b(c,.23,y/2,w,y,.09,paint)
+    for(let k=1;k<10;k++)b(c,.3,k*y/10,w,.038,.045,'#414849')
+    b(c,.55,y+.23,w+.47,.12,1.25,roof)
+    for(const s of [-1,1])b(c+s*(w/2+.15),.25,.47,.13,.94,.13,'#cb963e')
+   }else if(!garage&&(!storage||l<20)){
+    boulevardPane(b,c,.04,h-.98,Math.min(3.55,step-.8),1.04,'#545d60',4)
+   }
+  }
+ }
+}

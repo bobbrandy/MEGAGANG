@@ -1,0 +1,56 @@
+"""Use an isolated Chrome profile to check the persistent shop and two districts."""
+from pathlib import Path
+import tempfile, subprocess, shutil, os
+root=Path(__file__).resolve().parents[1]
+chrome=os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+tests="""
+scene.requestPointerLock=()=>{}
+function check(value,msg){if(!value)throw Error(msg)}
+if(location.hash==='#reload'){
+ check(career.has(0),'permanent upgrade')
+ menu(false);check(battle.rerolls===3,'permanent effect')
+}else{
+ menu(false)
+ const D=districtRun
+ D.input('Space');D.motion(.05);D.input('Space')
+ check(battle.air>0&&battle.jumps===2,'jump')
+ D.input('KeyQ');check(battle.dash>0&&battle.immune>0,'dash')
+ reset()
+ battle.elapsed=runRules.final/2;D.input('KeyE');combat(.05)
+ check(!leader.body.visible&&!D.mark&&!D.skills.reach,'no street events')
+ reset()
+ battle.xp=battle.need;battle.update(.05)
+ const control=i=>document.querySelector('#reward nav').children[i].click()
+ control(0);control(1);battle.key({key:'2'})
+ check(battle.rerolls===1&&battle.banished.length===1&&battle.paused,'banish')
+ battle.key({key:'2'});check(Object.keys(battle.traits).length===1,'skill')
+ battle.xp=battle.need;battle.update(.05);control(2)
+ check(!battle.skips&&!battle.paused&&battle.hp===battle.maxHp,'skip')
+ battle.kills=80;battle.won=true;battle.update(.05)
+ check(battle.payout===20,'silver')
+ battle.key({key:'1'})
+ check(battle.stage===2&&!battle.won&&leader.maxHp===280,'advance')
+ autoChoice.checked=true
+ const lvl=battle.level
+ battle.xp=battle.need;combat(.05)
+ check(!battle.paused&&battle.level===lvl+1,'automatic level')
+ autoChoice.checked=false
+ reset()
+ for(let n=0;n<45;n++){combat(.05);battle.render(.05)}
+ check(battle.damageByWeapon.voice>0&&districtRun.damageReport().includes('Крик'),'attribution')
+ check(districtRun.limit('armor')===7&&battle.power(1,16)===4.42,'balance limits')
+ menu(true)
+ document.querySelector('#career button').click()
+ check(career.has(0),'buy')
+}
+document.body.setAttribute('data-expedition','passed')
+"""
+page=(root/'maps/center.html').read_text()
+with tempfile.TemporaryDirectory() as profile,tempfile.NamedTemporaryFile(mode='w',suffix='.html',dir=root/'maps') as f:
+    f.write(page.replace('loop(0)',tests))
+    f.flush()
+    for part in ['', '#reload']:
+        dom=subprocess.check_output([chrome,'--headless','--enable-unsafe-swiftshader',
+           '--user-data-dir='+profile,'--dump-dom',Path(f.name).as_uri()+part],timeout=90)
+        assert b'data-expedition="passed"' in dom,part
+print('Timed encounters, cards, next district and permanent unlock passed.')

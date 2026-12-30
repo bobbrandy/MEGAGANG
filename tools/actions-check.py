@@ -1,0 +1,155 @@
+"""Exercise cast order, cooldown suspension, damage and wall occlusion in Centre."""
+from pathlib import Path
+import tempfile,subprocess,os,shutil,re,json
+root=Path(__file__).resolve().parents[1]
+chrome=os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+code="""
+scene.requestPointerLock=()=>{}
+document.querySelector('#start').click()
+window.requestAnimationFrame=()=>0
+
+renderer.setSize(480,300)
+
+const audit=[]
+for(const [j,ids] of [['jug','phone','spit'],['mud','beer','camera'],['paint','voice','spit']].entries()){
+ menu(true);picker.selectedIndex=j%2;picker.onchange();menu(false)
+ const p=hero.position,m=mobs[0],row=[]
+ for(const other of mobs){other.body.visible=false;other.delay=999}
+ hero.rotation.y=0;m.body.visible=true;m.hp=1000;battle.immune=99
+ const items=ids.map(id=>({id,time:0,rank:1,bar:document.createElement('i')}))
+ battle.items=items
+ if(j===0)items[1].time=.1
+ let prev=null
+ for(let k=0;k<175;k++){
+  m.body.position.set(p.x,p.y+.9,p.z-3)
+  combat(.05);animateStyle(50*k,false,.05,0)
+  const a=casting.current
+  if(a&&prev!==a){row.push([a.id,k,Math.round((1000-m.hp)*100)/100]);prev=a}
+  if(j===0&&a?.id==='jug'&&(items[1].time!==.1||battle.call))throw Error('cooldown')
+  if(k===10){renderer.render(world,camera);createViewHand()(500,.05,0)}
+ }
+ audit.push(row)
+}
+// A green spit leaves a stationary cloud. Keep two enemies inside for all six ticks.
+menu(true);picker.selectedIndex=0;picker.onchange();choose(2);menu(false,false)
+for(const m of mobs){m.body.visible=false;m.delay=999}
+const base=hero.position,near=mobs.slice(0,3)
+battle.immune=99
+battle.items=['nasvay','spit'].map(id=>({id,time:0,rank:1,bar:document.createElement('i')}))
+for(const m of near){m.body.visible=true;m.hp=100}
+let launched=false
+for(let k=0;k<72;k++){
+ near.forEach((m,j)=>m.body.position.set(base.x+[0,1.3,3.8][j],base.y+.9,base.z-3))
+ combat(.05);animateStyle(k*50,false,.05,0)
+ if(nasvayBall.visible&&!launched){
+  const origin=head.localToWorld(new V(0,-.067,-.116))
+  if(nasvayBall.start.distanceTo(origin)>.32)throw Error('mouth origin')
+  launched=true
+ }
+ if(k===16)renderer.render(world,camera)
+}
+const tickDamage=battle.power(.7,1)*1.25
+if(!launched||!battle.damageByWeapon.spit||Math.abs(battle.damageByWeapon.nasvay-12*tickDamage)>.001||near[2].hp!==100)throw Error('mist damage')
+nasvayMist.start(near[0].body.position,1)
+reset()
+nasvayMist.step(.51,()=>{throw Error('mist survived reset')})
+// The snack winds up only when chased. Damage stays behind the hero.
+reset()
+for(const m of mobs){m.body.visible=false;m.delay=999}
+const front=mobs[0],back=mobs[1],h=hero.position
+battle.items=[{id:'shawarma',rank:1,time:0,bar:document.createElement('i')}]
+battle.immune=99;hero.rotation.y=0
+front.body.visible=true;front.hp=back.hp=100
+let sounds=0
+const originalSound=playRearGas
+playRearGas=()=>sounds++
+for(let k=0;k<64;k++){
+ front.body.position.set(h.x,h.y+.9,h.z-2)
+ back.body.position.set(h.x,h.y+.9,h.z+2)
+ if(k===6)back.body.visible=true
+ combat(.05);animateStyle(k*50,false,.05,0)
+ if(k<6&&casting.current)throw Error('snack triggered from front')
+ if(k===15){
+  if(!wrapMeal.visible||rearGas.visible||back.hp!==100)throw Error('bite timing')
+  createViewHand()(750,.05,0)
+ }
+ if(k===32){
+  if(wrapMeal.visible||!rearGas.visible)throw Error('rear emission timing')
+  renderer.render(world,camera)
+ }
+}
+playRearGas=originalSound
+if(sounds!==1||front.hp!==100||Math.abs(back.hp-91.25)>.001||rearGas.visible)throw Error('rear pulses '+[sounds,front.hp,back.hp])
+// Coffee requires movement and has an exact half-second recovery.
+reset()
+for(const m of mobs){m.body.visible=false;m.delay=999}
+battle.items=[{id:'coffee',rank:1,time:0,bar:document.createElement('i')}]
+combat(.05)
+{
+ if(casting.current)throw Error('idle coffee')
+ battle.running=true
+ for(let k=0;k<14;k++){
+  combat(.05);animateStyle(k*50,false,.05,0)
+  if(k===8){if(!coffeeCup.visible)throw Error('missing cup');createViewHand()(400,.05,0)}
+ }
+ if(battle.coffee!==3.5)throw Error('coffee duration')
+ let distance=0
+ for(let k=0;k<100;k++)distance+=districtRun.motion(.037)*.037
+ if(Math.abs(distance-6.4)>1e-6||battle.coffee!==0||districtRun.motion(.05)!==1)throw Error('coffee speed '+distance)
+}
+reset()
+for(const m of mobs){m.body.visible=false;m.delay=999}
+const vaporTarget=mobs[0],other=mobs[1]
+vaporTarget.body.visible=other.body.visible=true
+vaporTarget.hp=other.hp=100;hero.rotation.y=0
+battle.items=[{id:'iqos',rank:1,time:0,bar:document.createElement('i')}]
+for(let k=0;k<46;k++){
+ vaporTarget.body.position.set(h.x+.6*Math.sin(k*.2),h.y+.9,h.z-4)
+ other.body.position.set(h.x,h.y+.9,h.z-(k<9?6:2))
+ combat(.05);animateStyle(k*50,false,.05,0)
+ if(k===9){if(!heatStick.visible||thinJet.visible)throw Error('inhale');createViewHand()(450,.05,0)}
+ if(k===24){if(!thinJet.visible||heatStick.visible)throw Error('exhale');renderer.render(world,camera)}
+}
+if(Math.abs(vaporTarget.hp-91)>.001||other.hp!==100||thinJet.visible)throw Error('jet targeting '+[vaporTarget.hp,other.hp])
+// Place a temporary wall between the character and the target after drinking.
+reset()
+for(const m of mobs){m.body.visible=false;m.delay=999}
+const target=mobs[0],pos=hero.position
+target.body.visible=true;target.hp=100;hero.rotation.y=0
+battle.items=[{id:'jug',rank:1,time:0,bar:document.createElement('i')}]
+for(let k=0;k<82;k++){
+ target.body.position.set(pos.x,pos.y+.9,pos.z-3)
+ if(k===10){
+  const wall=new Path2D()
+  wall.rect(pos.x-1,pos.z-2,2,.8)
+  indexWall(wall,[[pos.x-1,pos.z-2],[pos.x+1,pos.z-1.2]])
+ }
+ combat(.05)
+}
+audit.push([target.hp,casting.current?.pulses])
+casting.reset()
+battle.items=[{id:'iqos',rank:1,time:0,bar:document.createElement('i')}]
+for(let k=0;k<45;k++){
+ target.body.position.set(pos.x,pos.y+.9,pos.z-3)
+ combat(.05)
+}
+if(target.hp!==100)throw Error('jet crossed wall')
+nasvayMist.start(new V(pos.x,pos.y+.9,pos.z-.85),1)
+nasvayMist.step(.51,()=>{throw Error('mist crossed wall')})
+document.body.setAttribute('data-audit',JSON.stringify(audit))
+"""
+source=(root/'maps/center.html').read_text()
+with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',suffix='.html',dir=root/'maps') as f:
+ f.write(source.replace('loop(0)',"try{"+code+"}catch(e){document.body.setAttribute('data-failure',e.stack)}"));f.flush()
+ dom=subprocess.check_output([chrome,'--headless','--enable-unsafe-swiftshader','--user-data-dir='+prof,'--virtual-time-budget=1000','--dump-dom',Path(f.name).as_uri()],stderr=subprocess.DEVNULL,timeout=100)
+ error=re.search(b'data-failure="([^"]+)"',dom)
+ if error:raise RuntimeError(error[1].decode())
+ results=json.loads(re.search(b'data-audit="([^"]+)"',dom)[1].replace(b'&quot;',b'"'))
+ print(results)
+
+
+ assert results[0][:2]==[['jug',0,0],['spit',82,13.2]]
+ assert results[0][2][0]=='phone'
+ assert [r[0] for r in results[1][:3]]==['mud','beer','camera']
+ assert [r[0] for r in results[2][:3]]==['paint','voice','spit']
+ assert results[3]==[100,12]

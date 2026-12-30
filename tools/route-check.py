@@ -1,0 +1,714 @@
+"""Load an offline copy in headless Chromium and compare indexed collisions to all paths."""
+from pathlib import Path
+import tempfile,subprocess,os,shutil,re,json
+root=Path(__file__).resolve().parents[1]
+chrome=os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+code="""
+const test={walls:walls.length,positions:0,candidates:0,differences:0,bridge:[]}
+g.lineWidth=1.2
+function checkPoint(x,z){
+ const paths=wallsAt(x,z)
+ test.candidates+=paths.length
+ test.positions++
+ const full=walls.some(p=>g.isPointInPath(p,x,z))
+ const stroke=p=>g.isPointInStroke(p,x,z)
+ if(full!==insideWall(x,z)||(!full&&walls.some(stroke)!==paths.some(stroke)))test.differences++
+}
+for(let j=0;j<3200;j++)checkPoint((j*29.183)%1000,(j*339.21)%1000)
+for(const [k,d] of data)if(k>=6){
+ const [x,z]=d.slice(1).split(' ')[0].split(',').map(Number)
+ checkPoint(x,z);checkPoint(x-.48,z+.23)
+}
+for(const [x,z] of [[776,56],[549,429],[466,698],[346,698],[340,618]]){
+ for(let j=0;j<160;j++)checkPoint(x+41*Math.sin(j),z+29*Math.sin(j*1.35))
+}
+for(const r of [-4.25,0,4.25,-5.56,5.56]){
+ let mismatch=0,maxDelta=0,last=null
+ const route=Math.abs(r)<5
+ for(let j=-15;j<=1300;j++){
+  const t=j/10,[x,z]=rosBridge.point(t,r),h=footHeight(x,z)
+  if((route||t>=0&&t<=rosBridge.length)&&free(x,z)!==route)mismatch++
+  if(last!==null)maxDelta=Math.max(maxDelta,Math.abs(last-h))
+  last=h
+ }
+ test.bridge.push({r,mismatch,maxDelta:+maxDelta.toFixed(4)})
+}
+test.deckJoins=[0,rosBridge.length].map(t=>{
+ const [x,z]=rosBridge.point(t,0)
+ const roads=data.filter(([k])=>k===5).map(([,d,,bridge])=>{
+  const q=d.slice(1).split(' ').map(pair=>pair.split(',').map(Number))
+  if(Math.hypot(q[0][0]-x,q[0][1]-z)>.01)q.reverse()
+  return {bridge,q}
+ }).filter(({q})=>Math.hypot(q[0][0]-x,q[0][1]-z)<.01)
+ return roads.some(r=>r.bridge)&&roads.some(r=>!r.bridge)&&roads.every(({q,bridge})=>
+  Math.abs(rosBridge.across(...q[1]))<.01&&
+  (rosBridge.along(...q[1])-t)*(t?-1:1)*(bridge?1:-1)>6)
+})
+test.approaches=[-4.25,0,4.25].flatMap(r=>[0,rosBridge.length].map(end=>{
+ const samples=Array.from({length:401},(_,i)=>footHeight(...rosBridge.point(end+(end?1:-1)*i*.1,r)))
+ return Math.max(...samples.slice(1).map((v,i)=>Math.abs(v-samples[i])))
+}))
+test.channel=rosBridge.springings[0]<26&&rosBridge.springings[1]>95&&
+ [28,42,60,79,92].every(t=>water.some(p=>g.isPointInPath(p,...rosBridge.point(t,0))))
+scene.requestPointerLock=()=>{}
+document.querySelector('#start').click()
+const waveReady=()=>mobs.filter(m=>m.body.visible).length===battle.wave.count&&mobs.every(m=>{
+ const expected=!m.boss&&m.slot<battle.wave.count
+ return expected===m.body.visible&&(!expected||free(m.body.position.x,m.body.position.z))
+})
+test.waveStart=waveReady()
+const southwest=parkFrame(776,56,-Math.PI/4)
+test.annex=[-5,3].every(t=>!free(...southwest.at(t,40))&&free(...southwest.at(t,43)))
+test.stairRoutes=[-1.4,0,1.4].every(t=>{
+ const walk=Array.from({length:561},(_,i)=>southwest.at(t,15+i*.05))
+ const heights=walk.map(p=>footHeight(...p))
+ return walk.every(p=>free(...p))&&Math.abs(Math.max(...heights)-marketBase-2.21)<.01&&
+  heights.slice(1).every((h,i)=>Math.abs(h-heights[i])<.185)
+})
+test.beds=[-5,2].every(t=>Array.from({length:65},(_,i)=>free(...southwest.at(t,43+i*.5))).every(Boolean))
+test.pool=!free(776,56)&&Array.from({length:96},(_,i)=>{
+ const point=r=>free(776+r*Math.cos(i*Math.PI/48),56+r*Math.sin(i*Math.PI/48))
+ return !point(2.1)&&point(3.1)&&point(6)
+}).every(Boolean)
+test.terraces=Array.from({length:4},(_,i)=>{
+ const f=parkFrame(776,56,Math.PI/4+i*Math.PI/2)
+ return [7.95,12.28].every(x=>!free(...f.at(x,11.64))&&free(...f.at(x,13.7)))
+}).every(Boolean)
+test.gallery=[]
+for(const [side,sign] of [[0,1],[1,-1],[1,1],[2,-1]]){
+ const f=parkFrame(776,56,Math.PI/4+side*Math.PI/2)
+ const path=Array.from({length:270},(_,j)=>f.at(sign*(5.4+j*.1),32.31))
+ const clear=path.every(p=>free(...p)&&Math.abs(footHeight(...p)-marketBase-2.22)<.015)
+ const bays=Array.from({length:5},(_,j)=>[6.1,7.18,8.25].every(u=>{
+  const t=sign*(u+5.36*j)
+  return Array.from({length:35},(_,i)=>free(...f.at(t,32.31+i*.1))).every(Boolean)
+ }))
+ test.gallery.push({clear,bays})
+}
+test.marketGrade=[0,1,2].map(side=>{
+ const f=parkFrame(776,56,Math.PI/4+side*Math.PI/2)
+ const samples=Array.from({length:471},(_,i)=>footHeight(...f.at(0,14+i*.1)))
+ return {rise:+(samples[208]-samples[0]).toFixed(2),maxSlope:+Math.max(...samples.slice(1).map((v,i)=>10*Math.abs(v-samples[i]))).toFixed(3)}
+})
+const poetTest=parkFrame(858.98,351.84,poetAngle)
+test.memorial=[0,1,2,3].every(i=>{
+ const at=d=>poetTest.at(Math.cos(i*Math.PI/2)*d,Math.sin(i*Math.PI/2)*d)
+ return !free(...at(.68))&&[[1.55,.44],[1.75,.31],[2.5,.18],[3.5,.18]].every(([r,y])=>
+  free(...at(r))&&Math.abs(footHeight(...at(r))-poetBase-y)<.001)
+})
+const fourFront=parkFrame(831.71,345.07,-Math.atan2(32.7,-9.4))
+test.fourWalk=Array.from({length:131},(_,i)=>free(...fourFront.at(.7+i*.25,-2.36))).every(Boolean)
+// Trace the actual door normal from just outside the 0.6 m wall collision radius.
+const salonWall=parkFrame(815.01,340.36,-Math.atan2(4.71,16.7))
+const salonCentre=((819-815.01)*16.7+(344-340.36)*4.71)/Math.hypot(16.7,4.71)
+test.salonWalk=!free(...salonWall.at(salonCentre,-.55))&&[-.45,0,.45].every(delta=>
+ Array.from({length:29},(_,i)=>free(...salonWall.at(salonCentre+delta,-.65-i*.23))).every(Boolean))
+const bankTest=bankFrame()
+test.bankWalk=[-1.6,-2.3,-10].every(d=>Array.from({length:121},(_,i)=>free(...bankTest.at(1+i*.5,d))).every(Boolean))
+test.bankCrossings=[4.4,17.3,27.7,37.2,51.9].map(t=>[-.27,0,.27].every(offset=>
+ Array.from({length:41},(_,i)=>free(...bankTest.at(t+offset,-1-i*.25))).every(Boolean)))
+test.bankBeds=[12.4,22.8,32.5,42.6].every(t=>!free(...bankTest.at(t,-5.95)))
+const garden=parkFrame(866.17,318.51,Math.atan2(10.4,11.6))
+test.gardenBeds=[-1,1].every(s=>!free(...garden.at(0,s*5.68))&&[-4.88,4.88].every(t=>!free(...garden.at(t,s*2.65))))
+test.gardenWalk=Array.from({length:101},(_,i)=>i*.2-10).every(t=>
+ free(...garden.at(t,0))&&free(...garden.at(t,4.16))&&free(...garden.at(t,-4.16))&&
+ (Math.abs(t)>4.1||free(...garden.at(0,t))))
+test.squareBeds=[[835,267],[841.4,275],[849.1,284],[856,291.5]].every(([x,z])=>!free(x,z))
+test.squareWalk=[[838.2,271],[845.25,279.5],[852.55,287.75]].every(([x,z])=>
+ Array.from({length:61},(_,i)=>free(x+(i-30)*.16,z-(i-30)*.145)).every(Boolean))
+test.eastCourt=[[[979,139],[996,158]],[[980,140],[996,125]],[[974,142],[983,133]]].map(([[x,z],[u,v]])=>{
+ const count=100,step=Math.hypot(u-x,v-z)/count
+ let last=footHeight(x,z),grade=0,clear=true
+ for(let i=0;i<=count;i++){
+  const a=x+(u-x)*i/count,b=z+(v-z)*i/count,y=footHeight(a,b)
+  clear=clear&&free(a,b)
+  grade=Math.max(grade,Math.abs(y-last)/step)
+  last=y
+ }
+ return {clear,grade:+grade.toFixed(3)}
+})
+test.georgeRoute=[-.65,0,.65].map(offset=>{
+ const path=Array.from({length:268},(_,i)=>georgeFrame.at(-.3+17.5*i/267+offset*.754,16.7+20.1*i/267-offset*.657))
+ const y=path.map(p=>footHeight(...p))
+ return {free:path.every(p=>free(...p)),slope:Math.max(...y.slice(1).map((v,i)=>Math.abs(v-y[i])*10))}
+})
+test.georgeGate=[-.7,0,.7].every(t=>Array.from({length:55},(_,i)=>georgeFrame.at(t,10.95+i*.1)).every(p=>free(...p)))
+test.monument=Array.from({length:32},(_,i)=>{
+ const t=Math.cos(i*Math.PI/16),d=Math.sin(i*Math.PI/16)
+ const m=Math.max(Math.abs(t),Math.abs(d))
+ const at=r=>georgeFrame.at(-14.4+t*r/m,25.4+d*r/m)
+ const p=at(3.1)
+ return free(...p)&&Math.abs(footHeight(...p)-statueBase)<.095&&
+  [2.61,2.23,1.85].every((r,k)=>free(...at(r))&&Math.abs(footHeight(...at(r))-statueBase-.144*(k+1))<.001)
+}).every(Boolean)&&!free(...georgeFrame.at(-14.4,25.4))
+test.museumEntry=[27.24,28.74,30.24].map(t=>{
+ const p=Array.from({length:173},(_,i)=>museumFrame.at(t,1.58+.1*i))
+ return p.every(q=>free(...q))&&!free(...museumFrame.at(t,1))&&Math.abs(footHeight(...p[0])-museumFloor(...p[0]))<.01
+})
+test.museumStreet=[11.86,12.3,12.91].map(d=>{
+ const p=Array.from({length:211},(_,i)=>museumFrame.at(-7+i*.1,d))
+ const y=p.map(q=>footHeight(...q))
+ return {clear:p.every(q=>free(...q)),step:Math.max(...y.slice(1).map((v,i)=>Math.abs(v-y[i])))}
+})
+test.museumWalls=[[12.28,10.5],[33.65,12.85],[35.19,1.48]].every(q=>!free(...museumFrame.at(...q)))
+test.organApproach=[-1,1].map(side=>{
+ const way=[[.34+side*4.8,22],[.34+side*4.8,12.2],[0,6],[0,-7],[-.65,-11.8]]
+ let step=0,last=null,clear=true
+ for(let j=1;j<way.length;j++){
+  const [t,d]=way[j-1],[u,v]=way[j]
+  for(let i=0;i<=120;i++){
+   const p=organApproach.at(t+(u-t)*i/120,d+(v-d)*i/120),y=footHeight(...p)
+   if(last!==null)step=Math.max(step,Math.abs(y-last))
+   if(!free(...p))clear=false
+   last=y
+  }
+ }
+ return {step,clear}
+})
+test.organFence=[[-2.08,0],[2.08,0],[.34,16.5],[6,0],[-13,0]].every(p=>!free(...organApproach.at(...p)))
+test.hallSteps=[154,157.32,160].every(z=>Array.from({length:6},(_,j)=>{
+ const x=936.68+.36*j
+ return free(x,z)&&Math.abs(footHeight(x,z)-hallBase-.15*(j+1))<.001
+}).every(Boolean)&&free(939.2,z)&&!free(940.8,z))
+const dining=parkFrame(...calypsoFrame.at(calypsoOffset,0),calypsoAngle)
+test.diningSteps=[-2.65,0,2.65].every(t=>Array.from({length:5},(_,i)=>{
+ const p=dining.at(t,3.22-.36*i)
+ return free(...p)&&Math.abs(footHeight(...p)-calypsoBase-.155*(i+1))<.001
+}).every(Boolean)&&free(...dining.at(t,1.35))&&!free(...dining.at(t,-.4)))
+test.basinWalk=Array.from({length:72},(_,i)=>{
+ const {x,z,r}=registryPool
+ const pt=d=>[x+d*Math.cos(i*Math.PI/36),z+d*Math.sin(i*Math.PI/36)]
+ return !free(...pt(r-.1))&&free(...pt(r+.95))&&Math.abs(elevation(...pt(r))-elevation(x,z))<.035
+}).every(Boolean)
+test.diningRoute=Array.from({length:65},(_,i)=>free(...dining.at(0,1.4+.34*i))).every(Boolean)
+test.hallRails=[152.83,161.81].every(z=>!free(938,z))
+test.marketPassages=[]
+for(let side=0;side<4;side++){
+ const a=Math.PI/4+side*Math.PI/2
+ const through=(u,d)=>free(776+u*Math.cos(a)+d*Math.sin(a),56-u*Math.sin(a)+d*Math.cos(a))
+ test.marketPassages.push([-1.4,0,1.4].every(u=>Array.from({length:271},(_,j)=>through(u,11+j*.1)).every(Boolean)))
+}
+test.start=free(794,106)&&hero.position.x===794&&hero.position.z===106
+// Exercise the real movement loop without rendering thousands of frames or spawning attacks.
+renderView() // initialise the shadow texture before suppressing subsequent draws
+const councilAngle=-Math.atan2(34.61,32.2)
+const councilFree=(t,d)=>free(574.2+t*Math.cos(councilAngle)+d*Math.sin(councilAngle),495.7-t*Math.sin(councilAngle)+d*Math.cos(councilAngle))
+test.councilDoor=!councilFree(.46,1.95)&&!councilFree(6.34,1.95)&&Array.from({length:18},(_,i)=>councilFree(3.4,.84+i*.2)).every(Boolean)
+const hotelRise=Array.from({length:6},(_,i)=>footHeight(454.03-i*.46,528))
+test.hotelStairs=hotelRise.every((y,i)=>free(454.03-i*.46,528)&&Math.abs(y-hotelRise[0]-i*.155)<.001)
+const terracePoint=(u,d)=>[626.51+(-8.8*u+8.51*d)/Math.hypot(8.8,8.51),394.08+(8.51*u+8.8*d)/Math.hypot(8.8,8.51)]
+test.terrace=Array.from({length:6},(_,i)=>[1.6,4.07].every(d=>!free(...terracePoint(1.65+i*2.35,d)))).every(Boolean)
+test.terraceWalk=Array.from({length:61},(_,i)=>free(...terracePoint(i*.25,6))).every(Boolean)
+const yardPitch=parkFrame(655.53,266.07,-.8)
+test.yardPitch=Array.from({length:39},(_,i)=>free(...yardPitch.at(0,i*.5-9.5))).every(Boolean)
+test.yardNets=[-1,1].every(s=>!free(...yardPitch.at(s*13.16,4.7))&&!free(...yardPitch.at(s*12.2,1.52)))
+test.garageLane=Array.from({length:61},(_,i)=>free(708+i*.51,225+i*.55)).every(Boolean)
+test.obstructed=Array.from({length:151},(_,i)=>[911.22+40.6*i/150,346.57+41.6*i/150]).filter(([x,z])=>!free(x,z)).map(a=>a.map(Math.round))
+test.eastStreets=[[937.02,322.26,994,381.86],[937.02,322.26,988.92,288.85],[943,237,988.92,288.85],[911.22,346.57,951.82,388.17]].map(([x,z,u,v])=>Array.from({length:151},(_,i)=>free(x+(u-x)*i/150,z+(v-z)*i/150)).every(Boolean))
+// The two storeys below the tower cut back from the mapped corner.
+test.dynCourtEntry=[11.64,12.5,13.42].map(d=>{
+ const route=Array.from({length:31},(_,i)=>dynCourt.at(-3+i*.2,d))
+ const heights=route.map(p=>footHeight(...p))
+ return {free:route.every(p=>free(...p)),step:Math.max(...heights.slice(1).map((v,i)=>Math.abs(v-heights[i])))}
+})
+test.dynMat=[11,21.8,34,39.6].every(t=>Array.from({length:45},(_,i)=>10+i*.22).every(d=>{
+ const p=dynCourt.at(t,d)
+ return free(...p)&&Math.abs(footHeight(...p)-dynDeck-(d>=11.41&&t<=38.5?.048:0))<.001
+}))
+test.dynFixtures=[[15,14.4],[20,17],[24,16],[28,15],[30,18],[40.54,10]].every(p=>!free(...dynCourt.at(...p)))
+test.dynCourtFence=[10,15,17,19].every(d=>!free(...dynCourt.at(0,d)))
+test.dynCourtLobby=Array.from({length:59},(_,i)=>dynCourt.at(3+i*.15,12.5-i*.19))
+ .every(p=>free(...p)&&Math.abs(footHeight(...p)-dynDeck)<.001)
+test.dynWalks=dynWalks.map(([t,d,side])=>[-1,0,1].every(offset=>
+ Array.from({length:45},(_,i)=>i*.22-4.84).every(v=>free(...dynStreet(t+(side?v:offset),d+(side?offset:v))))))
+test.dynPavement=Array.from({length:211},(_,i)=>free(...dynStreet(i*.25,2.7))).every(Boolean)
+test.dynastiaCorner=free(960.32,229.64)&&free(961.35,229.64)&&!free(962.73,229.64)
+test.dynastiaArcade=Array.from({length:29},(_,i)=>free(960.8,226.8+i*.2)).every(Boolean)
+const dynFront=parkFrame(1001.82,192.13,-Math.atan2(37.51,-41.50))
+test.dynastiaDoors=[9.5,10.5].every(n=>Array.from({length:20},(_,i)=>free(...dynFront.at(n*Math.hypot(41.5,37.51)/16,.8+i*.2))).every(Boolean))
+const bakeryWalk=parkFrame(864.02,223.94,-Math.atan2(26,25.5))
+test.bakeryFront=Array.from({length:136},(_,i)=>free(...bakeryWalk.at(1+i*.25,-2.16))).every(Boolean)
+test.squareDoors=squareStairs.map(({e,centre,base,d,n,rise})=>Array.from({length:n},(_,i)=>{
+ const [x,z]=e.at(centre,d-.16-.32*i)
+ return free(x,z)&&Math.abs(footHeight(x,z)-base-rise*(i+1))<.001
+}).every(Boolean))
+test.hotelPassage=Array.from({length:41},(_,i)=>free(423+i*.19,522+i*.36)).every(Boolean)
+test.socialFront=!free(440.35+0.65,570.815+.76)&&free(440.35+1.95,570.815+2.28)
+renderer.render=()=>{};window.requestAnimationFrame=()=>0;combat=()=>{};renderNav=()=>{}
+test.traversals=[]
+keys={KeyW:1,ShiftLeft:1}
+test.workshopRuns=[]
+for(const dir of [1,-1]){
+ const [x,z]=workshopAxis.at(dir>0?-41.33:-31.89,1.43)
+ hero.position.set(x,footHeight(x,z),z)
+ yaw=dir*Math.PI/2-workshopAngle
+ let step=0
+ for(let i=0;i<28;i++){
+  const y=hero.position.y
+  loop(last+50)
+  step=Math.max(step,Math.abs(hero.position.y-y))
+ }
+ test.workshopRuns.push([+Math.hypot(hero.position.x-x,hero.position.z-z).toFixed(2),+(hero.position.y-workshopBase).toFixed(3),+step.toFixed(3)])
+}
+test.workshopTreads=Array.from({length:26},(_,j)=>{
+ const p=workshopAxis.at(-40.57+(j+.5)*.29,1.43)
+ return free(...p)&&Math.abs(footHeight(...p)-workshopBase-.173*(j+1))<.001
+}).every(Boolean)
+test.workshopEntry=Array.from({length:6},(_,j)=>{
+ const p=workshopAxis.at(-29.14,3.2-.31*j)
+ return free(...p)&&Math.abs(footHeight(...p)-workshopBase-.16*(j+1))<.001
+}).every(Boolean)
+test.marketRuns=[]
+for(const dir of [1,-1]){
+ const [x,z]=southwest.at(0,dir>0?12:46)
+ hero.position.set(x,footHeight(x,z),z)
+ yaw=dir>0?-3*Math.PI/4:Math.PI/4
+ let high=-Infinity
+ for(let i=0;i<100;i++){loop(last+50);high=Math.max(high,hero.position.y-marketBase)}
+ test.marketRuns.push([+Math.hypot(hero.position.x-x,hero.position.z-z).toFixed(2),+high.toFixed(2)])
+}
+for(const r of [-4.16,0,4.16])for(const direction of [1,-1]){
+ const [x,z]=rosBridge.point(direction===1?-1:rosBridge.length+1,r)
+ hero.position.set(x,elevation(x,z),z)
+ yaw=Math.atan2(rosBridge.c*direction,rosBridge.s*direction)
+ for(let i=0;i<388;i++)loop(last+50)
+ test.traversals.push(+(direction*(rosBridge.along(hero.position.x,hero.position.z)-rosBridge.along(x,z))).toFixed(2))
+}
+test.danceFloor=Array.from({length:42},(_,i)=>free(326.34,387.18-i*.5)&&free(326.34+i*.5,387.18)).every(Boolean)
+test.danceBoundary=!free(326.34,404.18)&&!free(311.34,402.18)
+
+
+const roseDoor=parkFrame(239.74,296.15,-Math.atan2(3.4,-10.7))
+test.roseva=[-.79,0,.79].map(t=>{
+ const walk=Array.from({length:78},(_,i)=>roseDoor.at(t,-.8-i*.1))
+ const heights=walk.map(p=>footHeight(...p))
+ return [walk.every(p=>free(...p)),Math.max(...heights.slice(1).map((v,i)=>Math.abs(v-heights[i]))),heights[0],heights.at(-1)]
+})
+test.rosePaths=rosePaths.map(path=>{
+ let blocked=0,trees=0,samples=0
+ let step=0
+ for(let i=1;i<path.length;i++){
+  const [x,z]=path[i-1],[u,v]=path[i],l=Math.hypot(u-x,v-z),n=Math.ceil(l*10)
+  for(const side of [-.42,0,.42]){
+   let prev=null
+   for(let j=0;j<=n;j++){
+    const a=x+(u-x)*j/n+side*(v-z)/l,b=z+(v-z)*j/n-side*(u-x)/l
+    samples++
+    if(!free(a,b))blocked++
+    if(treeSites.some(([X,Z])=>Math.hypot(X-a,Z-b)<1))trees++
+    const y=footHeight(a,b)
+    if(prev!==null)step=Math.max(step,Math.abs(y-prev))
+    prev=y
+   }
+  }
+ }
+ return {samples,blocked,trees,step}
+})
+const palaceFront=parkFrame(palace.x,palace.z,palace.a)
+test.palaceDrive=[-1,0,1].map(side=>{
+ const path=Array.from({length:291},(_,i)=>{
+  const d=42.3-i*.1
+  return palaceFront.at(side+Math.max(0,Math.min(5.5,(d-16)*.64))+Math.max(0,d-24.6)*3/17.7,d)
+ })
+ return path.filter(([x,z])=>!free(x,z)||treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<.85)).length
+})
+test.palaceLights=[-1,1].map(s=>!free(...palaceFront.at(6.62+s*2.35,31.2-s*.39)))
+test.palaceRear=[[6.48,-8.57],[0,-8.57],[-12.96,-8.57],[18.34,-5.24]].map(([t,d],j)=>{
+ const route=Array.from({length:44},(_,i)=>{
+  const dist=.79+.1*i
+  return palaceFront.at(t+(j===3?dist:0),d-(j===3?0:dist))
+ })
+ const ys=route.map(p=>footHeight(...p))
+ return [route.every(p=>free(...p)),ys[0],Math.max(...ys.slice(1).map((v,i)=>Math.abs(v-ys[i])))]
+})
+test.palacePaths=[-3.46,0,3.46].map(t=>{
+ const walk=Array.from({length:211},(_,i)=>palaceFront.at(t,9.5+i*.05))
+ const y=walk.map(p=>footHeight(...p))
+ return [walk.every(p=>free(...p)),Math.max(...y.slice(1).map((v,i)=>Math.abs(v-y[i]))),y[0],y.at(-1)]
+})
+test.palacePosts=[-5.2,-1.74,1.74,5.2].map(t=>!free(...palaceFront.at(t,11.87)))
+test.palaceHedges=[-1,1].map(s=>!free(...palaceFront.at(s*10,12.69))&&free(...palaceFront.at(s*10,14.2)))
+const orbitalClear=(x,z)=>free(x,z)&&treeSites.every(([u,v])=>Math.hypot(u-x,v-z)>1)
+test.orbitRing=[2.36,2.79,3.23].map(r=>Array.from({length:180},(_,i)=>{
+ const a=i*Math.PI/90,x=271.25+r*Math.sin(a),z=417.9+r*Math.cos(a)
+ return orbitalClear(x,z)
+}).every(Boolean))
+test.orbitStone=!free(271.25,417.9)&&!free(272.35,417.9)
+test.orbitSpokes=[[[270.09,420.48],[270.09,424.58],[269.49,429.28],[269.79,433.89]],[[273.99,417.58],[279.19,416.68],[287.09,415.78],[295.89,414.48]],[[271.79,415.18],[275.09,411.28],[280.19,405.38],[284.99,400.58],[287.19,396.68]]].map(path=>{
+ let clear=true
+ for(let i=1;i<path.length;i++){
+  const [x,z]=path[i-1],[u,v]=path[i],l=Math.hypot(u-x,v-z)
+  for(const s of [-.42,0,.42])for(let j=0;j<=60;j++){
+   const X=x+(u-x)*j/60+s*(v-z)/l,Z=z+(v-z)*j/60-s*(u-x)/l
+   if(!orbitalClear(X,Z))clear=false
+  }
+ }
+ return clear
+})
+test.parkYardDoors=parkYardDoors.map(({e,t})=>{
+ const samples=Array.from({length:31},(_,i)=>e.at(t,.78+.1*i))
+ const ys=samples.map(p=>footHeight(...p))
+ return [samples.every(p=>free(...p)),Math.max(...ys.slice(1).map((v,i)=>Math.abs(v-ys[i])))]
+})
+test.parkYardGap=[-.64,0,.64].map(offset=>{
+ const path=offset<0?[...roseParkWalk].reverse():roseParkWalk
+ let blocked=0,trees=0,samples=0
+ for(let i=1;i<path.length;i++){
+  const [x,z]=path[i-1],[u,v]=path[i],n=Math.ceil(Math.hypot(u-x,v-z)*10)
+  for(let j=0;j<=n;j++){
+   const l=Math.hypot(u-x,v-z),side=offset<0?-offset:offset
+   const a=x+(u-x)*j/n+side*(v-z)/l,b=z+(v-z)*j/n-side*(u-x)/l
+   samples++
+   if(!free(a,b))blocked++
+   if(treeSites.some(([X,Z])=>Math.hypot(a-X,b-Z)<1))trees++
+  }
+ }
+ return {samples,blocked,trees}
+})
+test.roseYards=roseEntrances.map(({id,front,uDoor,setback,edges})=>{
+ const doors=[-.35,0,.35].map(side=>{
+  const path=Array.from({length:61},(_,i)=>front.at(uDoor+side,.8+i*(setback-.8)/60))
+  const y=path.map(p=>footHeight(...p))
+  return [path.filter(p=>!free(...p)).length,Math.max(...y.slice(1).map((v,i)=>Math.abs(v-y[i])))]
+ })
+ const wings=roseWings[id].map(([i,t,w,d])=>{
+  const e=edges[i],u=t-w*.23
+  return [!free(...e.at(t,d-.2)),free(...e.at(u,d+.88)),free(...e.at(u,d+1.6))]
+ })
+ return {id,doors,wings}
+})
+const roseEight=parkFrame(199.59,273.35,-Math.atan2(-17.71,-6.5))
+test.roseEight=[-.38,0,.38].map(t=>Array.from({length:61},(_,i)=>free(...roseEight.at(Math.hypot(17.71,6.5)*11/12+t,-.8-i*.1))).every(Boolean))
+test.stageArc=Array.from({length:145},(_,i)=>{
+ const a=1.74+i*.0098
+ const open=r=>free(326.34+r*Math.cos(a),387.18+r*Math.sin(a))
+ return open(15.85)&&!open(17.2)
+}).every(Boolean)
+const track=parkFrame(475.4,288.85,-.076)
+const chaletGate=parkFrame(248.12,458.34,.65)
+test.chaletBoundary=[!free(...chaletGate.at(3.12,0)),!free(...chaletGate.at(-6,0)),!free(229.88,454.27)]
+test.chaletWalks=[
+ [[203.1,467.4],[211.3,461.2],[214.6,457.9],[215.6,456.6],[218.5,453.1],[223.2,449.1],[235.4,440.9],[242.7,450.9],[246.1,455.4],[248.12,458.34],[251,462]],
+ [[260.6,445.2],[246.1,455.4],[244.2,456.7],[203.6,486.6]]
+].map(path=>path.slice(1).every(([x,z],i)=>{
+ const [u,v]=path[i],n=Math.ceil(Math.hypot(x-u,z-v)*5)
+ return Array.from({length:n+1},(_,j)=>free(u+(x-u)*j/n,v+(z-v)*j/n)).every(Boolean)
+}))
+test.chaletDoors=westDoorChecks.map(([id,x,z])=>[id,free(x,z)])
+test.chaletPath=Array.from({length:40},(_,i)=>{
+ const d=10.14+i*.55
+ return free(229.04+d*.571,430.89+d*.821)
+}).every(Boolean)
+test.zamAccess=zamAccess.map(({front,uDoor,length})=>length>15&&length<35&&Array.from({length:100},(_,j)=>free(...front.at(uDoor,.84+(length-.84)*j/99))).every(Boolean))
+test.campusRing=!free(570.29,635.96)&&Array.from({length:96},(_,j)=>free(570.29+4.88*Math.cos(j*Math.PI/48),635.96+4.88*Math.sin(j*Math.PI/48))).every(Boolean)
+test.campusPaths=[[[575,635.53],[582.6,632.03]],[[572.4,640.4],[577,647],[586.8,647.2],[587.3,648.1]]].map(path=>path.slice(1).every(([x,z],i)=>{
+ const [u,v]=path[i]
+ return Array.from({length:51},(_,j)=>free(u+(x-u)*j/50,v+(z-v)*j/50)).every(Boolean)
+}))
+test.southCourt=[]
+for(const path of [[[505,791],[529,785],[551,779],[556,792],[574,792],[594,789]],[[530,799],[587,794],[589,790],[594,789]]]){
+ let step=0,blocked=0
+ for(let i=1;i<path.length;i++){
+  const [x,z]=path[i-1],[u,v]=path[i],n=Math.ceil(Math.hypot(u-x,v-z)*5)
+  let prev=footHeight(x,z)
+  for(let j=1;j<=n;j++){
+   const X=x+(u-x)*j/n,Z=z+(v-z)*j/n,y=footHeight(X,Z)
+   if(!free(X,Z))blocked++
+   step=Math.max(step,Math.abs(y-prev));prev=y
+  }
+ }
+ test.southCourt.push({blocked,step})
+}
+test.linkSides=[!free(511,662),free(512.7,665.6),free(508,658.8)]
+test.annexPath=[[453.6,796.97],[453,798],[453,801],[451,803],[448,808]].map(([x,z],i,path)=>{
+ if(!i)return free(x,z)
+ const [u,v]=path[i-1]
+ return Array.from({length:51},(_,j)=>free(u+(x-u)*j/50,v+(z-v)*j/50)).every(Boolean)
+})
+const pitchFrame=parkFrame(267.53,592.69,.615)
+test.pitchRun=Array.from({length:161},(_,i)=>{
+ const [x,z]=pitchFrame.at(2+i*.23,9)
+ return free(x,z)&&Math.abs(footHeight(x,z)-(-1.78+.012*(2+i*.23)))<.035
+}).every(Boolean)
+test.pitchPosts=pitchPosts.map(([x,z])=>!free(x,z))
+test.hallLanding=Array.from({length:36},(_,i)=>{
+ const d=1+i*.1,x=240.89-.817*d,z=634.73+.577*d
+ return free(x,z)&&Math.abs(footHeight(x,z)+3.2)<.27
+}).every(Boolean)
+const yardClear=(x,z)=>free(x,z)&&treeSites.every(([u,v])=>Math.hypot(u-x,v-z)>1)
+test.museumYardGates=Array.from({length:9},(_,j)=>{
+ const t=(j+.5)/9
+ return yardClear(356.69+26.4*t+.72,580.42-18.51*t+1.03)
+})
+test.museumYardPaths=[[[368,582],[373,580],[385,565],[381,555],[375,548]],[[388,593.35],[398,607],[404,611]]].map(path=>path.slice(1).every(([x,z],i)=>{
+ const [u,v]=path[i]
+ return Array.from({length:91},(_,j)=>yardClear(u+(x-u)*j/90,v+(z-v)*j/90)).every(Boolean)
+}))
+test.pavilionAccess=[.1,.9].map(k=>Array.from({length:36},(_,j)=>{
+ const d=1+.19*j
+ return yardClear(525.1-2.3*k-.99*d,368.87+16.3*k-.14*d)
+}).every(Boolean))
+test.brigadeWalks=brigadeDoors.map(([e,t])=>[
+ [t,1,t,5],[t,5,e.l+3,5],[e.l+3,5,e.l+3,-19]
+].every(([a,b,c,d])=>Array.from({length:181},(_,j)=>yardClear(...e.at(a+(c-a)*j/180,b+(d-b)*j/180))).every(Boolean)))
+test.brigadeBankDoors=[4.04,18.08].map(t=>{
+ const {e}=brigadeLanding
+ const path=Array.from({length:61},(_,i)=>e.at(t,.8+i*.07))
+ const y=path.map(p=>footHeight(...p))
+ return [path.every(p=>free(...p)),[-1,1].every(s=>!free(...e.at(t+s*1.49,1.46))),Math.max(...y.slice(1).map((v,i)=>Math.abs(v-y[i])))]
+})
+// From the street through the entire link into the courtyard, both directions.
+test.centralPassage=[-1,1].map(dir=>{
+ const walk=Array.from({length:241},(_,i)=>{
+  const x=dir<0?330-i*.1:306+i*.1
+  const z=232.89+Math.max(-14,Math.min(x-327,0))*.067+dir*.1
+  return [free(x,z),footHeight(x,z)]
+ })
+ return [walk.every(p=>p[0]),Math.max(...walk.slice(1).map((p,i)=>Math.abs(p[1]-walk[i][1])))]
+})
+test.hotelSprint=[-1,1].map(dir=>{
+ const start=dir<0?330:306
+ const line=x=>232.89+Math.max(-14,Math.min(x-327,0))*.067
+ hero.position.set(start,footHeight(start,line(start)),line(start))
+ for(let i=0;i<71;i++){
+  const p=hero.position
+  yaw=Math.atan2(dir,p.z-line(p.x+dir))
+  simulateRun(i*50,.05,false,true)
+ }
+ return Math.abs(hero.position.x-start)
+})
+test.centralHotel=[[330.19,223.84,327.79,226.14],[324.19,215.94,330.19,223.84]].map(([x,z,u,v])=>{
+ const l=Math.hypot(u-x,v-z)
+ const walk=Array.from({length:31},(_,i)=>[(x+u)/2+(.8+i*.1)*(v-z)/l,(z+v)/2-(.8+i*.1)*(u-x)/l])
+ const y=walk.map(p=>footHeight(...p))
+ return [walk.every(p=>free(...p)),Math.max(...y.slice(1).map((v,i)=>Math.abs(v-y[i])))]
+})
+test.railLoop=railCentre.filter(([x,z])=>!yardClear(x,z)).length
+test.railSamples=railCentre.length
+const bore=parkFrame(445.465,324.405,.155)
+test.railBore=[-1,1].every(s=>!free(...bore.at(0,s*1.17))&&Array.from({length:151},(_,j)=>free(...bore.at(j*.1-7.5,s*.4))).every(Boolean))
+test.kurbasaSix=Array.from({length:12},(_,i)=>{
+ const d=.79+i*.24
+ return free(583.7+5.45*.722+d*.692,224.94-5.45*.692+d*.722)
+}).every(Boolean)
+test.canopyWalk=Array.from({length:48},(_,i)=>free(490.78+7*Math.sin(i*Math.PI/24),272.1+7*Math.cos(i*Math.PI/24))).every(Boolean)
+ && !free(490.78,272.1) && free(494.75,282.45) && free(502.7,288.15)
+test.trackPaths=[-1,1].every(side=>Array.from({length:33},(_,i)=>free(...track.at(side*.95,i*.5-8))).every(Boolean)
+ && !free(...track.at(6,side*5.82)) && !free(...track.at(side*11.85,0)))
+test.theatreTrees=theatreTrees.map(p=>free(...p))
+test.theatreEntries=[[933.52,-2.815,.732,-.681,6],[901.82,-33.27,.718,-.697,13]].map(([x,z,dx,dz,l])=>
+ [-.55,0,.55].every(t=>Array.from({length:10*l-7},(_,i)=>{
+  const d=.8+i*.1,u=x+dx*d-dz*t,v=z+dz*d+dx*t
+  return free(u,v)&&theatreTrees.every(([a,b])=>Math.hypot(u-a,v-b)>1)
+ }).every(Boolean)))
+test.theatreFour=[-.8,0,.8].map(t=>Array.from({length:133},(_,i)=>{
+ const d=.8+i*.1
+ return free(958.32-.684*t-.729*d,-4.165-.729*t+.684*d)
+}).every(Boolean))
+test.choralSteps=[-3.5,0,3.5].map(t=>{
+ const {e}=choralLanding
+ let prev,jump=0,blocked=0
+ for(let j=8;j<=176;j++){
+  const [x,z]=e.at(e.l/2+t,j/10),y=footHeight(x,z)
+  if(!free(x,z))blocked++
+  if(prev!=null)jump=Math.max(jump,Math.abs(y-prev))
+  prev=y
+ }
+ return {jump,blocked}
+})
+test.tradeEast=tradeEastDoors.map(([e,t])=>Array.from({length:21},(_,j)=>free(...e.at(t,.8+j*.1))).every(Boolean))
+const [rear18,t18]=tradeEastDoors.find(([e])=>e.x===891.52)
+const route18=[[t18,.8],[t18,2.4],[-2,2.4],[-2,-14],[4,-14]]
+test.walk18=route18.slice(1).map(([x,z],i)=>{
+ const [u,v]=route18[i],n=Math.ceil(10*Math.hypot(x-u,z-v))
+ return Array.from({length:n+1},(_,j)=>free(...rear18.at(u+(x-u)*j/n,v+(z-v)*j/n))).every(Boolean)
+})
+test.flatDoors=tradeFlatDoors.map(([x,z])=>Array.from({length:48},(_,i)=>{
+ const d=.8+i*.1
+ return free(x-.718*d,z+.696*d)
+}).every(Boolean))
+test.cornerSeven=cornerSevenSteps.map(({e,t,n})=>{
+ let jump=0,blocked=0,prev
+ for(let j=8;j<=17+n*4;j++){
+  const [x,z]=e.at(t,j/10),y=footHeight(x,z)
+  if(!free(x,z))blocked++
+  if(prev!=null)jump=Math.max(jump,Math.abs(y-prev))
+  prev=y
+ }
+ return {jump,blocked}
+})
+test.northSquareDoors=[[651.91,30.69,636.91,45.30,[-3.68,12.92,5.22]],[677.51,7.09,659.41,23.59,[13.37]]].flatMap(([x,z,u,v,doors])=>{
+ const l=Math.hypot(u-x,v-z),dx=(u-x)/l,dz=(v-z)/l
+ return doors.map(t=>{
+  if(t<0)t+=l
+  return [-.32,0,.32].every(s=>Array.from({length:42},(_,i)=>{
+   const d=.8+i*.1
+   return free(x+dx*(t+s)+dz*d,z+dz*(t+s)-dx*d)
+  }).every(Boolean))
+ })
+})
+test.hotelDoors=hotelYardDoors.map(({id,e})=>[id,[.8,1.1,1.4].every(d=>free(...e.at(e.l/2,d)))])
+test.dacha=[-.55,0,.55].map(t=>Array.from({length:42},(_,i)=>{
+ const d=.8+i*.1
+ return free(647.21+.693*t+.721*d,82.705+.721*t-.693*d)
+}).every(Boolean))
+test.tradePaths=[.5,12.5/15].map(t=>Array.from({length:64},(_,i)=>{
+ const d=.8+i*.1
+ return free(705.81+35.8*t+.718*d,145.92+36.91*t-.696*d)
+}).every(Boolean))
+test.tradeRing=!free(708.6,181.5)&&Array.from({length:72},(_,i)=>
+ free(708.6+4.15*Math.cos(i*Math.PI/36),181.5+4.15*Math.sin(i*Math.PI/36))).every(Boolean)
+test.kurbasaThree=[[667.06,185.03,-.684,-.73,12],[683.35,183.75,.725,-.689,8]].map(([x,z,dx,dz,length])=>
+ Array.from({length:10*length-7},(_,i)=>free(x+dx*(i+8)/10,z+dz*(i+8)/10)).every(Boolean))
+test.printDoors=[4.5,14.5].map(bay=>{
+ const x=663.91-55.21*bay/19,z=149.72+51.41*bay/19
+ return Array.from({length:36},(_,j)=>free(x+.681*(.8+j*.1),z+.732*(.8+j*.1))).every(Boolean)
+})
+test.holubynaWalks=[[992.52,752.055,-.499,.867,6],[974.37,701.795,-.866,-.501,5]]
+ .map(([x,z,dx,dz,n])=>Array.from({length:n*10-7},(_,i)=>
+  free(x+dx*(i+8)/10,z+dz*(i+8)/10)).every(Boolean))
+test.laneDoors=yardApproaches.filter(a=>laneGables.has(a.id)||a.id===279652080)
+ .map(({id,front,uDoor})=>[id,[.8,1,1.2].every(d=>free(...front.at(uDoor,d)))])
+test.westGates={clear:0,blocked:[]}
+test.castleGates={clear:0,blocked:[]}
+test.riverGates={clear:0,blocked:[]}
+test.clubGates={clear:0,blocked:[]}
+test.southEastGates={clear:0,blocked:[]}
+for(const {id,front,uDoor,setback} of yardApproaches){
+ const gates=front.z>550?(front.x<235?test.riverGates:front.x<600?test.castleGates:test.southEastGates):front.x>390?test.clubGates:test.westGates
+ let state='clear'
+ for(let d=.8;d<=Math.max(1.3,Math.min(5.3,setback-1));d+=.25){
+  const [x,z]=front.at(uDoor,d)
+  if(!free(x,z)){state='blocked';break}
+ }
+ if(state==='clear')gates.clear++
+ else gates[state].push(id)
+}
+test.millWalks=millDecks.map(d=>{
+ let delta=0,blocked=0,prev=d.y
+ for(let i=1;i<d.l*10;i++){
+  const x=d.x+i*.1*d.dx,z=d.z+i*.1*d.dz
+  if(z>996.9)break
+  if(!free(x,z))blocked++
+  const y=footHeight(x,z)
+  delta=Math.max(delta,Math.abs(y-prev));prev=y
+ }
+ return {blocked,delta}
+})
+test.stationGaps=[5.495,11.105].map(t=>Array.from({length:22},(_,j)=>free(...stationEdge.at(t,.85+j*.17))).every(Boolean))
+test.stationRails=[2.69,8.30,13.91].map(t=>!free(...stationEdge.at(t,2.36)))
+test.shelter=free(58.03,427.38)
+const gate=parkFrame(532.7,295.36,-.861)
+test.arches=[-5.365,0,5.365].map(u=>Array.from({length:31},(_,i)=>free(...gate.at(u,(i-15)*.2))).every(Boolean))
+test.gatePosts=[-7.93,-2.8,2.8,7.93].every(t=>!free(...gate.at(t,0)))
+reset()
+test.waveReset=waveReady()
+test.reset=hero.position.x===794&&hero.position.z===106
+const spawnSite=document.getElementById('spawnSite')
+spawnSite.value='random'
+reset()
+test.randomStart=free(hero.position.x,hero.position.z)&&Math.hypot(hero.position.x-794,hero.position.z-106)>.01
+spawnSite.value='market'
+reset()
+test.returnMarket=hero.position.x===794&&hero.position.z===106
+test.avgPaths=+(test.candidates/test.positions).toFixed(2)
+document.body.setAttribute('data-audit',JSON.stringify(test))
+"""
+source=(root/'maps/center.html').read_text()
+with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',suffix='.html',dir=root/'maps') as f:
+ f.write(source.replace('<meta charset=utf-8>', '<meta charset=utf-8><script>window.onerror=(msg,url,line)=>document.body?.setAttribute("data-error",msg+" @ "+url+" "+line)</script>').replace('loop(0)','try{'+code+'}catch(err){document.body.setAttribute("data-error",err.stack)}'));f.flush()
+ dom=subprocess.check_output([chrome,'--headless','--enable-unsafe-swiftshader','--user-data-dir='+prof,'--virtual-time-budget=1000','--dump-dom',Path(f.name).as_uri()],stderr=subprocess.DEVNULL,timeout=300)
+ if b'data-audit="' not in dom:raise RuntimeError(re.findall(b'data-error="([^"]*)"',dom))
+ results=json.loads(re.search(b'data-audit="([^"]+)"',dom)[1].replace(b'&quot;',b'"'))
+ print(results)
+ assert results["georgeGate"] and results["monument"] and all(w["free"] and w["slope"]<.29 for w in results["georgeRoute"])
+ assert all(results["museumEntry"]) and results["museumWalls"] and all(w["clear"] and w["step"]<.21 for w in results["museumStreet"])
+ assert results["organFence"] and all(w["clear"] and w["step"]<.2 for w in results["organApproach"])
+ assert results["pool"] and results["terraces"]
+ assert results["workshopEntry"] and results["workshopTreads"]
+ up,down=results["workshopRuns"]
+ assert up[0]>9 and down[0]>9 and abs(up[1]-4.498)<.01 and abs(down[1])<.1 and max(up[2],down[2])<.35
+ assert all(d>32 and abs(h-2.21)<.01 for d,h in results["marketRuns"])
+ assert results["stairRoutes"] and results["annex"] and results["beds"]
+ assert all(abs(w["rise"]-2.12)<.02 and w["maxSlope"]<.26 for w in results["marketGrade"])
+ assert all(w["clear"] and all(w["bays"]) for w in results["gallery"])
+ assert results["randomStart"] and results["returnMarket"]
+ assert results["basinWalk"] and results["diningSteps"] and results["diningRoute"]
+ assert results["memorial"]
+ assert results["fourWalk"] and results["salonWalk"]
+ assert results["bankWalk"] and all(results["bankCrossings"]) and results["bankBeds"]
+ assert results["gardenBeds"] and results["gardenWalk"]
+ assert results["squareBeds"] and results["squareWalk"]
+ assert all(r["clear"] and r["grade"]<.16 for r in results["eastCourt"]),results["eastCourt"]
+ assert results["hallSteps"] and results["hallRails"]
+ assert results["waveStart"] and results["waveReset"] and results["marketPassages"]==[True,True,True,True]
+ assert results['start'] and results['reset'] and results['shelter'] and not results['differences']
+ assert results["castleGates"]=={"clear":31,"blocked":[]}
+ assert results["riverGates"]=={"clear":42,"blocked":[]}
+ assert results["clubGates"]=={"clear":9,"blocked":[]}
+ assert all(results["chaletBoundary"]) and all(results["chaletWalks"])
+ assert results["chaletPath"] and len(results["chaletDoors"])==7 and all(ok for _,ok in results["chaletDoors"])
+ assert results["zamAccess"]==[True,True]
+ assert results["campusRing"] and all(results["campusPaths"])
+ assert len(results["southCourt"])==2 and all(r["blocked"]==0 and r["step"]<.08 for r in results["southCourt"])
+ assert all(results["linkSides"]) and all(results["annexPath"])
+ assert results["pitchRun"] and results["hallLanding"] and results["pitchPosts"]==[True]*4
+ assert all(results["museumYardGates"]) and all(results["museumYardPaths"])
+ assert results["pavilionAccess"]==[True,True]
+ assert results["brigadeWalks"]==[True,True]
+ assert all(clear and solid and step<.19 for clear,solid,step in results["brigadeBankDoors"])
+ assert all(clear and step<.19 for clear,step in results["centralPassage"])
+ assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
+ assert all(clear and step<.19 for clear,step in results["centralHotel"])
+ assert results["railSamples"]>150 and results["railLoop"]==0 and results["railBore"]
+ assert results["kurbasaSix"] and results["canopyWalk"] and results["trackPaths"]
+ assert len(results["theatreTrees"])==4 and all(results["theatreTrees"]) and all(results["theatreEntries"])
+ assert all(results["theatreFour"])
+ assert all(not a["blocked"] and a["jump"]<.19 for a in results["choralSteps"])
+ assert len(results["tradeEast"])==3 and all(results["tradeEast"]) and all(results["walk18"])
+ assert len(results["flatDoors"])==4 and all(results["flatDoors"])
+ assert len(results["cornerSeven"])==4 and all(not a["blocked"] and a["jump"]<.19 for a in results["cornerSeven"])
+ assert all(results["northSquareDoors"])
+ assert len(results["hotelDoors"])==6 and all(ok for _,ok in results["hotelDoors"]) and all(results["dacha"])
+ assert all(results["tradePaths"]) and results["tradeRing"]
+ assert all(results["kurbasaThree"])
+ assert all(results["printDoors"])
+ assert all(results["holubynaWalks"])
+ assert len(results["laneDoors"])==5 and all(ok for _,ok in results["laneDoors"])
+ assert results["westGates"]=={"clear":57,"blocked":[]}
+ assert results["southEastGates"]=={"clear":60,"blocked":[]}
+ assert len(results["millWalks"])==3 and all(not d["blocked"] and d["delta"]<.07 for d in results["millWalks"])
+ assert results['palaceDrive']==[0,0,0] and results['palaceLights']==[True,True]
+ assert len(results['palaceRear'])==4 and all(ok and abs(y+3.61)<.04 and step<.06 for ok,y,step in results['palaceRear'])
+ assert len(results['palacePaths'])==3 and all(ok and step<.16 for ok,step,_,_ in results['palacePaths'])
+ assert results['palacePosts']==[True]*4 and results['palaceHedges']==[True]*2
+ assert results['orbitStone'] and results['orbitRing']==[True]*3 and results['orbitSpokes']==[True]*3
+ assert len(results['parkYardDoors'])==14 and all(ok and step<.05 for ok,step in results['parkYardDoors'])
+ assert len(results['parkYardGap'])==3 and all(r['samples']>900 and not r['blocked'] and not r['trees'] for r in results['parkYardGap'])
+ assert len(results['rosePaths'])==3
+ assert all(r['samples']>900 and not r['blocked'] and not r['trees'] and r['step']<.05 for r in results['rosePaths'])
+ assert {r['id'] for r in results['roseYards']}=={284496632,284496634,284493404}
+ assert sum(len(r['wings']) for r in results['roseYards'])==6
+ for r in results['roseYards']:
+  assert all(not blocked and step<.05 for blocked,step in r['doors'])
+  assert all(all(w) for w in r['wings'])
+ assert all(results["roseEight"]) and all(ok and step<.05 for ok,step,_,_ in results["roseva"])
+ assert results["danceFloor"] and results["danceBoundary"] and results["stageArc"]
+ assert all(results["arches"]) and results["gatePosts"]
+ assert results["stationGaps"]==[True,True] and results["stationRails"]==[True]*3
+ assert all(a["free"] and a["step"]<.045 for a in results["dynCourtEntry"])
+ assert results["dynMat"] and results["dynFixtures"]
+ assert results["dynCourtFence"] and results["dynCourtLobby"]
+ assert all(results["dynWalks"]) and results["dynPavement"]
+ assert results["dynastiaCorner"] and results["dynastiaArcade"] and results["dynastiaDoors"]
+ assert results["bakeryFront"]
+ assert results["squareDoors"]==[True]*9
+ assert all(results["eastStreets"])
+ assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
+ assert results["terrace"] and results["terraceWalk"]
+ assert results["hotelStairs"] and results["councilDoor"] and results["hotelPassage"] and results["socialFront"]
+ assert all(130 < d < 133 for d in results["traversals"])
+ assert all(results["deckJoins"])
+ assert results["channel"] and max(results["approaches"])<.06
+ assert all(not a['mismatch'] and a['maxDelta']<.06 for a in results['bridge'])
+ (root/'review/route-check.json').write_text(json.dumps(results,indent=2)+'\n')
