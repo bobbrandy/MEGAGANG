@@ -82,8 +82,14 @@ const combatFX=(()=>{
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
   return map
  })
- const word=new T.Sprite(new T.SpriteMaterial({map:words[0],depthWrite:false}))
- word.scale.set(1.65,.345,1);world.add(word)
+ const word=group(world,0,0,0)
+ const caption=new T.Sprite(new T.SpriteMaterial({map:words[0],depthWrite:false}))
+ caption.scale.set(1.65,.345,1)
+ word.add(caption)
+ const waves=group(word,0,0,0)
+ mountWeapon(waves,'voice')
+ waves.scale.set(4,2,1)
+ const effectScale=[]
  const foam=new T.Color(0xc9cf78)
  const spark=new T.SpotLight(0xfff7ea,0,7,T.MathUtils.degToRad(50),.45,1.6)
  world.add(spark,spark.target)
@@ -269,7 +275,7 @@ const combatFX=(()=>{
     bottle.getWorldQuaternion(thrown.quaternion)
     thrown.axis=new V().subVectors(m.body.position,thrown.origin).cross(new V(0,1,0)).normalize()
    }else if(id==='voice'){
-    word.material.map=words[Math.floor(Math.random()*words.length)]
+    caption.material.map=words[Math.floor(Math.random()*words.length)]
     vocalAge=0
     launch(word,m,head.localToWorld(new V(0,-.067,-.116)),damage,id)
    }else if(id==='paint'){
@@ -300,6 +306,8 @@ const combatFX=(()=>{
    obj.position.copy(pos)
    if(isMud)obj.rotation.x+=dt*14
    else {
+    sampleWeapon('spit',f*.35,effectScale)
+    obj.scale.fromArray(effectScale)
     obj.lookAt(q)
     if(f<1)drop(pos,color,.018,.14,new V(0,.27,0))
    }
@@ -350,8 +358,9 @@ const combatFX=(()=>{
   }
 
   if(word.visible){
-   const pop=.15+1.05*T.MathUtils.smoothstep(vocalAge,0,.095)-.2*T.MathUtils.smoothstep(vocalAge,.095,.2)
-   word.scale.set(1.65*pop,.345*pop,1)
+   sampleWeapon('voice',vocalAge,effectScale)
+   word.scale.fromArray(effectScale)
+   word.quaternion.copy(camera.quaternion)
   }
   word.userData.age=vocalAge
   fly(word,dt,16,gold);fly(shot,dt,29,shot.material.color)

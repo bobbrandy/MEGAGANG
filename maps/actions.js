@@ -88,10 +88,7 @@ const casting=(()=>{
 
 const coffeeCup=group(right.hand,0,0,0)
 {
- const sleeve=cloth(0xb22c22),rim=cloth(0xffefd5)
- make(coffeeCup,new T.CylinderGeometry(.044,.032,.118,32),sleeve)
- make(coffeeCup,new T.CylinderGeometry(.046,.046,.006,32),rim,0,.06,0)
- make(coffeeCup,new T.CylinderGeometry(.042,.042,.002,32),cloth(0x875338),0,.064,0)
+ mountWeapon(coffeeCup,'coffee')
  const c=document.createElement('canvas');c.width=256;c.height=100
  const ctx=c.getContext('2d')
  ctx.fillStyle='#b22c22';ctx.fillRect(0,0,256,100)
@@ -130,11 +127,7 @@ function sipPose(lift){
 const coffeeDuration=rank=>3+.25*(rank-1)
 const heatStick=group(right.hand,0,0,0)
 {
- const tube=(r,y,h,c)=>make(heatStick,new T.CylinderGeometry(r,r,h,18),cloth(c),0,y,0)
- tube(.013,0,.115,0x263244)
- tube(.0135,.05,.024,0xb6ced4)
- tube(.007,.081,.038,0xfff1d7)
- tube(.0135,-.043,.005,0x72d9ec).material.emissive.setHex(0x398798)
+ mountWeapon(heatStick,'iqos',{Ice:new T.MeshStandardMaterial({color:0x72d9ec,emissive:0x398798})})
  grip(heatStick,.006,-.005,0,.014)
 }
 const thinJet=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),
@@ -178,18 +171,7 @@ function steamPose(a,ease,lift){
 }
 const wrapMeal=group(right.hand,0,0,0)
 {
- const bread=cloth(0xe5b572),paper=cloth(0xf0eee4),stripe=cloth(0xaf4230)
- make(wrapMeal,new T.CylinderGeometry(.051,.042,.232,24),bread)
- make(wrapMeal,new T.CylinderGeometry(.05,.044,.143,24),paper,0,-.05,0)
- for(const y of [-.088,-.078,.011])make(wrapMeal,new T.CylinderGeometry(.051,.051,.007,24),stripe,0,y,0)
- const grill=cloth(0x9a5829)
- for(let i=0;i<6;i++)make(wrapMeal,new T.TorusGeometry(.049,.0025,6,16,1.3),grill,0,.048+i*.011,0).rotation.set(Math.PI/2,.27,i*1.9)
- const filling=[0x86a73d,0xc9472a,0x88502a,0xffe6ae].map(c=>cloth(c))
- for(let i=0;i<22;i++){
-  const r=.038*Math.sqrt(i/22),a=i*2.4
-  const piece=make(wrapMeal,new T.BoxGeometry(.016,.017,.024),filling[i%4],r*Math.sin(a),.117+.006*Math.cos(i),r*Math.cos(a))
-  piece.rotation.set(a,.4*i,a*.3)
- }
+ mountWeapon(wrapMeal,'shawarma')
  grip(wrapMeal,.006,-.025,0,.048)
 }
 const rearGas=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),
@@ -225,8 +207,7 @@ function eatPose(a,ease,lift){
  rearGas.instanceMatrix.needsUpdate=true
 }
 const jug=group(right.hand,0,0,0)
-const jugProfile=[[0,-.183],[.059,-.183],[.069,-.168],[.069,-.14],[.066,-.135],[.069,-.13],[.069,.052],[.066,.061],[.069,.068],[.063,.093],[.047,.118],[.019,.143],[.016,.158],[.019,.162],[.019,.17],[.012,.17],[.012,.155]]
-make(jug,new T.LatheGeometry(jugProfile.map(([x,y])=>new T.Vector2(x,y)),48),amberGlass)
+mountWeapon(jug,'jug',{Amber:amberGlass})
 {
  const c=document.createElement('canvas'),g=c.getContext('2d')
  c.width=768;c.height=240
@@ -243,14 +224,13 @@ make(jug,new T.LatheGeometry(jugProfile.map(([x,y])=>new T.Vector2(x,y)),48),amb
 }
 const handMud=group(right.hand,0,0,0)
 const earth=cloth(0x573729)
-for(let i=0;i<11;i++)oval(handMud,earth,.039*Math.sin(4*i),.024*Math.sin(i),.03*Math.cos(i*4),.038,.033,.039)
+mountWeapon(handMud,'mud',{Earth:earth})
 const mudBall=handMud.clone()
 grip(handMud,0,0,0,.035)
 const spitBall=group(world,0,0,0)
 const saliva=cloth(0xbdebd8)
 saliva.roughness=.08
-oval(spitBall,saliva,0,0,0,.051,.05,.106)
-for(let i=1;i<=5;i++)oval(spitBall,saliva,.022*Math.sin(i),.009*i,-.063*i,.022/i,.026/i,.052/i)
+mountWeapon(spitBall,'spit',{Mint:saliva})
 world.add(mudBall)
 const projectiles=[mudBall,spitBall]
 const breathCloud=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),

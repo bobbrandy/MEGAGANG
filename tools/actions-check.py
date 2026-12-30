@@ -6,13 +6,22 @@ chrome=os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Go
 code="""
 scene.requestPointerLock=()=>{}
 document.querySelector('#arsenalOpen').click()
+renderer.setSize(480,300)
 const list=document.querySelector('#weaponList')
 for(const id of Object.keys(arsenal.weapons)){
  list.value=id;list.onchange()
+ const asset=weaponModels.items[id]
+ if(!asset||!Object.keys(asset.mesh).length||asset.frames.length<2)throw Error('missing model '+id)
  let started=false
  for(let k=0;k<100;k++){
   showroom.advance(k*50,.05)
-  if(casting.current?.id===id)started=true
+  if(casting.current?.id===id&&!started){
+   started=true
+   showroom.step(k*50,.01)
+   showroom.key({code:'KeyV'})
+   showroom.step(k*50+10,.05)
+   showroom.key({code:'KeyV'})
+  }
   if(!Number.isFinite(arm.rotation.x+head.rotation.x))throw Error('invalid pose '+id)
  }
  if(!started||battle.elapsed||battle.totalXp)throw Error('showcase '+id)

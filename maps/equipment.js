@@ -1,3 +1,22 @@
+// Blender geometry is relative to each grip, in units of 10 micrometres.
+function mountWeapon(parent,id,overrides={}){
+ for(const [name,[points,indices]] of Object.entries(weaponModels.items[id].mesh)){
+  const geometry=new T.BufferGeometry()
+  geometry.setAttribute('position',new T.BufferAttribute(Float32Array.from(points,v=>v/100000),3))
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
+  const [color,roughness,metalness]=weaponModels.materials[name]
+  const material=overrides[name]||new T.MeshStandardMaterial({color,roughness,metalness})
+  const mesh=make(parent,geometry,material)
+  mesh.name=id+'/'+name
+ }
+}
+function sampleWeapon(id,time,target){
+ const frames=weaponModels.items[id].frames
+ const frame=Math.min(frames.length-1,Math.max(0,time*weaponModels.fps))
+ const i=Math.floor(frame),a=frames[i],b=frames[i+1]||a
+ for(let k=0;k<a.length;k++)target[k]=a[k]+(b[k]-a[k])*(frame-i)
+}
 // Equipment dimensions are in metres. The hand is the pivot for both tools.
 function gearBox(parent,mat,x,y,z,w,h,d,r=.003){
  const b=Math.min(r,w*.24,h*.24,d*.24)
@@ -118,21 +137,12 @@ function equipment(hand){
  steel.metalness=.46;steel.roughness=.28
  brass.metalness=.38
  const brush=group(hand,0,-.013,0)
- const wood=cloth(0x985328,weave)
- sections(brush,[[-.148,.001,.001],[-.145,.009,.009],[-.13,.013,.012],[-.04,.015,.013],[.048,.013,.012],[.139,.018,.012],[.168,.041,.013],[.189,.043,.013]],wood)
- const ferrule=steel.clone()
- glazing(ferrule)
- gearBox(brush,ferrule,0,.191,0,.087,.055,.029)
- for(const y of [.169,.177,.212])gearBox(brush,dark,0,y,0,.088,.0016,.03)
- for(const x of [-.03,0,.03])oval(brush,brass,x,.195,0,.003,.003,.016)
+ mountWeapon(brush,'paint')
  const paint=cloth(0x82332b);paint.roughness=.24
  const tip=group(brush,0,.287,0);tip.material=paint
  brushHair(brush,paint)
  const camera=group(hand,-.057,.006,0)
- gearBox(camera,rubber,0,0,0,.158,.099,.063,.009)
- gearBox(camera,dark,0,.042,0,.154,.018,.064)
- gearBox(camera,rubber,.062,0,-.023,.041,.097,.063,.01)
- gearBox(camera,dark,-.012,.055,0,.062,.032,.056,.008)
+ mountWeapon(camera,'camera')
  const flash=cloth(0xe4e0cd)
  gearBox(camera,flash,-.012,.061,-.029,.046,.012,.005)
  for(const x of [-.058,.044]){
