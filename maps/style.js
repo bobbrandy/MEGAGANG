@@ -25,10 +25,10 @@ function group(parent,x,y,z){
  const m=new T.Group();parent.add(m);m.position.set(x,y,z);return m
 }
 function oval(parent,mat,x,y,z,w,h,d){
- const m=make(parent,new T.SphereGeometry(1,28,18),mat,x,y,z);m.scale.set(w,h,d);return m
+ const m=make(parent,new T.SphereGeometry(1,buildingOpponent?12:28,buildingOpponent?8:18),mat,x,y,z);m.scale.set(w,h,d);return m
 }
 function sections(parent,rows,mat,uvFn,shape,arc=1){
- const pos=[],uv=[],idx=[],N=72
+ const pos=[],uv=[],idx=[],N=buildingOpponent?24:72
  rows.forEach(([y,w,d,offset=0],j)=>{
  for(let i=0;i<=N;i++){
   const a=(i/N-.5)*Math.PI*2*arc+(arc===1?0:Math.PI),u=Math.sin(a),v=Math.cos(a)

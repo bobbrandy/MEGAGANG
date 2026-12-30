@@ -97,3 +97,17 @@ body.selecting:has(#lobby:not([hidden])) #scene{animation:streetFade .42s}
  #lobby *,#lobby path,body.selecting:has(#lobby:not([hidden])) #scene{animation:none!important;transition:none!important}
 }
 body:has(#waitWeb) #lobby{display:none}
+
+/* Sign-in and guest profiles on the hosted edition. */
+#lobby:has(#entry) .utilities{display:none}
+#lobby:has(#entry) #panel:after{display:none}
+#lobby #panel #entry{top:46%;width:100%}
+#lobby #entry h2{display:block;font:700 2em StreetOswald,sans-serif;text-transform:uppercase;margin:0 0 .65em}
+#lobby #entry button{display:block;width:100%;padding:.9em;margin:0 0 .75em;background:#302c3c;transform:skew(-5deg);font-size:1.28em}
+#lobby #entry #enterAccount{background:var(--lime);color:var(--black);box-shadow:.17em .2em #9861e3}
+#lobby #entry p{color:#dedbe6;font-size:1.08em;line-height:1.45}
+#lobby .utilities #accountOpen{max-width:15em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--lime)}
+@media(max-width:740px){
+ #lobby .utilities{font-size:2.1vw}
+ #lobby .utilities #accountOpen{max-width:8em}
+}

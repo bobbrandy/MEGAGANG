@@ -14,9 +14,12 @@ AudioBufferSourceNode.prototype.start=function(...args){
  starts.push(this.buffer.length)
  return original.apply(this,args)
 }
+const silent=!!document.querySelector('script[src="silent.js"]')
+if(silent)HTMLMediaElement.prototype.play=function(){throw Error('unexpected media playback')}
 window.dispatchEvent(new Event('pointerdown'))
 const volume=document.getElementById('effectsVolume')
-volume.value=65;volume.oninput()
+if(silent&&volume)throw Error('unexpected volume control')
+if(!silent){volume.value=65;volume.oninput()}
 for(const id of Object.keys(arsenal.weapons)){
  menu(false,false)
  const p=hero.position,m=mobs[0]
@@ -29,9 +32,9 @@ for(const id of Object.keys(arsenal.weapons)){
   combat(.05)
  }
  result[id]=starts.slice()
- if(!starts.length)throw Error('silent '+id)
+ if(silent?starts.length:!starts.length)throw Error('unexpected audio state '+id)
 }
-volume.value=0;volume.oninput()
+if(!silent){volume.value=0;volume.oninput()}
 starts.length=0;sfx.play('camera')
 if(starts.length||rearSound.volume)throw Error('mute')
 document.body.dataset.sound=JSON.stringify(result)

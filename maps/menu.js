@@ -99,7 +99,7 @@ function cycleHero(){
 document.querySelector('#heroPrev').onclick=cycleHero
 document.querySelector('#heroNext').onclick=cycleHero
 window.addEventListener('keydown',e=>{
- if(lobby.hidden||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
+ if(lobby.hidden||document.getElementById('entry')||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
  if(e.target.matches('select'))return
  if(e.code==='ArrowLeft'||e.code==='ArrowRight')cycleHero()
  else if(e.code==='KeyQ'||e.code==='KeyE'){

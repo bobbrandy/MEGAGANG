@@ -92,7 +92,7 @@ function pauseRun(action=null){
  sfx.stop();sfx.play('click',1,.8)
  keys={}
  document.exitPointerLock?.()
- autoLabel.hidden=!!action
+ webSetting.style.display=action?"none":"flex";autoLabel.hidden=!!action
  pendingRunAction=action;districtRun.describe()
  const t=Math.floor(battle.elapsed)
  runMenu.querySelector('small').textContent=heroName+' · '+classes[subclass]

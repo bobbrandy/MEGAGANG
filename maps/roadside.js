@@ -1,3 +1,4 @@
+const litterSites=[]
 // Lay masonry only along exposed road edges. Sample the finished map so that
 // joining streets and pedestrian approaches remain clear.
 function roadside(roads,crossings){
@@ -291,7 +292,7 @@ function streetFurniture(roads,crossings,posts){
    &&!treeSites.some(([a,b])=>(x-a)**2+(z-b)**2<(r+.6)**2)
    &&!displayedBusinesses.some(([,a,b])=>(x-a)**2+(z-b)**2<(r+1.9)**2)
  }
- const iron='#343939',metal='#676963',rubber='#242627'
+ const iron='#343939',metal='#676963'
  function seat(x,z,dx,dz){
   const A=-Math.atan2(dz,dx),level=elevation(x,z)
   function put(geo,t,y,b,color){
@@ -321,16 +322,7 @@ function streetFurniture(roads,crossings,posts){
    for(const s of [-1,1])put(new T.CylinderGeometry(.013,.013,.012,6).rotateX(Math.PI/2),s*.715,h,b+.024,metal)
   }
   const t=1.42
-  put(new T.CylinderGeometry(.222,.234,.16,12),t,.064,0,iron)
-  put(new T.CylinderGeometry(.202,.183,.57,16),t,.42,0,rubber)
-  for(let j=0;j<12;j++){
-   const a=j*Math.PI/6
-   put(new T.BoxGeometry(.081,.504,.023).rotateY(a),t+.202*Math.sin(a),.418,.202*Math.cos(a),j%2?metal:'#555a56')
-  }
-  put(new T.CylinderGeometry(.238,.222,.064,16),t,.688,0,iron)
-  put(new T.CylinderGeometry(.17,.17,.008,16),t,.721,0,'#111313')
-  for(const s of [-1,1])bar(t+s*.194,.778,0,.025,.165,.058,iron)
-  put(new T.CylinderGeometry(.18,.249,.053,16),t,.874,0,metal)
+  litterSites.push([x+t*dx,z+t*dz])
  }
  for(const {x,z,dx,dz,l,travel} of roads){
   for(let t=18+Math.ceil((travel-18)/31)*31-travel;t<l;t+=31){

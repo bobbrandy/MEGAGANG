@@ -18,6 +18,13 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 <h1 aria-label="MEGAGANG"><span>MEGA</span><span>GANG</span>
 <svg viewBox="0 0 220 160" aria-hidden="true"><path d="M10 39 1 15l19 11L26 5l7 20 17-13-6 19M8 36l38-8M59 146q67-15 142-18l-72 14 46-1"/></svg></h1>
 <div class="heroes"><button id="heroPrev" aria-label="Попередній герой">‹</button><button id="heroNext" aria-label="Наступний герой">›</button></div>
+<link rel="stylesheet" href="account.css">
+<div id="entry">
+<h2>Як бажаєш увійти?</h2>
+<button id="enterAccount" disabled>Увійти в кабінет</button>
+<button id="enterGuest" disabled>Грати як гість</button>
+<p>У кабінеті можна зареєструватися. Прогрес гостя зберігається окремо в цьому браузері.</p>
+</div>
 <label for="character">Персонаж</label><select id="character"><option>Микита</option><option>Богдан Борода</option></select>
 <h2>Підклас</h2><div id="choices"></div><p id="skill"></p>
 <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><label for="spawnSite">Місце старту</label><select id="spawnSite" autocomplete="off"><option value="market" selected>Центр · Біля БРУМу</option><option value="churchBridge">Центр · Біля мосту коло церкви</option><option value="cityRandom">Усе місто · Випадкове місце</option><option value="random">Центр · Випадкова вулиця</option><option value="vokzalna">Вокзальна · Зупинка</option><option value="stationSquare">Вокзальна · Залізничний вокзал</option><option value="dns">ДНС · Критий ринок</option><option value="levan">Леван · БК Росава</option><option value="rotok">Леван · Станція Роток</option><option value="terminal">Леван · Шинний завод</option><option value="alex">Олександрійський</option><option value="selection">Селекція</option><option value="sand">Піщаний</option><option value="river">Заріччя</option><option value="grove">Гайок</option><option value="farm">Хуторок</option><option value="yarm">Ярмоли</option><option value="tar">Таращанський</option><option value="letra">Летра</option><option value="royal">Царське Село</option><option value="train">Залізничний</option><option value="four">4-й мікрорайон</option><option value="fish">Рибгосп</option></select>
@@ -42,7 +49,6 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 </section>
 <dialog id="runMenu" aria-labelledby="runTitle">
 <small></small><h2 id="runTitle">Пауза</h2><p></p>
-<label id="volumeControl">Гучність ефектів <input type="range" min="0" max="100" value="65" id="effectsVolume"></label>
 <button id="resumeRun">Продовжити</button>
 <div><button id="restartRun">Почати заново</button><button id="leaveRun">Вибір персонажа</button></div>
 <button id="confirmRun" hidden></button></dialog>
@@ -364,7 +370,7 @@ for(let i=0;i<180000;i++){
  g.fillStyle=i%2?'#ffffa51c':'#5a681316';g.fillRect(x,z,.4+Math.random()*1.7,.4+Math.random()*.55)
 }
 g.resetTransform()
-const T=THREE,world=new T.Scene(),camera=new T.PerspectiveCamera(63,1,.15,820),renderer=new T.WebGLRenderer({canvas:scene,antialias:true})
+const T=THREE,world=new T.Scene(),camera=new T.PerspectiveCamera(63,1,.15,820),renderer=new T.WebGLRenderer({canvas:scene,antialias:false,powerPreference:"high-performance"})
 world.background=new T.Color(0x9bdafa);world.fog=new T.FogExp2(0x9aaeb4,.0105)
 // Clear the middle distance without pushing sector culling farther out.
 // At 240 m the original density is fully restored before the visibility limit.
@@ -378,11 +384,11 @@ function mesh(geo,color,x,y,z,parent=world){
 let tex=new T.CanvasTexture(map);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
 let ground=new T.Mesh(terrainGeometry(),new T.MeshLambertMaterial({map:tex}));ground.rotation.x=-Math.PI/2;ground.position.set(500,0,500);world.add(ground)
 renderer.shadowMap.enabled=true
-renderer.shadowMap.type=T.PCFSoftShadowMap
+renderer.shadowMap.type=T.PCFShadowMap
 sun.castShadow=true;world.add(sun.target)
 Object.assign(sun.shadow.camera,{left:-27,right:27,top:27,bottom:-27,near:1,far:180})
 sun.shadow.camera.updateProjectionMatrix()
-sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.018;sun.shadow.bias=-.00015
+sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.018;sun.shadow.bias=-.00015
 ground.receiveShadow=true
 let seed=13,rand=()=> (seed=seed*16807%2147483647)/2147483647
 const solids=[],batches=new Map()
@@ -566,9 +572,10 @@ function box(w,h,d,col,x,y,z){return mesh(new T.BoxGeometry(w,h,d),col,x,y,z,her
 </script><script src="atmosphere.js"></script><script src="assets/wardrobe.js"></script><script src="rig.js"></script><script src="assets/strands.js"></script><script src="portrait.js"></script><script src="style.js"></script><script>
 let yaw,pitch,keys={},last=0,firstPerson=false
 function reset(){cameraReach=Infinity;resetFacing();period=attacks=0;bonus=1;const [x,z,heading]=selecting||tutorial.active||document.getElementById('spawnSite').value==='market'?[794,106,-.06]:avenue.starts[document.getElementById("spawnSite").value]??nextStart(document.getElementById("spawnSite").value==="cityRandom");avenue.update(x,z);hero.position.set(x,footHeight(x,z),z);yaw=heading;hero.rotation.y=-yaw;pitch=firstPerson?0:-.125;resetCombat()}
-</script><script src="assets/faces.js"></script><script src="assets/crowd.js"></script><script src="assets/altFace.js"></script><script src="assets/shepherd.js"></script><script src="crowd.js"></script><script src="shepherd.js"></script><script src="hooligans.js"></script><script src="progression.js"></script><script src="assets/effectSamples.js"></script><script src="sound.js"></script><script src="arsenal.js"></script><script src="equipment.js"></script><script src="brush.js"></script><script src="bogdan.js"></script><script src="shawarma-sound.js"></script><script src="actions.js"></script><script src="transport.js"></script><script src="minibus-data.js"></script><script src="minibus.js"></script><script>
+</script><script src="assets/faces.js"></script><script src="assets/crowd.js"></script><script src="assets/altFace.js"></script><script src="assets/shepherd.js"></script><script src="crowd.js"></script><script src="shepherd.js"></script><script src="hooligans.js"></script><script src="progression.js"></script><script src="silent.js"></script><script src="arsenal.js"></script><script src="equipment.js"></script><script src="brush.js"></script><script src="bogdan.js"></script><script src="actions.js"></script><script src="transport.js"></script><script src="minibus-data.js"></script><script src="minibus.js"></script><script>
+</script><script src="litter.js"></script><script>
 dress()
-</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="showcase.js"></script><script>
+</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
 onkeydown=e=>{
  if(battle.demo){showroom.key(e);return}
  if(selecting)return
@@ -584,7 +591,7 @@ if(expanded)return;if(!tutorial.active&&!e.repeat&&minibus.input(e.code))return;
 onkeyup=e=>keys[e.code]=0;onblur=()=>keys={}
 scene.onclick=()=>scene.requestPointerLock?.()
 onmousemove=e=>{if(!runMenu.open&&!expanded&&!selecting&&!battle.paused&&(document.pointerLockElement||e.buttons)){yaw+=e.movementX*.003;pitch=T.MathUtils.clamp(pitch+e.movementY*.003,firstPerson?-1.52:-.65,firstPerson?1.52:.53)}}
-onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio,1.5,1600/innerHeight));renderer.setSize(innerWidth,innerHeight)}
+onresize=webResize
 onresize()
 
 function simulateRun(t,dt,eyes,finalStep){
@@ -619,7 +626,7 @@ function simulateRun(t,dt,eyes,finalStep){
  s=Math.sin(yaw);c=Math.cos(yaw)
  const moving=a||b
  steerBody(dt,moving&&!eyes,p.x-oldX,p.z-oldZ)
- if(finalStep){combat(dt);renderNav();}else combat(dt)
+ if(finalStep){combat(dt);webRadar(t);}else combat(dt)
  if(tutorial.active)tutorial.step(Math.hypot(p.x-oldX,p.z-oldZ))
  const speed=dt?Math.min(6.8,Math.hypot(p.x-oldX,p.z-oldZ)/dt):0
  sfx.move(speed,dt)
@@ -627,6 +634,8 @@ function simulateRun(t,dt,eyes,finalStep){
  return speed
 }
 function loop(t){
+ if(t===0){startScene();return}
+ webFrame(t-pausedDuration-last)
  if(runMenu.open){animationSleeping=true;return}
  t-=pausedDuration
  riverTime.value=t*.001
@@ -638,7 +647,7 @@ function loop(t){
  const fov=selecting?63:eyes?Math.max(58,Math.min(83,2*Math.atan(1.33/camera.aspect)*180/Math.PI)):Math.min(60,Math.max(44,2*Math.atan(Math.tan(Math.PI*38/180)/camera.aspect)*180/Math.PI))
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
  if(battle.demo){showroom.step(t,dt);requestAnimationFrame(loop);return}
- if(selecting){preview(t);requestAnimationFrame(loop);return}
+ if(selecting){webPreview(t);requestAnimationFrame(loop);return}
  if(expanded||battle.paused){requestAnimationFrame(loop);return}
  // Keep collision and weapon timing stable below 20 fps.
  const steps=Math.max(1,Math.ceil(dt/.05)),slice=dt/steps
@@ -676,3 +685,5 @@ function loop(t){
 }
 loop(0)
 </script>
+
+<script src="account.js"></script>

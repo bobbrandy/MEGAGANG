@@ -21,9 +21,10 @@ const battle=(()=>{
  const hud=document.createElement('div'),dialog=document.createElement('div')
  hud.id='combatHud';dialog.id='reward';dialog.hidden=true
  document.body.append(hud,dialog)
- const state={paused:false,preview,key,reset,update,kill,contact}
+ const state={paused:false,cooldown,preview,key,reset,update,kill,contact}
  let personal=arsenal.nikita
  const name=id=>arsenal.weapons[id][0]
+ function cooldown(id){return arsenal.weapons[id][3]*(1-.02*state.mastery[id])}
  function preview(i){
   personal=picker.selectedIndex===1?arsenal.bogdan:arsenal.nikita
   bottle.visible=personal[i]==='beer'
@@ -35,7 +36,7 @@ const battle=(()=>{
  function equip(id){
   const w=state.items.find(x=>x.id===id)
   if(w)w.rank++
-  else state.items.push({id,rank:1,time:0})
+  else state.items.push({id,rank:1,time:0,equippedAt:state.kills})
  }
  function reset(next=false){
   ui('.bossMarker').hidden=true
@@ -77,7 +78,7 @@ const battle=(()=>{
   <div class="vitals"><div class="passive"><span></span><strong></strong></div>
   <div class="healthTrack"><i></i><span></span>${icon('heart')}</div></div>
   <div class="hits"></div>`
- const ui=selector=>hud.querySelector(selector)
+ const nodes=Object.create(null),ui=selector=>nodes[selector]??=hud.querySelector(selector)
  const numbers=[]
  function damageAt(point,amount,color){
   const node=document.createElement('span')
@@ -142,14 +143,14 @@ const battle=(()=>{
   const boss=!state.endless&&!remaining
   const text=transport.locked?'Бій на паузі':state.endless?'Нескінченний натиск':
    boss?'Наташа Клиника · '+Math.max(0,Math.ceil(leader.hp??leader.maxHp))+' / '+leader.maxHp+(!remaining?' · Натиск':''):
-   'Хвиля '+(phase+1)+' / '+runRules.schedule.length+'　·　'+(runRules.duration-Math.floor(local+1e-7)%runRules.duration)+' с'
+   (state.wave.surge?'Навала ':'Хвиля ')+(phase+1)+' / '+runRules.schedule.length+'　·　'+(runRules.duration-Math.floor(local+1e-7)%runRules.duration)+' с'
   if(status.textContent!==text)status.textContent=text
   status.classList.toggle('boss',boss)
   if(boss)status.style.setProperty('--life',Math.max(0,leader.hp??leader.maxHp)/leader.maxHp*100+'%')
   const action=casting.current
   const label=state.coffee>.5?'Кава ×2 · '+(state.coffee-.5).toFixed(1)+' с':state.coffee>0?'Запаморочення':action?.id==='iqos'?(action.time<action.wind?'Затяжка':'Струмінь пари'):action?.id==='shawarma'?(action.time<action.wind?'Їсть шаурму':'Гази позаду'):action?.id==='jug'?(action.time<action.wind?'П’є пиво':'Відрижка '+(action.duration-action.time).toFixed(1)+' с'):state.call>0?'Захист '+state.call.toFixed(1)+' с':action?name(action.id):classes[subclass]==='Синій'?'Швидкість '+Math.round(stagger(state.abilityTime).speed*100)+'%':'Шкода +'+boost+'%'
   if(ui('.passive strong').textContent!==label)ui('.passive strong').textContent=label
-  for(const w of state.items)w.bar.style.transform='scaleX('+(1-Math.max(0,w.time)/arsenal.weapons[w.id][3])+')'
+  for(const w of state.items)w.bar.style.transform='scaleX('+(1-Math.max(0,w.time)/cooldown(w.id))+')'
  }
  function kill(m){
   state.kills++
@@ -210,7 +211,8 @@ const battle=(()=>{
    const rank=skill?state.traits[id]||0:state.items.find(w=>w.id===id)?.rank||0
    const tier=aid?0:D.rarity()
    const gain=Math.min(1+tier,(skill?D.limit(id):id==='phone'?9:id==='coffee'?9:weaponLimit)-(skill?D.stat(id):rank))
-   const [label,desc,damage,interval]=skill||arsenal.weapons[id]||['Перепочинок','+30 здоров’я та 5 секунд захисту']
+   const [label,desc,damage]=skill||arsenal.weapons[id]||['Перепочинок','+30 здоров’я та 5 секунд захисту']
+   const interval=skill||aid?0:Math.round(cooldown(id)*100)/100
    const [quality,color]=D.tiers[tier]
    const stats=aid?'Лікування':skill?'Ранг '+rank+' → '+(rank+gain):id==='coffee'?'Біг ×2 · '+coffeeDuration(rank+gain)+' с / '+interval+' с':id==='phone'?'Захист '+callDuration(rank+gain)+' с':
      (id==='iqos'?'Шкода за 1,2 с ':id==='shawarma'?'Шкода за 1,5 с ':'Шкода ')+Math.round((id==='jug'?12:id==='iqos'?6:id==='shawarma'?5:1)*power(damage,rank+gain)*100)/100+' · '+interval+' с'
@@ -305,7 +307,7 @@ const battle=(()=>{
    sfx.play(state.won&&state.hp?'level':'loss',1.25,.84)
    career.settle(state)
    pause(state.endless?'Натиск завершено':state.won&&state.hp?(state.stage===runRules.stages?'Місто пройдено!':'Перемога!'):'Забіг завершено',
-    runRules.format(state.elapsed)+(state.endless?'　 /　 НАТИСК '+runRules.format(runRules.overtime):'')+'　 /　 РІВЕНЬ '+state.level+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills+'　 /　 СРІБЛО +'+state.payout)
+    runRules.format(state.elapsed)+(state.endless?'　 /　 НАТИСК '+runRules.format(runRules.overtime):'')+'　 /　 РІВЕНЬ '+state.level+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills+'　 /　 СМІТТЯ +'+state.payout)
    const report=document.createElement('p')
    report.textContent=districtRun.damageReport()
    dialog.querySelector('h2').after(report)

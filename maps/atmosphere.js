@@ -377,7 +377,7 @@ const renderView=(()=>{
   renderer.getDrawingBufferSize(size)
   if(buffer.width!==size.x||buffer.height!==size.y)buffer.setSize(size.x,size.y)
   uniforms.lensScale.value=size.y*.5*camera.projectionMatrix.elements[5]
-  renderer.setRenderTarget(buffer);renderer.render(world,camera)
+  webShadowUpdate();renderer.setRenderTarget(buffer);renderer.render(world,camera)
   spray.material.uniforms.worldToClip.value.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
   spray.visible=footWaves.hits.some(h=>h.w<.31)
   gatherFeet()
