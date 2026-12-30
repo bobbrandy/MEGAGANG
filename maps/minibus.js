@@ -20,7 +20,18 @@ const minibus=(()=>{
  })
  const hud=document.createElement('div')
  hud.id='busNotice';document.querySelector('#combatHud').append(hud)
- function notice(text){if(hud.textContent!==text)hud.textContent=text}
+ function notice(text){
+  if(hud.textContent!==text)hud.textContent=text
+  if(!touchMode)return
+  const actions=document.getElementById('busActions')
+  if(!actions)return
+  const available=riding||!!near&&Math.hypot(near.x-p.x,near.z-p.z)<=10
+  if(actions.hidden===available)actions.hidden=!available
+  const label=riding?'Вийти':'Сісти'
+  if(actions.firstElementChild.textContent!==label)actions.firstElementChild.textContent=label
+  const hide=riding||!near||near.trips.length<2
+  if(actions.lastElementChild.hidden!==hide)actions.lastElementChild.hidden=hide
+ }
  function board(w,h){
   const c=document.createElement('canvas')
   c.width=w;c.height=h
@@ -150,7 +161,7 @@ const minibus=(()=>{
    }
    if(!near)notice('')
    else if(range>10)notice('Зупинка «'+near.name+'»  ·  '+Math.ceil(range)+' м')
-   else notice(near.name+'   /   № '+trip.line.number+' → '+trip.end+'\nF  Сісти'+(near.trips.length>1?'     G  Змінити рейс  '+(choice+1)+'/'+near.trips.length:''))
+   else notice(near.name+'   /   № '+trip.line.number+' → '+trip.end+(touchMode?'':'\nF  Сісти'+(near.trips.length>1?'     G  Змінити рейс  '+(choice+1)+'/'+near.trips.length:'')))
    return false
   }
   const {line,dir,end}=trip
@@ -172,7 +183,7 @@ const minibus=(()=>{
   const turn=yaw+bus.rotation.y+Math.PI
   yaw-=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*4)
   const info=dwell?'Зупинка «'+line.stations[next-dir].name+'»':line.stations[next].name+'  ·  '+Math.ceil(Math.abs(line.at[next]-dist))+' м'
-  notice('№ '+line.number+' → '+end+'     F  Вийти   ·   Shift  ×4\n'+info)
+  notice('№ '+line.number+' → '+end+(touchMode?'  ·  Джойстик до краю ×4':'     F  Вийти   ·   Shift  ×4')+'\n'+info)
   return true
  }
  const nearest=document.querySelector('#nearestBus')
@@ -181,7 +192,7 @@ const minibus=(()=>{
   const choices=filter?filter.stations:stops.filter(s=>s.trips.length)
   const s=choices.reduce((a,b)=>distance(a)<distance(b)?a:b)
   pin={x:s.x,z:s.z};mapWidth=Math.min(fullWidth,Math.max(500,distance(s)*1.5))
-  legend.textContent=s.name+'  ·  '+Math.round(distance(s))+' м  ·  F — сісти, G — змінити рейс'
+  legend.textContent=s.name+'  ·  '+Math.round(distance(s))+(touchMode?' м':' м  ·  F — сісти, G — змінити рейс')
   moveMap((s.x+p.x)/2,(s.z+p.z)/2)
  }
  const legend=document.querySelector('#busLegend'),buttons=document.querySelector('#busFilter')
@@ -191,7 +202,7 @@ const minibus=(()=>{
   button.onclick=()=>{
    filter=line
    for(const b of buttons.children)b.setAttribute('aria-pressed',String(b===button))
-   legend.textContent=line?line.stations[0].name+' ↔ '+line.stations.at(-1).name:'Коліщатко — масштаб. Клацання — позначка.'
+   legend.textContent=line?line.stations[0].name+' ↔ '+line.stations.at(-1).name:touchMode?'Торкнися мапи, щоб поставити позначку':'Коліщатко — масштаб. Клацання — позначка.'
    renderNav()
   }
   button.setAttribute('aria-pressed',String(!line));buttons.append(button)

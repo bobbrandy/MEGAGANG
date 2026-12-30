@@ -256,7 +256,7 @@ const battle=(()=>{
   if(state.xp>=state.need){state.paused=false;offer();return}
   state.immune=Math.max(.6,state.immune)
   draw();state.paused=false;dialog.hidden=true
-  if(!document.pointerLockElement)scene.requestPointerLock?.()?.catch(()=>{})
+  if(!document.pointerLockElement)lockCamera()
  }
  function power(base,rank){
   const n=rank-1
@@ -325,7 +325,7 @@ const battle=(()=>{
      const [x,z,heading]=nextStart()
      hero.position.set(x,footHeight(x,z),z);yaw=heading;pitch=-.125
      resetFacing();period=attacks=0;bonus=1;cameraReach=Infinity
-     combatFX.reset(true);scene.requestPointerLock?.()?.catch(()=>{})
+     combatFX.reset(true);lockCamera()
     }
     dialog.querySelector('section div').append(next)
    }

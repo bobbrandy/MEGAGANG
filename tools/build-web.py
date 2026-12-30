@@ -45,7 +45,7 @@ for path,inline in re.findall(r'<script(?: src="([^"]+)")?>(.*?)</script>',page,
         js=js.replace('const ui=selector=>hud.querySelector(selector)', 'const nodes=Object.create(null),ui=selector=>nodes[selector]??=hud.querySelector(selector)')
     scripts.append(js)
 code='\n;\n'.join(scripts)
-code=code.replace('antialias:true','antialias:false,powerPreference:"high-performance"').replace('mapSize.set(2048,2048)','mapSize.set(1024,1024)').replace('T.PCFSoftShadowMap','T.PCFShadowMap')
+code=code.replace('antialias:!touchMode','antialias:false,powerPreference:"high-performance"').replace('mapSize.set(2048,2048)','mapSize.set(1024,1024)').replace('T.PCFSoftShadowMap','T.PCFShadowMap')
 code=re.sub(r'^onresize=.*$',lambda m:(root/'tools/web-runtime.js').read_text()+'\nonresize=webResize',code,flags=re.M)
 code=code.replace('function loop(t){','function loop(t){\n webFrame(t-pausedDuration-last)').replace('combat(dt);renderNav();','combat(dt);webRadar(t);')
 code=code.replace('loop(0)',"""THREE.DefaultLoadingManager.onLoad=()=>{

@@ -41,7 +41,7 @@ function menu(open,training=tutorial.active){
  }else{
   sfx.play('shield',.7,.77)
   document.activeElement.blur()
-  scene.requestPointerLock?.()?.catch(()=>{})
+  lockCamera()
  }
 }
 function preview(t){

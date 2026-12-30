@@ -85,7 +85,7 @@ function toggleMap(show){
  if(expanded&&!show)tutorial.mapClosed()
  keys={};expanded=show;route.hidden=!show
  if(show){mapWidth=fullWidth;mapX=midX;mapZ=midZ;restoreLock=!!document.pointerLockElement;document.exitPointerLock?.()}
- else if(restoreLock)scene.requestPointerLock?.()
+ else if(restoreLock)lockCamera()
  renderNav()
 }
 radar.onclick=()=>toggleMap(true)
