@@ -28,7 +28,8 @@ function createViewHand(){
   const slot=items.findIndex(item=>item.visible)
   models.forEach((m,i)=>m.visible=i===slot)
   knuckles.visible=slot<0
-  palm.position.x=slot===0?.077:.014
+  const gripY=slot===4?.137:slot===2?-.013:slot===7?-.014:0
+  palm.position.set(slot===0?.077:.014,gripY,.038)
   stride+=speed*dt*2.7
   sway+=(speed/6.8-sway)*(1-Math.exp(-dt*12))
   const x=Math.min(.21,.158*camera.aspect)
@@ -65,9 +66,17 @@ function createViewHand(){
      pivot.rotation.z+=.57*snap
    }
   }
-  wrist.set(slot===0?.066:.014,0,.035).applyQuaternion(pivot.quaternion)
+  // Show the label above the sleeve, blending out before the mouth or release.
+  const rest=a?1-T.MathUtils.smoothstep(a.time,0,.28)+T.MathUtils.smoothstep(a.time,a.duration-.22,a.duration):1
+  if(slot===2||slot===4||slot===7||slot===8){
+   pivot.position.y+=(slot===4?.124:.058)*rest
+   pivot.position.z+=(slot===7?.115:slot===8?.064:0)*rest
+   pivot.position.x-=.034*rest
+   if(slot===4)pivot.rotateY(-.04*rest)
+  }
+  wrist.set(slot===0?.066:.014,gripY,.035).applyQuaternion(pivot.quaternion)
   cuff.position.copy(pivot.position).add(wrist)
-  cuff.quaternion.setFromUnitVectors(up,elbow.set(x+.12,-.33,-.05).sub(cuff.position).normalize())
+  cuff.quaternion.setFromUnitVectors(up,elbow.set(x+(slot===4?.36:.12),-.33,-.05).sub(cuff.position).normalize())
   if(lens.aspect!==camera.aspect){lens.aspect=camera.aspect;lens.updateProjectionMatrix()}
   renderer.autoClear=false
   renderer.clearDepth()

@@ -1,12 +1,23 @@
 // Blender geometry is relative to each grip, in units of 10 micrometres.
+const weaponPhotos=new Map()
 function mountWeapon(parent,id,overrides={}){
- for(const [name,[points,indices]] of Object.entries(weaponModels.items[id].mesh)){
+ for(const [name,[points,indices,uv]] of Object.entries(weaponModels.items[id].mesh)){
   const geometry=new T.BufferGeometry()
   geometry.setAttribute('position',new T.BufferAttribute(Float32Array.from(points,v=>v/100000),3))
   geometry.setIndex(indices)
   geometry.computeVertexNormals()
   const [color,roughness,metalness]=weaponModels.materials[name]
   const material=overrides[name]||new T.MeshStandardMaterial({color,roughness,metalness})
+  if(uv){
+   geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+   if(!weaponPhotos.has(name)){
+    const map=new T.TextureLoader().load(weaponModels.photos[name])
+    map.colorSpace=T.SRGBColorSpace
+    map.anisotropy=4
+    weaponPhotos.set(name,map)
+   }
+   material.map=weaponPhotos.get(name)
+  }
   const mesh=make(parent,geometry,material)
   mesh.name=id+'/'+name
  }

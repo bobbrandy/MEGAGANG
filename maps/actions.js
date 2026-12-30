@@ -89,14 +89,6 @@ const casting=(()=>{
 const coffeeCup=group(right.hand,0,0,0)
 {
  mountWeapon(coffeeCup,'coffee')
- const c=document.createElement('canvas');c.width=256;c.height=100
- const ctx=c.getContext('2d')
- ctx.fillStyle='#b22c22';ctx.fillRect(0,0,256,100)
- ctx.font='italic 900 60px Arial';ctx.textAlign='center';ctx.fillStyle='#ffecb8'
- ctx.fillText('3 в 1',128,70)
- const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
- const label=cloth(0xffffff,map)
- for(let i=0;i<3;i++)make(coffeeCup,new T.CylinderGeometry(.045,.04,.046,32,1,true,i*2*Math.PI/3,2*Math.PI/3),label,0,.026,0)
  grip(coffeeCup,.006,-.018,0,.04)
 }
 // Both views use the same pickup, hold and return phases.
@@ -128,7 +120,7 @@ const coffeeDuration=rank=>3+.25*(rank-1)
 const heatStick=group(right.hand,0,0,0)
 {
  mountWeapon(heatStick,'iqos',{Ice:new T.MeshStandardMaterial({color:0x72d9ec,emissive:0x398798})})
- grip(heatStick,.006,-.005,0,.014)
+ grip(heatStick,.006,-.014,0,.012)
 }
 const thinJet=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),
  new T.MeshBasicMaterial({color:0xe0f3ff,transparent:true,opacity:.23,depthWrite:false}),108)
@@ -208,23 +200,10 @@ function eatPose(a,ease,lift){
 }
 const jug=group(right.hand,0,0,0)
 mountWeapon(jug,'jug',{Amber:amberGlass})
-{
- const c=document.createElement('canvas'),g=c.getContext('2d')
- c.width=768;c.height=240
- g.fillStyle='#bc8b3a';g.fillRect(0,0,768,240)
- g.fillStyle='#23352e';g.fillRect(0,9,768,222)
- g.textAlign='center';g.fillStyle='#ffde9a'
- for(const x of [0,384,768]){
-  g.font='bold 92px Georgia';g.fillText('1715',x,124)
-  g.font='bold 50px Arial';g.fillText('3 Л',x,194)
- }
- const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
- make(jug,new T.CylinderGeometry(.07,.07,.131,48,1,true),cloth(0xffffff,map),0,-.045,0)
- grip(jug,.004,.137,0,.026)
-}
+grip(jug,.004,.137,0,.026)
 const handMud=group(right.hand,0,0,0)
-const earth=cloth(0x573729)
-mountWeapon(handMud,'mud',{Earth:earth})
+mountWeapon(handMud,'mud')
+const mudColor=new T.Color(0x39291b)
 const mudBall=handMud.clone()
 grip(handMud,0,0,0,.035)
 const spitBall=group(world,0,0,0)

@@ -1,6 +1,7 @@
 """Run in Blender with models/arsenal.blend open, from the repository root."""
 import bpy
 import json
+import base64
 from pathlib import Path
 from mathutils import Matrix
 
@@ -8,6 +9,7 @@ scene = bpy.context.scene
 scene.frame_set(1)
 axes = Matrix(((1,0,0,0),(0,0,1,0),(0,-1,0,0),(0,0,0,1)))
 assets = {}
+photos = {}
 for root in sorted(bpy.data.objects, key=lambda o:o.name):
     if 'seconds' not in root:
         continue
@@ -21,7 +23,24 @@ for root in sorted(bpy.data.objects, key=lambda o:o.name):
         data = obj.data
         data.calc_loop_triangles()
         mat = obj.active_material
-        points, indices = mesh.setdefault(mat.name, [[], []])
+        buffers = mesh.setdefault(mat.name, [[], []])
+        points, indices = buffers[:2]
+        if 'photo' in mat:
+            image = bpy.data.images[mat['photo']]
+            if mat.name not in photos:
+                ext = image.file_format.lower()
+                encoded = base64.b64encode(image.packed_file.data).decode('ascii')
+                photos[mat.name] = f'data:image/{ext};base64,{encoded}'
+            # Each label is a separate strip. Split vertices at UV seams in Blender.
+            uv = [None]*len(data.vertices)
+            for loop in data.loops:
+                pair = tuple(round(v,5) for v in data.uv_layers.active.data[loop.index].uv)
+                if uv[loop.vertex_index] not in (None,pair):
+                    raise ValueError(f'Split UV seam on {part.name}')
+                uv[loop.vertex_index] = pair
+            if len(buffers)==2:
+                buffers.append([])
+            buffers[2].extend(v for pair in uv for v in pair)
         offset = len(points)//3
         for vertex in data.vertices:
             points.extend(round(v*100000) for v in transform @ vertex.co)
@@ -38,7 +57,7 @@ for root in sorted(bpy.data.objects, key=lambda o:o.name):
     scene.frame_set(1)
 materials = {m.name:[int(m['rgb'],16),m.roughness,m.metallic]
              for m in bpy.data.materials if 'rgb' in m}
-payload = dict(fps=scene.render.fps, materials=materials, items=assets)
+payload = dict(fps=scene.render.fps, materials=materials, photos=photos, items=assets)
 Path('maps/assets/weaponModels.js').write_text(
     '// Generated from models/arsenal.blend by tools/weapon-export.py\nconst weaponModels='+
     json.dumps(payload,separators=(',',':'))+'\n')

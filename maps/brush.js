@@ -298,13 +298,16 @@ const combatFX=(()=>{
   speech.value=id==='iqos'?(action.time>=action.wind?.48:.12):wrapMeal.visible?Math.max(0,Math.sin((action.time-.27)*9)):breathCloud.visible?1:(id==='spit')?Math.sin(action.time*6.6):T.MathUtils.smoothstep(vocalAge+.02,0,.1)*(1-T.MathUtils.smoothstep(vocalAge,.22,.38))*(.77+.23*Math.sin(vocalAge*41))
   for(const obj of projectiles)if(obj.visible){
    const m=obj.target,q=m.body.position,isMud=obj===mudBall
-   const color=isMud?earth.color:saliva.color
+   const color=isMud?mudColor:saliva.color
    const f=Math.min(1,(obj.age+=dt)/obj.duration)
    const pos=obj.start.clone().lerp(q,f)
    pos.y+=(isMud?4:.35)*f*(1-f)*obj.duration
    if(!m.body.visible||!clearPath(obj.position,pos)){obj.visible=false;continue}
    obj.position.copy(pos)
-   if(isMud)obj.rotation.x+=dt*14
+   if(isMud){
+    obj.rotation.x+=dt*14
+    if(f<1&&Math.random()<dt*32)drop(pos,color,.009,.22,new V(0,-.45,0))
+   }
    else {
     sampleWeapon('spit',f*.35,effectScale)
     obj.scale.fromArray(effectScale)
