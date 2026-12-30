@@ -1,5 +1,7 @@
 # MEGAGANG
 
+[Журнал изменений](changes/) · [Изменения на проверке](https://github.com/bobbrandy/MEGAGANG/pulls) · [Правила для Codex и Claude Code](AGENTS.md)
+
 Откройте [maps/center.html](maps/center.html) в Chrome после скачивания проекта. [Совместная работа с Claude Code](CLAUDE.md) · [Задачи](https://github.com/bobbrandy/MEGAGANG/issues)
 
 ## Визуальный ориентир
