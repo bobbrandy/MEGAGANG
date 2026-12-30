@@ -35,8 +35,8 @@ body.selecting a{z-index:3;background:none;box-shadow:none;border:0;opacity:.8}
 #runMenu button:hover{filter:brightness(1.18)}
 #runMenu button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #panel .startNote{min-height:0;color:#d9c19d;font-size:14px;margin-top:22px}
-#panel #trainingStart{margin-top:10px;padding:10px}
-#panel #trainingStart + #start{margin-top:14px}
+#panel .practice button{margin-top:10px;padding:10px}
+#panel .practice + #start{margin-top:14px}
 .training :is(.runClock,.waveStatus,.goal,.xpTrack,.level,#runInventory){display:none}
 #lesson{position:fixed;z-index:3;top:18px;left:50%;transform:translateX(-50%);width:min(440px,60vw);padding:15px 20px 19px;background:#101b1df2;border:1px solid #768481;border-radius:5px;pointer-events:none;box-shadow:0 6px 24px #0004}
 #lesson small{color:#e2c694;font-weight:750;margin:0 0 4px}
@@ -45,3 +45,13 @@ body.selecting a{z-index:3;background:none;box-shadow:none;border:0;opacity:.8}
 #lesson progress{position:absolute;bottom:0;left:0;width:100%;height:5px;accent-color:#e2c694}
 @media(max-width:740px){#lesson{left:8px;transform:none;width:calc(100vw - 142px);padding:9px 12px 14px;font-size:13px}#lesson strong{font-size:16px}}
 #volumeControl{display:flex;align-items:center;gap:12px;margin:12px 0;color:#dbe5e4;font:14px system-ui}#effectsVolume{flex:1;min-width:60px;accent-color:#dec397}
+.practice,#showcase div{display:flex;gap:8px}
+#showcase{position:fixed;z-index:5;bottom:5vh;left:50%;transform:translateX(-50%);width:min(440px,94vw);padding:14px;background:#10191af2;border:1px solid #576463;border-radius:6px;box-shadow:0 6px 26px #0005}
+#showcase :is(button,select){position:static;transform:none;box-shadow:none;background:#243032;color:#fff8ea;border:1px solid #505e5f;border-radius:3px;padding:8px 12px;font:650 15px system-ui;cursor:pointer;flex:1}
+#showcase select{flex:6;text-align:center;color:#e4c693;font-size:17px}
+#showcase button:hover{border-color:#e4c693;color:#e4c693}
+#showcase p{margin:12px 0;color:#d4dfdd;line-height:1.4;min-height:2.8em}
+@media(max-height:560px){#showcase{bottom:4px;padding:6px}#showcase p{display:none}#showcase div+*+div{margin-top:4px}}
+#showcase.eyes{bottom:auto;top:10px}
+#showcase.eyes p{display:none}
+#showcase.eyes div+*+div{margin-top:6px}
