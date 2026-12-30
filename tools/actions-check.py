@@ -5,6 +5,21 @@ root=Path(__file__).resolve().parents[1]
 chrome=os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 code="""
 scene.requestPointerLock=()=>{}
+document.querySelector('#arsenalOpen').click()
+const list=document.querySelector('#weaponList')
+for(const id of Object.keys(arsenal.weapons)){
+ list.value=id;list.onchange()
+ let started=false
+ for(let k=0;k<100;k++){
+  showroom.advance(k*50,.05)
+  if(casting.current?.id===id)started=true
+  if(!Number.isFinite(arm.rotation.x+head.rotation.x))throw Error('invalid pose '+id)
+ }
+ if(!started||battle.elapsed||battle.totalXp)throw Error('showcase '+id)
+ if(arsenal.weapons[id][2]&&!battle.damageByWeapon[id])throw Error('missed dummy '+id)
+}
+document.querySelector('#closeArsenal').click()
+if(battle.demo||lobby.hidden||battle.items[0].id!=='voice'||casting.current)throw Error('showcase reset')
 document.querySelector('#start').click()
 window.requestAnimationFrame=()=>0
 

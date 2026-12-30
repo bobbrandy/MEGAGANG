@@ -103,8 +103,23 @@ const coffeeCup=group(right.hand,0,0,0)
  for(let i=0;i<3;i++)make(coffeeCup,new T.CylinderGeometry(.045,.04,.046,32,1,true,i*2*Math.PI/3,2*Math.PI/3),label,0,.026,0)
  grip(coffeeCup,.006,-.018,0,.04)
 }
-function sipPose(ease){
- const lift=ease(0,.3)-ease(.68,.94)
+// Both views use the same pickup, hold and return phases.
+function weaponMotion(a){
+ const ease=(x,y)=>T.MathUtils.smoothstep(a.time,x,y)
+ const hold=(up,down,end)=>ease(0,up)-ease(down,end)
+ let lift=0
+ switch(a.id){
+  case 'coffee':lift=hold(.3,.68,.94);break
+  case 'iqos':lift=hold(.29,.68,.96);break
+  case 'shawarma':lift=hold(.35,.63,.98);break
+  case 'jug':lift=hold(.4,.85,1.1);break
+  case 'phone':lift=hold(.28,a.duration-.3,a.duration);break
+  case 'voice':lift=hold(.13,.25,.46);break
+ }
+ const snap=ease(a.wind-.065,a.wind+.04)-ease(a.wind+.04,a.duration)
+ return {ease,lift,snap}
+}
+function sipPose(lift){
  head.rotation.x+=.23*lift
  const rot=new T.Quaternion().setFromAxisAngle(new V(1,0,0),.1+1.35*lift)
  const mouth=new V(0,-.067,-.116).applyQuaternion(head.quaternion).add(head.position)
@@ -126,8 +141,7 @@ const heatStick=group(right.hand,0,0,0)
 const thinJet=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),
  new T.MeshBasicMaterial({color:0xe0f3ff,transparent:true,opacity:.23,depthWrite:false}),108)
 thinJet.frustumCulled=false;world.add(thinJet)
-function steamPose(a,ease){
- const lift=ease(0,.29)-ease(.68,.96)
+function steamPose(a,ease,lift){
  const target=a.target.body.position
  const local=hero.worldToLocal(target.clone())
  head.rotation.y+=T.MathUtils.clamp(Math.atan2(-local.x,-local.z),-1.08,1.08)*ease(.35,.91)
@@ -182,11 +196,13 @@ const wrapMeal=group(right.hand,0,0,0)
 const rearGas=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),
  new T.MeshBasicMaterial({color:0xb8bd49,transparent:true,opacity:.22,depthWrite:false}),80)
 rearGas.frustumCulled=false;world.add(rearGas)
-function eatPose(a,ease){
- const lift=ease(0,.35)-ease(.63,.98)
+function eatPose(a,ease,lift){
  const chew=ease(.38,.47)-ease(.47,.59)
  head.rotation.x-=.21*lift+.085*chew
- spine.rotation.x-=.29*(ease(.85,1.13)-ease(2.12,2.52))
+ const push=ease(.85,1.13)-ease(2.12,2.52)
+ spine.rotation.x-=.29*push
+ spine.rotation.z+=.075*push*Math.sin((a.time-a.wind)*Math.PI*2/.3)
+ idleArm.rotation.z-=.46*push
  if(wrapMeal.visible){
   const rot=new T.Quaternion().setFromAxisAngle(new V(1,0,0),.18+.86*lift)
   const mouth=new V(0,-.067,-.116).applyQuaternion(head.quaternion).add(head.position)
@@ -300,10 +316,30 @@ const cloudNode=new T.Object3D()
 function actionPose(){
  const a=casting.current
  if(!a)return
- const ease=(x,y)=>T.MathUtils.smoothstep(a.time,x,y)
- if(a.id==='coffee')sipPose(ease)
- else if(a.id==='iqos')steamPose(a,ease)
- else if(a.id==='shawarma')eatPose(a,ease)
+ const {ease,lift,snap}=weaponMotion(a)
+ if(a.id==='coffee')sipPose(lift)
+ else if(a.id==='iqos')steamPose(a,ease,lift)
+ else if(a.id==='shawarma')eatPose(a,ease,lift)
+ else if(a.id==='voice'){
+  spine.rotation.x-=.19*snap
+  head.rotation.x+=.12*lift
+  const cheek=new V(.115,-.09,-.13).applyQuaternion(head.quaternion).add(head.position)
+  reachWrist(arm,right,1,new V(.25,-.16,-.18).lerp(cheek,lift))
+  idleArm.rotation.z-=.36*snap
+ }else if(a.id==='spit'||a.id==='nasvay'){
+  const wind=ease(0,.12)-ease(.12,.23)
+  const force=a.id==='nasvay'?1.5:1
+  head.rotation.x+=.19*wind-.15*snap
+  spine.rotation.x+=(.1*wind-.17*snap)*force
+  spine.rotation.y+=.14*(wind-snap)*force
+  idleArm.rotation.x-=.43*snap*force
+  arm.rotation.z+=.3*wind*force
+ }else if(a.id==='paint'||a.id==='beer'){
+  const peak=a.id==='paint'?.23:a.wind
+  const twist=ease(0,peak-.09)-2*ease(peak-.09,peak+.06)+ease(peak+.06,a.duration)
+  spine.rotation.y-=.21*twist
+  idleArm.rotation.x+=.45*twist
+ }
  else if(a.id==='mud'){
   const bend=ease(0,.34)-ease(.43,.75)
   const snap=ease(.67,.87)-ease(.9,1.22)
@@ -315,7 +351,9 @@ function actionPose(){
   arm.rotation.set(.36+.92*bend+.37*lift+1.39*snap,-.45*lift,.16+.49*lift)
   right.elbow.rotation.x=.21+2.05*lift
  }else if(a.id==='jug'){
-  const lift=ease(0,.4)-ease(.85,1.1)
+  const pulse=(ease(1.1,1.23)-ease(3.88,4.1))*(.12+.05*Math.cos(8*Math.PI*(a.time-a.wind)))
+  spine.rotation.x-=pulse
+  head.rotation.x+=pulse*.6
   if(jug.visible){
    head.rotation.x+=.34*lift
    const mouth=new V(0,-.067,-.116).applyQuaternion(head.quaternion).add(head.position)
@@ -339,5 +377,5 @@ function actionPose(){
    }
    breathCloud.instanceMatrix.needsUpdate=true
   }
- }else if(a.id==='spit'||a.id==='nasvay')head.rotation.x+=.19*ease(0,.12)-.34*ease(.12,.22)+.15*ease(.22,.47)
+ }
 }

@@ -122,7 +122,7 @@ const combatFX=(()=>{
   damage*=(1+.12*districtRun.stat('force'))*(critical?2:1)
   const dealt=Math.min(m.hp,damage)
   battle.damageByWeapon[id]=(battle.damageByWeapon[id]||0)+dealt
-  battle.damageAt(q,dealt,critical?new T.Color(0xffcd38):color)
+  if(!battle.demo)battle.damageAt(q,dealt,critical?new T.Color(0xffcd38):color)
   m.flash=.25
   const isPaint=color===shot.material.color
   effects.emit(q,color,isPaint)
@@ -227,7 +227,7 @@ const combatFX=(()=>{
    m.flash-=dt
    let travelSpeed=0
    if(m.flash<=0)m.skin.material.color.setHex(m.elite?0xd07918:m.base)
-   if(dist>1){
+   if(dist>1&&!battle.demo){
     const x=q.x+(p.x-q.x)*dt*speed/dist,z=q.z+(p.z-q.z)*dt*speed/dist
     if(free(x,z)){
      q.set(x,footHeight(x,z)+.9*m.body.scale.y,z);m.stuck=0;travelSpeed=speed
@@ -272,7 +272,7 @@ const combatFX=(()=>{
    }else if(id==='voice'){
     word.material.map=words[Math.floor(Math.random()*words.length)]
     vocalAge=0
-    launch(word,m,p.clone().add(new V(0,1.87,0)),damage,id)
+    launch(word,m,head.localToWorld(new V(0,-.067,-.116)),damage,id)
    }else if(id==='paint'){
     pending={m,damage};age=0
     hue=(hue+.15+Math.random()*.7)%1
@@ -352,6 +352,10 @@ const combatFX=(()=>{
    }
   }
 
+  if(word.visible){
+   const pop=.15+1.05*T.MathUtils.smoothstep(vocalAge,0,.095)-.2*T.MathUtils.smoothstep(vocalAge,.095,.2)
+   word.scale.set(1.65*pop,.345*pop,1)
+  }
   word.userData.age=vocalAge
   fly(word,dt,16,gold);fly(shot,dt,29,shot.material.color)
   let count=0
@@ -373,7 +377,7 @@ const combatFX=(()=>{
    splashBatch.instanceMatrix.needsUpdate=true
    splashBatch.instanceColor.needsUpdate=true
   }
-  battle.update(dt)
+  if(!battle.demo)battle.update(dt)
  }
  function alignFlash(){
   if(exposure>0)handCamera.localToWorld(spark.position.set(-.012,.061,-.14))
