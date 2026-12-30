@@ -1,0 +1,21 @@
+#panel #accountOpen{width:auto;align-self:flex-start;padding:7px 14px;font-size:14px;color:#edcf99;margin-bottom:2px;overflow-wrap:anywhere}
+#account{background:#121f22;color:#e0e8e5;width:min(560px,94vw);max-height:90dvh;padding:23px;border:1px solid #607472;border-radius:8px;overscroll-behavior:contain}
+#account::backdrop{background:#081416d9}
+#account :is(.heading,button,input){position:static;transform:none;box-shadow:none;border-radius:4px;font:600 15px system-ui;color:inherit}
+#account .heading,#account nav{display:flex;align-items:center;gap:10px}
+#account .heading{pointer-events:auto;justify-content:space-between;border:0;background:none;padding:0}
+#account h2{margin:0;font-size:23px}
+#account h3,#account summary,#account [role=status]{color:#e5c595;margin:14px 0;font:bold 15px system-ui;overflow-wrap:anywhere}
+#account [role=status].warning{color:#ffa98d}
+#account button,#account input{background:#233538;border:1px solid #526360;padding:10px 13px;flex:1}
+#account .heading button{flex:none;padding:4px 11px;font-size:22px}
+#account button,#account summary{cursor:pointer}
+#account button:hover,#account [aria-pressed=true]{border-color:#f1d59d;color:#f1d59d}
+#account button[value=register]{background:#d8be91;color:#131b1e}
+#account label,#account input{display:block;width:100%;margin:6px 0 12px}
+#account label,#account p,#account article{font:14px/1.45 system-ui;color:#c1ceca}
+#account nav{margin-top:12px}
+#account article{padding:9px 0;color:#fff4db}
+#account article span{float:right;color:#c2d0cb;font-size:13px}
+#account progress{display:block;width:100%;height:7px;accent-color:#e2bf86;clear:both}
+#account .weapons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:0 20px}

@@ -25,7 +25,7 @@ const casting=(()=>{
    for(let j=0;j<items.length;j++){
     const i=(next+j)%items.length,w=items[i],id=w.id
     if(w.time>1e-7||busy(id))continue
-    const [,,base,cooldown,range]=arsenal.weapons[id]
+    const [,,base,,range]=arsenal.weapons[id]
     const target=targets.find(t=>t.dist<=range&&t.m.body.visible&&inArc(id,t))
     if(id==='coffee'){
      if(!battle.running||battle.coffee>0)continue
@@ -34,7 +34,7 @@ const casting=(()=>{
     active={id,time:0,wind,duration:id==='phone'?callDuration(w.rank):duration,
      target:target?.m,rank:w.rank,damage:battle.power(base,w.rank)*(1+runRules.boost()/100),pulses:0}
     next=(i+1)%items.length
-    w.time=cooldown
+    w.time=battle.cooldown(id)
     if(id==='coffee')sfx.play('drink',.7,1.3,.25)
     if(id==='phone')sfx.play('phone')
     if(id==='jug')sfx.play('drink',.85,.9)
