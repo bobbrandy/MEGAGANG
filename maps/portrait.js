@@ -60,7 +60,7 @@ function portraitSurface(map,short,actor=short?'street':'nikita'){
     vec3 nape=texture2D(hairSheet,atlasUV+vec2(0.,.5)).rgb;
     vec3 temples=texture2D(hairSheet,vec2(.52+.215*(2.14-abs(2.14-side)),.5+.49*hairV)).rgb;
     scalp=mix(nape,temples,smoothstep(.64,1.51,side))*vec3(.87,.98,1.12);
-    ${actor==='blond'?'scalp=vec3(.19,.109,.042)+scalp*vec3(2.2,1.9,1.25);':''}
+    ${actor==='blond'?'scalp=vec3(.46,.252,.045)+scalp*vec3(2.3,1.8,.85);':''}
     float edge=.039+.013*sin(105.*p.y+4.*sin(25.*p.x))+.018*smoothstep(.035,.107,p.y);
     mask=max(1.-smoothstep(edge-.025,edge+.014,p.z),smoothstep(.085,.123,p.y));
     // Keep the photographed ear out of the sideburn behind the sculpted pinna.

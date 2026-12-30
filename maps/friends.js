@@ -2,7 +2,7 @@
 const friendLook=(()=>{
  const original=head.children.find(o=>o.material===portrait)
  const model=group(head,0,0,0)
- const blond=group(model,0,0,0),cap=group(model,0,0,0),party=group(model,0,0,0)
+ const blond=group(model,0,0,0),cap=group(model,0,0,0)
  // Eye centre, horizontal radius on either side, chin and crown in texture space.
  const landmarks=[
   [.505,.51,.288,.288,.951,.015],
@@ -26,18 +26,36 @@ const friendLook=(()=>{
   cloth(0xffffff,faces[0].material.map),(y,u,v)=>[.505+.31*u,.69+(y-.048)*3.2])
  // Swept strands follow the scalp, leaving the forehead clear for the bandana.
  const strands=[],colors=[]
- for(let k=0;k<720;k++){
-  const a=1.15+3.98*k/720
-  const shade=new T.Color([0xb38a51,0x886538,0xe3bc76,0xad8750][k%4])
-  const length=.11+.075*Math.sin(a/2)**6+.023*Math.sin(75*a)
-  let prev
-  for(let j=0;j<=10;j++){
-   const t=j/10,y=.112-t*length,r=Math.sqrt(1-(Math.max(0,y)/.154)**2)+.023*Math.sin(k)-.07*t*t
-   const theta=a+.14*Math.sin(a)*t+.027*Math.sin(7*t+27*a)
-   const p=[.109*r*Math.sin(theta),y,-.119*r*Math.cos(theta)+.013*t*t]
-   if(prev){strands.push(...prev,...p);colors.push(...shade.toArray(),...shade.toArray())}
-   prev=p
+ const highlights=[0xffdc83,0xd59d41,0xffedb2,0xeeb951,0xf6cb67].map(c=>new T.Color(c))
+ function strand(points,shade){
+  for(let i=1;i<points.length;i++){
+   strands.push(...points[i-1],...points[i])
+   colors.push(...shade.toArray(),...shade.toArray())
   }
+ }
+ for(let k=0;k<720;k++){
+  const a=.88+4.52*k/720
+  const points=[]
+  const length=.123+.075*Math.sin(a/2)**6+.015*Math.sin(41*a)+.008*Math.cos(k)
+  for(let j=0;j<=10;j++){
+   const t=j/10,y=.103-t*length
+   const tuck=.16*T.MathUtils.smoothstep(y,.028,.06)
+   const r=Math.sqrt(1-(Math.max(0,y)/.154)**2)+.025*Math.sin(k)-.055*t*t-tuck
+   const theta=a+.14*Math.sin(a)*t+.027*Math.sin(7*t+27*a)
+   const p=[.114*r*Math.sin(theta),y,-.122*r*Math.cos(theta)+.013*t*t]
+   points.push(p)
+  }
+  strand(points,highlights[k%highlights.length])
+ }
+ // Sweep the forelock up and back above the bandana, underneath the cap.
+ for(let k=0;k<520;k++){
+  const u=k/260-1,points=[]
+  const lift=(.053+.004*Math.cos(9*u)+.004*Math.sin(k))*(1-u*u)
+  for(let j=0;j<=14;j++){
+   const t=j/14,arch=Math.sin(Math.PI*t)
+   points.push([.075*u-.022*arch*(1-u*u),.097+lift*arch**.72,(-.072+.144*t)*(1-u*u)+.004*Math.sin(k)])
+  }
+  strand(points,highlights[k%highlights.length])
  }
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(strands,3))
@@ -47,14 +65,6 @@ const friendLook=(()=>{
  sections(cap,[[.048,.11,.119],[.089,.108,.118],[.128,.087,.097],[.153,.051,.056],[.16,.001,.001]],dark)
  oval(cap,dark,0,.047,.125,.103,.007,.08).rotation.x=.14
  oval(cap,dark,0,.161,0,.009,.005,.009)
- const cone=group(party,.012,.104,0)
- cone.rotation.z=-.29
- const gold=new T.MeshStandardMaterial({color:0xffbb39,metalness:.38,roughness:.32})
- const cream=cloth(0xfff9df)
- for(let j=0;j<7;j++){
-  make(cone,new T.CylinderGeometry(.012*(6-j),.012*(7-j),.025,40),j%2?gold:cream,0,.025*(j+.5))
- }
- oval(cone,gold,0,.178,0,.012,.012,.012)
  // A single skinned garment with a continuous print across the chest.
  function shirt(i){
   const c=document.createElement('canvas');c.width=c.height=512
@@ -92,7 +102,7 @@ const friendLook=(()=>{
   const look=index===3?3:i
   faces.forEach((face,j)=>face.visible=j===look)
   bandana.visible=look===0||look===2
-  cap.visible=look===1;party.visible=look===3;blond.visible=!party.visible
+  cap.visible=look===1;blond.visible=index===2
   body.material=shirts[look]
   for(const sleeve of sleeves){
    sleeve.material=[shirts[look],look===0||look===2?flesh:shirts[look]]
