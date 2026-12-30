@@ -10,7 +10,7 @@ const audit=[]
 const advance=n=>{for(let i=0;i<n&&!runMenu.open;i++)simulateRun(i*50,.05,false,false)}
 const startLesson=()=>document.querySelector('#trainingStart').click()
 const check=ok=>audit.push(!!ok)
-const expected=[['voice','camera','paint'],['beer','camera','phone'],['voice','paint','mud'],['phone']]
+const expected=[['voice','camera','paint'],['beer','camera','phone'],['voice','paint','mud'],['crypto']]
 check(picker.length===expected.length)
 for(const [index,weapons] of expected.entries())for(const [slot,weapon] of weapons.entries()){
  picker.selectedIndex=index;picker.onchange()
@@ -26,7 +26,7 @@ for(const [index,weapons] of expected.entries())for(const [slot,weapon] of weapo
   if(slot===2){battle.kills=16;check(runRules.boost()===45);battle.kills=0}
  }
  if(index===3){
-  check(battle.items.some(w=>w.id==='camera')&&runRules.boost()===10)
+  check(battle.items.map(w=>w.id).join(',')==='crypto,camera,spit'&&runRules.boost()===10)
   battle.abilityTime=5;check(runRules.boost()===40);battle.abilityTime=0
  }
  if(index===0&&slot===0){pauseRun('restart');confirmButton.click();check(tutorial.active)}

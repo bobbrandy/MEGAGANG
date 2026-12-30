@@ -3,8 +3,9 @@ const arsenal={
  nikita:['voice','camera','paint'],
  bogdan:['beer','camera','phone'],
  bogdanchik:['voice','paint','mud'],
- yoda:['phone'],
+ yoda:['crypto'],
  weapons:{
+  crypto:['Крипта','Лише ЙОДА. Ставить 1 од. сміття з поточного етапу. Шанси 50/50, виграш +1 або втрата −1.',0,20,0,'#ffd457'],
   coffee:['NESCAFÉ 3 в 1','П’є каву й біжить удвічі швидше. Наприкінці на 0,5 с паморочиться голова й швидкість падає до 40%.',0,14,0,'#ffb466'],
   iqos:['IQOS ILUMA ONE','Після затяжки спрямовує тонкий струмінь пари в одного ворога попереду до 14 м. Шість ударів.',1.2,4.6,14,'#bbe3f5'],
   cheburek:['Чебурек','З’їдає чебурек і залишає купку. Через 2 с вона вибухає та оббризкує ворогів у радіусі 3,5 м.',8,7,3.5,'#ffb632'],
@@ -51,10 +52,12 @@ const battle=(()=>{
   if(tutorial.active){state.wave={...state.wave,count:0};state.immune=Infinity}
   if(next){draw();return}
   preview(subclass);equip(personal[subclass])
-  if(personal[subclass]==='phone')equip('camera')
+  if(personal[subclass]==='phone'||personal[subclass]==='crypto')equip('camera')
+  if(personal[subclass]==='crypto')equip('spit')
   draw()
  }
  const icons={
+  crypto:'<rect x="2" y="7" width="44" height="34" rx="5" fill="#435169"/><rect x="5" y="10" width="38" height="27" rx="3" fill="#0c1525"/><path d="M8 31l9-10 7 6 13-12" fill="none" stroke="#43efae" stroke-width="4"/><circle cx="37" cy="15" r="4" fill="#ffd457"/>',
   coffee:'<path fill="#cb3929" d="M8 13h32l-5 31H13Z"/><path fill="#fff3d3" d="M6 9h36v7H6Z"/><path stroke="#fff1cb" d="M17 23h6l-4 5q7 6-2 7m13-12v12"/><path stroke="#ffdda6" d="M15 5l-2-3m11 3-2-3m11 3-2-3"/>',
   iqos:'<g transform="rotate(32 24 24)"><rect x="17" y="15" width="13" height="30" rx="5" fill="#435871"/><path fill="#fff3d4" d="M20 6h7v10h-7z"/><path stroke="#bcefff" d="M18 19h11m-8 19h5M31 11q10-2 2-9m5 11q8-2 5-8"/></g>',
   cheburek:'<g transform="rotate(-32 24 24)"><path fill="#ed9b33" stroke="#a34c1b" stroke-width="3" d="M3 16h42a21 21 0 0 1-42 0Z"/><path fill="none" stroke="#ffda79" stroke-width="4" stroke-dasharray="3 2" d="M7 17a17 17 0 0 0 34 0"/><circle fill="#b65b20" cx="21" cy="23" r="3"/><circle fill="#ffda79" cx="30" cy="26" r="3"/></g>',
@@ -190,6 +193,7 @@ const battle=(()=>{
   pause('Вибери поліпшення','РІВЕНЬ '+state.level+'　 /　 ЗБРОЯ '+state.items.length+'/3　 /　 НАВИЧКИ '+Object.keys(state.traits).length+'/'+state.slots,automatic)
   const weaponLimit=12+4*state.stage
   const available=(state.items.length<3?Object.keys(arsenal.weapons):state.items.map(w=>w.id))
+   .filter(id=>id!=='crypto')
    .filter(id=>(state.items.find(w=>w.id===id)?.rank||0)<(id==='phone'?9:id==='coffee'?9:weaponLimit))
   const traits=Object.keys(D.skills).filter(id=>(state.traits[id]||Object.keys(state.traits).length<state.slots)&&
    D.stat(id)<D.limit(id))

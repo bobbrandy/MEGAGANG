@@ -2,13 +2,14 @@
 // Projectile flight is independent once the projectile leaves the hand.
 const actionTimes={
  voice:[.13,.46],paint:[0,.59],camera:[.31,.65],beer:[.43,.94],
- phone:[0,0],coffee:[.68,.94],iqos:[.96,2.16],cheburek:[1.2,1.52],shawarma:[1.02,2.52],mud:[.86,1.22],spit:[.19,.47],jug:[1.1,4.1]
+ crypto:[1.4,2.25],phone:[0,0],coffee:[.68,.94],iqos:[.96,2.16],cheburek:[1.2,1.52],shawarma:[1.02,2.52],mud:[.86,1.22],spit:[.19,.47],jug:[1.1,4.1]
 }
 const casting=(()=>{
  let active=null,next=0
  function reset(){
   active=null;next=0
   coffeeCup.visible=thinJet.visible=heatStick.visible=false
+  trading.tablet.visible=false
   pastry.visible=false
   wrapMeal.visible=rearGas.visible=jug.visible=handMud.visible=false
   if(!rearSound.paused)rearSound.pause()
@@ -27,7 +28,9 @@ const casting=(()=>{
     if(w.time>1e-7||busy(id))continue
     const [,,base,,range]=arsenal.weapons[id]
     const target=targets.find(t=>t.dist<=range&&t.m.body.visible&&inArc(id,t))
-    if(id==='coffee'){
+    if(id==='crypto'){
+     if(battle.heroId!=='yoda'||tutorial.active||(!battle.demo&&battle.trash<1))continue
+    }else if(id==='coffee'){
      if(!battle.running||battle.coffee>0)continue
     }else if(!target)continue
     const [wind,duration]=actionTimes[id]
@@ -40,7 +43,7 @@ const casting=(()=>{
     if(id==='jug')sfx.play('drink',.85,.9)
     if(id==='shawarma'||id==='cheburek')sfx.play('bite',1,1,.28)
     if(id==='mud')sfx.play('scoop',.8,1,.36)
-    if(id!=='phone'&&id!=='coffee')attacks++
+    if(id!=='phone'&&id!=='coffee'&&id!=='crypto')attacks++
     break
    }
   }
@@ -49,7 +52,9 @@ const casting=(()=>{
   if(!active)return
   const a=active
   a.time=Math.min(a.duration,a.time+dt)
-  if(a.id==='coffee'){
+  if(a.id==='crypto'){
+   if(a.time+1e-8>=a.wind)trading.settle(a)
+  }else if(a.id==='coffee'){
    if(!a.fired&&a.time+1e-8>=a.wind){
     a.fired=true;battle.coffee=coffeeDuration(a.rank)+.5
    }
@@ -280,7 +285,8 @@ function actionPose(){
  const a=casting.current
  if(!a)return
  const {ease,lift}=weaponMotion(a)
- if(a.id==='coffee')sipPose(lift)
+ if(a.id==='crypto')trading.pose(a,ease)
+ else if(a.id==='coffee')sipPose(lift)
  else if(a.id==='iqos')steamPose(a,ease,lift)
  else if(a.id==='shawarma'||a.id==='cheburek')eatPose(a,ease,lift)
  else if(a.id==='voice'){

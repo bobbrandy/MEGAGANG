@@ -33,7 +33,7 @@
  }
  function render(){
   label()
-  const d=career.data,h=d.heroes[selected?'bogdan':'nikita']
+  const d=career.data,h=d.heroes[heroIds[selected]]
   const level=career.tier(h.kills)
   const meter=(x,max)=>'<progress value="'+Math.min(x,max)+'" max="'+max+'"></progress>'
   get('section').innerHTML=`
@@ -46,7 +46,7 @@
    ${meter(h.kills,125)}
    <p>Здолано ${h.kills} ворогів　·　Ватажків ${h.bosses}　·　Рекорд ${h.best} рів.</p>
    <p>За кожні 25 перемог отримуєш +5 здоров’я та −2% часу перезаряджання екіпірованої зброї. Прогрес зберігається після етапу або поразки. Бонуси діють з наступного забігу.</p>
-   <div class="weapons">${Object.entries(h.weapons).sort((a,b)=>b[1]-a[1]).map(([id,x])=>
+   <div class="weapons">${Object.entries(h.weapons).filter(([id])=>id!=='crypto'||heroIds[selected]==='yoda').sort((a,b)=>b[1]-a[1]).map(([id,x])=>
     `<article>${arsenal.weapons[id][0]}<span>${Math.min(x,125)}/125 · −${career.tier(x)*2}%</span>${meter(x,125)}</article>`).join('')}</div>`
   get('section').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{selected=i;render()})
  }

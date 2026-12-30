@@ -291,6 +291,7 @@ const combatFX=(()=>{
   const prepare=id==='camera'&&!action.fired
   if(id==='beer'&&!action.fired)throwPhase=action.time-action.wind
   thinJet.visible=false
+  trading.tablet.visible=id==='crypto'
   coffeeCup.visible=id==='coffee'
   heatStick.visible=id==='iqos'&&action.time<action.wind
   pastry.visible=id==='cheburek'&&action.time<.98

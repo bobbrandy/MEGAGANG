@@ -1,4 +1,4 @@
-const heldModels=[handCamera,brush,bottle,phone,jug,handMud,wrapMeal,heatStick,coffeeCup,pastry]
+const heldModels=[handCamera,brush,bottle,phone,jug,handMud,wrapMeal,heatStick,coffeeCup,pastry,trading.tablet]
 // The held item has its own depth buffer so walls cannot cut through the hand.
 function createViewHand(){
  const stage=new T.Scene(),lens=new T.PerspectiveCamera(62,1,.015,2)
@@ -14,6 +14,7 @@ function createViewHand(){
   model.rotation.set(0,0,0)
   return model
  })
+ const tabletHand=models[items.indexOf(trading.tablet)].getObjectByName('Bet hand')
  const bristles=models[1].getObjectByProperty('geometry',brush.bundle.geometry)
  const destination=new V(),pose=[]
  const knuckles=group(pivot,0,0,0)
@@ -23,14 +24,18 @@ function createViewHand(){
  const palm=oval(pivot,flesh,.014,0,.038,.033,.036,.042)
  const cuff=group(stage,0,0,0)
  sections(cuff,[[0,.03,.029],[.03,.04,.034],[.049,.04,.034],[.051,.045,.045],[.07,.046,.046],[.075,.044,.044],[.1,.053,.051],[.18,.059,.055],[.25,.065,.064],[.4,.07,.07]],fabric(0x243b42))
+ const leftCuff=cuff.clone()
+ stage.add(leftCuff)
  const wrist=new V(),up=new V(0,1,0),elbow=new V()
  let stride=0,sway=0
  return (t,dt,speed)=>{
   const slot=items.findIndex(item=>item.visible)
   models.forEach((m,i)=>m.visible=i===slot)
   knuckles.visible=slot<0
-  const gripY=slot===4?.137:slot===2?-.013:slot===7?-.014:0
-  palm.position.set(slot===0?.077:.014,gripY,.038)
+  const betting=items[slot]===trading.tablet
+  if(betting)tabletHand.position.copy(trading.tap.position)
+  const gripY=betting?-.044:slot===4?.137:slot===2?-.013:slot===7?-.014:0
+  palm.position.set(betting?.134:slot===0?.077:.014,gripY,.038)
   stride+=speed*dt*2.7
   sway+=(speed/6.8-sway)*(1-Math.exp(-dt*12))
   const x=Math.min(.21,.158*camera.aspect)
@@ -50,6 +55,7 @@ function createViewHand(){
      pivot.position.y+=pose[1]
      pivot.position.z+=pose[2]
      pivot.quaternion.fromArray(pose,3).normalize()
+     if(betting)pivot.position.z-=Math.max(0,.26/camera.aspect-.39)
      break
     }
     case 'voice':
@@ -70,9 +76,15 @@ function createViewHand(){
    pivot.position.x-=.034*rest
    if(slot===4)pivot.rotateY(-.04*rest)
   }
-  wrist.set(slot===0?.066:.014,gripY,.035).applyQuaternion(pivot.quaternion)
+  wrist.set(betting?.134:slot===0?.066:.014,gripY,.035).applyQuaternion(pivot.quaternion)
   cuff.position.copy(pivot.position).add(wrist)
   cuff.quaternion.setFromUnitVectors(up,elbow.set(x+(slot===4?.36:.12),-.33,-.05).sub(cuff.position).normalize())
+  leftCuff.visible=betting
+  if(betting){
+   wrist.set(-.066,-.087,.049).add(tabletHand.position).applyQuaternion(pivot.quaternion)
+   leftCuff.position.copy(pivot.position).add(wrist)
+   leftCuff.quaternion.setFromUnitVectors(up,elbow.set(-x-.12,-.33,-.05).sub(leftCuff.position).normalize())
+  }
   if(lens.aspect!==camera.aspect){lens.aspect=camera.aspect;lens.updateProjectionMatrix()}
   renderer.autoClear=false
   renderer.clearDepth()

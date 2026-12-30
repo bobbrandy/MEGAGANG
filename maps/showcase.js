@@ -2,7 +2,7 @@
 // The lobby stays active so movement, pointer lock and run rewards stay off.
 const showroom=(()=>{
  const panel=document.querySelector('#showcase'),list=panel.querySelector('select')
- for(const [id,[name]] of Object.entries(arsenal.weapons))list.add(new Option(name,id))
+
  let eyes=false
  function load(){
   const id=list.value
@@ -38,6 +38,10 @@ const showroom=(()=>{
  }
  document.querySelector('#arsenalOpen').onclick=()=>{
   if(eyes)toggle()
+  list.replaceChildren()
+  for(const [id,[name]] of Object.entries(arsenal.weapons)){
+   if(id!=='crypto'||startingWeapons()===arsenal.yoda)list.add(new Option(name,id))
+  }
   list.value=startingWeapons()[subclass]
   lobby.hidden=true;panel.hidden=false
   load()

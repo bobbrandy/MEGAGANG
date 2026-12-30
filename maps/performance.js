@@ -135,9 +135,9 @@ async function warmWebScene(){
   sky.position.copy(camera.position)
   updateGrass(p)
   try{
-   for(const index of [0,1]){
+   for(const index of roster.keys()){
     picker.selectedIndex=index;selectHero()
-    for(let i=0;i<3;i++){
+    for(let i=0;i<classes.length;i++){
      choose(i)
      renderView()
      await frame()

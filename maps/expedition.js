@@ -1,4 +1,5 @@
 // Permanent unlocks are awarded once at the end of each district.
+const heroIds=['nikita','bogdan','bogdanchik','yoda']
 const career=(()=>{
  const guestKey='megagang.career.1'
  const count=n=>Number.isSafeInteger(n)&&n>=0?n:0
@@ -8,7 +9,7 @@ const career=(()=>{
   store=write
   data={silver:count(prior?.silver),kills:count(prior?.kills),bosses:count(prior?.bosses),best:count(prior?.best),
    bought:Array.isArray(prior?.bought)?prior.bought.filter(Number.isInteger):[],heroes:{}}
-  for(const id of ['nikita','bogdan']){
+  for(const id of heroIds){
    const h=prior?.heroes?.[id]
    const hero=data.heroes[id]={kills:count(h?.kills),best:count(h?.best),bosses:count(h?.bosses),weapons:{}}
    for(const weapon of Object.keys(arsenal.weapons))hero.weapons[weapon]=count(h?.weapons?.[weapon])
@@ -97,7 +98,7 @@ const districtRun=(()=>{
  details.id='runStats';document.querySelector('#resumeRun').before(details)
  function setup(s,next){
   if(!next){
-   s.heroId=picker.selectedIndex===1?'bogdan':'nikita'
+   s.heroId=heroIds[picker.selectedIndex]
    const hero=career.data.heroes[s.heroId]
    const hp=(career.has(2)?115:100)+(tutorial.active?0:5*career.tier(hero.kills))
    s.mastery=Object.fromEntries(Object.entries(hero.weapons).map(([id,x])=>[id,tutorial.active?0:career.tier(x)]))

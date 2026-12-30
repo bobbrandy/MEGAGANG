@@ -9,6 +9,11 @@ document.querySelector('#enterGuest').click()
 document.querySelector('#arsenalOpen').click()
 renderer.setSize(480,300)
 const list=document.querySelector('#weaponList')
+if([...list.options].some(o=>o.value==='crypto'))throw Error('personal weapon leaked')
+document.querySelector('#closeArsenal').click()
+picker.selectedIndex=3;picker.onchange()
+document.querySelector('#arsenalOpen').click()
+if(list.value!=='crypto')throw Error('wrong Yoda preview')
 for(const id of Object.keys(arsenal.weapons)){
  list.value=id;list.onchange()
  const asset=weaponModels.items[id]
@@ -29,7 +34,7 @@ for(const id of Object.keys(arsenal.weapons)){
   }
   if(!Number.isFinite(arm.rotation.x+head.rotation.x+spine.rotation.y+idleArm.rotation.z))throw Error('invalid pose '+id)
  }
- if(!started||battle.elapsed||battle.totalXp)throw Error('showcase '+id)
+ if(!started||battle.elapsed||battle.totalXp||battle.trash)throw Error('showcase '+id)
  if(arsenal.weapons[id][2]&&!battle.damageByWeapon[id])throw Error('missed dummy '+id)
 }
 // The trap stays where it landed even if the hero runs away.
@@ -58,7 +63,25 @@ list.value='cheburek';list.onchange()
 }
 document.querySelector('#closeArsenal').click()
 if(pastryTrap.active)throw Error('trap survived reset')
-if(battle.demo||lobby.hidden||battle.items[0].id!=='voice'||casting.current)throw Error('showcase reset')
+if(battle.demo||lobby.hidden||battle.items[0].id!=='crypto'||casting.current)throw Error('showcase reset')
+menu(false)
+if(battle.heroId!=='yoda'||battle.items.map(w=>w.id).join(',')!=='crypto,camera,spit')throw Error('Yoda loadout')
+const savedBalance=career.data.silver
+for(const m of mobs){m.body.visible=false;m.delay=999}
+combat(.05)
+if(casting.current)throw Error('empty wallet')
+for(const delta of [1,-1,-1]){
+ battle.items[0].time=0
+ const before=delta>0?1:battle.trash
+ battle.trash=before
+ for(let k=0;k<27;k++)combat(.05)
+ if(!trading.tablet.visible||battle.trash!==before)throw Error('premature result')
+ const random=Math.random
+ try{Math.random=()=>delta>0?.25:.75;combat(.05)}finally{Math.random=random}
+ for(let k=0;k<19;k++)combat(.05)
+ if(battle.trash!==before+delta||career.data.silver!==savedBalance||trading.tablet.visible)throw Error('trade accounting')
+}
+menu(true);picker.selectedIndex=0;picker.onchange()
 document.querySelector('#start').click()
 window.requestAnimationFrame=()=>0
 
