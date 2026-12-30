@@ -26,10 +26,42 @@ if(location.hash==='#reload'){
  battle.key({key:'2'});check(Object.keys(battle.traits).length===1,'skill')
  battle.xp=battle.need;battle.update(.05);control(2)
  check(!battle.skips&&!battle.paused&&battle.hp===battle.maxHp,'skip')
+ reset()
+ const {pool,drops}=streetBins
+ const visible=b=>b.root.visible&&b.mark.visible
+ keys.KeyW=1
+ for(let i=1;i<=5;i++)simulateRun(i*50,.05,false,true)
+ keys={}
+ check(hero.position.z<106&&!pool.some(visible),'move before first spawn')
+ function waitForBin(){
+  for(let i=0;i<241;i++)streetBins.step(battle,.05)
+  check(pool.filter(visible).length===1,'one timed spawn')
+  const b=pool.find(visible)
+  renderNav()
+  const k=radar.width/205
+  const pixel=radar.getContext('2d').getImageData(radar.width/2+(b.x-hero.position.x)*k,radar.height/2+(b.z-hero.position.z)*k,1,1).data
+  check(pixel[0]>180&&pixel[1]>140&&pixel[2]<155,'gold radar icon')
+  hero.position.set(b.x,b.y,b.z+2.25)
+  battle.update(.05)
+  check(!pool.some(visible)&&drops.length===2&&!battle.trash,'spill before pickup')
+  return b
+ }
+ waitForBin()
+ for(let i=0;i<1300;i++)streetBins.step(battle,.05)
+ check(pool.some(visible)&&pool.filter(visible).length<=3,'later spawn')
+ reset()
+ check(!pool.some(visible)&&!drops.length,'reset clears drops')
+ const bin=waitForBin()
+ hero.position.z+=3
+ for(let i=0;i<15;i++)battle.update(.05)
+ check(!battle.trash&&drops.length===2,'leave litter on ground')
+ hero.position.z=bin.z+1
+ for(let i=0;i<20;i++)battle.update(.05)
+ check(battle.trash===2&&!drops.length&&!bin.mark.visible,'collect only once')
  battle.kills=80;battle.won=true;battle.update(.05)
- check(battle.payout===20,'silver')
+ check(battle.payout===22&&career.settle(battle)===22,'trash and combat rewards')
  battle.key({key:'1'})
- check(battle.stage===2&&!battle.won&&leader.maxHp===280,'advance')
+ check(battle.stage===2&&!battle.trash&&!pool.some(visible)&&!battle.won&&leader.maxHp===280,'advance')
  autoChoice.checked=true
  const lvl=battle.level
  battle.xp=battle.need;combat(.05)
@@ -53,4 +85,4 @@ with tempfile.TemporaryDirectory() as profile,tempfile.NamedTemporaryFile(mode='
         dom=subprocess.check_output([chrome,'--headless','--enable-unsafe-swiftshader',
            '--user-data-dir='+profile,'--dump-dom',Path(f.name).as_uri()+part],timeout=90)
         assert b'data-expedition="passed"' in dom,part
-print('Timed encounters, cards, next district and permanent unlock passed.')
+print('Litter, timed encounters, cards, next district and permanent unlock passed.')

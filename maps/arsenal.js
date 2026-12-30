@@ -307,7 +307,7 @@ const battle=(()=>{
    sfx.play(state.won&&state.hp?'level':'loss',1.25,.84)
    career.settle(state)
    pause(state.endless?'Натиск завершено':state.won&&state.hp?(state.stage===runRules.stages?'Місто пройдено!':'Перемога!'):'Забіг завершено',
-    runRules.format(state.elapsed)+(state.endless?'　 /　 НАТИСК '+runRules.format(runRules.overtime):'')+'　 /　 РІВЕНЬ '+state.level+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills+'　 /　 СРІБЛО +'+state.payout)
+    runRules.format(state.elapsed)+(state.endless?'　 /　 НАТИСК '+runRules.format(runRules.overtime):'')+'　 /　 РІВЕНЬ '+state.level+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills+'　 /　 СМІТТЯ +'+state.payout)
    const report=document.createElement('p')
    report.textContent=districtRun.damageReport()
    dialog.querySelector('h2').after(report)

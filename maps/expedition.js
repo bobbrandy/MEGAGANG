@@ -1,6 +1,7 @@
 // Permanent unlocks are awarded once at the end of each district.
 const career=(()=>{
  const key='megagang.career.1'
+ // Keep the original save key for existing balances.
  const data={silver:0,kills:0,bosses:0,best:0,bought:[]}
  let saved=true
  try{
@@ -22,12 +23,12 @@ const career=(()=>{
  shop.id='career';open.id='careerOpen'
  document.body.append(shop);document.querySelector('#start').before(open)
  function refresh(){
-  open.textContent='Завдання й магазин　·　'+data.silver+' срібла'
-  shop.innerHTML='<small>СРІБЛО　'+data.silver+'　 /　 РЕКОРД　'+data.best+' РІВ.</small><h2>Завдання району</h2><p>За кожні 8 перемог над ворогами отримуєш 1 срібну монету. За ватажка ще 10. Нагорода нараховується наприкінці етапу.</p>'
+  open.textContent='Завдання й магазин　·　'+data.silver+' од. сміття'
+  shop.innerHTML='<small>СМІТТЯ　'+data.silver+'　 /　 РЕКОРД　'+data.best+' РІВ.</small><h2>Завдання району</h2><p>Урни час від часу з’являються на мінімапі. Підійди до жовтої мітки та підбери сміття. Бонус за кожні 8 перемог — 1 од., за ватажка — 10. Усе зберігається після перемоги або поразки.</p>'
   for(const [i,[name,stat,goal,price,task,effect]] of stock.entries()){
    const btn=document.createElement('button')
    btn.disabled=has(i)||data[stat]<goal||data.silver<price
-   btn.innerHTML='<strong>'+name+' · '+(has(i)?'Куплено':price+' срібла')+'</strong><span>'+task+'　'+Math.min(goal,data[stat])+'/'+goal+'</span><span>'+effect+'</span>'
+   btn.innerHTML='<strong>'+name+' · '+(has(i)?'Куплено':price+' од. сміття')+'</strong><span>'+task+'　'+Math.min(goal,data[stat])+'/'+goal+'</span><span>'+effect+'</span>'
    btn.onclick=()=>{if(!btn.disabled&&!has(i)&&data.silver>=price){data.silver-=price;data.bought.push(i);save()}}
    shop.append(btn)
   }
@@ -42,7 +43,7 @@ const career=(()=>{
   if(s.settled)return s.payout
   s.settled=true
   const won=s.hp>0&&s.won
-  s.payout=Math.floor(s.kills/8)-Math.floor(s.previousKills/8)+(won?10:0)
+  s.payout=s.trash+Math.floor(s.kills/8)-Math.floor(s.previousKills/8)+(won?10:0)
   data.silver+=s.payout;data.kills+=s.kills-s.previousKills
   data.best=Math.max(s.level,data.best);if(won)data.bosses++
   save();return s.payout
@@ -91,6 +92,8 @@ const districtRun=(()=>{
    for(const w of s.items)w.time=0
   }
   Object.assign(s,{running:false,coffee:0,pendingXp:0,blockReady:0,settled:false,payout:0,shield:8*(s.bonuses.shield||0),notice:'',noticeTime:0,dash:0,dashCd:0,air:0,jumps:0,vy:0})
+  streetBins.reset()
+  s.trash=0
   s.wave=runRules.schedule[0]
   leader.maxHp=[150,280,430][s.stage-1]
   prompt.textContent='';display(s)
@@ -126,7 +129,7 @@ const districtRun=(()=>{
  function display(s){
   const names=Object.entries(s.traits).map(([id,n])=>skills[id][0]+' '+n)
   const count=Object.values(s.loot).reduce((a,b)=>a+b,0)
-  const summary='Етап '+s.stage+'/3'+'　·　Речі '+count+(s.shield?'　◈ '+s.shield:'')
+  const summary='Етап '+s.stage+'/3'+'　·　Речі '+count+'　·　Сміття '+s.trash+(s.shield?'　◈ '+s.shield:'')
   if(hud.firstChild.textContent!==summary)hud.firstChild.textContent=summary
   const line=names.join(' · ')
   if(hud.children[1].textContent!==line)hud.children[1].textContent=line
@@ -174,6 +177,7 @@ const districtRun=(()=>{
  }
  function step(dt){
   const s=battle
+  streetBins.step(s,dt)
   s.regen+=dt
   if(s.regen>=3){s.regen-=3;if(s.hp>0)s.hp=Math.min(s.maxHp,s.hp+stat('recovery'))}
   s.noticeTime-=dt
