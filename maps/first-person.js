@@ -15,7 +15,7 @@ function createViewHand(){
   return model
  })
  const bristles=models[1].getObjectByProperty('geometry',brush.bundle.geometry)
- const destination=new V()
+ const destination=new V(),pose=[]
  const knuckles=group(pivot,0,0,0)
  handAnatomy(knuckles,flesh,1,true)
  knuckles.rotation.set(1.97,-.35,0,"YXZ")
@@ -29,66 +29,34 @@ function createViewHand(){
   const slot=items.findIndex(item=>item.visible)
   models.forEach((m,i)=>m.visible=i===slot)
   knuckles.visible=slot<0
-  palm.position.x=slot===0?.077:.014
+  const gripY=slot===4?.137:slot===2?-.013:slot===7?-.014:0
+  palm.position.set(slot===0?.077:.014,gripY,.038)
   stride+=speed*dt*2.7
   sway+=(speed/6.8-sway)*(1-Math.exp(-dt*12))
   const x=Math.min(.21,.158*camera.aspect)
   pivot.position.set(x+.013*sway*Math.sin(stride),-.158+.009*sway*Math.cos(2*stride)+.003*Math.sin(t*.003),-.425)
   pivot.rotation.set(-.13,-.12,slot===1?.21:.07)
   const a=casting.current
-  if(slot===0){
-   const raise=handCamera.userData.raise||0,kick=flash.emissive.r/6
-   pivot.position.lerp(destination.set(0,-.074,-.295),raise)
-   pivot.position.z+=.027*kick
-   pivot.rotation.set(.12*kick,-.12*(1-raise),.07*(1-raise))
-  }
   if(slot===1)bristles.morphTargetInfluences[0]=brush.bundle.morphTargetInfluences[0]
   if(a){
    const {ease,lift,snap}=weaponMotion(a)
    const move=(dx,y,z,amount)=>pivot.position.lerp(destination.set(dx,y,z),amount)
    switch(a.id){
-    case 'paint':{
-     const wind=ease(0,.137)-ease(.137,.239)
-     const sweep=ease(.137,.356)-ease(.356,.59)
-     move(x+.032,-.09,-.34,wind)
-     move(-.075,-.13,-.54,sweep)
-     pivot.rotation.set(-.13+.84*wind-1.17*sweep,-.12+.6*sweep,.21-.66*wind+.9*sweep)
+    // The Blender clips begin at the resting hand. Keep the centre of
+    // the frame fixed when a narrower viewport moves the resting hand.
+    default:{
+     let time=a.time
+     if(a.id==='phone'&&time>.28){
+      // Higher ranks extend only the conversation between pickup and return.
+      time=time>a.duration-.3?3-(a.duration-time):.28+(time-.28)*2.42/(a.duration-.58)
+     }
+     sampleWeapon(a.id,time,pose)
+     pivot.position.x+=pose[0]*x/.21
+     pivot.position.y+=pose[1]
+     pivot.position.z+=pose[2]
+     pivot.quaternion.fromArray(pose,3).normalize()
      break
     }
-    case 'beer':
-    case 'mud':{
-     if(a.id==='mud')pivot.position.y-=.24*(ease(0,.34)-ease(.43,.7))
-     const wind=ease(a.id==='mud'?.45:0,a.wind-.135)-ease(a.wind-.135,a.wind)
-     const cast=ease(a.wind-.135,a.wind)-ease(a.wind+.06,a.duration)
-     move(x+.025,-.054,-.32,wind)
-     move(.026,-.074,-.64,cast)
-     pivot.rotation.set(-.13+.87*wind-.86*cast,.32*cast,-.45*wind+.31*cast)
-     break
-    }
-    case 'phone':
-     move(x*.88,.013,-.254,lift)
-     pivot.rotation.set(-.24+.32*lift,1.35-.89*lift,-.21*lift)
-     break
-    case 'jug':
-     move(.04,-.09,-.26,lift)
-     pivot.rotation.x=.15+1.94*lift
-     break
-    case 'coffee':
-     move(.018,-.073,-.127,lift)
-     pivot.rotation.x=.1+1.35*lift
-     break
-    case 'iqos':
-     move(.024,-.085,-.146,lift)
-     pivot.rotation.x=.22+1.08*lift
-     break
-    case 'cheburek':
-     move(.045,-.088,-.235,lift)
-     pivot.rotation.set(.14+.56*lift+.15*(ease(.38,.47)-ease(.47,.59)),.18,.32*lift)
-     break
-    case 'shawarma':
-     move(.028,-.147,-.157,lift)
-     pivot.rotation.x=.14+1.01*lift+.13*(ease(.38,.47)-ease(.47,.59))
-     break
     case 'voice':
      move(.11,-.023,-.235,lift)
      pivot.rotation.z+=.84*lift
@@ -99,9 +67,17 @@ function createViewHand(){
      pivot.rotation.z+=.57*snap
    }
   }
-  wrist.set(slot===0?.066:.014,0,.035).applyQuaternion(pivot.quaternion)
+  // Show the label above the sleeve, blending out before the mouth or release.
+  const rest=a?1-T.MathUtils.smoothstep(a.time,0,.28)+T.MathUtils.smoothstep(a.time,a.duration-.22,a.duration):1
+  if(slot===2||slot===4||slot===7||slot===8){
+   pivot.position.y+=(slot===4?.124:.058)*rest
+   pivot.position.z+=(slot===7?.115:slot===8?.064:0)*rest
+   pivot.position.x-=.034*rest
+   if(slot===4)pivot.rotateY(-.04*rest)
+  }
+  wrist.set(slot===0?.066:.014,gripY,.035).applyQuaternion(pivot.quaternion)
   cuff.position.copy(pivot.position).add(wrist)
-  cuff.quaternion.setFromUnitVectors(up,elbow.set(x+.12,-.33,-.05).sub(cuff.position).normalize())
+  cuff.quaternion.setFromUnitVectors(up,elbow.set(x+(slot===4?.36:.12),-.33,-.05).sub(cuff.position).normalize())
   if(lens.aspect!==camera.aspect){lens.aspect=camera.aspect;lens.updateProjectionMatrix()}
   renderer.autoClear=false
   renderer.clearDepth()
