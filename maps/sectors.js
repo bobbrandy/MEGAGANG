@@ -21,7 +21,7 @@ function partitionCity(){
    shared.color.setRGB(1,1,1);shared.vertexColors=true
    materials.set(family,shared)
   }
-  const p=position.array,size=mat.map?144:82
+  const p=position.array,size=mat.map?88:52
   counts.before+=position.count/3
   const groups=new Map()
   for(let i=0;i<p.length;i+=9){

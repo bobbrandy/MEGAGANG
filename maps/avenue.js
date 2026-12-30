@@ -452,5 +452,18 @@ function createAvenue(){
     if(c&&!loaded.has(c)&&Math.hypot(x-c.x-100,z-c.z-100)<453)loaded.set(c,make(c))
    }
  }
- return {height,covered,passable,starts,labels,districts,atlas,update,loaded}
+ function sidewalk(x,z){
+  const cell=at(x,z)
+  if(!cell||inside(x,z))return false
+  let paved=false
+  for(const [path,width,foot] of cell.roads){
+   if(foot)continue
+   g.lineWidth=width+.8
+   if(g.isPointInStroke(path,x,z))return false
+   g.lineWidth=width+(width>5?4.6:1.55)
+   if(g.isPointInStroke(path,x,z))paved=true
+  }
+  return paved
+ }
+ return {sidewalk,height,covered,passable,starts,labels,districts,atlas,update,loaded}
 }

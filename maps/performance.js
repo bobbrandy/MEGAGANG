@@ -1,6 +1,10 @@
 const webLight=document.createElement('input')
 webLight.type='checkbox'
-try{webLight.checked=localStorage.getItem('megagang.lowGPU')==='1'}catch{}
+webLight.checked=touchMode
+try{
+ const setting=localStorage.getItem('megagang.lowGPU')
+ if(setting!==null)webLight.checked=setting==='1'
+}catch{}
 const webSetting=document.createElement('label')
 webSetting.style.cssText='display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0;color:#dec397;cursor:pointer'
 webSetting.append(webLight,'Знизити навантаження на графіку')
@@ -29,7 +33,7 @@ function webResize(){
  renderer.setSize(Math.round(innerWidth*ratio*webScale),Math.round(innerHeight*ratio*webScale),false)
 }
 function webFrame(ms){
- if(ms<=0||ms>1000||runMenu.open||selecting||expanded||battle.paused){
+ if(ms<=0||ms>1000||runMenu.open||(selecting&&!battle.demo)||expanded||battle.paused){
   webTime=webFrames=webFast=0
   return
  }
@@ -60,15 +64,28 @@ function webPreview(t){
  preview(t)
 }
 
-// Redraw the radar only when the camera or position changes. Map actions
-// (including setting a pin) already invalidate the view synchronously.
-let radarX,radarZ,radarYaw
+// Enemies and bin markers move even if the player stands still.
 function webRadar(t){
  if(t-webNav<66)return
- const {x,z}=hero.position
- if(x===radarX&&z===radarZ&&yaw===radarYaw)return
- webNav=t;radarX=x;radarZ=z;radarYaw=yaw
+ webNav=t
  renderNav()
+}
+
+async function startScene(){
+ let wait=document.getElementById('waitWeb')
+ if(!wait){
+  wait=document.createElement('div')
+  wait.id='waitWeb'
+  wait.style.cssText='position:fixed;inset:0;display:grid;place-items:center;background:#171428;color:#ffdc43;font:bold 22px system-ui;z-index:9999'
+  document.body.append(wait)
+ }
+ try{await warmWebScene()}
+ catch(error){console.warn('Пропущено підготовку сцени',error)}
+ requestAnimationFrame(t=>{
+  last=t
+  loop(t)
+  wait.remove()
+ })
 }
 
 // Upload character buffers and exercise common lighting/shadow variants before play.
@@ -121,24 +138,30 @@ async function warmWebScene(){
   camera.lookAt(p.x,p.y+1.04,p.z)
   sky.position.copy(camera.position)
   updateGrass(p)
-  for(const index of [0,1]){
-   picker.selectedIndex=index;selectHero()
-   for(let i=0;i<3;i++){
-    choose(i)
-    renderView()
-    await frame()
+  try{
+   for(const index of roster.keys()){
+    picker.selectedIndex=index;selectHero()
+    for(let i=0;i<classes.length;i++){
+     choose(i)
+     renderView()
+     await frame()
+    }
    }
+  }finally{
+   picker.selectedIndex=originalPicker;selectHero();choose(originalClass)
   }
-  picker.selectedIndex=originalPicker;selectHero();choose(originalClass)
   wait.textContent='MEGAGANG · Підготовка зброї…'
   drawHand=createViewHand()
-  const items=[handCamera,brush,bottle,phone,jug,handMud]
+  const items=heldModels
   const visibility=items.map(o=>o.visible)
-  for(let i=-1;i<items.length;i++){
-   items.forEach((o,j)=>o.visible=i===j)
-   drawHand(0,0,0)
+  try{
+   for(let i=-1;i<items.length;i++){
+    items.forEach((o,j)=>o.visible=i===j)
+    drawHand(0,0,0)
+   }
+  }finally{
+   items.forEach((o,i)=>o.visible=visibility[i])
   }
-  items.forEach((o,i)=>o.visible=visibility[i])
   await frame()
  }finally{
   webWarming=false

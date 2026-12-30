@@ -38,7 +38,7 @@ function portraitSurface(map,short,actor=short?'street':'nikita'){
   s.fragmentShader='varying vec3 localHead; uniform sampler2D hairSheet; uniform float faceTime,speech; uniform vec2 eyeCenter,eyeUV;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    vec3 p=localHead;
    float eyeSeed=${actor==='street'?'floor(vMapUv.x*2.)*2.7+floor(vMapUv.y*2.)*4.6':actor==='bogdan'?'3.3':'0.'};
-   ${lidsGLSL}
+   ${actor==='friend'||actor==='blond'?'':lidsGLSL}
    ${actor==='nikita'?`
     vec2 lips=vec2(p.x/.023,(p.y+.073+.001*speech)/(.001+.004*speech));
     float inner=(1.-smoothstep(.78,1.04,length(lips)))*smoothstep(.0,.3,speech)*step(.064,p.z);
@@ -60,6 +60,7 @@ function portraitSurface(map,short,actor=short?'street':'nikita'){
     vec3 nape=texture2D(hairSheet,atlasUV+vec2(0.,.5)).rgb;
     vec3 temples=texture2D(hairSheet,vec2(.52+.215*(2.14-abs(2.14-side)),.5+.49*hairV)).rgb;
     scalp=mix(nape,temples,smoothstep(.64,1.51,side))*vec3(.87,.98,1.12);
+    ${actor==='blond'?'scalp=vec3(.46,.252,.045)+scalp*vec3(2.3,1.8,.85);':''}
     float edge=.039+.013*sin(105.*p.y+4.*sin(25.*p.x))+.018*smoothstep(.035,.107,p.y);
     mask=max(1.-smoothstep(edge-.025,edge+.014,p.z),smoothstep(.085,.123,p.y));
     // Keep the photographed ear out of the sideburn behind the sculpted pinna.

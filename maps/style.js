@@ -25,10 +25,10 @@ function group(parent,x,y,z){
  const m=new T.Group();parent.add(m);m.position.set(x,y,z);return m
 }
 function oval(parent,mat,x,y,z,w,h,d){
- const m=make(parent,new T.SphereGeometry(1,28,18),mat,x,y,z);m.scale.set(w,h,d);return m
+ const m=make(parent,new T.SphereGeometry(1,buildingOpponent?12:28,buildingOpponent?8:18),mat,x,y,z);m.scale.set(w,h,d);return m
 }
 function sections(parent,rows,mat,uvFn,shape,arc=1){
- const pos=[],uv=[],idx=[],N=72
+ const pos=[],uv=[],idx=[],N=buildingOpponent?24:72
  rows.forEach(([y,w,d,offset=0],j)=>{
  for(let i=0;i<=N;i++){
   const a=(i/N-.5)*Math.PI*2*arc+(arc===1?0:Math.PI),u=Math.sin(a),v=Math.cos(a)
@@ -493,7 +493,7 @@ function animateStyle(t,moving,dt=0,speed=0){
  for(const ankle of ankles)plantFoot(ankle,lowerBy)
  left.elbow.rotation.set(0,0,0)
  right.elbow.rotation.set(0,0,0)
- for(const part of left.hand.userData.relaxed)part.visible=!handCamera.visible
+ for(const part of left.hand.userData.relaxed)part.visible=!handCamera.visible&&!trading.tablet.visible
  // The leading forearm folds toward the ribs while the trailing elbow opens.
  const swing=weight*Math.cos(a+.34)*(.63+.21*sprint)
  const elbowDrive=.24+weight*(.92+.19*sprint)
@@ -501,7 +501,7 @@ function animateStyle(t,moving,dt=0,speed=0){
  idleArm.rotation.set(-drawBack-swing,0,-.116-.038*weight+.009*breath)
  left.elbow.rotation.x=elbowDrive-.23*swing
  arm.rotation.z=.116+.03*weight
- const relaxed=!brush.visible&&!handCamera.visible&&!bottle.visible&&!phone.visible&&!jug.visible&&!handMud.visible&&!wrapMeal.visible&&!heatStick.visible&&!coffeeCup.visible
+ const relaxed=!trading.tablet.visible&&!brush.visible&&!handCamera.visible&&!bottle.visible&&!phone.visible&&!jug.visible&&!handMud.visible&&!pastry.visible&&!wrapMeal.visible&&!heatStick.visible&&!coffeeCup.visible
  for(const part of right.hand.userData.relaxed)part.visible=relaxed
  if(relaxed){
   arm.rotation.x=-drawBack+swing
@@ -509,11 +509,12 @@ function animateStyle(t,moving,dt=0,speed=0){
  }else right.elbow.rotation.x=1.48
  head.rotation.x+=.053*speech.value
  const posing=!selecting||battle.demo
+ // Add the Blender clip before wrist IK so grips still follow the face.
+ if(posing&&casting.current)applyGesture(casting.current)
  if(brush.visible&&posing)combatFX.paintPose()
  else brush.bundle.morphTargetInfluences[0]=0
  if(phone.visible){
   const lift=casting.current?.id==='phone'?weaponMotion(casting.current).lift:1
-  head.rotation.z-=.12*lift
   const target=new V(.116,-.073,-.026).applyQuaternion(head.quaternion).add(head.position)
   target.lerp(new V(.23,.18,-.34),1-lift)
   reachWrist(arm,right,1,target.clone().add(new V(.024,-.044,.009).applyQuaternion(head.quaternion)))

@@ -9,3 +9,15 @@ def embed_menu_fonts(page, src):
     for license_file in sorted(fonts.glob('*-LICENSE.txt')):
         page += '<style>/*' + license_file.read_text() + '*/</style>'
     return page
+
+def web_menu_fonts(src):
+    """The game host serves JS and WebP only and disallows data: font URLs."""
+    scripts = []
+    for font in sorted((src / 'fonts').glob('*.woff2')):
+        family, subset, weight, _ = font.stem.split('-')
+        data = base64.b64encode(font.read_bytes()).decode('ascii')
+        coverage = 'U+400-45F,U+490-491,U+2116' if subset == 'cyrillic' else 'U+0-024F'
+        scripts.append(f"""document.fonts.add(new FontFace('Street{family.title()}',
+ Uint8Array.from(atob('{data}'), c=>c.charCodeAt(0)),
+ {{weight:'{weight}',unicodeRange:'{coverage}'}}))""")
+    return ';\n'.join(scripts) + ';\n'

@@ -1,9 +1,8 @@
 """Build the browser edition with Python 3.12 and Pillow."""
 from pathlib import Path
-from menu_fonts import embed_menu_fonts
+from menu_fonts import embed_menu_fonts, web_menu_fonts
 import base64, gzip, hashlib, io, re
 from PIL import Image
-from web_performance import optimize
 root=Path(__file__).resolve().parents[1]
 src=root/'maps'
 out=root/'build'/'web'
@@ -42,25 +41,18 @@ for path,inline in re.findall(r'<script(?: src="([^"]+)")?>(.*?)</script>',page,
     if path=='atmosphere.js':
         js=js.replace('samples:2','samples:0').replace('(float(i)+.72)/12.', '(float(i)+.72)/6.').replace('.136*ao', '.272*ao')
         js=js.replace('i<12;i++','i<6;i++').replace('/12.,0.', '/6.,0.').replace('lit/12.', 'lit/6.')
-    if path=='arsenal.js':
-        js=js.replace('const ui=selector=>hud.querySelector(selector)', 'const nodes=Object.create(null),ui=selector=>nodes[selector]??=hud.querySelector(selector)')
     scripts.append(js)
 code='\n;\n'.join(scripts)
-code=code.replace('antialias:true','antialias:false,powerPreference:"high-performance"').replace('mapSize.set(2048,2048)','mapSize.set(1024,1024)').replace('T.PCFSoftShadowMap','T.PCFShadowMap')
-code=re.sub(r'^onresize=.*$',lambda m:(root/'tools/web-runtime.js').read_text()+'\nonresize=webResize',code,flags=re.M)
-code=code.replace('function loop(t){','function loop(t){\n webFrame(t-pausedDuration-last)').replace('combat(dt);renderNav();','combat(dt);webRadar(t);')
+# The offline and online editions share the same renderer. Wait for external
+# textures before warming up the web build.
 code=code.replace('loop(0)',"""THREE.DefaultLoadingManager.onLoad=()=>{
  THREE.DefaultLoadingManager.onLoad=undefined
- requestAnimationFrame(t=>{
-  last=t
-  loop(t)
-  document.getElementById('waitWeb').remove()
- })
+ startScene()
 }""")
-code=code.replace('if(selecting){preview(t);','if(selecting){webPreview(t);')
 for hook in ['webPreview(t);','webFrame(t-pausedDuration-last)','onresize=webResize','combat(dt);webRadar(t)','waitWeb']:
     if hook not in code: raise RuntimeError('Missing browser adaptation: '+hook)
-game=asset(optimize(code).encode(),'js')
+game=asset((web_menu_fonts(src)+code).encode(),'js')
+sources["street.css"]=re.sub(rb"@font-face\{[^}]*\}",b"",sources["street.css"])
 page=page.split('<script')[0].replace('<title>', '<link rel="icon" href="data:,"><title>')
 page=re.sub(r'<link rel="stylesheet" href="([^"]+)">',lambda m:'<style>'+sources[m[1]].decode()+'</style>',page)
 preloads=''.join(f'<link rel="preload" as="script" href="{script}">' for script in [three,game])

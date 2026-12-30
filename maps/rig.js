@@ -1,3 +1,5 @@
+// Use lighter meshes for crowds. The hero keeps the original detail.
+let buildingOpponent=false
 // Local bind space keeps a skeleton independent of spawning and world coordinates.
 function bone(parent,x,y,z){
  const b=new T.Bone()
@@ -20,8 +22,8 @@ function riggedLimb(root,joint,armPiece,side,material,scale=1){
  [.562,.07,.084,.013],[.639,.065,.076,.011],[.71,.057,.066,.006],[.734,.065,.073,.005],
  [.752,.058,.068,0],[.771,.067,.075,0],[.799,.061,.071,0],[.806,.052,.06,0],[.807,0,0,0]
  ]
- const pos=[],uv=[],weights=[],bones=[],indices=[],cols=32
- const steps=3
+ const pos=[],uv=[],weights=[],bones=[],indices=[],cols=buildingOpponent?16:32
+ const steps=buildingOpponent?2:3
  for(let row=0;row<=(profile.length-1)*steps;row++){
   const k=Math.min(profile.length-2,Math.floor(row/steps)),f=row/steps-k
   const [d,w,r,offset]=profile[k].map((a,i)=>a+(profile[k+1][i]-a)*f)

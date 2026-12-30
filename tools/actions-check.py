@@ -5,26 +5,146 @@ root=Path(__file__).resolve().parents[1]
 chrome=os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 code="""
 scene.requestPointerLock=()=>{}
+document.querySelector('#enterGuest').click()
 document.querySelector('#arsenalOpen').click()
+renderer.setSize(480,300)
 const list=document.querySelector('#weaponList')
+if([...list.options].some(o=>o.value==='crypto'))throw Error('personal weapon leaked')
+document.querySelector('#closeArsenal').click()
+picker.selectedIndex=3;picker.onchange()
+document.querySelector('#arsenalOpen').click()
+if(list.value!=='crypto')throw Error('wrong Yoda preview')
 for(const id of Object.keys(arsenal.weapons)){
  list.value=id;list.onchange()
+ if(id!=="revo"){
+ const asset=weaponModels.items[id]
+ if(!asset||!Object.keys(asset.mesh).length||asset.frames.length<2)throw Error('missing model '+id)
+ if(!asset.body.some(key=>key.slice(1).some(v=>Math.abs(v)>.01)))throw Error('missing gesture '+id)
+ for(const track of [asset.frames,asset.body]){
+  if(track.some((key,i)=>!key.every(Number.isFinite)||(i&&track[i-1][0]>=key[0])))throw Error('invalid keys '+id)
+ }
+ }
  let started=false
  for(let k=0;k<100;k++){
   showroom.advance(k*50,.05)
-  if(casting.current?.id===id)started=true
-  if(!Number.isFinite(arm.rotation.x+head.rotation.x))throw Error('invalid pose '+id)
+  if(casting.current?.id===id&&!started){
+   started=true
+   showroom.step(k*50,.01)
+   showroom.key({code:'KeyV'})
+   showroom.step(k*50+10,.05)
+   showroom.key({code:'KeyV'})
+  }
+  if(!Number.isFinite(arm.rotation.x+head.rotation.x+spine.rotation.y+idleArm.rotation.z))throw Error('invalid pose '+id)
  }
- if(!started||battle.elapsed||battle.totalXp)throw Error('showcase '+id)
+ if(id==='revo'){
+  if(!revo.active)throw Error('missing showcase rage')
+  for(let k=0;k<28;k++)showroom.advance(5000+k*50,.05)
+  if(!revo.can.visible||revo.active)throw Error('showcase repeat')
+ }
+ if(!started||battle.elapsed||battle.totalXp||battle.trash)throw Error('showcase '+id)
  if(arsenal.weapons[id][2]&&!battle.damageByWeapon[id])throw Error('missed dummy '+id)
 }
+// The trap stays where it landed even if the hero runs away.
+list.value='cheburek';list.onchange()
+{
+ const p=hero.position,targets=mobs.slice(0,3)
+ for(let i=0;i<29;i++){
+  showroom.advance(i*50,.05)
+  if(i===12){if(!pastry.visible)throw Error('missing pastry');createViewHand()(650,.05,0)}
+  if(i<28&&pastryTrap.active)throw Error('early placement')
+ }
+ if(!pastryTrap.active||pastry.visible)throw Error('trap placement')
+ targets.forEach((m,i)=>{
+  m.body.visible=true;m.hp=100
+  m.body.position.set(p.x,p.y+.9,p.z+[2.5,-2,4.7][i])
+ })
+ p.x+=6
+ for(let i=0;i<39;i++)showroom.advance(1500+i*50,.05)
+ if(!pastryTrap.active||targets.some(m=>m.hp!==100))throw Error('early explosion')
+ showroom.advance(3450,.05)
+ if(pastryTrap.active||targets[0].hp>=100||targets[1].hp!==targets[0].hp||targets[2].hp!==100)throw Error('blast radius')
+ const hp=targets[0].hp
+ showroom.advance(3500,.05)
+ if(targets[0].hp!==hp)throw Error('repeat blast')
+ pastryTrap.place(8)
+}
 document.querySelector('#closeArsenal').click()
-if(battle.demo||lobby.hidden||battle.items[0].id!=='voice'||casting.current)throw Error('showcase reset')
+if(pastryTrap.active)throw Error('trap survived reset')
+if(battle.demo||lobby.hidden||battle.items[0].id!=='crypto'||casting.current)throw Error('showcase reset')
+menu(false)
+if(battle.heroId!=='yoda'||battle.items.map(w=>w.id).join(',')!=='crypto,camera,spit')throw Error('Yoda loadout')
+const savedBalance=career.data.silver
+for(const m of mobs){m.body.visible=false;m.delay=999}
+combat(.05)
+if(casting.current)throw Error('empty wallet')
+for(const delta of [1,-1,-1]){
+ battle.items[0].time=0
+ const before=delta>0?1:battle.trash
+ battle.trash=before
+ for(let k=0;k<27;k++)combat(.05)
+ if(!trading.tablet.visible||battle.trash!==before)throw Error('premature result')
+ const random=Math.random
+ try{Math.random=()=>delta>0?.25:.75;combat(.05)}finally{Math.random=random}
+ for(let k=0;k<19;k++)combat(.05)
+ if(battle.trash!==before+delta||career.data.silver!==savedBalance||trading.tablet.visible)throw Error('trade accounting')
+}
+menu(true);picker.selectedIndex=0;picker.onchange()
 document.querySelector('#start').click()
 window.requestAnimationFrame=()=>0
 
 renderer.setSize(480,300)
 
+// Test real movement, controls and protection independently of the showroom.
+{
+ menu(true);menu(false,false)
+ const p=hero.position,origin=p.clone(),[near,far]=mobs
+ for(const m of mobs){m.body.visible=false;m.delay=999}
+ battle.items=[{id:'revo',rank:1,time:0,bar:document.createElement('i')}]
+ yaw=0
+ const loss=(damage,armor,shield=0)=>{
+  battle.traits.armor=armor
+  battle.immune=0;battle.hp=100;battle.shield=shield
+  battle.contact(damage)
+  battle.immune=99
+  return 100-battle.hp
+ }
+ const setup=()=>{
+  near.body.visible=far.body.visible=true
+  near.hp=far.hp=1000
+  near.body.position.set(p.x,p.y+.9,p.z-4)
+  far.body.position.set(p.x+6,p.y+.9,p.z)
+ }
+ setup()
+ const original=wardrobe[0].coat.material
+ const before=loss(11,2)
+ const frame=i=>simulateRun(i*50,.05,false,true)
+ frame(0)
+ if(revo.active||!revo.can.visible||loss(10,0)!==10)throw Error('drink protected')
+ for(let i=1;i<=17;i++)frame(i)
+ if(!revo.active||revo.can.visible||wardrobe[0].coat.material===original)throw Error('rage missing')
+ if(loss(10,0)!==5||loss(11,2)!==before/2||loss(11,0,2)!==3.5)throw Error('REVO reduction')
+ const angle=yaw
+ onmousemove({buttons:1,movementX:150,movementY:85})
+ onkeydown({code:'Space'});onkeydown({code:'KeyQ'})
+ if(yaw!==angle||battle.dash||battle.jumps)throw Error('manual control during rage')
+ keys.KeyS=1
+ for(let i=18;i<=30;i++)frame(i)
+ if(p.z>=origin.z||near.hp>=1000||far.hp!==1000)throw Error('nearest '+[p.z,origin.z,near.hp,far.hp])
+ near.body.visible=false;near.delay=999
+ for(let i=31;i<=70;i++)frame(i)
+ if(far.hp>=1000||!revo.active)throw Error('retarget')
+ for(let i=71;i<=99;i++)frame(i)
+ if(revo.active||wardrobe[0].coat.material!==original||loss(10,0)!==10)throw Error('rage expired')
+ onkeydown({code:'Space'})
+ if(!battle.jumps)throw Error('controls not restored')
+ keys={}
+ setup();battle.items[0].time=0
+ for(let i=0;i<19;i++)frame(i)
+ if(!revo.active)throw Error('rage restart')
+ near.body.visible=far.body.visible=false;near.delay=far.delay=999
+ frame(20)
+ if(revo.active||casting.current||wardrobe[0].coat.material!==original)throw Error('empty chase')
+}
 const audit=[]
 for(const [j,ids] of [['jug','phone','spit'],['mud','beer','camera'],['paint','voice','spit']].entries()){
  menu(true);picker.selectedIndex=j%2;picker.onchange();menu(false)
@@ -145,6 +265,8 @@ for(let k=0;k<45;k++){
  combat(.05)
 }
 if(target.hp!==100)throw Error('jet crossed wall')
+pastryTrap.place(8)
+pastryTrap.step(2,m=>{if(m===target)throw Error('blast crossed wall')})
 document.body.setAttribute('data-audit',JSON.stringify(audit))
 """
 source=(root/'maps/center.html').read_text()

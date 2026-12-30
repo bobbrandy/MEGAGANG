@@ -92,7 +92,7 @@ function pauseRun(action=null){
  sfx.stop();sfx.play('click',1,.8)
  keys={}
  document.exitPointerLock?.()
- autoLabel.hidden=!!action
+ webSetting.style.display=action?"none":"flex";autoLabel.hidden=!!action
  pendingRunAction=action;districtRun.describe()
  const t=Math.floor(battle.elapsed)
  runMenu.querySelector('small').textContent=heroName+' · '+classes[subclass]
@@ -123,7 +123,7 @@ function resumeRun(){
  closeRunMenu()
  if(tutorial.complete){menu(true);return}
  keys={}
- if(!battle.paused)scene.requestPointerLock?.()?.catch(()=>{})
+ if(!battle.paused)lockCamera()
 }
 resumeButton.onclick=()=>pendingRunAction?pauseRun():resumeRun()
 runMenu.oncancel=e=>{e.preventDefault();resumeButton.click()}

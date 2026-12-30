@@ -82,8 +82,14 @@ const combatFX=(()=>{
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace
   return map
  })
- const word=new T.Sprite(new T.SpriteMaterial({map:words[0],depthWrite:false}))
- word.scale.set(1.65,.345,1);world.add(word)
+ const word=group(world,0,0,0)
+ const caption=new T.Sprite(new T.SpriteMaterial({map:words[0],depthWrite:false}))
+ caption.scale.set(1.65,.345,1)
+ word.add(caption)
+ const waves=group(word,0,0,0)
+ mountWeapon(waves,'voice')
+ waves.scale.set(4,2,1)
+ const effectScale=[]
  const foam=new T.Color(0xc9cf78)
  const spark=new T.SpotLight(0xfff7ea,0,7,T.MathUtils.degToRad(50),.45,1.6)
  world.add(spark,spark.target)
@@ -93,6 +99,7 @@ const combatFX=(()=>{
  function reset(next=false){
   sfx.stop()
   casting.reset()
+  pastryTrap.reset()
   vocalAge=1;speech.value=0
   throwAge=throwPhase=1;thrown.visible=false
   brokenGlass.reset()
@@ -110,7 +117,7 @@ const combatFX=(()=>{
   }
   splashBatch.count=0
   for(const d of drops)d.visible=false
-  for(const o of [shot,word,spark])o.visible=false
+  for(const o of [shot,word])o.visible=false; spark.intensity=0
   pending=shot.target=word.target=null;exposure=0;age=1
  }
  function hit(m,damage,color,id){
@@ -238,7 +245,10 @@ const combatFX=(()=>{
   const priority=m=>m.boss?0:1
   targets.sort((a,b)=>priority(a.m)-priority(b.m)||a.dist-b.dist)
   exposure=Math.max(0,exposure-dt)
+  pastryTrap.step(dt,hit)
   casting.step(dt,targets,({id,target,damage})=>{
+   if(id==='cheburek'){pastryTrap.place(damage);return}
+   if(id==='revo'){hit(target,damage,revo.red,id);return}
    const range=arsenal.weapons[id][4]
    const eligible=targets.filter(t=>t.dist<=range&&t.m.body.visible&&casting.inArc(id,t))
    if(id==='iqos'){
@@ -269,7 +279,7 @@ const combatFX=(()=>{
     bottle.getWorldQuaternion(thrown.quaternion)
     thrown.axis=new V().subVectors(m.body.position,thrown.origin).cross(new V(0,1,0)).normalize()
    }else if(id==='voice'){
-    word.material.map=words[Math.floor(Math.random()*words.length)]
+    caption.material.map=words[Math.floor(Math.random()*words.length)]
     vocalAge=0
     launch(word,m,head.localToWorld(new V(0,-.067,-.116)),damage,id)
    }else if(id==='paint'){
@@ -277,29 +287,36 @@ const combatFX=(()=>{
     hue=(hue+.15+Math.random()*.7)%1
     tip.material.color.setHSL(hue,.66,.42,T.SRGBColorSpace)
    }
-  },id=>({voice:word.visible,paint:shot.visible||pending,beer:thrown.visible,mud:mudBall.visible,spit:spitBall.visible})[id])
+  },id=>({cheburek:pastryTrap.active,voice:word.visible,paint:shot.visible||pending,beer:thrown.visible,mud:mudBall.visible,spit:spitBall.visible})[id])
   const action=casting.current,id=action?.id
   const prepare=id==='camera'&&!action.fired
   if(id==='beer'&&!action.fired)throwPhase=action.time-action.wind
   thinJet.visible=false
+  trading.tablet.visible=id==='crypto'
   coffeeCup.visible=id==='coffee'
   heatStick.visible=id==='iqos'&&action.time<action.wind
+  pastry.visible=id==='cheburek'&&action.time<.98
   wrapMeal.visible=id==='shawarma'&&action.time<action.wind
   rearGas.visible=id==='shawarma'&&action.time>=action.wind
   jug.visible=id==='jug'&&action.time<action.wind
   breathCloud.visible=id==='jug'&&!jug.visible
   handMud.visible=id==='mud'&&action.time>.34&&!action.fired
-  speech.value=id==='iqos'?(action.time>=action.wind?.48:.12):wrapMeal.visible?Math.max(0,Math.sin((action.time-.27)*9)):breathCloud.visible?1:(id==='spit')?Math.sin(action.time*6.6):T.MathUtils.smoothstep(vocalAge+.02,0,.1)*(1-T.MathUtils.smoothstep(vocalAge,.22,.38))*(.77+.23*Math.sin(vocalAge*41))
+  speech.value=id==='iqos'?(action.time>=action.wind?.48:.12):(wrapMeal.visible||pastry.visible)?Math.max(0,Math.sin((action.time-.27)*9)):breathCloud.visible?1:(id==='spit')?Math.sin(action.time*6.6):T.MathUtils.smoothstep(vocalAge+.02,0,.1)*(1-T.MathUtils.smoothstep(vocalAge,.22,.38))*(.77+.23*Math.sin(vocalAge*41))
   for(const obj of projectiles)if(obj.visible){
    const m=obj.target,q=m.body.position,isMud=obj===mudBall
-   const color=isMud?earth.color:saliva.color
+   const color=isMud?mudColor:saliva.color
    const f=Math.min(1,(obj.age+=dt)/obj.duration)
    const pos=obj.start.clone().lerp(q,f)
    pos.y+=(isMud?4:.35)*f*(1-f)*obj.duration
    if(!m.body.visible||!clearPath(obj.position,pos)){obj.visible=false;continue}
    obj.position.copy(pos)
-   if(isMud)obj.rotation.x+=dt*14
+   if(isMud){
+    obj.rotation.x+=dt*14
+    if(f<1&&Math.random()<dt*32)drop(pos,color,.009,.22,new V(0,-.45,0))
+   }
    else {
+    sampleWeapon('spit',f*.35,effectScale)
+    obj.scale.fromArray(effectScale)
     obj.lookAt(q)
     if(f<1)drop(pos,color,.018,.14,new V(0,.27,0))
    }
@@ -310,7 +327,7 @@ const combatFX=(()=>{
     obj.visible=false
    }
   }
-  spark.visible=exposure>0
+  // Only the intensity changes during a flash.
   const burst=(exposure/.22)**3
   spark.intensity=burst*30
   flash.emissive.setScalar(burst*6)
@@ -350,8 +367,9 @@ const combatFX=(()=>{
   }
 
   if(word.visible){
-   const pop=.15+1.05*T.MathUtils.smoothstep(vocalAge,0,.095)-.2*T.MathUtils.smoothstep(vocalAge,.095,.2)
-   word.scale.set(1.65*pop,.345*pop,1)
+   sampleWeapon('voice',vocalAge,effectScale)
+   word.scale.fromArray(effectScale)
+   word.quaternion.copy(camera.quaternion)
   }
   word.userData.age=vocalAge
   fly(word,dt,16,gold);fly(shot,dt,29,shot.material.color)

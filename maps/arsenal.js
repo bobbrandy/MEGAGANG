@@ -2,14 +2,19 @@
 const arsenal={
  nikita:['voice','camera','paint'],
  bogdan:['beer','camera','phone'],
+ bogdanchik:['voice','paint','mud'],
+ yoda:['crypto'],
  weapons:{
-  coffee:['Кава 3 в 1','П’є каву й біжить удвічі швидше. Наприкінці на 0,5 с паморочиться голова й швидкість падає до 40%.',0,14,0,'#ffb466'],
-  iqos:['Айкос','Після затяжки спрямовує тонкий струмінь пари в одного ворога попереду до 14 м. Шість ударів.',1.2,4.6,14,'#bbe3f5'],
+  crypto:['Крипта','Лише ЙОДА. Ставить 1 од. сміття з поточного етапу. Шанси 50/50, виграш +1 або втрата −1.',0,20,0,'#ffd457'],
+  coffee:['NESCAFÉ 3 в 1','П’є каву й біжить удвічі швидше. Наприкінці на 0,5 с паморочиться голова й швидкість падає до 40%.',0,14,0,'#ffb466'],
+  iqos:['IQOS ILUMA ONE','Після затяжки спрямовує тонкий струмінь пари в одного ворога попереду до 14 м. Шість ударів.',1.2,4.6,14,'#bbe3f5'],
+  cheburek:['Чебурек','З’їдає чебурек і залишає купку. Через 2 с вона вибухає та оббризкує ворогів у радіусі 3,5 м.',8,7,3.5,'#ffb632'],
+  revo:['REVO','Випиває банку й червоніє. До 4 с сам біжить до найближчих ворогів і б’є кулаками. Отримує на 50% менше шкоди.',4,14,10,'#ff3344'],
   shawarma:['Шаурма','З’їдає шаурму й випускає гази назад. П’ять ударів у секторі 120° позаду до 5 м.',1.4,6,5,'#eec060'],
-  jug:['Пиво 3 л','Випиває пиво й 3 с б’є відрижкою в секторі перед собою. Інші здібності на паузі.',1,13,6,'#ddbe62'],
-  mud:['Багнюка','Присідає, підбирає грудку землі й кидає у ворога на відстань до 16 м.',5,2.4,16,'#bd8b64'],
+  jug:['Львівське 3 л','Випиває пиво й 3 с б’є відрижкою в секторі перед собою. Інші здібності на паузі.',1,13,6,'#ddbe62'],
+  mud:['Багнюка','Присідає, підбирає грудку мокрої багнюки й кидає у ворога на відстань до 16 м.',5,2.4,16,'#bd8b64'],
   spit:['Плювок','Швидкий плювок у найближчого ворога в радіусі 9 м.',1.5,.85,9,'#94ddcf'],
-  beer:['Пиво 1715','Кидок пляшки в найближчого ворога в радіусі 18 м.',4,1.35,18,'#e3ae49'],
+  beer:['Львівське 1715','Кидок пляшки в найближчого ворога в радіусі 18 м.',4,1.35,18,'#e3ae49'],
   phone:['Дзвінок','Якщо ворог у радіусі 4 м, захищає від ударів.',0,12,4,'#67d6a5'],
   voice:['Крик','Слово летить у найближчого ворога в радіусі 21 м.',1.5,1.1,21,'#e2c296'],
   camera:['Фотоапарат','Сектор 100° перед собою, дальність 5 м. Проти ватажка +50% шкоди.',3,1.65,5,'#a0c9cd'],
@@ -21,11 +26,12 @@ const battle=(()=>{
  const hud=document.createElement('div'),dialog=document.createElement('div')
  hud.id='combatHud';dialog.id='reward';dialog.hidden=true
  document.body.append(hud,dialog)
- const state={paused:false,preview,key,reset,update,kill,contact}
+ const state={paused:false,cooldown,preview,key,reset,update,kill,contact}
  let personal=arsenal.nikita
  const name=id=>arsenal.weapons[id][0]
+ function cooldown(id){return arsenal.weapons[id][3]*(1-.02*state.mastery[id])}
  function preview(i){
-  personal=picker.selectedIndex===1?arsenal.bogdan:arsenal.nikita
+  personal=startingWeapons()
   bottle.visible=personal[i]==='beer'
   phone.visible=personal[i]==='phone'
   document.querySelector('#caption small').textContent=name(personal[i]).toUpperCase()
@@ -35,7 +41,7 @@ const battle=(()=>{
  function equip(id){
   const w=state.items.find(x=>x.id===id)
   if(w)w.rank++
-  else state.items.push({id,rank:1,time:0})
+  else state.items.push({id,rank:1,time:0,equippedAt:state.kills})
  }
  function reset(next=false){
   ui('.bossMarker').hidden=true
@@ -47,17 +53,21 @@ const battle=(()=>{
   if(tutorial.active){state.wave={...state.wave,count:0};state.immune=Infinity}
   if(next){draw();return}
   preview(subclass);equip(personal[subclass])
-  if(personal[subclass]==='phone')equip('camera')
+  if(personal[subclass]==='phone'||personal[subclass]==='crypto')equip('camera')
+  if(personal[subclass]==='crypto')equip('spit')
   draw()
  }
  const icons={
+  crypto:'<rect x="2" y="7" width="44" height="34" rx="5" fill="#435169"/><rect x="5" y="10" width="38" height="27" rx="3" fill="#0c1525"/><path d="M8 31l9-10 7 6 13-12" fill="none" stroke="#43efae" stroke-width="4"/><circle cx="37" cy="15" r="4" fill="#ffd457"/>',
+  revo:'<g transform="rotate(15 24 24)"><rect x="13" y="4" width="22" height="40" rx="5" fill="#ed2339"/><path stroke="#eee" stroke-width="3" d="M15 5h18M15 43h18"/><path fill="#241324" d="M13 17l22-6v17l-22 8z"/><path fill="#ffefcb" d="M26 10L16 26h7l-2 12 11-18h-8z"/></g>',
   coffee:'<path fill="#cb3929" d="M8 13h32l-5 31H13Z"/><path fill="#fff3d3" d="M6 9h36v7H6Z"/><path stroke="#fff1cb" d="M17 23h6l-4 5q7 6-2 7m13-12v12"/><path stroke="#ffdda6" d="M15 5l-2-3m11 3-2-3m11 3-2-3"/>',
   iqos:'<g transform="rotate(32 24 24)"><rect x="17" y="15" width="13" height="30" rx="5" fill="#435871"/><path fill="#fff3d4" d="M20 6h7v10h-7z"/><path stroke="#bcefff" d="M18 19h11m-8 19h5M31 11q10-2 2-9m5 11q8-2 5-8"/></g>',
+  cheburek:'<g transform="rotate(-32 24 24)"><path fill="#ed9b33" stroke="#a34c1b" stroke-width="3" d="M3 16h42a21 21 0 0 1-42 0Z"/><path fill="none" stroke="#ffda79" stroke-width="4" stroke-dasharray="3 2" d="M7 17a17 17 0 0 0 34 0"/><circle fill="#b65b20" cx="21" cy="23" r="3"/><circle fill="#ffda79" cx="30" cy="26" r="3"/></g>',
   shawarma:'<g transform="rotate(21 24 24)"><path fill="#edb86b" d="M12 9h24l-4 34H16Z"/><path fill="#94be43" d="M12 10l2-6 7 2 4-4 5 4 5-1 1 6Z"/><path fill="#fff5db" d="M14 21l21-4-3 26H16Z"/><path stroke="#db4b32" stroke-width="4" d="M16 28l17-4M17 35l15-3"/></g>',
   jug:'<path fill="#9d5121" d="M19 3h10v9l11 9v22H8V21l11-9Z"/><path fill="#efcb71" d="M8 23h32v14H8z"/>',
   mud:'<path fill="#a16b46" d="M4 35l8-18 10-5 11 4 11 19-16 5Z"/><circle fill="#cf9963" cx="30" cy="7" r="4"/>',
   spit:'<path fill="#b9f4dc" d="M5 39Q8 23 25 10a11 11 0 1 1 12 18Z"/><circle fill="#fff" cx="30" cy="16" r="4"/>',
-  beer:'<path fill="#985123" d="M19 3h10v12l6 8v21H13V23l6-8Z"/><path fill="#ffd46c" d="M13 25h22v12H13z"/>',
+  beer:'<path fill="#527726" d="M19 3h10v12l6 8v21H13V23l6-8Z"/><path fill="#ffd46c" d="M13 25h22v12H13z"/>',
   phone:'<rect x="11" y="3" width="26" height="42" rx="5" fill="#68d5ac"/><path d="M20 39h8"/>',
   voice:'<path fill="#fff" d="M5 18h10L32 7v32L15 29H5z"/><path fill="#fcb52a" d="M14 18v11l3 12H9L7 29V18zM32 7v32l-7-4V12z"/><path stroke="#ffd248" stroke-width="4" d="M38 15l4-4m-3 12h6m-7 8 4 4"/>',
   camera:'<path fill="#eafcff" d="M3 13h11l3-6h14l3 6h11v25H3z"/><path fill="#4093bc" d="M3 19h42v16H3z"/><circle cx="24" cy="25" r="11" fill="#acebff"/><circle cx="24" cy="25" r="7" fill="#284077"/><circle cx="22" cy="22" r="3" fill="white" stroke="none"/><path stroke="#fff" d="M37 16h4"/>',
@@ -77,7 +87,7 @@ const battle=(()=>{
   <div class="vitals"><div class="passive"><span></span><strong></strong></div>
   <div class="healthTrack"><i></i><span></span>${icon('heart')}</div></div>
   <div class="hits"></div>`
- const ui=selector=>hud.querySelector(selector)
+ const nodes=Object.create(null),ui=selector=>nodes[selector]??=hud.querySelector(selector)
  const numbers=[]
  function damageAt(point,amount,color){
   const node=document.createElement('span')
@@ -142,14 +152,14 @@ const battle=(()=>{
   const boss=!state.endless&&!remaining
   const text=transport.locked?'Бій на паузі':state.endless?'Нескінченний натиск':
    boss?'Наташа Клиника · '+Math.max(0,Math.ceil(leader.hp??leader.maxHp))+' / '+leader.maxHp+(!remaining?' · Натиск':''):
-   'Хвиля '+(phase+1)+' / '+runRules.schedule.length+'　·　'+(runRules.duration-Math.floor(local+1e-7)%runRules.duration)+' с'
+   (state.wave.surge?'Навала ':'Хвиля ')+(phase+1)+' / '+runRules.schedule.length+'　·　'+(runRules.duration-Math.floor(local+1e-7)%runRules.duration)+' с'
   if(status.textContent!==text)status.textContent=text
   status.classList.toggle('boss',boss)
   if(boss)status.style.setProperty('--life',Math.max(0,leader.hp??leader.maxHp)/leader.maxHp*100+'%')
   const action=casting.current
-  const label=state.coffee>.5?'Кава ×2 · '+(state.coffee-.5).toFixed(1)+' с':state.coffee>0?'Запаморочення':action?.id==='iqos'?(action.time<action.wind?'Затяжка':'Струмінь пари'):action?.id==='shawarma'?(action.time<action.wind?'Їсть шаурму':'Гази позаду'):action?.id==='jug'?(action.time<action.wind?'П’є пиво':'Відрижка '+(action.duration-action.time).toFixed(1)+' с'):state.call>0?'Захист '+state.call.toFixed(1)+' с':action?name(action.id):classes[subclass]==='Синій'?'Швидкість '+Math.round(stagger(state.abilityTime).speed*100)+'%':'Шкода +'+boost+'%'
+  const label=revo.active?'REVO · −50% шкоди · '+(action.duration-action.time).toFixed(1)+' с':state.coffee>.5?'Кава ×2 · '+(state.coffee-.5).toFixed(1)+' с':state.coffee>0?'Запаморочення':action?.id==='iqos'?(action.time<action.wind?'Затяжка':'Струмінь пари'):action?.id==='shawarma'?(action.time<action.wind?'Їсть шаурму':'Гази позаду'):action?.id==='jug'?(action.time<action.wind?'П’є пиво':'Відрижка '+(action.duration-action.time).toFixed(1)+' с'):state.call>0?'Захист '+state.call.toFixed(1)+' с':action?name(action.id):classes[subclass]==='Синій'?'Швидкість '+Math.round(stagger(state.abilityTime).speed*100)+'%':'Шкода +'+boost+'%'
   if(ui('.passive strong').textContent!==label)ui('.passive strong').textContent=label
-  for(const w of state.items)w.bar.style.transform='scaleX('+(1-Math.max(0,w.time)/arsenal.weapons[w.id][3])+')'
+  for(const w of state.items)w.bar.style.transform='scaleX('+(1-Math.max(0,w.time)/cooldown(w.id))+')'
  }
  function kill(m){
   state.kills++
@@ -161,7 +171,8 @@ const battle=(()=>{
  }
  function contact(damage=10){
   if(state.immune>0||state.call>0)return
-  const reduced=Math.max(1,Math.round(damage*(1-Math.min(.6,.08*districtRun.stat('armor')))))
+  const armored=Math.max(1,Math.round(damage*(1-Math.min(.6,.08*districtRun.stat('armor')))))
+  const reduced=revo.active?armored/2:armored
   const absorbed=Math.min(state.shield,reduced)
   sfx.play(absorbed?'shield':'hurt')
   state.shield-=absorbed;state.hp=Math.max(0,state.hp-reduced+absorbed);state.immune=1
@@ -185,6 +196,7 @@ const battle=(()=>{
   pause('Вибери поліпшення','РІВЕНЬ '+state.level+'　 /　 ЗБРОЯ '+state.items.length+'/3　 /　 НАВИЧКИ '+Object.keys(state.traits).length+'/'+state.slots,automatic)
   const weaponLimit=12+4*state.stage
   const available=(state.items.length<3?Object.keys(arsenal.weapons):state.items.map(w=>w.id))
+   .filter(id=>id!=='crypto')
    .filter(id=>(state.items.find(w=>w.id===id)?.rank||0)<(id==='phone'?9:id==='coffee'?9:weaponLimit))
   const traits=Object.keys(D.skills).filter(id=>(state.traits[id]||Object.keys(state.traits).length<state.slots)&&
    D.stat(id)<D.limit(id))
@@ -210,10 +222,11 @@ const battle=(()=>{
    const rank=skill?state.traits[id]||0:state.items.find(w=>w.id===id)?.rank||0
    const tier=aid?0:D.rarity()
    const gain=Math.min(1+tier,(skill?D.limit(id):id==='phone'?9:id==='coffee'?9:weaponLimit)-(skill?D.stat(id):rank))
-   const [label,desc,damage,interval]=skill||arsenal.weapons[id]||['Перепочинок','+30 здоров’я та 5 секунд захисту']
+   const [label,desc,damage]=skill||arsenal.weapons[id]||['Перепочинок','+30 здоров’я та 5 секунд захисту']
+   const interval=skill||aid?0:Math.round(cooldown(id)*100)/100
    const [quality,color]=D.tiers[tier]
    const stats=aid?'Лікування':skill?'Ранг '+rank+' → '+(rank+gain):id==='coffee'?'Біг ×2 · '+coffeeDuration(rank+gain)+' с / '+interval+' с':id==='phone'?'Захист '+callDuration(rank+gain)+' с':
-     (id==='iqos'?'Шкода за 1,2 с ':id==='shawarma'?'Шкода за 1,5 с ':'Шкода ')+Math.round((id==='jug'?12:id==='iqos'?6:id==='shawarma'?5:1)*power(damage,rank+gain)*100)/100+' · '+interval+' с'
+     (id==='revo'?'Шкода за удар ':id==='iqos'?'Шкода за 1,2 с ':id==='shawarma'?'Шкода за 1,5 с ':'Шкода ')+Math.round((id==='jug'?12:id==='iqos'?6:id==='shawarma'?5:1)*power(damage,rank+gain)*100)/100+' · '+interval+' с'
    const btn=document.createElement('button')
    btn.dataset.weight=aid?0:gain*10+(short&&ranged.includes(id)?50:0)+(rank?2:1)
    btn.style.setProperty('--accent',color)
@@ -254,7 +267,7 @@ const battle=(()=>{
   if(state.xp>=state.need){state.paused=false;offer();return}
   state.immune=Math.max(.6,state.immune)
   draw();state.paused=false;dialog.hidden=true
-  if(!document.pointerLockElement)scene.requestPointerLock?.()?.catch(()=>{})
+  if(!document.pointerLockElement)lockCamera()
  }
  function power(base,rank){
   const n=rank-1
@@ -301,11 +314,12 @@ const battle=(()=>{
    districtRun.say('Відродження · захист на 4 с');draw()
   }
   if(!state.hp||state.won){
+   if(casting.current?.id==='revo')casting.reset()
    sfx.stop()
    sfx.play(state.won&&state.hp?'level':'loss',1.25,.84)
    career.settle(state)
    pause(state.endless?'Натиск завершено':state.won&&state.hp?(state.stage===runRules.stages?'Місто пройдено!':'Перемога!'):'Забіг завершено',
-    runRules.format(state.elapsed)+(state.endless?'　 /　 НАТИСК '+runRules.format(runRules.overtime):'')+'　 /　 РІВЕНЬ '+state.level+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills+'　 /　 СРІБЛО +'+state.payout)
+    runRules.format(state.elapsed)+(state.endless?'　 /　 НАТИСК '+runRules.format(runRules.overtime):'')+'　 /　 РІВЕНЬ '+state.level+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills+'　 /　 СМІТТЯ +'+state.payout)
    const report=document.createElement('p')
    report.textContent=districtRun.damageReport()
    dialog.querySelector('h2').after(report)
@@ -323,7 +337,7 @@ const battle=(()=>{
      const [x,z,heading]=nextStart()
      hero.position.set(x,footHeight(x,z),z);yaw=heading;pitch=-.125
      resetFacing();period=attacks=0;bonus=1;cameraReach=Infinity
-     combatFX.reset(true);scene.requestPointerLock?.()?.catch(()=>{})
+     combatFX.reset(true);lockCamera()
     }
     dialog.querySelector('section div').append(next)
    }
