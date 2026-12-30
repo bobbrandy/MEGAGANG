@@ -5,6 +5,7 @@ root=Path(__file__).resolve().parents[1]
 chrome=os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 code="""
 scene.requestPointerLock=()=>{}
+document.querySelector('#enterGuest').click()
 document.querySelector('#arsenalOpen').click()
 renderer.setSize(480,300)
 const list=document.querySelector('#weaponList')
@@ -12,6 +13,10 @@ for(const id of Object.keys(arsenal.weapons)){
  list.value=id;list.onchange()
  const asset=weaponModels.items[id]
  if(!asset||!Object.keys(asset.mesh).length||asset.frames.length<2)throw Error('missing model '+id)
+ if(!asset.body.some(key=>key.slice(1).some(v=>Math.abs(v)>.01)))throw Error('missing gesture '+id)
+ for(const track of [asset.frames,asset.body]){
+  if(track.some((key,i)=>!key.every(Number.isFinite)||(i&&track[i-1][0]>=key[0])))throw Error('invalid keys '+id)
+ }
  let started=false
  for(let k=0;k<100;k++){
   showroom.advance(k*50,.05)
@@ -22,7 +27,7 @@ for(const id of Object.keys(arsenal.weapons)){
    showroom.step(k*50+10,.05)
    showroom.key({code:'KeyV'})
   }
-  if(!Number.isFinite(arm.rotation.x+head.rotation.x))throw Error('invalid pose '+id)
+  if(!Number.isFinite(arm.rotation.x+head.rotation.x+spine.rotation.y+idleArm.rotation.z))throw Error('invalid pose '+id)
  }
  if(!started||battle.elapsed||battle.totalXp)throw Error('showcase '+id)
  if(arsenal.weapons[id][2]&&!battle.damageByWeapon[id])throw Error('missed dummy '+id)

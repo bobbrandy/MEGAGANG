@@ -509,11 +509,12 @@ function animateStyle(t,moving,dt=0,speed=0){
  }else right.elbow.rotation.x=1.48
  head.rotation.x+=.053*speech.value
  const posing=!selecting||battle.demo
+ // Add the Blender clip before wrist IK so grips still follow the face.
+ if(posing&&casting.current)applyGesture(casting.current)
  if(brush.visible&&posing)combatFX.paintPose()
  else brush.bundle.morphTargetInfluences[0]=0
  if(phone.visible){
   const lift=casting.current?.id==='phone'?weaponMotion(casting.current).lift:1
-  head.rotation.z-=.12*lift
   const target=new V(.116,-.073,-.026).applyQuaternion(head.quaternion).add(head.position)
   target.lerp(new V(.23,.18,-.34),1-lift)
   reachWrist(arm,right,1,target.clone().add(new V(.024,-.044,.009).applyQuaternion(head.quaternion)))

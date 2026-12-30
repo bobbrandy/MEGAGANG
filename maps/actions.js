@@ -110,7 +110,6 @@ function weaponMotion(a){
  return {ease,lift,snap}
 }
 function sipPose(lift){
- head.rotation.x+=.23*lift
  const rot=new T.Quaternion().setFromAxisAngle(new V(1,0,0),.1+1.35*lift)
  const mouth=new V(0,-.067,-.116).applyQuaternion(head.quaternion).add(head.position)
  const origin=new V(.16,.33,-.36).lerp(mouth.sub(new V(0,.064,-.034).applyQuaternion(rot)),lift)
@@ -131,7 +130,6 @@ function steamPose(a,ease,lift){
  const target=a.target.body.position
  const local=hero.worldToLocal(target.clone())
  head.rotation.y+=T.MathUtils.clamp(Math.atan2(-local.x,-local.z),-1.08,1.08)*ease(.35,.91)
- head.rotation.x-=.1*lift
  if(heatStick.visible){
   const mouth=new V(0,-.067,-.116).applyQuaternion(head.quaternion).add(head.position)
   const rot=head.quaternion.clone().multiply(new T.Quaternion().setFromAxisAngle(new V(1,0,0),.22+1.08*lift))
@@ -229,8 +227,6 @@ const rearGas=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),
  new T.MeshBasicMaterial({color:0xb8bd49,transparent:true,opacity:.22,depthWrite:false}),80)
 rearGas.frustumCulled=false;world.add(rearGas)
 function eatPose(a,ease,lift){
- const chew=ease(.38,.47)-ease(.47,.59)
- head.rotation.x-=.21*lift+.085*chew
  const snack=a.id==='cheburek'
  const meal=snack?pastry:wrapMeal
  const push=ease(.85,1.13)-(snack?ease(1.2,1.52):ease(2.12,2.52))
@@ -238,9 +234,6 @@ function eatPose(a,ease,lift){
   pelvis.position.y-=.24*push
   for(const ankle of ankles)plantFoot(ankle,.24*push)
  }
- spine.rotation.x-=.29*push
- spine.rotation.z+=.075*push*Math.sin((a.time-a.wind)*Math.PI*2/.3)
- idleArm.rotation.z-=.46*push
  if(meal.visible){
   const rot=new T.Quaternion().setFromAxisAngle(new V(1,0,0),.18+.86*lift)
   const mouth=new V(0,-.067,-.116).applyQuaternion(head.quaternion).add(head.position)
@@ -286,28 +279,16 @@ const cloudNode=new T.Object3D()
 function actionPose(){
  const a=casting.current
  if(!a)return
- const {ease,lift,snap}=weaponMotion(a)
+ const {ease,lift}=weaponMotion(a)
  if(a.id==='coffee')sipPose(lift)
  else if(a.id==='iqos')steamPose(a,ease,lift)
  else if(a.id==='shawarma'||a.id==='cheburek')eatPose(a,ease,lift)
  else if(a.id==='voice'){
-  spine.rotation.x-=.19*snap
-  head.rotation.x+=.12*lift
   const cheek=new V(.115,-.09,-.13).applyQuaternion(head.quaternion).add(head.position)
   reachWrist(arm,right,1,new V(.25,-.16,-.18).lerp(cheek,lift))
-  idleArm.rotation.z-=.36*snap
  }else if(a.id==='spit'){
   const wind=ease(0,.12)-ease(.12,.23)
-  head.rotation.x+=.19*wind-.15*snap
-  spine.rotation.x+=(.1*wind-.17*snap)
-  spine.rotation.y+=.14*(wind-snap)
-  idleArm.rotation.x-=.43*snap
   arm.rotation.z+=.3*wind
- }else if(a.id==='paint'||a.id==='beer'){
-  const peak=a.id==='paint'?.23:a.wind
-  const twist=ease(0,peak-.09)-2*ease(peak-.09,peak+.06)+ease(peak+.06,a.duration)
-  spine.rotation.y-=.21*twist
-  idleArm.rotation.x+=.45*twist
  }
  else if(a.id==='mud'){
   const bend=ease(0,.34)-ease(.43,.75)
@@ -315,16 +296,10 @@ function actionPose(){
   const lift=ease(.39,.7)-ease(.7,.88)
   pelvis.position.y-=.406*bend
   for(const ankle of ankles)plantFoot(ankle,.406*bend)
-  spine.rotation.x-=1.29*bend
-  head.rotation.x+=.38*bend
   arm.rotation.set(.36+.92*bend+.37*lift+1.39*snap,-.45*lift,.16+.49*lift)
   right.elbow.rotation.x=.21+2.05*lift
  }else if(a.id==='jug'){
-  const pulse=(ease(1.1,1.23)-ease(3.88,4.1))*(.12+.05*Math.cos(8*Math.PI*(a.time-a.wind)))
-  spine.rotation.x-=pulse
-  head.rotation.x+=pulse*.6
   if(jug.visible){
-   head.rotation.x+=.34*lift
    const mouth=new V(0,-.067,-.116).applyQuaternion(head.quaternion).add(head.position)
    const tilt=.18+1.91*lift
    const rot=new T.Quaternion().setFromAxisAngle(new V(1,0,0),tilt)

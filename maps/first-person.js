@@ -45,12 +45,7 @@ function createViewHand(){
     // The Blender clips begin at the resting hand. Keep the centre of
     // the frame fixed when a narrower viewport moves the resting hand.
     default:{
-     let time=a.time
-     if(a.id==='phone'&&time>.28){
-      // Higher ranks extend only the conversation between pickup and return.
-      time=time>a.duration-.3?3-(a.duration-time):.28+(time-.28)*2.42/(a.duration-.58)
-     }
-     sampleWeapon(a.id,time,pose)
+     sampleWeapon(a.id,weaponTime(a),pose)
      pivot.position.x+=pose[0]*x/.21
      pivot.position.y+=pose[1]
      pivot.position.z+=pose[2]

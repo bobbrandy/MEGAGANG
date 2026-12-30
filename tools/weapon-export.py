@@ -5,6 +5,23 @@ import base64
 from pathlib import Path
 from mathutils import Matrix
 
+def simplify(samples, tolerance):
+    """Keep enough sampled keys to stay within the maximum per-channel error."""
+    keep = {0, len(samples)-1}
+    def split(lo, hi):
+        if hi-lo < 2:
+            return
+        a, b = samples[lo], samples[hi]
+        error, pivot = max((max(abs(v-x-(y-x)*(i-lo)/(hi-lo))
+                                for v,x,y in zip(samples[i],a,b)), i)
+                           for i in range(lo+1,hi))
+        if error > tolerance:
+            keep.add(pivot)
+            split(lo,pivot)
+            split(pivot,hi)
+    split(0,len(samples)-1)
+    return [[i,*samples[i]] for i in sorted(keep)]
+
 scene = bpy.context.scene
 scene.frame_set(1)
 axes = Matrix(((1,0,0,0),(0,0,1,0),(0,-1,0,0),(0,0,0,1)))
@@ -53,7 +70,16 @@ for root in sorted(bpy.data.objects, key=lambda o:o.name):
         pos, q, scale = pose.decompose()
         values = scale if root.get('effect') else (*pos,q.x,q.y,q.z,q.w)
         frames.append([round(x,5) for x in values])
-    assets[root.name] = dict(mesh=mesh, frames=frames)
+    rig = bpy.data.objects['Gesture.'+root.name]
+    body = []
+    for i in range(round(rig['duration']*scene.render.fps)+1):
+        scene.frame_set(i+1)
+        # Local axes of vertical Blender bones match the game character.
+        chest, head, support = (rig.pose.bones[n].rotation_euler
+                                for n in ('Chest','Head','Support'))
+        body.append([round(x,5) for x in (*chest,*head,support.x,support.z)])
+    assets[root.name] = dict(mesh=mesh, frames=simplify(frames,.00035),
+                             body=simplify(body,.002))
     scene.frame_set(1)
 materials = {m.name:[int(m['rgb'],16),m.roughness,m.metallic]
              for m in bpy.data.materials if 'rgb' in m}

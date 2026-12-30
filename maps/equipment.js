@@ -22,11 +22,31 @@ function mountWeapon(parent,id,overrides={}){
   mesh.name=id+'/'+name
  }
 }
-function sampleWeapon(id,time,target){
- const frames=weaponModels.items[id].frames
- const frame=Math.min(frames.length-1,Math.max(0,time*weaponModels.fps))
- const i=Math.floor(frame),a=frames[i],b=frames[i+1]||a
- for(let k=0;k<a.length;k++)target[k]=a[k]+(b[k]-a[k])*(frame-i)
+function sampleWeapon(id,time,target,track='frames'){
+ const keys=weaponModels.items[id][track]
+ let lo=0,hi=keys.length-1
+ const frame=T.MathUtils.clamp(time*weaponModels.fps,0,keys[hi][0])
+ while(hi-lo>1){
+  const mid=(hi+lo)>>1
+  if(keys[mid][0]<=frame)lo=mid
+  else hi=mid
+ }
+ const a=keys[lo],b=keys[hi],t=(frame-a[0])/(b[0]-a[0])
+ for(let k=1;k<a.length;k++)target[k-1]=a[k]+(b[k]-a[k])*t
+}
+// Keep pickup and return at the same speed when phone upgrades extend a call.
+function weaponTime(a){
+ const t=a.time
+ if(a.id!=='phone'||t<=.28)return t
+ return t>a.duration-.3?3-(a.duration-t):.28+(t-.28)*2.42/(a.duration-.58)
+}
+const bodyAngles=new Float32Array(8)
+function applyGesture(a){
+ const v=bodyAngles
+ sampleWeapon(a.id,weaponTime(a),v,'body')
+ spine.rotation.x+=v[0];spine.rotation.y+=v[1];spine.rotation.z+=v[2]
+ head.rotation.x+=v[3];head.rotation.y+=v[4];head.rotation.z+=v[5]
+ idleArm.rotation.x+=v[6];idleArm.rotation.z+=v[7]
 }
 // Equipment dimensions are in metres. The hand is the pivot for both tools.
 function gearBox(parent,mat,x,y,z,w,h,d,r=.003){
