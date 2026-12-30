@@ -17,7 +17,7 @@ const showroom=(()=>{
   const dummy=mobs[0],p=hero.position
   dummy.body.visible=!battle.running
   dummy.hp=Infinity
-  dummy.body.position.set(p.x,p.y+.9,p.z+(id==='shawarma'||id==='cheburek'?2.7:-2.7))
+  dummy.body.position.set(p.x,p.y+.9,p.z+(id==='revo'?-.93:id==='shawarma'||id==='cheburek'?2.7:-2.7))
   panel.querySelector('p').textContent=arsenal.weapons[id][1]
  }
  function close(){
@@ -63,8 +63,10 @@ const showroom=(()=>{
  function advance(t,dt){
   const speed=battle.running?3.8*districtRun.motion(dt):0
   hero.rotation.z=battle.coffee>0&&battle.coffee<=.5?.105*Math.sin(battle.coffee*Math.PI*4):0
+  const wasRaging=revo.active
   combat(dt)
   const a=casting.current
+  if(wasRaging&&!a)battle.items[0].time=1
   // Shorten idle time between demonstrations, leaving the full attack intact.
   if(a&&a.time>=a.duration)battle.items[0].time=a.id==='coffee'?3.7:a.id==='cheburek'?2.65:1
   animateStyle(t,battle.running,dt,speed)

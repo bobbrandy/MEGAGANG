@@ -16,11 +16,13 @@ document.querySelector('#arsenalOpen').click()
 if(list.value!=='crypto')throw Error('wrong Yoda preview')
 for(const id of Object.keys(arsenal.weapons)){
  list.value=id;list.onchange()
+ if(id!=="revo"){
  const asset=weaponModels.items[id]
  if(!asset||!Object.keys(asset.mesh).length||asset.frames.length<2)throw Error('missing model '+id)
  if(!asset.body.some(key=>key.slice(1).some(v=>Math.abs(v)>.01)))throw Error('missing gesture '+id)
  for(const track of [asset.frames,asset.body]){
   if(track.some((key,i)=>!key.every(Number.isFinite)||(i&&track[i-1][0]>=key[0])))throw Error('invalid keys '+id)
+ }
  }
  let started=false
  for(let k=0;k<100;k++){
@@ -33,6 +35,11 @@ for(const id of Object.keys(arsenal.weapons)){
    showroom.key({code:'KeyV'})
   }
   if(!Number.isFinite(arm.rotation.x+head.rotation.x+spine.rotation.y+idleArm.rotation.z))throw Error('invalid pose '+id)
+ }
+ if(id==='revo'){
+  if(!revo.active)throw Error('missing showcase rage')
+  for(let k=0;k<28;k++)showroom.advance(5000+k*50,.05)
+  if(!revo.can.visible||revo.active)throw Error('showcase repeat')
  }
  if(!started||battle.elapsed||battle.totalXp||battle.trash)throw Error('showcase '+id)
  if(arsenal.weapons[id][2]&&!battle.damageByWeapon[id])throw Error('missed dummy '+id)
@@ -87,6 +94,57 @@ window.requestAnimationFrame=()=>0
 
 renderer.setSize(480,300)
 
+// Test real movement, controls and protection independently of the showroom.
+{
+ menu(true);menu(false,false)
+ const p=hero.position,origin=p.clone(),[near,far]=mobs
+ for(const m of mobs){m.body.visible=false;m.delay=999}
+ battle.items=[{id:'revo',rank:1,time:0,bar:document.createElement('i')}]
+ yaw=0
+ const loss=(damage,armor,shield=0)=>{
+  battle.traits.armor=armor
+  battle.immune=0;battle.hp=100;battle.shield=shield
+  battle.contact(damage)
+  battle.immune=99
+  return 100-battle.hp
+ }
+ const setup=()=>{
+  near.body.visible=far.body.visible=true
+  near.hp=far.hp=1000
+  near.body.position.set(p.x,p.y+.9,p.z-4)
+  far.body.position.set(p.x+6,p.y+.9,p.z)
+ }
+ setup()
+ const original=wardrobe[0].coat.material
+ const before=loss(11,2)
+ const frame=i=>simulateRun(i*50,.05,false,true)
+ frame(0)
+ if(revo.active||!revo.can.visible||loss(10,0)!==10)throw Error('drink protected')
+ for(let i=1;i<=17;i++)frame(i)
+ if(!revo.active||revo.can.visible||wardrobe[0].coat.material===original)throw Error('rage missing')
+ if(loss(10,0)!==5||loss(11,2)!==before/2||loss(11,0,2)!==3.5)throw Error('REVO reduction')
+ const angle=yaw
+ onmousemove({buttons:1,movementX:150,movementY:85})
+ onkeydown({code:'Space'});onkeydown({code:'KeyQ'})
+ if(yaw!==angle||battle.dash||battle.jumps)throw Error('manual control during rage')
+ keys.KeyS=1
+ for(let i=18;i<=30;i++)frame(i)
+ if(p.z>=origin.z||near.hp>=1000||far.hp!==1000)throw Error('nearest '+[p.z,origin.z,near.hp,far.hp])
+ near.body.visible=false;near.delay=999
+ for(let i=31;i<=70;i++)frame(i)
+ if(far.hp>=1000||!revo.active)throw Error('retarget')
+ for(let i=71;i<=99;i++)frame(i)
+ if(revo.active||wardrobe[0].coat.material!==original||loss(10,0)!==10)throw Error('rage expired')
+ onkeydown({code:'Space'})
+ if(!battle.jumps)throw Error('controls not restored')
+ keys={}
+ setup();battle.items[0].time=0
+ for(let i=0;i<19;i++)frame(i)
+ if(!revo.active)throw Error('rage restart')
+ near.body.visible=far.body.visible=false;near.delay=far.delay=999
+ frame(20)
+ if(revo.active||casting.current||wardrobe[0].coat.material!==original)throw Error('empty chase')
+}
 const audit=[]
 for(const [j,ids] of [['jug','phone','spit'],['mud','beer','camera'],['paint','voice','spit']].entries()){
  menu(true);picker.selectedIndex=j%2;picker.onchange();menu(false)

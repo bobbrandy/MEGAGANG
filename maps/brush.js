@@ -248,6 +248,7 @@ const combatFX=(()=>{
   pastryTrap.step(dt,hit)
   casting.step(dt,targets,({id,target,damage})=>{
    if(id==='cheburek'){pastryTrap.place(damage);return}
+   if(id==='revo'){hit(target,damage,revo.red,id);return}
    const range=arsenal.weapons[id][4]
    const eligible=targets.filter(t=>t.dist<=range&&t.m.body.visible&&casting.inArc(id,t))
    if(id==='iqos'){

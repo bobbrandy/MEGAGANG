@@ -7,6 +7,7 @@ function lockCamera(){
  if(!touchMode)scene.requestPointerLock?.()?.catch(()=>{})
 }
 function lookAround(dx,dy){
+ if(revo.active)return
  yaw+=dx
  pitch=T.MathUtils.clamp(pitch+dy,firstPerson?-1.52:-.65,firstPerson?1.52:.53)
 }
