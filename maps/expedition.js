@@ -1,16 +1,25 @@
 // Permanent unlocks are awarded once at the end of each district.
 const career=(()=>{
- const key='megagang.career.1'
- // Keep the original save key for existing balances.
- const data={silver:0,kills:0,bosses:0,best:0,bought:[]}
- let saved=true
- try{
-  const prior=JSON.parse(localStorage.getItem(key))
-  if(prior)for(const k of Object.keys(data)){
-   if(k==='bought'){if(Array.isArray(prior[k]))data[k]=prior[k].filter(Number.isInteger)}
-   else if(Number.isSafeInteger(prior[k])&&prior[k]>=0)data[k]=prior[k]
+ const guestKey='megagang.career.1'
+ const count=n=>Number.isSafeInteger(n)&&n>=0?n:0
+ const tier=x=>Math.min(5,Math.floor(x/25))
+ let data,saved,store
+ function load(prior,write){
+  store=write
+  data={silver:count(prior?.silver),kills:count(prior?.kills),bosses:count(prior?.bosses),best:count(prior?.best),
+   bought:Array.isArray(prior?.bought)?prior.bought.filter(Number.isInteger):[],heroes:{}}
+  for(const id of ['nikita','bogdan']){
+   const h=prior?.heroes?.[id]
+   const hero=data.heroes[id]={kills:count(h?.kills),best:count(h?.best),bosses:count(h?.bosses),weapons:{}}
+   for(const weapon of Object.keys(arsenal.weapons))hero.weapons[weapon]=count(h?.weapons?.[weapon])
   }
- }catch{saved=false}
+  saved=true
+  refresh()
+ }
+ function local(key=guestKey){
+  try{load(JSON.parse(localStorage.getItem(key)),value=>localStorage.setItem(key,JSON.stringify(value)))}
+  catch{load(null,null);saved=false;refresh()}
+ }
  const stock=[
   ['Запасний вибір','kills',20,8,'Здолати 20 ворогів','+1 заміна карток'],
   ['Зв’язки','kills',40,8,'Здолати 40 ворогів','+1 пропуск карток'],
@@ -36,20 +45,26 @@ const career=(()=>{
   const close=document.createElement('button');close.textContent='Назад';close.onclick=()=>shop.close();shop.append(close)
  }
  function save(){
-  try{localStorage.setItem(key,JSON.stringify(data));saved=true}catch{saved=false}
+  try{store(data);saved=true}catch{saved=false}
   refresh()
  }
  function settle(s){
+  if(tutorial.active)return 0
   if(s.settled)return s.payout
   s.settled=true
   const won=s.hp>0&&s.won
   s.payout=s.trash+Math.min(10,Math.floor((s.kills-s.previousKills)/8))+(won?10:0)
   data.silver+=s.payout;data.kills+=s.kills-s.previousKills
   data.best=Math.max(s.level,data.best);if(won)data.bosses++
+  const hero=data.heroes[s.heroId],kills=s.kills-s.previousKills
+  hero.kills+=kills
+  hero.best=Math.max(s.level,hero.best)
+  if(won)hero.bosses++
+  for(const w of s.items)hero.weapons[w.id]+=s.kills-Math.max(s.previousKills,w.equippedAt??0)
   save();return s.payout
  }
- open.onclick=()=>shop.showModal();refresh()
- return {has,settle}
+ open.onclick=()=>shop.showModal();local()
+ return {has,settle,load,local,tier,stock,get data(){return data},get saved(){return saved}}
 })()
 
 const districtRun=(()=>{
@@ -82,7 +97,10 @@ const districtRun=(()=>{
  details.id='runStats';document.querySelector('#resumeRun').before(details)
  function setup(s,next){
   if(!next){
-   const hp=career.has(2)?115:100
+   s.heroId=picker.selectedIndex===1?'bogdan':'nikita'
+   const hero=career.data.heroes[s.heroId]
+   const hp=(career.has(2)?115:100)+(tutorial.active?0:5*career.tier(hero.kills))
+   s.mastery=Object.fromEntries(Object.entries(hero.weapons).map(([id,x])=>[id,tutorial.active?0:career.tier(x)]))
    Object.assign(s,{stage:1,stageStart:0,endless:false,endlessStart:0,damageByWeapon:{},maxHp:hp,hp,revives:career.has(3)?1:0,
     traits:{},loot:{},bonuses:{},slots:career.has(4)?4:3,banished:[],extraXp:0,regen:0,
     rerolls:career.has(0)?3:2,skips:career.has(1)?2:1,bans:1,binLuck:0,lastLoot:null,previousKills:0})

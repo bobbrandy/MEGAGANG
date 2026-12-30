@@ -53,7 +53,6 @@ const sfx=(()=>{
    n(0,.16,.55,3500,730);t(0,.1,.3,320,58)
    for(let i=0;i<10;i++)t(.016*i,.09,.09,310+Math.random()*650,120)
   })
-  cue('mist',.95,(t,n)=>{n(0,.94,.33,3900,620,.07);for(let i=0;i<16;i++)t(.05*i,.1,.065,180+Math.random()*190,770)})
   cue('bite',.32,(t,n)=>{for(let i=0;i<9;i++)n(.025*i,.1,.25,4000,450);t(.06,.18,.12,240,64)})
   cue('phone',.83,t=>{for(const s of [0,.16,.48,.64])for(const f of [660,880])t(s,.18,.13,f)})
   cue('hurt',.35,(t,n)=>{n(0,.19,.8,1700,180);t(0,.34,.45,140,38)})
@@ -97,7 +96,6 @@ const sfx=(()=>{
   else if(id==='voice')play('dash',v*.48,1.8)
   else{
    play('splash',v,id==='mud'?.62:id==='spit'?1.5:1)
-   if(id==='nasvay')play('mist',v)
   }
  }
  for(const event of ['pointerdown','keydown','touchend'])addEventListener(event,init,true)

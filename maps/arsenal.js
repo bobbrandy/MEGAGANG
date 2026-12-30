@@ -8,7 +8,6 @@ const arsenal={
   shawarma:['Шаурма','З’їдає шаурму й випускає гази назад. П’ять ударів у секторі 120° позаду до 5 м.',1.4,6,5,'#eec060'],
   jug:['Пиво 3 л','Випиває пиво й 3 с б’є відрижкою в секторі перед собою. Інші здібності на паузі.',1,13,6,'#ddbe62'],
   mud:['Багнюка','Присідає, підбирає грудку землі й кидає у ворога на відстань до 16 м.',5,2.4,16,'#bd8b64'],
-  nasvay:['Насвай','Зелений плювок до 11 м. Хмара в радіусі 2,5 м завдає шкоди кожні 0,5 с протягом 3 с.',.7,3.6,11,'#b4d763'],
   spit:['Плювок','Швидкий плювок у найближчого ворога в радіусі 9 м.',1.5,.85,9,'#94ddcf'],
   beer:['Пиво 1715','Кидок пляшки в найближчого ворога в радіусі 18 м.',4,1.35,18,'#e3ae49'],
   phone:['Дзвінок','Якщо ворог у радіусі 4 м, захищає від ударів.',0,12,4,'#67d6a5'],
@@ -22,9 +21,10 @@ const battle=(()=>{
  const hud=document.createElement('div'),dialog=document.createElement('div')
  hud.id='combatHud';dialog.id='reward';dialog.hidden=true
  document.body.append(hud,dialog)
- const state={paused:false,preview,key,reset,update,kill,contact}
+ const state={paused:false,cooldown,preview,key,reset,update,kill,contact}
  let personal=arsenal.nikita
  const name=id=>arsenal.weapons[id][0]
+ function cooldown(id){return arsenal.weapons[id][3]*(1-.02*state.mastery[id])}
  function preview(i){
   personal=picker.selectedIndex===1?arsenal.bogdan:arsenal.nikita
   bottle.visible=personal[i]==='beer'
@@ -36,7 +36,7 @@ const battle=(()=>{
  function equip(id){
   const w=state.items.find(x=>x.id===id)
   if(w)w.rank++
-  else state.items.push({id,rank:1,time:0})
+  else state.items.push({id,rank:1,time:0,equippedAt:state.kills})
  }
  function reset(next=false){
   ui('.bossMarker').hidden=true
@@ -57,7 +57,6 @@ const battle=(()=>{
   shawarma:'<g transform="rotate(21 24 24)"><path fill="#edb86b" d="M12 9h24l-4 34H16Z"/><path fill="#94be43" d="M12 10l2-6 7 2 4-4 5 4 5-1 1 6Z"/><path fill="#fff5db" d="M14 21l21-4-3 26H16Z"/><path stroke="#db4b32" stroke-width="4" d="M16 28l17-4M17 35l15-3"/></g>',
   jug:'<path fill="#9d5121" d="M19 3h10v9l11 9v22H8V21l11-9Z"/><path fill="#efcb71" d="M8 23h32v14H8z"/>',
   mud:'<path fill="#a16b46" d="M4 35l8-18 10-5 11 4 11 19-16 5Z"/><circle fill="#cf9963" cx="30" cy="7" r="4"/>',
-  nasvay:'<path fill="#9dc442" d="M5 38Q9 23 25 10a11 11 0 1 1 12 18Z"/><circle fill="#e1ff83" cx="30" cy="15" r="4"/><g fill="#739630"><circle cx="30" cy="36" r="5"/><circle cx="41" cy="32" r="3"/><circle cx="10" cy="14" r="4"/></g>',
   spit:'<path fill="#b9f4dc" d="M5 39Q8 23 25 10a11 11 0 1 1 12 18Z"/><circle fill="#fff" cx="30" cy="16" r="4"/>',
   beer:'<path fill="#985123" d="M19 3h10v12l6 8v21H13V23l6-8Z"/><path fill="#ffd46c" d="M13 25h22v12H13z"/>',
   phone:'<rect x="11" y="3" width="26" height="42" rx="5" fill="#68d5ac"/><path d="M20 39h8"/>',
@@ -151,7 +150,7 @@ const battle=(()=>{
   const action=casting.current
   const label=state.coffee>.5?'Кава ×2 · '+(state.coffee-.5).toFixed(1)+' с':state.coffee>0?'Запаморочення':action?.id==='iqos'?(action.time<action.wind?'Затяжка':'Струмінь пари'):action?.id==='shawarma'?(action.time<action.wind?'Їсть шаурму':'Гази позаду'):action?.id==='jug'?(action.time<action.wind?'П’є пиво':'Відрижка '+(action.duration-action.time).toFixed(1)+' с'):state.call>0?'Захист '+state.call.toFixed(1)+' с':action?name(action.id):classes[subclass]==='Синій'?'Швидкість '+Math.round(stagger(state.abilityTime).speed*100)+'%':'Шкода +'+boost+'%'
   if(ui('.passive strong').textContent!==label)ui('.passive strong').textContent=label
-  for(const w of state.items)w.bar.style.transform='scaleX('+(1-Math.max(0,w.time)/arsenal.weapons[w.id][3])+')'
+  for(const w of state.items)w.bar.style.transform='scaleX('+(1-Math.max(0,w.time)/cooldown(w.id))+')'
  }
  function kill(m){
   state.kills++
@@ -212,10 +211,11 @@ const battle=(()=>{
    const rank=skill?state.traits[id]||0:state.items.find(w=>w.id===id)?.rank||0
    const tier=aid?0:D.rarity()
    const gain=Math.min(1+tier,(skill?D.limit(id):id==='phone'?9:id==='coffee'?9:weaponLimit)-(skill?D.stat(id):rank))
-   const [label,desc,damage,interval]=skill||arsenal.weapons[id]||['Перепочинок','+30 здоров’я та 5 секунд захисту']
+   const [label,desc,damage]=skill||arsenal.weapons[id]||['Перепочинок','+30 здоров’я та 5 секунд захисту']
+   const interval=skill||aid?0:Math.round(cooldown(id)*100)/100
    const [quality,color]=D.tiers[tier]
    const stats=aid?'Лікування':skill?'Ранг '+rank+' → '+(rank+gain):id==='coffee'?'Біг ×2 · '+coffeeDuration(rank+gain)+' с / '+interval+' с':id==='phone'?'Захист '+callDuration(rank+gain)+' с':
-     (id==='iqos'?'Шкода за 1,2 с ':id==='shawarma'?'Шкода за 1,5 с ':id==='nasvay'?'Шкода за 3 с ':'Шкода ')+Math.round((id==='jug'?12:(id==='nasvay'||id==='iqos')?6:id==='shawarma'?5:1)*power(damage,rank+gain)*100)/100+' · '+interval+' с'
+     (id==='iqos'?'Шкода за 1,2 с ':id==='shawarma'?'Шкода за 1,5 с ':'Шкода ')+Math.round((id==='jug'?12:id==='iqos'?6:id==='shawarma'?5:1)*power(damage,rank+gain)*100)/100+' · '+interval+' с'
    const btn=document.createElement('button')
    btn.dataset.weight=aid?0:gain*10+(short&&ranged.includes(id)?50:0)+(rank?2:1)
    btn.style.setProperty('--accent',color)
