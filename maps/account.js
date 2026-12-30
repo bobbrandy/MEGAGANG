@@ -1,5 +1,6 @@
 ;(()=>{
  const online=!!document.querySelector('meta[name="megagang-accounts"]')
+ const entry=document.querySelector('#entry'),login=document.querySelector('#enterAccount'),guest=document.querySelector('#enterGuest')
  const open=document.createElement('button'),panel=document.createElement('dialog')
  open.id='accountOpen';panel.id='account'
  document.querySelector('#panel h1').after(open)
@@ -27,6 +28,7 @@
   logout.disabled=dirty||saving
   retry.hidden=!dirty||saving
   status.textContent=error||(!career.saved?'Сховище недоступне':name+'　/　'+(dirty||saving?'Зберігаємо…':online&&user?'Збережено на сервері':'У цьому браузері'))
+  if(entry.isConnected&&!user&&!error)status.textContent='Увійди або створи профіль'
   status.classList.toggle('warning',!!error||!career.saved)
  }
  function render(){
@@ -82,6 +84,7 @@
   else if(online)career.load(user.progress,save)
   else career.local(prefix+user.name.toLowerCase())
   form.reset();render()
+  if(user&&entry.isConnected)finishEntry()
  }
  async function change(action){
   panel.inert=true
@@ -110,15 +113,33 @@
  panel.oncancel=e=>{if(panel.inert)e.preventDefault()}
  form.onsubmit=e=>{e.preventDefault();change(e.submitter?.value||'login')}
  logout.onclick=()=>{if(!dirty&&!saving)change('logout')}
- if(online){
-  lobby.inert=true
-  api('session').then(enter).catch(()=>{error='Сервер недоступний. Увімкнено гостьовий режим.';label()})
-   .finally(()=>{lobby.inert=false})
- }else{
+ function finishEntry(){
+  panel.close()
+  panel.classList.remove('signingIn')
+  entry.remove()
+  picker.focus({preventScroll:true})
+ }
+ login.disabled=guest.disabled=false
+ guest.onclick=()=>{enter(null);finishEntry()}
+ login.onclick=async()=>{
+  login.disabled=true
+  login.textContent='Перевіряємо профіль…'
+  let profile=null
+  error=''
   try{
-   const name=localStorage.getItem(active)
-   if(name&&localStorage.getItem(prefix+name.toLowerCase()))enter({name})
-  }catch{}
+   if(online)profile=await api('session')
+   else{
+    const name=localStorage.getItem(active)
+    if(name&&localStorage.getItem(prefix+name.toLowerCase()))profile={name}
+   }
+  }catch{error='Не вдалося завантажити профіль. Спробуй ще раз або грай як гість.'}
+  if(!entry.isConnected)return
+  login.disabled=false
+  login.textContent='Увійти в кабінет'
+  if(profile){enter(profile);return}
+  panel.classList.add('signingIn')
   label()
+  panel.showModal()
+  form.elements.nick.focus()
  }
 })()

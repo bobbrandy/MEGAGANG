@@ -19,3 +19,9 @@
 #account article span{float:right;color:#c2d0cb;font-size:13px}
 #account progress{display:block;width:100%;height:7px;accent-color:#e2bf86;clear:both}
 #account .weapons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:0 20px}
+#lobby:has(#entry) #panel > :not(h1,#entry),#lobby:has(#entry) #caption,#account.signingIn section{display:none}
+#panel #entry h2{margin:12px 0 18px}
+#panel #entry button{padding:16px;margin-bottom:12px}
+#panel #enterAccount{background:#d8be91;color:#131b1e;border-color:#d8be91}
+#panel #enterAccount:hover{background:#edd7aa}
+#panel #entry p{margin:5px 0;min-height:0}

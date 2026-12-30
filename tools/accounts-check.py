@@ -3,7 +3,8 @@ from pathlib import Path
 from secrets import token_hex
 from playwright.sync_api import sync_playwright
 
-url='http://127.0.0.1:18792/'
+import os
+url='http://127.0.0.1:'+os.environ.get('PORT','18792')+'/'
 nick='Гравець'+token_hex(4)
 password=token_hex(12)
 errors=[]
@@ -13,24 +14,32 @@ def visit(target):
     page.add_init_script("const raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=fn=>fn.name==='loop'?0:raf(fn)")
     page.on('pageerror',lambda error: errors.append(str(error)))
     page.goto(target)
-    page.wait_for_selector('#accountOpen')
-    page.wait_for_selector('#lobby:not([inert])')
-    page.click('#accountOpen')
+    page.wait_for_selector('#enterAccount:enabled')
+    assert not page.is_visible('#character') and not page.is_visible('#start')
+    page.click('#enterAccount')
+    page.wait_for_selector('#account form')
+    page.keyboard.press('Escape')
+    assert page.is_visible('#enterGuest')
+    page.click('#enterAccount')
     return page
 
 def auth(page,action,name=nick):
+    entering=page.is_visible('#entry')
     page.fill('#account input[name=nick]',name)
     if page.url.startswith('http'):
         page.fill('#account input[type=password]',password)
     page.click('#account button[value='+action+']')
-    page.wait_for_selector('#signOut')
+    if entering:
+        page.wait_for_selector('#character')
+    else:
+        page.wait_for_selector('#signOut')
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
     for target in [Path('maps/center.html').resolve().as_uri(),url]:
         page=visit(target)
         auth(page,'register')
-        page.click('#account .heading button')
+        assert not page.is_visible('#entry')
         page.evaluate("""()=>{
           scene.requestPointerLock=()=>{}
           menu(false)
@@ -51,7 +60,12 @@ with sync_playwright() as pw:
         assert page.evaluate('career.data.kills===0')
         auth(page,'login')
         page.reload()
-        page.wait_for_selector('#lobby:not([inert])')
+        page.click('#enterGuest')
+        page.wait_for_selector('#character')
+        assert page.evaluate('career.data.kills===0&&!career.has(0)')
+        page.reload()
+        page.click('#enterAccount')
+        page.wait_for_selector('#character')
         page.wait_for_function('career.data.kills===80')
         assert page.evaluate("""()=>{
           menu(false)
@@ -71,6 +85,7 @@ with sync_playwright() as pw:
         &&(await post('save',{name:'Another',version,progress:{}})).status===401
         &&(await post('login',{name,password:'incorrect-password'})).status===401
     }""")
+    page.click('#accountOpen')
     page.click('#signOut')
     auth(page,'register','Новачок'+token_hex(4))
     assert page.evaluate('career.data.kills===0&&!career.has(0)')
