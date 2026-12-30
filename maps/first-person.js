@@ -1,3 +1,4 @@
+const heldModels=[handCamera,brush,bottle,phone,jug,handMud,wrapMeal,heatStick,coffeeCup]
 // The held item has its own depth buffer so walls cannot cut through the hand.
 function createViewHand(){
  const stage=new T.Scene(),lens=new T.PerspectiveCamera(62,1,.015,2)
@@ -5,7 +6,7 @@ function createViewHand(){
  key.position.set(-2,3,1)
  stage.add(key,new T.HemisphereLight(0xfffaff,0x939fa9,1.9))
  const pivot=group(stage,0,0,0)
- const items=[handCamera,brush,bottle,phone,jug,handMud,wrapMeal,heatStick,coffeeCup]
+ const items=heldModels
  const models=items.map(item=>{
   const model=item.clone()
   pivot.add(model)

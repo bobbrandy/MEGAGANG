@@ -83,6 +83,10 @@ function leaderKit(waist,chest,head,black){
  }
 }
 function hooligan(i,boss=false,kind){
+ buildingOpponent=true
+ try{return makeOpponent(i,boss,kind)}finally{buildingOpponent=false}
+}
+function makeOpponent(i,boss,kind){
  const look=streetTypes[kind],alt=kind==='alt'
  const body=group(world,0,0,0),waist=bone(body,0,-.03,0),chest=bone(waist,0,0,0)
  const base=look?look[1]:[0x30435b,0x434448,0x773735,0x345451,0x483e50][i]

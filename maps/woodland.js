@@ -127,8 +127,8 @@ function forestFloor(){
  return p=>{
   for(const {mesh,pair,crown,foliage,pine} of tiles){
    const b=mesh.boundingSphere,dist=b.center.distanceTo(p)-b.radius
-   crown.visible=mesh.visible=dist<254
-   const near=dist<22
+   crown.visible=mesh.visible=dist<210
+   const near=dist<15
    const foliageMaterials=near&&!pine?sprays:leaves
    crown.material=foliageMaterials.mat
    crown.customDepthMaterial=foliageMaterials.depth

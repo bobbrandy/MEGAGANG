@@ -252,6 +252,29 @@ function groundCover(){
  blades.computeVertexNormals()
  const grass=new T.InstancedMesh(blades,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}),12000)
  breeze(grass,true);grass.receiveShadow=true;grass.frustumCulled=false;world.add(grass)
+ // Each patch has a deterministic seed. Keep only the current neighbourhood
+ // and generate the entering row or column as the player crosses a boundary.
+ function patchCache(mesh){
+  let previous=new Map(),current=new Map()
+  function append(i,j,generate){
+   const key=i+4096*j,offset=mesh.count
+   let patch=previous.get(key)
+   const matrices=mesh.instanceMatrix.array,colors=mesh.instanceColor?.array
+   if(patch){
+    matrices.set(patch.matrices,offset*16)
+    if(colors)colors.set(patch.colors,offset*3)
+    mesh.count+=patch.count
+   }else{
+    generate(i,j)
+    patch={count:mesh.count-offset,matrices:matrices.slice(offset*16,mesh.count*16),
+     colors:colors?.slice(offset*3,mesh.count*3)}
+   }
+   current.set(key,patch)
+  }
+  function finish(){previous=current;current=new Map()}
+  return {append,finish}
+ }
+ const tallPatches=patchCache(grass)
  const rebuildGrass=groundBatch(grass,4,.65)
  // A short understory covers the spaces between taller tufts. The same
  // world cell produces the same blades on every visit, even after teleporting.
@@ -288,14 +311,8 @@ function groundCover(){
   m.material.customProgramCacheKey=()=>'shortSward'
   world.add(m)
   const rebuild=groundBatch(m,3,.51),tint=new T.Color()
-  let previous
-  return p=>{
-   const cx=Math.floor(p.x/4),cz=Math.floor(p.z/4),key=cx+cz*1024
-   if(key===previous)return
-   const savedOrder=placement.rotation.order
-   previous=key;m.count=0
-   for(let i=cx-5;i<=cx+5;i++)for(let j=cz-5;j<=cz+5;j++){
-    if((i-cx)**2+(j-cz)**2>35)continue
+  const patches=patchCache(m)
+  function generate(i,j){
     state=1+Math.abs(739391*i+27823*j)%2147483646
     for(let k=0;k<144;k++){
      const x=4*i+(k%12+random())/3,z=4*j+(Math.floor(k/12)+random())/3
@@ -314,10 +331,31 @@ function groundCover(){
      m.setMatrixAt(m.count,placement.matrix)
      m.setColorAt(m.count++,tint.setRGB(colour*1.08,colour,colour*.88))
     }
+  }
+  let previous
+  return p=>{
+   const cx=Math.floor(p.x/4),cz=Math.floor(p.z/4),key=cx+cz*1024
+   if(key===previous)return
+   const savedOrder=placement.rotation.order
+   previous=key;m.count=0
+   for(let i=cx-5;i<=cx+5;i++)for(let j=cz-5;j<=cz+5;j++){
+    if((i-cx)**2+(j-cz)**2>35)continue
+    patches.append(i,j,generate)
    }
+   patches.finish()
    placement.rotation.set(0,0,0,savedOrder)
    rebuild()
   }
+ }
+ function generateTall(i,j){
+   state=1+Math.abs(1723*i+93563*j)
+   for(let b=0;b<155;b++){
+    const x=(i+random())*8,z=(j+random())*8
+    if(!lawn(x,z))continue
+    placement.position.set(x,elevation(x,z)-.018,z)
+    placement.rotation.set(0,random()*6.28,0);placement.scale.setScalar(.52+random()*.85)
+    placement.updateMatrix();grass.setMatrixAt(grass.count++,placement.matrix)
+   }
  }
  const updateSward=shortGrass()
  const updateTrunks=forestFloor(),updateBushes=nearShrubs(),scatter=leafLitter(lawn)
@@ -330,15 +368,9 @@ function groundCover(){
   updateTrunks(p);scatter(p)
   lastCell=key;grass.count=0
   for(let i=cx-3;i<=cx+3;i++)for(let j=cz-3;j<=cz+3;j++){
-   state=1+Math.abs(1723*i+93563*j)
-   for(let b=0;b<240;b++){
-    const x=(i+random())*8,z=(j+random())*8
-    if(!lawn(x,z))continue
-    placement.position.set(x,elevation(x,z)-.018,z)
-    placement.rotation.set(0,random()*6.28,0);placement.scale.setScalar(.52+random()*.85)
-    placement.updateMatrix();grass.setMatrixAt(grass.count++,placement.matrix)
-   }
+   tallPatches.append(i,j,generateTall)
   }
+  tallPatches.finish()
   rebuildGrass()
  }
 }
@@ -411,7 +443,7 @@ function leafLitter(lawn){
      shadows.setMatrixAt(shadows.count++,placement.matrix)
     }
    }
-   for(let k=0;k<145;k++){
+   for(let k=0;k<85;k++){
     const angle=rnd()*Math.PI*2,r=rnd()*h*.56
     const u=x+r*Math.sin(angle),v=z+r*Math.cos(angle)
     const m=rnd()<.075?stone:leaves
@@ -479,8 +511,15 @@ function groundBatch(mesh,cellSize,padding){
    count+=cell.end-cell.start
   }
   mesh.count=count
+  if(!count)return
+  mesh.instanceMatrix.clearUpdateRanges()
+  mesh.instanceMatrix.addUpdateRange(0,count*16)
   mesh.instanceMatrix.needsUpdate=true
-  if(colors)mesh.instanceColor.needsUpdate=true
+  if(colors){
+   mesh.instanceColor.clearUpdateRanges()
+   mesh.instanceColor.addUpdateRange(0,count*3)
+   mesh.instanceColor.needsUpdate=true
+  }
  })
  return rebuild
 }

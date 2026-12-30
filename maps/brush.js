@@ -110,7 +110,7 @@ const combatFX=(()=>{
   }
   splashBatch.count=0
   for(const d of drops)d.visible=false
-  for(const o of [shot,word,spark])o.visible=false
+  for(const o of [shot,word])o.visible=false; spark.intensity=0
   pending=shot.target=word.target=null;exposure=0;age=1
  }
  function hit(m,damage,color,id){
@@ -310,7 +310,7 @@ const combatFX=(()=>{
     obj.visible=false
    }
   }
-  spark.visible=exposure>0
+  // Only the intensity changes during a flash.
   const burst=(exposure/.22)**3
   spark.intensity=burst*30
   flash.emissive.setScalar(burst*6)

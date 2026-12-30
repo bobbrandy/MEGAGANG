@@ -78,7 +78,7 @@ const battle=(()=>{
   <div class="vitals"><div class="passive"><span></span><strong></strong></div>
   <div class="healthTrack"><i></i><span></span>${icon('heart')}</div></div>
   <div class="hits"></div>`
- const ui=selector=>hud.querySelector(selector)
+ const nodes=Object.create(null),ui=selector=>nodes[selector]??=hud.querySelector(selector)
  const numbers=[]
  function damageAt(point,amount,color){
   const node=document.createElement('span')
