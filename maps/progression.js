@@ -28,6 +28,10 @@ const runRules=(()=>{
  function format(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')}
  function required(level){return 2*level+1+Math.floor(.16*Math.max(0,level-4)**2)}
  function boost(){
+  if(classes[subclass]==='Класний хлопець')return battle.hp>=.75*battle.maxHp?30:0
+  if(classes[subclass]==='Поешник')return Math.min(50,5*battle.level)
+  if(classes[subclass]==='Дотер')return Math.min(45,3*battle.kills)
+  if(classes[subclass]==='Криптовалютник')return Math.floor(battle.abilityTime/5)%2?40:10
   if(classes[subclass]==='Аналітик')return Math.min(60,10*mobs.filter(m=>m.body.visible).length)
   if(classes[subclass]==='Фотограф')return Math.round((bonus-1)*100)
   if(classes[subclass]==='Художник')return 25

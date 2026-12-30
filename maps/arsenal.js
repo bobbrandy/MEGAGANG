@@ -2,6 +2,8 @@
 const arsenal={
  nikita:['voice','camera','paint'],
  bogdan:['beer','camera','phone'],
+ bogdanchik:['voice','paint','mud'],
+ yoda:['phone'],
  weapons:{
   coffee:['NESCAFÉ 3 в 1','П’є каву й біжить удвічі швидше. Наприкінці на 0,5 с паморочиться голова й швидкість падає до 40%.',0,14,0,'#ffb466'],
   iqos:['IQOS ILUMA ONE','Після затяжки спрямовує тонкий струмінь пари в одного ворога попереду до 14 м. Шість ударів.',1.2,4.6,14,'#bbe3f5'],
@@ -27,7 +29,7 @@ const battle=(()=>{
  const name=id=>arsenal.weapons[id][0]
  function cooldown(id){return arsenal.weapons[id][3]*(1-.02*state.mastery[id])}
  function preview(i){
-  personal=picker.selectedIndex===1?arsenal.bogdan:arsenal.nikita
+  personal=startingWeapons()
   bottle.visible=personal[i]==='beer'
   phone.visible=personal[i]==='phone'
   document.querySelector('#caption small').textContent=name(personal[i]).toUpperCase()
