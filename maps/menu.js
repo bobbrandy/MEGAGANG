@@ -1,23 +1,38 @@
 const lobby=document.getElementById('lobby')
-const nikitaClasses=['Аналітик','Фотограф','Художник']
-const nikitaSkills=['Що більше мобів на мапі, то сильніший кожен удар. Максимум +60%.','Що рідше ти атакуєш протягом 3 секунд, то більше шкоди завдаєш у наступні 3 секунди.','Усі атаки завдають на 25% більше шкоди.']
 let subclass=0,selecting=true,period=0,attacks=0,bonus=1
 const picker=document.querySelector('#character')
 let classes,skills,heroName
-const menuColors=[['#23E6CE','#FFBC42','#FF568D'],['#499BFF','#B174FF','#FF734B']]
+const photographer='Що рідше ти атакуєш протягом 3 секунд, то більше шкоди завдаєш у наступні 3 секунди.'
+const roster=[
+ {weapons:arsenal.nikita,colors:['#23E6CE','#FFBC42','#FF568D'],classes:['Аналітик','Фотограф','Художник'],
+  skills:['Що більше мобів на мапі, то сильніший кожен удар. Максимум +60%.',photographer,'Усі атаки завдають на 25% більше шкоди.']},
+ {weapons:arsenal.bogdan,colors:['#499BFF','#B174FF','#FF734B'],classes:['Синій','Фотограф','Батя'],order:[1,0,2],
+  skills:['Богдан то прискорюється, то сповільнюється. Його хитає, а у ворогів летять пляшки «1715».',photographer,'Коли ворог поруч, дзвінок на 3 секунди захищає від ударів. Перезаряджання триває 12 секунд. У бою допомагає фотоапарат.']},
+ {weapons:arsenal.bogdanchik,colors:['#39CFFF','#FF5C69','#92E467'],classes:['Класний хлопець','Поешник','Дотер'],
+  skills:['Крик. Поки здоров’я не нижче 75%, усі атаки завдають на 30% більше шкоди.',
+   'Пензлик. Кожен рівень дає +5% до шкоди, максимум +50%.',
+   'Багнюка. Кожен здоланий ворог дає +3% до шкоди, максимум +45%.']},
+ {weapons:arsenal.yoda,colors:['#FFD342'],classes:['Криптовалютник'],
+  skills:['Дзвінок захищає від ударів. Бонус до шкоди фотоапарата й іншої зброї кожні 5 секунд змінюється між +10% і +40%.']}
+]
+function startingWeapons(){return roster[picker.selectedIndex].weapons}
 function highlightClass(i){
- const color=menuColors[picker.selectedIndex][i]
+ const color=roster[picker.selectedIndex].colors[i]
  lobby.style.setProperty('--tone',color)
  menuPortrait.tint(color)
 }
 function choose(i){
  highlightClass(i)
- subclass=i;outfit(i);bogdanLook(picker.selectedIndex===1,i);lightActor(hero);battle.preview(i)
+ subclass=i;outfit(i);bogdanLook(picker.selectedIndex===1,i);friendLook(picker.selectedIndex,i);lightActor(hero);battle.preview(i)
  document.querySelectorAll('#choices button').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.slot)===i))
  document.querySelector('#skill').textContent=skills[i]
  document.querySelector('header small').textContent=classes[i].toUpperCase()+' · ЦЕНТР'
 }
 const classIcons={
+ 'Класний хлопець':'M2 8h20M3 8l1 7q4 4 7-1l1-5 1 5q3 5 7 1l1-7',
+ 'Поешник':'M2 9l5-6h10l5 6-10 12z M2 9h20M8 9l4 12 4-12-4-6z',
+ 'Дотер':'M3 3l18 18M21 3L3 21M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5',
+ 'Криптовалютник':'M2 17l7-7 4 4 9-10m-7 0h7v7',
  'Аналітик':'M4 20v-6m5 6V9m5 11V5m5 15V2',
  'Фотограф':'M2 7h5l2-3h6l2 3h5v13H2z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
  'Художник':'M8 14 20 2l2 2-11 13M8 14q-4 0-5 7 8 0 8-4Z',
@@ -25,28 +40,28 @@ const classIcons={
  'Батя':'M12 2l9 4q0 12-9 16Q3 18 3 6Z M8 12l3 3 5-6'
 }
 function selectHero(){
- const bogdan=picker.selectedIndex===1
+ const character=roster[picker.selectedIndex]
  menuPortrait.enter()
  heroName=picker.value
- classes=bogdan?['Синій','Фотограф','Батя']:nikitaClasses
- skills=bogdan?['Богдан то прискорюється, то сповільнюється. Його хитає, а у ворогів летять пляшки «1715».',nikitaSkills[1],'Коли ворог поруч, дзвінок на 3 секунди захищає від ударів. Перезаряджання триває 12 секунд. У бою допомагає фотоапарат.']:nikitaSkills
+ classes=character.classes
+ skills=character.skills
  document.querySelector('#caption').firstChild.data=heroName.toUpperCase()
  const footer=document.querySelector('footer')
  footer.textContent=heroName+footer.textContent.slice(footer.textContent.indexOf('　'))
  const choices=document.querySelector('#choices')
  choices.replaceChildren()
- const slots=bogdan?[1,0,2]:[0,1,2]
+ const slots=character.order||classes.map((_,i)=>i)
  for(const i of slots){
   const btn=document.createElement('button')
   btn.dataset.slot=i;btn.textContent=classes[i];btn.onclick=()=>choose(i)
   btn.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+classIcons[classes[i]]+'"/></svg>')
-  btn.style.setProperty('--color',menuColors[picker.selectedIndex][i])
+  btn.style.setProperty('--color',roster[picker.selectedIndex].colors[i])
   btn.onpointerenter=()=>highlightClass(i)
   btn.onpointerleave=()=>highlightClass(subclass)
   btn.onkeydown=e=>{
    if(!['ArrowLeft','ArrowRight'].includes(e.key))return
    e.preventDefault()
-   const next=choices.children[(slots.indexOf(i)+(e.key==='ArrowLeft'?2:1))%3]
+   const next=choices.children[(slots.indexOf(i)+(e.key==='ArrowLeft'?slots.length-1:1))%slots.length]
    next.focus();next.click()
   }
   choices.append(btn)
@@ -92,20 +107,20 @@ document.querySelector('#fullMenu').onclick=async()=>{
  if(document.fullscreenElement)await document.exitFullscreen()
  else await document.documentElement.requestFullscreen()
 }
-function cycleHero(){
- picker.selectedIndex=1-picker.selectedIndex
+function cycleHero(direction){
+ picker.selectedIndex=(picker.selectedIndex+direction+picker.length)%picker.length
  selectHero()
 }
-document.querySelector('#heroPrev').onclick=cycleHero
-document.querySelector('#heroNext').onclick=cycleHero
+document.querySelector('#heroPrev').onclick=()=>cycleHero(-1)
+document.querySelector('#heroNext').onclick=()=>cycleHero(1)
 window.addEventListener('keydown',e=>{
  if(lobby.hidden||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
  if(e.target.matches('select'))return
- if(e.code==='ArrowLeft'||e.code==='ArrowRight')cycleHero()
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight')cycleHero(e.code==='ArrowLeft'?-1:1)
  else if(e.code==='KeyQ'||e.code==='KeyE'){
   const buttons=[...lobby.querySelectorAll('#choices button')]
   const active=buttons.findIndex(btn=>Number(btn.dataset.slot)===subclass)
-  choose(Number(buttons[(active+(e.code==='KeyQ'?2:1))%3].dataset.slot))
+  choose(Number(buttons[(active+(e.code==='KeyQ'?buttons.length-1:1))%buttons.length].dataset.slot))
  }else if(e.code==='KeyM'){
   const site=document.querySelector('#spawnSite')
   site.focus()

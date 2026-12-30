@@ -38,7 +38,7 @@ const showroom=(()=>{
  }
  document.querySelector('#arsenalOpen').onclick=()=>{
   if(eyes)toggle()
-  list.value=(picker.selectedIndex===1?arsenal.bogdan:arsenal.nikita)[subclass]
+  list.value=startingWeapons()[subclass]
   lobby.hidden=true;panel.hidden=false
   load()
   panel.querySelector('#nextWeapon').focus()
