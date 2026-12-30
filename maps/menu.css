@@ -1,20 +1,3 @@
-#lobby{position:fixed;inset:0;overflow:auto;background:linear-gradient(100deg,#10181a 0%,#172124 39%,#131b1cbf 47%,transparent 62%),linear-gradient(0deg,#091217b5,transparent 30%);color:#fff8ea}
-#lobby[hidden],body.selecting :is(header,footer,#mode){display:none}
-body.selecting a{z-index:3;background:none;box-shadow:none;border:0;opacity:.8}
-#panel{width:min(43%,530px);margin-left:6vw;min-height:100%;display:flex;flex-direction:column;justify-content:center;padding:36px 0 52px}
-#panel h1{font:800 clamp(38px,5.75vw,84px)/1 Arial,sans-serif;letter-spacing:-.04em;margin:0 0 4vh;color:#d4b68a;text-shadow:0 4px 22px #0005}
-#panel h1 span{color:white}
-#panel label,#panel h2{display:block;color:#acb9b8;font:bold 12px system-ui;letter-spacing:2px;text-transform:uppercase;margin:20px 0 9px}
-#panel select,#panel button{position:static;transform:none;width:100%;font:bold 17px system-ui;color:inherit;background:#243032;border:1px solid #505e5f;padding:13px;border-radius:3px;cursor:pointer;box-shadow:none}
-#choices{display:flex;gap:7px}
-#choices button{font-size:clamp(12px,1.35vw,17px);padding:14px 0}
-#choices button[aria-pressed=true],#panel button:hover{border-color:#e4c693;color:#e4c693;background:#413c31}
-#panel p{font-size:15px;line-height:1.45;color:#c6cecb;min-height:3em;margin:13px 0 0}
-#panel #start{margin-top:32px;background:#d8be91;color:#131b1e;border:0;box-shadow:none;letter-spacing:1px;font:700 17px system-ui;text-transform:uppercase}
-#panel #start:hover{background:#edd7aa}
-#caption{position:absolute;left:71%;bottom:10%;transform:translateX(-50%);font:700 28px system-ui;text-shadow:0 2px 6px #000;text-align:center;white-space:nowrap}
-#caption small{color:#e5cda9;font:bold 13px system-ui;letter-spacing:2px}
-@media(max-width:740px){#panel{width:88%;padding-top:35vh}#lobby{background:linear-gradient(transparent 15vh,#101919e8 35vh,#101919 60vh)}#caption{display:none}#panel h1{margin-bottom:4px}body.selecting a{bottom:0}}
 .selecting #nav,#route[hidden]{display:none}
 #nav{position:fixed;right:16px;top:82px;width:clamp(136px,17vw,208px);background:#152021;border:3px solid #152021;box-shadow:0 6px 24px #12142b55;border-radius:3px;overflow:hidden;text-align:center;letter-spacing:1px;font:bold 12px/26px system-ui}
 #radar,#bigMap{width:100%;height:auto;cursor:crosshair}
@@ -34,9 +17,6 @@ body.selecting a{z-index:3;background:none;box-shadow:none;border:0;opacity:.8}
 #runMenu #resumeRun{background:#dec397;color:#121c1d;border-color:transparent}
 #runMenu button:hover{filter:brightness(1.18)}
 #runMenu button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-#panel .startNote{min-height:0;color:#d9c19d;font-size:14px;margin-top:22px}
-#panel .practice button{margin-top:10px;padding:10px}
-#panel .practice + #start{margin-top:14px}
 .training :is(.runClock,.waveStatus,.goal,.xpTrack,.level,#runInventory){display:none}
 #lesson{position:fixed;z-index:3;top:18px;left:50%;transform:translateX(-50%);width:min(440px,60vw);padding:15px 20px 19px;background:#101b1df2;border:1px solid #768481;border-radius:5px;pointer-events:none;box-shadow:0 6px 24px #0004}
 #lesson small{color:#e2c694;font-weight:750;margin:0 0 4px}
