@@ -1,5 +1,6 @@
 """Build the browser edition with Python 3.12 and Pillow."""
 from pathlib import Path
+from menu_fonts import embed_menu_fonts
 import base64, gzip, hashlib, io, re
 from PIL import Image
 from web_performance import optimize
@@ -67,6 +68,7 @@ page=page.replace('<body', preloads+''.join(f'<link rel="preload" as="image" cro
 page+='<div id="waitWeb" style="position:fixed;inset:0;display:grid;place-items:center;background:#171428;color:#ffdc43;font:bold 22px system-ui;z-index:9999">MEGAGANG · Загрузка города…</div>'
 loading=asset((root/'tools/web-loading.js').read_bytes(),'js')
 page+=f'<script src="{loading}"></script><script defer src="{three}"></script><script defer src="{game}"></script>'
+page=embed_menu_fonts(page,src)
 page+='<!--\n'+(src/'LICENSE-three.txt').read_text()+'\n-->'
 (out/'index.html').write_text(page)
 print(len(images),'textures',game)

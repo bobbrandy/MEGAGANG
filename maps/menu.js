@@ -4,14 +4,29 @@ const nikitaSkills=['Що більше мобів на мапі, то сильн
 let subclass=0,selecting=true,period=0,attacks=0,bonus=1
 const picker=document.querySelector('#character')
 let classes,skills,heroName
+const menuColors=[['#23E6CE','#FFBC42','#FF568D'],['#499BFF','#B174FF','#FF734B']]
+function highlightClass(i){
+ const color=menuColors[picker.selectedIndex][i]
+ lobby.style.setProperty('--tone',color)
+ menuPortrait.tint(color)
+}
 function choose(i){
+ highlightClass(i)
  subclass=i;outfit(i);bogdanLook(picker.selectedIndex===1,i);lightActor(hero);battle.preview(i)
  document.querySelectorAll('#choices button').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.slot)===i))
  document.querySelector('#skill').textContent=skills[i]
  document.querySelector('header small').textContent=classes[i].toUpperCase()+' · ЦЕНТР'
 }
+const classIcons={
+ 'Аналітик':'M4 20v-6m5 6V9m5 11V5m5 15V2',
+ 'Фотограф':'M2 7h5l2-3h6l2 3h5v13H2z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
+ 'Художник':'M8 14 20 2l2 2-11 13M8 14q-4 0-5 7 8 0 8-4Z',
+ 'Синій':'M3 16l8-8 4-1 5-5 2 2-5 5-1 4-8 8z M7 12l5 5',
+ 'Батя':'M12 2l9 4q0 12-9 16Q3 18 3 6Z M8 12l3 3 5-6'
+}
 function selectHero(){
  const bogdan=picker.selectedIndex===1
+ menuPortrait.enter()
  heroName=picker.value
  classes=bogdan?['Синій','Фотограф','Батя']:nikitaClasses
  skills=bogdan?['Богдан то прискорюється, то сповільнюється. Його хитає, а у ворогів летять пляшки «1715».',nikitaSkills[1],'Коли ворог поруч, дзвінок на 3 секунди захищає від ударів. Перезаряджання триває 12 секунд. У бою допомагає фотоапарат.']:nikitaSkills
@@ -24,6 +39,16 @@ function selectHero(){
  for(const i of slots){
   const btn=document.createElement('button')
   btn.dataset.slot=i;btn.textContent=classes[i];btn.onclick=()=>choose(i)
+  btn.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+classIcons[classes[i]]+'"/></svg>')
+  btn.style.setProperty('--color',menuColors[picker.selectedIndex][i])
+  btn.onpointerenter=()=>highlightClass(i)
+  btn.onpointerleave=()=>highlightClass(subclass)
+  btn.onkeydown=e=>{
+   if(!['ArrowLeft','ArrowRight'].includes(e.key))return
+   e.preventDefault()
+   const next=choices.children[(slots.indexOf(i)+(e.key==='ArrowLeft'?2:1))%3]
+   next.focus();next.click()
+  }
   choices.append(btn)
  }
  choose(slots[0])
@@ -36,28 +61,56 @@ function menu(open,training=tutorial.active){
  selecting=open;lobby.hidden=!open;document.body.classList.toggle('selecting',open)
  keys={};hero.rotation.z=0;reset();hero.visible=true;arm.rotation.set(0,0,0,'XYZ');brush.rotation.z=-.42;brush.rotation.x=-.25
  if(open){
+  menuPortrait.enter()
   document.exitPointerLock?.()
   mobs.forEach(m=>m.body.visible=false)
  }else{
+  menuPortrait.release()
   sfx.play('shield',.7,.77)
   document.activeElement.blur()
   scene.requestPointerLock?.()?.catch(()=>{})
  }
 }
-function preview(t){
- const narrow=innerWidth<=740
- hero.rotation.y=3.19+.04*Math.sin(t*.001)
- legs.forEach(l=>l.rotation.x=0)
- brush.rotation.z=-.20;brush.rotation.x=-2.26;arm.rotation.x=.57+.05*Math.sin(t*.002)
- animateStyle(t,false)
- camera.position.set(hero.position.x,hero.position.y+1.6,hero.position.z+(narrow?2.45:1.22))
- camera.lookAt(hero.position.x,hero.position.y+(narrow?.23:1.32),hero.position.z)
- camera.setViewOffset(innerWidth,innerHeight,narrow?0:-innerWidth*.245,0,innerWidth,innerHeight)
- sky.position.copy(camera.position)
- renderView()
- camera.clearViewOffset()
+lobby.onpointermove=e=>{
+ const x=e.clientX/innerWidth*2-1,y=e.clientY/innerHeight*2-1
+ menuPortrait.target.set(x,y)
+ lobby.style.setProperty('--dx',x*6+'px')
+ lobby.style.setProperty('--dy',y*6+'px')
 }
+lobby.onpointerleave=()=>menuPortrait.target.set(0,0)
+function preview(t){menuPortrait.draw(t)}
 document.querySelector('#trainingStart').onclick=()=>menu(false,true)
 document.querySelector('#start').onclick=()=>menu(false,false)
 mode.onclick=()=>pauseRun()
 menu(true)
+
+// Keep native select semantics for mouse, touch and keyboard users.
+const menuKeys=document.querySelector('#menuKeys')
+lobby.querySelector('.utilities').prepend(document.querySelector('#careerOpen'))
+document.querySelector('#showKeys').onclick=()=>menuKeys.showModal()
+document.querySelector('#fullMenu').onclick=async()=>{
+ if(document.fullscreenElement)await document.exitFullscreen()
+ else await document.documentElement.requestFullscreen()
+}
+function cycleHero(){
+ picker.selectedIndex=1-picker.selectedIndex
+ selectHero()
+}
+document.querySelector('#heroPrev').onclick=cycleHero
+document.querySelector('#heroNext').onclick=cycleHero
+window.addEventListener('keydown',e=>{
+ if(lobby.hidden||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
+ if(e.target.matches('select'))return
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight')cycleHero()
+ else if(e.code==='KeyQ'||e.code==='KeyE'){
+  const buttons=[...lobby.querySelectorAll('#choices button')]
+  const active=buttons.findIndex(btn=>Number(btn.dataset.slot)===subclass)
+  choose(Number(buttons[(active+(e.code==='KeyQ'?2:1))%3].dataset.slot))
+ }else if(e.code==='KeyM'){
+  const site=document.querySelector('#spawnSite')
+  site.focus()
+  site.showPicker?.()
+ }else if(e.code==='Enter'&&e.target===document.body)document.querySelector('#start').click()
+ else return
+ e.preventDefault()
+})

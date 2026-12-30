@@ -1,5 +1,6 @@
 """Pack the offline web game and a macOS launcher using installed Chrome."""
 from pathlib import Path
+from menu_fonts import embed_menu_fonts
 import re, subprocess, tempfile, shutil
 root=Path(__file__).resolve().parents[1]
 src=root/'maps'
@@ -11,6 +12,7 @@ def script(m):
     return '<script>\n'+code+'\n</script>'
 page=re.sub(r'<script src="([^"]+)"></script>',script,page)
 page=re.sub(r'<link [^>]*href="([^"]+\.css)"[^>]*>',lambda m:'<style>\n'+(src/m[1]).read_text()+'\n</style>',page)
+page=embed_menu_fonts(page,src)
 assert '<script src=' not in page and '.css"' not in page
 page+='\n<!--\n'+(src/'LICENSE-three.txt').read_text()+'\n-->\n'
 (dist/'MEGAGANG.html').write_text(page)
