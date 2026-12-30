@@ -12,11 +12,11 @@ const career=(()=>{
   }
  }catch{saved=false}
  const stock=[
-  ['Запасний вибір','kills',20,6,'Здолати 20 ворогів','+1 заміна карток'],
-  ['Зв’язки','kills',40,9,'Здолати 40 ворогів','+1 пропуск карток'],
-  ['Польовий набір','best',5,12,'Досягти 5-го рівня','+15 здоров’я на старті'],
-  ['Дублер','bosses',1,20,'Здолати ватажка','Одне відродження за забіг'],
-  ['Велика кишеня','best',10,16,'Досягти 10-го рівня','Четверта комірка для навички']
+  ['Запасний вибір','kills',20,8,'Здолати 20 ворогів','+1 заміна карток'],
+  ['Зв’язки','kills',40,8,'Здолати 40 ворогів','+1 пропуск карток'],
+  ['Польовий набір','best',5,15,'Досягти 5-го рівня','+15 здоров’я на старті'],
+  ['Дублер','bosses',1,25,'Здолати ватажка','Одне відродження за забіг'],
+  ['Велика кишеня','best',10,35,'Досягти 10-го рівня','Четверта комірка для навички']
  ]
  const has=i=>data.bought.includes(i)
  const shop=document.createElement('dialog'),open=document.createElement('button')
@@ -24,7 +24,7 @@ const career=(()=>{
  document.body.append(shop);document.querySelector('#start').before(open)
  function refresh(){
   open.textContent='Завдання й магазин　·　'+data.silver+' од. сміття'
-  shop.innerHTML='<small>СМІТТЯ　'+data.silver+'　 /　 РЕКОРД　'+data.best+' РІВ.</small><h2>Завдання району</h2><p>Урни час від часу з’являються на мінімапі. Підійди до жовтої мітки та підбери сміття. Бонус за кожні 8 перемог — 1 од., за ватажка — 10. Усе зберігається після перемоги або поразки.</p>'
+  shop.innerHTML='<small>СМІТТЯ　'+data.silver+'　 /　 РЕКОРД　'+data.best+' РІВ.</small><h2>Завдання району</h2><p>Урни час від часу з’являються на мінімапі. Збирай банки для покупок і додаткової удачі в забігу. За кожні 8 перемог — 1 од. (до 10 за етап), за ватажка — ще 10. Усе зберігається після перемоги або поразки.</p>'
   for(const [i,[name,stat,goal,price,task,effect]] of stock.entries()){
    const btn=document.createElement('button')
    btn.disabled=has(i)||data[stat]<goal||data.silver<price
@@ -43,7 +43,7 @@ const career=(()=>{
   if(s.settled)return s.payout
   s.settled=true
   const won=s.hp>0&&s.won
-  s.payout=s.trash+Math.floor(s.kills/8)-Math.floor(s.previousKills/8)+(won?10:0)
+  s.payout=s.trash+Math.min(10,Math.floor((s.kills-s.previousKills)/8))+(won?10:0)
   data.silver+=s.payout;data.kills+=s.kills-s.previousKills
   data.best=Math.max(s.level,data.best);if(won)data.bosses++
   save();return s.payout
@@ -57,7 +57,7 @@ const districtRun=(()=>{
   force:['Сила','+12% до шкоди'],tempo:['Ритм','+9% до швидкості перезаряджання'],
   stride:['Крок','+6% до швидкості руху'],armor:['Стійкість','+8% до захисту'],
   precision:['Точність','+6 п. п. до шансу подвійної шкоди'],study:['Практика','+12% до досвіду'],
-  luck:['Удача','Більше рідкісних карток'],
+  luck:['Удача','+8% до удачі для карток і речей'],
   recovery:['Дихання','+1 здоров’я кожні 3 с'],vigor:['Запас сил','+15 до поточного й максимального здоров’я']
  }
  const relics=[
@@ -85,7 +85,7 @@ const districtRun=(()=>{
    const hp=career.has(2)?115:100
    Object.assign(s,{stage:1,stageStart:0,endless:false,endlessStart:0,damageByWeapon:{},maxHp:hp,hp,revives:career.has(3)?1:0,
     traits:{},loot:{},bonuses:{},slots:career.has(4)?4:3,banished:[],extraXp:0,regen:0,
-    rerolls:career.has(0)?3:2,skips:career.has(1)?2:1,bans:1,eliteCount:0,previousKills:0})
+    rerolls:career.has(0)?3:2,skips:career.has(1)?2:1,bans:1,binLuck:0,lastLoot:null,previousKills:0})
   }else{
    s.stage++;s.gainTime=0;s.gain=0;s.stageStart=s.elapsed;s.previousKills=s.kills;s.rerolls++;s.skips++;s.bans++
    s.hp=s.maxHp;s.immune=3;s.won=false;s.paused=false;s.wave=runRules.waves[0];s.call=0
@@ -101,9 +101,15 @@ const districtRun=(()=>{
  const limits={force:10,tempo:8,stride:8,armor:7,precision:12,study:6,luck:5,recovery:4,vigor:6,shield:4,leech:3,bounce:2}
  const limit=id=>limits[id]??Infinity
  function stat(id){return Math.min(limit(id),(battle.traits[id]||0)+(battle.bonuses[id]||0))}
- function rarity(){
-  const n=Math.random()/(1+.11*stat('luck'))
-  return n<.025?3:n<.11?2:n<.32?1:0
+ // Four integer ranks. Fold the top two card weights into the last rank.
+ const cards=[1.5,.3,.15,.0485],items=[70,15,6,1.5]
+ function luck(){return 8*stat('luck')+battle.binLuck}
+ function rarity(weights=cards){
+  const f=(1+luck()/100)**.61
+  const [common,rare,epic,legendary]=weights
+  const top=legendary*f**3,high=top+epic*f*f,mid=high+rare*f
+  const roll=Math.random()*(mid+common)
+  return roll<top?3:roll<high?2:roll<mid?1:0
  }
  function addSkill(id,n){
   battle.traits[id]=(battle.traits[id]||0)+n
@@ -115,7 +121,7 @@ const districtRun=(()=>{
   const options=relics.filter(([,id])=>stat(id)<limit(id))
   if(!options.length){if(battle.hp>0)battle.hp=Math.min(battle.maxHp,battle.hp+10);say('Усі предмети зібрано · до +10 здоров’я');return}
   const [name,id]=options[Math.floor(Math.random()*options.length)]
-  const value=Math.min(limit(id)-stat(id),1+Math.min(3,rarity()))
+  const value=Math.min(limit(id)-stat(id),1+rarity(items))
   battle.loot[name]=(battle.loot[name]||0)+value
   battle.bonuses[id]=(battle.bonuses[id]||0)+value
   if(id==='shield')battle.shield+=8*value
@@ -123,7 +129,11 @@ const districtRun=(()=>{
  }
  function onKill(m){
   if(battle.hp>0&&battle.kills%5===0)battle.hp=Math.min(battle.maxHp,battle.hp+2*stat('leech'))
-  if(m.elite){battle.eliteCount++;if(battle.eliteCount%4===1)loot()}
+  // Guarantee the first elite, then restore drop chance over two waves.
+  if(m.elite&&(battle.lastLoot===null||Math.random()<.5*Math.min(1,(battle.elapsed-battle.lastLoot)/60))){
+   battle.lastLoot=battle.elapsed
+   loot()
+  }
   if(Math.random()<.025&&battle.hp>0)battle.hp=Math.min(battle.maxHp,battle.hp+6)
  }
  function display(s){
@@ -146,7 +156,7 @@ const districtRun=(()=>{
   details.textContent=[
    'Час '+runRules.format(s.elapsed)+' · Етап '+s.stage+'/3 · Відродження '+s.revives,
    'Шкода +'+Math.round(100*((1+runRules.boost()/100)*(1+.12*stat('force'))-1))+'% · Крит '+Math.min(100,6*stat('precision'))+'% · Захист '+Math.min(60,8*stat('armor'))+'%',
-   'Перезаряджання +'+9*stat('tempo')+'% · Досвід +'+12*stat('study')+'%',
+   'Перезаряджання +'+9*stat('tempo')+'% · Досвід +'+12*stat('study')+'% · Удача +'+Number(luck().toFixed(3))+'%',
    damageReport(),
    'Речі · '+(Object.entries(s.loot).map(([k,v])=>k+' ×'+v).join(', ')||'поки немає'),
    'Вилучено · '+(s.banished.map(id=>skills[id]?.[0]||arsenal.weapons[id][0]).join(', ')||'нічого'),

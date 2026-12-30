@@ -11,13 +11,15 @@ const runRules=(()=>{
  ].map(([count,hp,speed,damage,xp])=>({count,hp,speed,damage,xp}))
  const duration=30,minutes=[10,9,8]
  // Thirty-second waves. Later districts start at a higher intensity.
+ const surges=[[240,420],[180,360],[150,240]]
  const schedules=minutes.map((minutes,index)=>{
   const count=minutes*60/duration
   return Array.from({length:count},(_,i)=>{
    const ratio=i/(count-1),intensity=index*.85+ratio*(waves.length-1-index*.85)
    const level=Math.floor(intensity),a=waves[level],b=waves[Math.min(level+1,waves.length-1)]
    const mix=k=>a[k]+(b[k]-a[k])*(intensity-level)
-   return {count:Math.round(mix('count')),hp:Math.round(mix('hp')),speed:mix('speed')+.09*index,
+   const surge=surges[index].includes(i*duration)
+   return {surge,count:Math.min(10,Math.round(mix('count'))+(surge?2:0)),hp:Math.round(mix('hp')),speed:mix('speed')+.09*index,
     damage:Math.round(mix('damage')),xp:Math.round(mix('xp'))}
   })
  })

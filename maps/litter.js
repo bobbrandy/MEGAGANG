@@ -63,7 +63,10 @@ const streetBins=(()=>{
   if(!nearby.length)return
   const site=nearby[Math.floor(Math.random()*nearby.length)]
   const {x,z}=site,y=footHeight(x,z)
-  Object.assign(slot,{x,y,z,site})
+  // Large bins use the 15:40 mix of large and small breakables.
+  const large=Math.random()<15/55
+  Object.assign(slot,{x,y,z,site,large})
+  slot.root.scale.setScalar(large?1.25:1)
   slot.root.position.set(x,y,z)
   slot.root.visible=slot.mark.visible=true
   used.add(site)
@@ -71,14 +74,14 @@ const streetBins=(()=>{
  function spill(b,p){
   b.mark.visible=false
   const angle=Math.atan2(p.z-b.z,p.x-b.x)
-  for(const side of [-1,1]){
+  for(const side of b.large?[-1,0,1]:[-1,1]){
    const a=angle+side*.56
    let dx=1.13*Math.cos(a),dz=1.13*Math.sin(a)
    if(!free(b.x+dx,b.z+dz)){dx*=.28;dz*=.28}
-   const root=group(world,b.x,b.y+1,b.z),item=can.clone(),halo=ring.clone()
+   const root=group(world,b.x,b.y+b.root.scale.y,b.z),item=can.clone(),halo=ring.clone()
    root.add(item,halo)
    halo.visible=false
-   drops.push({root,item,halo,x:b.x,start:b.y+1,z:b.z,dx,dz,y:footHeight(b.x+dx,b.z+dz),age:0})
+   drops.push({root,item,halo,x:b.x,start:root.position.y,z:b.z,dx,dz,y:footHeight(b.x+dx,b.z+dz),age:0})
   }
   sfx.play('shield',.48,1.35)
  }
@@ -113,6 +116,8 @@ const streetBins=(()=>{
    halo.position.y=.04
    if(t===1&&root.position.distanceToSquared(p)<1.55**2){
     s.trash++
+    // Each collected can grants 0.25/0.375/0.5 percentage points.
+    s.binLuck+=(s.stage+1)/8
     world.remove(root)
     drops.splice(i,1)
     sfx.play('xp',.6)

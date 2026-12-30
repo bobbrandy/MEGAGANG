@@ -33,8 +33,11 @@ if(location.hash==='#reload'){
  for(let i=1;i<=5;i++)simulateRun(i*50,.05,false,true)
  keys={}
  check(hero.position.z<106&&!pool.some(visible),'move before first spawn')
- function waitForBin(){
+ function waitForBin(large){
+  const random=Math.random
+  Math.random=()=>large?.1:.8
   for(let i=0;i<241;i++)streetBins.step(battle,.05)
+  Math.random=random
   check(pool.filter(visible).length===1,'one timed spawn')
   const b=pool.find(visible)
   renderNav()
@@ -43,25 +46,36 @@ if(location.hash==='#reload'){
   check(pixel[0]>180&&pixel[1]>140&&pixel[2]<155,'gold radar icon')
   hero.position.set(b.x,b.y,b.z+2.25)
   battle.update(.05)
-  check(!pool.some(visible)&&drops.length===2&&!battle.trash,'spill before pickup')
+  check(!pool.some(visible)&&b.large===large&&drops.length===(large?3:2)&&!battle.trash,'spill before pickup')
   return b
  }
- waitForBin()
+ waitForBin(false)
  for(let i=0;i<1300;i++)streetBins.step(battle,.05)
  check(pool.some(visible)&&pool.filter(visible).length<=3,'later spawn')
  reset()
  check(!pool.some(visible)&&!drops.length,'reset clears drops')
- const bin=waitForBin()
+ const bin=waitForBin(true)
  hero.position.z+=3
  for(let i=0;i<15;i++)battle.update(.05)
- check(!battle.trash&&drops.length===2,'leave litter on ground')
+ check(!battle.trash&&drops.length===3,'leave litter on ground')
  hero.position.z=bin.z+1
  for(let i=0;i<20;i++)battle.update(.05)
- check(battle.trash===2&&!drops.length&&!bin.mark.visible,'collect only once')
- battle.kills=80;battle.won=true;battle.update(.05)
- check(battle.payout===22&&career.settle(battle)===22,'trash and combat rewards')
+ check(battle.trash===3&&battle.binLuck===.75&&!drops.length&&!bin.mark.visible,'collect only once')
+ check(runRules.schedule.filter(w=>w.surge).length===2&&runRules.schedule[8].surge,'surge times')
+ const random=Math.random
+ Math.random=()=>.03
+ check(D.rarity()===2,'base epic roll')
+ D.addSkill('luck',5)
+ check(D.rarity()===3,'luck improves roll')
+ Math.random=random
+ D.onKill({elite:true})
+ const firstLoot=JSON.stringify(battle.loot)
+ D.onKill({elite:true})
+ check(firstLoot!=='{}'&&JSON.stringify(battle.loot)===firstLoot,'first elite and cooldown')
+ battle.kills=713;battle.won=true;battle.update(.05)
+ check(battle.payout===23&&career.settle(battle)===23,'trash and combat rewards')
  battle.key({key:'1'})
- check(battle.stage===2&&!battle.trash&&!pool.some(visible)&&!battle.won&&leader.maxHp===280,'advance')
+ check(battle.stage===2&&battle.binLuck===.75&&!battle.trash&&!pool.some(visible)&&!battle.won&&leader.maxHp===280,'advance')
  autoChoice.checked=true
  const lvl=battle.level
  battle.xp=battle.need;combat(.05)

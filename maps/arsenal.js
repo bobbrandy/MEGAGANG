@@ -144,7 +144,7 @@ const battle=(()=>{
   const boss=!state.endless&&!remaining
   const text=transport.locked?'Бій на паузі':state.endless?'Нескінченний натиск':
    boss?'Наташа Клиника · '+Math.max(0,Math.ceil(leader.hp??leader.maxHp))+' / '+leader.maxHp+(!remaining?' · Натиск':''):
-   'Хвиля '+(phase+1)+' / '+runRules.schedule.length+'　·　'+(runRules.duration-Math.floor(local+1e-7)%runRules.duration)+' с'
+   (state.wave.surge?'Навала ':'Хвиля ')+(phase+1)+' / '+runRules.schedule.length+'　·　'+(runRules.duration-Math.floor(local+1e-7)%runRules.duration)+' с'
   if(status.textContent!==text)status.textContent=text
   status.classList.toggle('boss',boss)
   if(boss)status.style.setProperty('--life',Math.max(0,leader.hp??leader.maxHp)/leader.maxHp*100+'%')
