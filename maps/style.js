@@ -461,7 +461,7 @@ function animateStyle(t,moving,dt=0,speed=0){
  faceTime.value=t*.001
  followSun(hero.position)
  updateGrass(hero.position)
- if(selecting)resetFacing()
+ if(selecting&&!battle.demo)resetFacing()
  else pace+=((moving?speed:0)-pace)*(1-Math.exp(-dt*17))
  const weight=Math.min(1,pace/3.8),sprint=T.MathUtils.smoothstep(pace,3.8,6.8)
  // At sprint speed spend less of the cycle on the ground. At low speed
@@ -508,14 +508,18 @@ function animateStyle(t,moving,dt=0,speed=0){
   right.elbow.rotation.x=elbowDrive+.23*swing
  }else right.elbow.rotation.x=1.48
  head.rotation.x+=.053*speech.value
- if(brush.visible&&!selecting)combatFX.paintPose()
+ const posing=!selecting||battle.demo
+ if(brush.visible&&posing)combatFX.paintPose()
  else brush.bundle.morphTargetInfluences[0]=0
  if(phone.visible){
+  const lift=casting.current?.id==='phone'?weaponMotion(casting.current).lift:1
+  head.rotation.z-=.12*lift
   const target=new V(.116,-.073,-.026).applyQuaternion(head.quaternion).add(head.position)
+  target.lerp(new V(.23,.18,-.34),1-lift)
   reachWrist(arm,right,1,target.clone().add(new V(.024,-.044,.009).applyQuaternion(head.quaternion)))
   phone.quaternion.copy(arm.quaternion).multiply(right.elbow.quaternion).invert().multiply(head.quaternion)
   right.hand.worldToLocal(phone.position.copy(spine.localToWorld(target)))
- }else if(!selecting&&!handCamera.visible&&!brush.visible&&combatFX.throwing()){
+ }else if(posing&&!handCamera.visible&&!brush.visible&&combatFX.throwing()){
   combatFX.throwPose()
  }else if(bottle.visible){
   arm.rotation.x=.45
@@ -535,10 +539,10 @@ function animateStyle(t,moving,dt=0,speed=0){
   recoil.time=Math.max(0,recoil.time-dt)
  }
  if(handCamera.visible){
-  aimCamera(selecting?0:handCamera.userData.raise||0,breath)
+  aimCamera(posing?handCamera.userData.raise||0:0,breath)
   combatFX.alignFlash()
  }
- if(!selecting)actionPose()
+ if(posing)actionPose()
  const tension=.69*weight*Math.sin(a-.84)+.29*lead
  for(const {mesh,scale} of draped){
   mesh.morphTargetInfluences[0]=scale*weight*(.58+.22*sprint-.18*Math.cos(2*a-2.36))

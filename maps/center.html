@@ -15,9 +15,16 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 <label for="character">Персонаж</label><select id="character"><option>Микита</option><option>Богдан Борода</option></select>
 <h2>Підклас</h2><div id="choices"></div><p id="skill"></p>
 <label for="spawnSite">Місце старту</label><select id="spawnSite" autocomplete="off"><option value="market" selected>Центр · Біля БРУМу</option><option value="churchBridge">Центр · Біля мосту коло церкви</option><option value="cityRandom">Усе місто · Випадкове місце</option><option value="random">Центр · Випадкова вулиця</option><option value="vokzalna">Вокзальна · Зупинка</option><option value="stationSquare">Вокзальна · Залізничний вокзал</option><option value="dns">ДНС · Критий ринок</option><option value="levan">Леван · БК Росава</option><option value="rotok">Леван · Станція Роток</option><option value="terminal">Леван · Шинний завод</option><option value="alex">Олександрійський</option><option value="selection">Селекція</option><option value="sand">Піщаний</option><option value="river">Заріччя</option><option value="grove">Гайок</option><option value="farm">Хуторок</option><option value="yarm">Ярмоли</option><option value="tar">Таращанський</option><option value="letra">Летра</option><option value="royal">Царське Село</option><option value="train">Залізничний</option><option value="four">4-й мікрорайон</option><option value="fish">Рибгосп</option></select>
-<button id="trainingStart">Навчання</button>
+<div class="practice"><button id="trainingStart">Навчання</button><button id="arsenalOpen">Арсенал</button></div>
 <button id="start">Почати забіг　›</button></div>
 <div id="caption">МИКИТА<small>ПЕНЗЛИК</small></div></main>
+<section id="showcase" aria-label="Арсенал" hidden>
+<div><button id="prevWeapon" aria-label="Попередня зброя">‹</button>
+<select id="weaponList" aria-label="Зброя"></select>
+<button id="nextWeapon" aria-label="Наступна зброя">›</button></div>
+<p aria-live="polite"></p>
+<div><button id="changeView">Змінити вид · V</button><button id="closeArsenal">Назад · Esc</button></div>
+</section>
 <dialog id="runMenu" aria-labelledby="runTitle">
 <small></small><h2 id="runTitle">Пауза</h2><p></p>
 <label id="volumeControl">Гучність ефектів <input type="range" min="0" max="100" value="65" id="effectsVolume"></label>
@@ -546,8 +553,9 @@ let yaw,pitch,keys={},last=0,firstPerson=false
 function reset(){cameraReach=Infinity;resetFacing();period=attacks=0;bonus=1;const [x,z,heading]=selecting||tutorial.active||document.getElementById('spawnSite').value==='market'?[794,106,-.06]:avenue.starts[document.getElementById("spawnSite").value]??nextStart(document.getElementById("spawnSite").value==="cityRandom");avenue.update(x,z);hero.position.set(x,footHeight(x,z),z);yaw=heading;hero.rotation.y=-yaw;pitch=firstPerson?0:-.125;resetCombat()}
 </script><script src="assets/faces.js"></script><script src="assets/crowd.js"></script><script src="assets/altFace.js"></script><script src="assets/shepherd.js"></script><script src="crowd.js"></script><script src="shepherd.js"></script><script src="hooligans.js"></script><script src="progression.js"></script><script src="assets/effectSamples.js"></script><script src="sound.js"></script><script src="arsenal.js"></script><script src="equipment.js"></script><script src="brush.js"></script><script src="bogdan.js"></script><script src="shawarma-sound.js"></script><script src="actions.js"></script><script src="transport.js"></script><script src="minibus-data.js"></script><script src="minibus.js"></script><script>
 dress()
-</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script>
+</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="showcase.js"></script><script>
 onkeydown=e=>{
+ if(battle.demo){showroom.key(e);return}
  if(selecting)return
  if(runMenu.open){
   if(e.code==='KeyP'&&!e.repeat)resumeRun()
@@ -614,6 +622,7 @@ function loop(t){
  sight.hidden=!eyes||expanded||battle.paused
  const fov=selecting?63:eyes?Math.max(58,Math.min(83,2*Math.atan(1.33/camera.aspect)*180/Math.PI)):Math.min(60,Math.max(44,2*Math.atan(Math.tan(Math.PI*38/180)/camera.aspect)*180/Math.PI))
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
+ if(battle.demo){showroom.step(t,dt);requestAnimationFrame(loop);return}
  if(selecting){preview(t);requestAnimationFrame(loop);return}
  if(expanded||battle.paused){requestAnimationFrame(loop);return}
  // Keep collision and weapon timing stable below 20 fps.

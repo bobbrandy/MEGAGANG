@@ -26,6 +26,5 @@ function makeOpponent(i,boss,kind){''')
     edit('mesh.visible=dist<254','mesh.visible=dist<210')
     edit('for(let b=0;b<240;b++)','for(let b=0;b<155;b++)')
     edit('for(let k=0;k<145;k++)','for(let k=0;k<85;k++)')
-    edit('if(slot===4){','if(slot===4&&a){')
     edit('autoLabel.hidden=!!action','webSetting.style.display=action?"none":"flex";autoLabel.hidden=!!action')
     return code
