@@ -7,7 +7,7 @@ const menuPortrait=(()=>{
  const city=new T.WebGLRenderTarget(1,1),actor=new T.WebGLRenderTarget(1,1)
  const screen=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,0,2)
  const uniforms={
-  town:{value:city.texture},model:{value:actor.texture},tone:{value:new T.Vector3()},
+  blond:{value:false},town:{value:city.texture},model:{value:actor.texture},tone:{value:new T.Vector3()},
   shape:{value:new T.Vector2()},pointer:{value:new T.Vector2()},slide:{value:0}
  }
  screen.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
@@ -19,6 +19,7 @@ const menuPortrait=(()=>{
    uniform vec3 tone;
    uniform vec2 shape,pointer;
    uniform float slide;
+   uniform bool blond;
    void main(){
     vec2 p=(v-vec2(shape.x*.5,0.5))*vec2(shape.y,1.);
     vec2 uv=p/vec2(1.34,1.)+.5;
@@ -50,7 +51,9 @@ const menuPortrait=(()=>{
      float shade=floor(l*6.+.5)/6.;
      skin=clamp((skin-.46)*1.23+.43+(shade-l)*.52,.0,1.);
      skin*=1.-dots*(1.-smoothstep(.18,.68,l))*.32;
-     skin=mix(skin,mix(vec3(.018,.006,.09),vec3(1.,.77,1.),dot(skin,vec3(.3,.55,.15))),.82);
+     // Keep the golden strands out of the purple duotone.
+     float gold=blond?smoothstep(.14,.30,skin.g-skin.b)*smoothstep(.48,.68,skin.g):0.;
+     skin=mix(skin,mix(vec3(.018,.006,.09),vec3(1.,.77,1.),dot(skin,vec3(.3,.55,.15))),.82*(1.-.91*gold));
      skin+=tone*(1.-lo)*(.18+.21*v.y);
      color=mix(mix(bg,vec3(1.),hi),skin,face.a);
     }
@@ -85,6 +88,7 @@ const menuPortrait=(()=>{
    renderer.setRenderTarget(city);renderer.render(world,camera)
    hero.visible=true;dirty=false
   }
+  u.blond.value=picker.selectedIndex===2
   u.pointer.value.lerp(target,.09)
   const {x,y}=u.pointer.value
   u.shape.value.set(narrow?1:1.44,aspect)

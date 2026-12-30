@@ -26,18 +26,36 @@ const friendLook=(()=>{
   cloth(0xffffff,faces[0].material.map),(y,u,v)=>[.505+.31*u,.69+(y-.048)*3.2])
  // Swept strands follow the scalp, leaving the forehead clear for the bandana.
  const strands=[],colors=[]
- for(let k=0;k<720;k++){
-  const a=1.15+3.98*k/720
-  const shade=new T.Color([0xb38a51,0x886538,0xe3bc76,0xad8750][k%4])
-  const length=.11+.075*Math.sin(a/2)**6+.023*Math.sin(75*a)
-  let prev
-  for(let j=0;j<=10;j++){
-   const t=j/10,y=.112-t*length,r=Math.sqrt(1-(Math.max(0,y)/.154)**2)+.023*Math.sin(k)-.07*t*t
-   const theta=a+.14*Math.sin(a)*t+.027*Math.sin(7*t+27*a)
-   const p=[.109*r*Math.sin(theta),y,-.119*r*Math.cos(theta)+.013*t*t]
-   if(prev){strands.push(...prev,...p);colors.push(...shade.toArray(),...shade.toArray())}
-   prev=p
+ const highlights=[0xffdc83,0xd59d41,0xffedb2,0xeeb951,0xf6cb67].map(c=>new T.Color(c))
+ function strand(points,shade){
+  for(let i=1;i<points.length;i++){
+   strands.push(...points[i-1],...points[i])
+   colors.push(...shade.toArray(),...shade.toArray())
   }
+ }
+ for(let k=0;k<720;k++){
+  const a=.88+4.52*k/720
+  const points=[]
+  const length=.123+.075*Math.sin(a/2)**6+.015*Math.sin(41*a)+.008*Math.cos(k)
+  for(let j=0;j<=10;j++){
+   const t=j/10,y=.103-t*length
+   const tuck=.16*T.MathUtils.smoothstep(y,.028,.06)
+   const r=Math.sqrt(1-(Math.max(0,y)/.154)**2)+.025*Math.sin(k)-.055*t*t-tuck
+   const theta=a+.14*Math.sin(a)*t+.027*Math.sin(7*t+27*a)
+   const p=[.114*r*Math.sin(theta),y,-.122*r*Math.cos(theta)+.013*t*t]
+   points.push(p)
+  }
+  strand(points,highlights[k%highlights.length])
+ }
+ // Sweep the forelock up and back above the bandana, underneath the cap.
+ for(let k=0;k<520;k++){
+  const u=k/260-1,points=[]
+  const lift=(.053+.004*Math.cos(9*u)+.004*Math.sin(k))*(1-u*u)
+  for(let j=0;j<=14;j++){
+   const t=j/14,arch=Math.sin(Math.PI*t)
+   points.push([.075*u-.022*arch*(1-u*u),.097+lift*arch**.72,(-.072+.144*t)*(1-u*u)+.004*Math.sin(k)])
+  }
+  strand(points,highlights[k%highlights.length])
  }
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(strands,3))
