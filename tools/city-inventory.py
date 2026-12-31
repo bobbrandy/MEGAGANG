@@ -125,6 +125,9 @@ for osm,kind,levels,height,ring in game['homes']:
             assert cols and all(len(col)==2*(levels+1) for col in cols), (osm,levels)
 assert set(cottages)<=ids-set(prospect)-set(lowrise)
 assert set(prospect) <= ids and set(lowrise) <= ids and not set(lowrise).intersection(prospect)
+with (out/'garage-fronts.csv').open() as f:
+    garage_rows={r['osm'] for r in csv.DictReader(f) if int(r['doors'])>0}
+assert garage_rows <= ids
 with (out/'facade-performance.csv').open() as f:
     measured={r['osm'] for r in csv.DictReader(f)}
 if (out/'outer-performance.csv').exists():
@@ -163,7 +166,7 @@ with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
         sample = i=='128911417'
         write([i,*coords,t.get('addr:street',''),t.get('addr:housenumber',''),use,round(p.area,2) if p else '',
                t.get('building:levels','9' if i in {'282974923','91230497','98644326'} else '4' if i=='192912485' else '10' if i=='258199368' else '8' if i=='98468963' else ''),t.get('roof:shape',''),t.get('building:material',''),status,
-               sources.get(i,{}).get('url',''),'dynastia' if i=='1576361010' else 'shevchenka9' if i=='287358256' else 'sotni' if i in ('288204927','284135121') else 'angledBlock' if i=='1576361009' else 'riviera' if i=='284493416' else 'hetman' if i=='284255048' else 'theatre' if i=='132224303' else 'brigade' if i in brigade else 'mlynova' if i in mlynova else 'kurbasa' if i in kurbasa else 'mudryi' if i in mudryi else 'tradeSquare' if i in square or i in square_fronts else 'haiok' if i=='192912485' else 'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
-               'disputed' if i in ('141835185','283851621','258199827','122454867','223250924','132151667','132151666') else 'partial' if sample or i in ('95928823','98663061','1058017112','107843246','96712815','284493416','1576361010') or i in square or i in ('132666127','282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else 'estimated' if i in ('287358256','288204927','284135121','1576361009') or i in provisional or i in brigade or i in square_fronts or i in mlynova or i in kurbasa or i in ('132224303','284255048','95928944','98662985','98662830','108639469') else '', 'tested' if sample or i in measured else ''])
+               sources.get(i,{}).get('url',''),'garageRow' if i in garage_rows else 'dynastia' if i=='1576361010' else 'shevchenka9' if i=='287358256' else 'sotni' if i in ('288204927','284135121') else 'angledBlock' if i=='1576361009' else 'riviera' if i=='284493416' else 'hetman' if i=='284255048' else 'theatre' if i=='132224303' else 'brigade' if i in brigade else 'mlynova' if i in mlynova else 'kurbasa' if i in kurbasa else 'mudryi' if i in mudryi else 'tradeSquare' if i in square or i in square_fronts else 'haiok' if i=='192912485' else 'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
+               'disputed' if i in ('141835185','283851621','258199827','122454867','223250924','132151667','132151666') else 'partial' if sample or i in ('95928823','98663061','1058017112','107843246','96712815','284493416','1576361010') or i in square or i in ('132666127','282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else 'estimated' if i in garage_rows or i in ('287358256','288204927','284135121','1576361009') or i in provisional or i in brigade or i in square_fronts or i in mlynova or i in kurbasa or i in ('132224303','284255048','95928944','98662985','98662830','108639469') else '', 'tested' if sample or i in measured else ''])
 assert counts['game']==len(ids)
 print(counts)

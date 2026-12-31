@@ -415,6 +415,59 @@ function createAvenue(){
    const bespoke=district.landmark(id,base)
    if(bespoke===true)continue
    const roof=base+h,skirt='#736d63'
+   if(garage){
+    // Split both wall and roof edges at identical positions. A single level
+    // can bury the uphill end of a 200 m garage row in the terrain.
+    const point=(x,z)=>[x,terrainHeight(x,z)+h,z]
+    function split(a,b){
+     const length=Math.hypot(a[0]-b[0],a[2]-b[2])
+     if(length<7)return null
+     const m=point((a[0]+b[0])/2,(a[2]+b[2])/2)
+     return length>24||Math.abs(m[1]-(a[1]+b[1])/2)>.12?m:null
+    }
+    const rim=pts.map(p=>point(p.x,p.y))
+    const lift=([x,y,z],d)=>[x,y+d,z]
+    function cover(a,b,c){
+     const ab=split(a,b),bc=split(b,c),ca=split(c,a)
+     if(!ab&&!bc&&!ca){const top=lift(c,.35);quad(lift(a,.35),lift(b,.35),top,top,cap);return}
+     // Bisect the longest eligible edge first to avoid needle triangles.
+     const size=(p,q,m)=>m?Math.hypot(p[0]-q[0],p[2]-q[2]):-1
+     const u=size(a,b,ab),v=size(b,c,bc),w=size(c,a,ca)
+     if(u>=v&&u>=w){cover(a,ab,c);cover(ab,b,c)}
+     else if(v>=w){cover(b,bc,a);cover(bc,c,a)}
+     else{cover(c,ca,b);cover(ca,a,b)}
+    }
+    for(const [a,b,c] of T.ShapeUtils.triangulateShape(pts,[]))
+     cover(rim[a],rim[b],rim[c])
+    function wall(p,q){
+     const mid=split(p,q)
+     if(mid){wall(p,mid);wall(mid,q);return}
+     quad(lift(p,-h-.55),lift(q,-h-.55),lift(q,.29-h),lift(p,.29-h),skirt)
+     const span=Math.hypot(p[0]-q[0],p[2]-q[2])
+     for(let v=0;v<6;v++){bayData.push(span,h-.29,2);openings.push(0,0)}
+     quad(lift(p,.29-h),lift(q,.29-h),q,p,id%3?'#b68b73':'#c3b59b',1,1)
+     quad(p,q,lift(q,.35),lift(p,.35),cap)
+    }
+    for(let j=0;j<pts.length;j++){
+     const next=(j+1)%pts.length
+     wall(rim[j],rim[next])
+     const {x:a,y:b}=pts[j],{x:u,y:v}=pts[next],l=Math.hypot(u-a,v-b)
+     const c=(u-a)/l,s=(v-b)/l,sign=Math.sign(area),angle=Math.atan2(s,c)
+     const row=garageFronts[id]?.[j]
+     if(!row)continue
+     const [bays,active]=row
+     for(const g of active){
+      const t=(g+.5)*l/bays,w=Math.min(3.04,l/bays-.18),H=Math.min(2.62,h-.22)
+      // Independent, repeatable paint and hardware without advancing randomTown.
+      const key=Math.imul(id^(j*517+g+1),0x45d9f3b)>>>0
+      const paint=['#467471','#954b41','#607d96','#59756a','#636964','#88665a','#456780','#805044'][(key>>>17)%8]
+      const door=key%5<2?'garageHood':key%5===2?'garage':'garagePlain'
+      const x=a+c*t+s*sign*.07,z=b+s*t-c*sign*.07
+      district.put(door,x,terrainHeight(x,z)+.03,z,-angle+(sign<0?Math.PI:0),w,H,1,paint)
+     }
+    }
+    continue
+   }
    let longest=0
    for(let j=0;j<pts.length;j++){
     const a=pts[j],b=pts[(j+1)%pts.length],l=a.distanceTo(b)
@@ -444,10 +497,7 @@ function createAvenue(){
      bayData.push(span/count,(h-.29)/n,style)
      openings.push(windowWidth,windowHeight)
     }
-    if(garage){
-     for(let v=0;v<6;v++){bayData.push(l,h-.29,2);openings.push(0,0)}
-     quad([a,base+.29,b],[u,base+.29,v],[u,roof,v],[a,roof,b],id%3?'#b68b73':'#c3b59b',1,1)
-    }else if(windows&&(inset||end<l)){
+    if(windows&&(inset||end<l)){
      const section=(left,right,repeat)=>{
       if(right<=left)return
       const pt=(t,y)=>[a+t*c,y,b+t*s]
@@ -477,17 +527,6 @@ function createAvenue(){
        district.put('porch',X,base,Z,facing)
       }
      }
-    }
-    if(garage){
-     const bank=use==='garages'
-     if(l<2.6||!(bank?l>=pts[longest].distanceTo(pts[(longest+1)%pts.length])*.83:j===entry))continue
-     const bays=bank?Math.max(1,Math.round(l/3.65)):1
-     for(let g=0;g<bays;g++){
-      const t=(g+.5)*l/bays,w=Math.min(3.04,l/bays-.18),H=Math.min(2.62,h-.22)
-      const paint=['#76858b','#796d5a','#845240','#537565','#53585a','#796059'][(g+id)%6]
-      district.put('garage',a+c*t+s*sign*.07,base+.03,b+s*t-c*sign*.07,facing,w,H,1,paint)
-     }
-     continue
     }
     if(mapped||(!entries&&l>2.9&&(j===entry||k===1&&l>20))){
      const bay=l/count,t=mapped?0:(Math.floor(count*.5)+.5)*bay

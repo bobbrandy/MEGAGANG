@@ -288,7 +288,7 @@ function districtTile(group,material){
    if(/^(pr.|lr..)$/.test(name)){
     mesh.userData.facades=[mesh.geometry,prospectGeometry(name,mesh.geometry)]
    }
-   mesh.castShadow=!['drain','garage','casing','privet','pier','stake'].includes(name)
+   mesh.castShadow=!['drain','garage','garageHood','garagePlain','casing','privet','pier','stake'].includes(name)
    group.add(mesh)
   }
  }

@@ -265,6 +265,28 @@ for s in (-1,1):
 bar(0,.15,.46,.088,.082,.062,iron)
 bar(.045,.191,.46,.009,.054,.04,brass)
 save('garage')
+# Smooth steel leaves, inset pedestrian wicket and folded sheet visor.
+# The shared tint changes per door. Width and height are normalised.
+for hood in (False,True):
+    bar(0,0,.5,1,.12,1,iron)
+    for s in (-1,1):
+        bar(s*.239,.075,.495,.469,.056,.941,'ffffff')
+        for z in (.15,.81):
+            bar(.466*s,.126,z,.033,.056,.075,'b7b9b6')
+    bar(.004,.126,.495,.016,.047,.934,'c8c9c4')
+    bar(.035,.17,.46,.068,.084,.052,iron)
+    bar(.047,.214,.45,.012,.05,.058,zinc)
+    if hood:
+        for x in (.064,.394):
+            bar(x,.114,.45,.012,.026,.81,iron)
+        for z in (.05,.86):
+            bar(.229,.114,z,.34,.026,.014,iron)
+        bar(.095,.167,.435,.013,.087,.074,iron)
+        face([(-.54,.02,1.04),(-.54,.65,.981),(.54,.65,.981),(.54,.02,1.04)],'e0dfd8')
+        bar(0,.65,.972,1.08,.044,.024,zinc)
+        for x in (-.43,.43):
+            rod((x,.03,.87),(x,.59,.98),.009,iron,n=4)
+    save('garageHood' if hood else 'garagePlain')
 bar(0,0,.13,.43,.42,3.54,'955e48')
 bar(0,0,1.79,.54,.52,.15,stone)
 bar(0,0,1.94,.34,.34,.16,iron)
