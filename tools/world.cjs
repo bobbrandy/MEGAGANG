@@ -53,7 +53,7 @@ module.exports=function exchange(input,send){
   return send(200,{online:players.size})
  }
  if(!runner)return send(200,{online:players.size})
- if(!pose(runner)||!index(runner.hero,5)||!index(runner.style,3)||!bounded(runner.life,1)||runner.life<=0||
+ if(!pose(runner)||!index(runner.hero,6)||!index(runner.style,3)||!bounded(runner.life,1)||runner.life<=0||
     !Array.isArray(mobs)||mobs.length>11||!Array.isArray(hits)||hits.length>32)return send(400)
  const wave=[]
  for(const m of mobs){

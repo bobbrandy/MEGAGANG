@@ -5,6 +5,7 @@ const arsenal={
  bogdan:['beer','camera','phone'],
  bogdanchik:['voice','paint','mud'],
  yoda:['crypto'],
+ yarik:['camera'],
  weapons:{
   desk:['Робоче місце','Зупинись, щоб сісти за стіл. Аура лікує на 3 од. і завдає 4 шкоди ворогам у секторі 126° перед тобою до 5 м щосекунди. Рух вимикає ауру.',4,1,5,'#55ffd1'],
   crypto:['Крипта','Лише ЙОДА. Ставить 1 од. сміття з поточного етапу. Шанси 50/50, виграш +1 або втрата −1.',0,20,0,'#ffd457'],
@@ -52,7 +53,7 @@ const battle=(()=>{
   ui('.bossMarker').hidden=true
   ui('.xpGain').hidden=true
   numbers.length=0;ui('.hits').replaceChildren()
-  Object.assign(state,{elapsed:0,abilityTime:0,gainTime:0,gain:0,totalXp:0,items:[],hp:100,level:1,xp:0,need:3,kills:0,call:0,immune:0,paused:false})
+  Object.assign(state,{elapsed:0,abilityTime:0,lastDamageAt:0,gainTime:0,gain:0,totalXp:0,items:[],hp:100,level:1,xp:0,need:3,kills:0,call:0,immune:0,paused:false})
   dialog.hidden=true;hud.classList.remove('hurt')
   districtRun.setup(state)
   if(tutorial.active){state.wave={...state.wave,count:0};state.immune=Infinity}
@@ -182,6 +183,7 @@ const battle=(()=>{
   const reduced=revo.active?armored/2:armored
   const absorbed=Math.min(state.shield,reduced)
   sfx.play(absorbed?'shield':'hurt')
+  if(reduced>absorbed)state.lastDamageAt=state.abilityTime
   state.shield-=absorbed;state.hp=Math.max(0,state.hp-reduced+absorbed);state.immune=1
   hud.classList.add('hurt');draw()
  }

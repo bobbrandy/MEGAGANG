@@ -238,14 +238,14 @@ const onlineCity=(()=>{
   rig.dress=p=>{
    const parts=p.hero===2?runnerFaces.bogdan(p.style):p.hero===1?
     [head.children.find(o=>o.material===portrait),locks,...(p.style===1?[glasses]:[])]:
-    runnerFaces.friend(p.hero===0?4:p.hero===4?3:p.style)
+    runnerFaces.friend(heroIds[p.hero],p.style)
    rig.head.clear()
    for(const source of parts){
     const part=source.clone()
     part.visible=true;part.rotation.y+=Math.PI
     rig.head.add(part)
    }
-   rig.jacket.color.setHex([0xe5ddd4,0x356479,0x793537,0x41465e,0x26282a][p.hero])
+   rig.jacket.color.setHex([0xe5ddd4,0x356479,0x793537,0x41465e,0x26282a,0xffcf08][p.hero])
    lightActor(rig.body)
   }
   return rig

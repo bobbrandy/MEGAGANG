@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 url='http://127.0.0.1:'+os.getenv('PORT','18792')+'/'
 errors=[]
 
-def visit():
+def visit(name=None):
     page=browser.new_page(viewport={'width':960,'height':600})
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.on('console',lambda msg: print(msg.text[:240]) if msg.type in ('warning','error') else None)
@@ -14,8 +14,10 @@ def visit():
     page.goto(url)
     page.wait_for_selector('#waitWeb',state='detached',timeout=90000)
     page.click('#enterGuest')
-    page.evaluate("""()=>{
+    if name: page.select_option('#character',label=name)
+    page.evaluate("""async()=>{
       window.frozen=true
+      await new Promise(resolve=>requestAnimationFrame(resolve))
       scene.requestPointerLock=()=>{}
       document.querySelector('#start').click()
     }""")
@@ -25,7 +27,8 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',args=['--disable-background-timer-throttling','--disable-renderer-backgrounding'])
     a=visit()
     a.wait_for_function('onlineCity.peers.length===0 && document.querySelector("#online").textContent==="Онлайн · 1"')
-    b=visit()
+    b=visit('Ярік')
+    a.wait_for_function("onlineCity.peers[0]?.hero===5 && onlineCity.targets.some(t=>t.slot===-1 && t.rig.jacket.color.getHex()===0xffcf08)")
     for page in [a,b]:
         page.wait_for_function('onlineCity.targets.some(t=>t.slot===-1)')
         assert page.inner_text('#online')=='Онлайн · 2'
