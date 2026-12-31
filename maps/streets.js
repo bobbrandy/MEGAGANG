@@ -4,7 +4,7 @@ function indexStreets(each,at){
   const [,x,z,,w]=stripe
   each([x,z],cell=>(cell.crossings??=[]).push(stripe),w*.5+3)
  }
- for(const item of streetSurvey.fixtures){
+ for(const item of [...streetSurvey.fixtures,...streetDetails]){
   const [,name,x,z]=item
   const cell=at(x,z)
   if(cell)(cell.furniture??=[]).push(item)

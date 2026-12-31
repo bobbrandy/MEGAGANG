@@ -545,3 +545,11 @@ Chrome на M4 при ширине 1152 пикселя по восьми точ�
 Автор bobbrandy, ветка `bobbrandy/city-blender`. Изменены maps/avenue.js, maps/center.html и tools/district-layout.py. Новый tools/bandery-kit.py генерирует библиотеку Blender и maps/assets/banderyKit.js из адресного реестра. Обновлены tools/city-inventory.py, три таблицы survey и CITY_PROGRESS.md. Для вида № 205 направить камеру из (−1461, −41) на (−1474, −29) с высоты двух метров.
 
 Пройдены sh tools/check-js.sh, tools/bandery-check.py, tools/garage-check.py, tools/district-verify.py для 337 652 экземпляров и 14 940 объектов. Сравнение экспорта с 9b6ed54 выявило изменения модулей только на 275 выбранных домах. Оболочки совпадают. Для повторного замера запустить tools/city-check.py --facades --osm 281028365,281028364,281028375,281028371,281028372,281028370,281028369,281045420. Персонажи и механика не менялись.
+
+## Уличное окружение Белой Церкви
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. Добавлены 54 площадки с парой контейнеров, 42 колонки, 13 столов, 6 велопарковок и 109 урн. Образец баков взят с [фото КАТП‑1028](https://katp1028.com.ua/images/video/%20hor_zap28.jpg). Конкретные модели на местах предположительные.
+
+Генераторы tools/streetscape.py и tools/streetscape-kit.py создают maps/assets/streetscape*.js, models/streetscape.blend и survey/street-details.csv. Подключены через maps/center.html и maps/streets.js. Для models/districts.blend обновлены tools/district-source.py и tools/district-layout.py. При пересборке сохранить исходные тайлы OSM и порядок экспорта. Центральный квадрат с ручной застройкой исключён. В CSV 74 исходные точки, 41 смещение до 3,2 м и 109 оценочных позиций возле остановок. Новых коллизий нет.
+
+Проверены sh tools/check-js.sh, сборка веб-версии, tools/district-verify.py (337 876 экземпляров), движение у рынка в Chrome около 60 кадров/с за 100 кадров и десять ракурсов до и после. Для просмотра в Blender перейти к площадке X −2380,69, игровая Z −2569,55. Замер у рынка не характеризует производительность всех районов и устройств.
