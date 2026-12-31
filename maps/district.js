@@ -565,7 +565,10 @@ function details(id,kind,points,h,roof,heights){
     const j=bays?(Math.floor(along/bays.step)+.5)*bays.step:along
     if(j<1.84||j>l-1.84)continue
     boxAt(j,.62,y+.12,3.55,.23,1.3,'#afaa9b')
-    apartmentBalcony(edges.at(-1),j,y,loggiaStyle(id,i,j,y),y===heights.at(-2))
+    const style=loggiaStyle(id,i,j,y)
+    // 4/27 has mostly enclosed, pale balconies facing the square.
+    const pale=id===107843246&&style%5!==0
+    apartmentBalcony(edges.at(-1),j,y,pale?[5,164,1038,1608][style%4]:style,y===heights.at(-2))
    }
   }
   if(id===95850098&&l>6){
@@ -673,6 +676,7 @@ function details(id,kind,points,h,roof,heights){
  if(id===96712970||id===287358269)return
  if([96712878,96712879,288011649].includes(id))squareShops(id,edges,h)
  if(id===108642983)tradeCafe(edges[5])
+ if(id===96713005||id===108642983)squareShop(id,edges[id===96713005?1:5])
  squareWest(id,main,h)
  // Recessed eaves, rainwater pipes and entry details on the street elevation.
  if(![108643516,96712957,95850098,284503441,95928875,98649661,371484184,95929666].includes(id)){

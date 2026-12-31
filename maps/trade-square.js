@@ -467,6 +467,11 @@ function tradeFlats(edges,levels){
  for(let i=0;i<4;i++){
   const t=(i+.5)*w-edges[3].l
   tradeFlatDoors.push(rear.at(t,0))
+  for(const s of [-1,1]){
+   b(t+s*1.22,.72,.54,.055,.91,.057,metal)
+   b(t+s*1.22,.63,1.02,.067,.067,1.28,metal)
+   b(t+s*1.22,.24,2.49,.14,.28,.18,'#f3d9a1')
+  }
   b(t,.11,1.31,1.85,2.61,.26,stone)
   b(t,.28,1.23,1.49,2.32,.19,metal)
   b(t-.39,.4,1.29,.055,.57,.11,white)
@@ -509,9 +514,25 @@ function tradeEastRoofs(id,edges,h){
    b(t,-3.92,h+3.48,.78,.17,.48,'#444443')
   }
  }
+ const face=front.boxAt
+ face(front.l/2,.165,h-.32,front.l+.13,.14,.42,'#e1ddd2')
+ for(const t of [.43,front.l-.43]){
+  for(let i=0;i<Math.floor((h-.62)/.51);i++)
+   face(t,.15,.45+i*.51,i%2?.72:.87,.46,.37,'#e1ddd2')
+ }
  if(small){
+  for(const s of [-1,1]){
+   face(front.l/2+s*1.28,.21,1.42,.27,2.84,.49,'#d8d0bc')
+   face(front.l/2+s*1.28,.38,2.17,.16,.32,.16,'#f3d9a1')
+  }
+  face(front.l/2,.28,2.82,3.07,.21,.65,'#d8d0bc')
   tradeEastDoors.push([front,front.l/2])
   return
+ }
+ for(let j=0;j<front.bays.n;j++){
+  const t=(j+.5)*front.bays.step
+  face(t,.2,h-.75,2.35,.13,.43,'#e1ddd2')
+  face(t,.18,h-.91,1.98,.19,.32,'#b3aa99')
  }
  const w=rear.bays.step,t=(Math.floor(rear.bays.n/2)+.5)*w,b=rear.boxAt
  b(t,.13,1.33,1.81,2.67,.28,'#dad0ba')
@@ -547,4 +568,50 @@ function tradeEastGarden(){
   }
  }
  pad=saved
+}
+
+// The addresses are documented. Exact shop widths and positions remain estimates.
+function squareShopBay(id,edge,j){
+ return (id===96713005&&edge===2&&j>=2&&j<=4)||
+        (id===108642983&&edge===6&&j>=1&&j<=3)
+}
+function squareShop(id,e){
+ const books=id===96713005,w=e.bays.step,t=(books?3.5:2.5)*w,b=e.boxAt
+ const paint=books?'#963638':'#344341',frame='#373630',gold='#ba945e'
+ const name=books?'КНИГАРНЯ Є':'GRAND COFFEE'
+ b(t,.105,1.52,w*3-.09,3.04,.24,frame)
+ b(t,.29,2.77,w*3-.04,.59,.22,paint)
+ b(t,.51,3.11,w*3+.07,.11,.99,frame)
+ const [x,z]=e.at(t,.43)
+ letters(name,books?5.4:4.7,.53,paint,x,2.77,z,e.A+Math.PI)
+ displayedBusinesses.push([name,x,z])
+ for(const s of [-1,1]){
+  const m=t+s*w
+  b(t+s*.49,.28,1.26,.91,2.32,.11,'#354c5a')
+  b(t+s*.13,.39,1.12,.054,.51,.08,gold)
+  b(t+s*1.04,.32,1.26,.13,2.5,.15,paint)
+  b(m,.25,1.39,w-.24,2.03,.095,'#415765')
+  b(m,.36,.33,w-.11,.14,.48,'#d8d0bc')
+  b(m,.35,2.01,w-.17,.048,.12,frame)
+  if(books){
+   for(const y of [.5,1.2]){
+    b(m,.38,y,w-.24,.066,.24,frame)
+    for(let i=0;i<8;i++){
+     const h=.29+.06*((i+(s+1)*2+Math.round(y*10))%4)
+     b(m+(i-3.5)*(w-.32)/8,.36,y+.033+h/2,(w-.32)/8-.049,h,.067,
+      [gold,paint,'#d8d0bc','#344341','#526776'][(i+(s+1)+Math.round(y*10))%5])
+    }
+   }
+  }else{
+   for(let j=-1;j<=1;j++){
+    b(m+j*.81,.38,1.82,.028,.48,.028,frame)
+    b(m+j*.81,.38,1.57,.23,.15,.15,'#f3d9a1')
+   }
+  }
+  b(m,.49,1.36,.063,2.16,.077,frame)
+ }
+ b(t,.75,.062,2.74,.17,1.52,'#847e75')
+ g.save();g.scale(3,3);g.beginPath()
+ for(const [a,d] of [[-1,0],[1,0],[1,7.1],[-1,7.1]])g.lineTo(...e.at(t+a*1.64,d))
+ g.closePath();g.fillStyle='#b9b1a3';g.fill();g.restore()
 }

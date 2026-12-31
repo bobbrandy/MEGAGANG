@@ -7,7 +7,7 @@ import bpy
 import numpy as np
 
 
-def fingerprints(path):
+def fingerprints(path, check_projection=False):
     bpy.ops.wm.open_mainfile(filepath=str(path.resolve()))
     result = {}
     for obj in bpy.data.objects:
@@ -18,15 +18,33 @@ def fingerprints(path):
         assert uv is not None and len(uv.data) == len(mesh.loops), obj.name
         digest = hashlib.sha256()
         digest.update(np.asarray(obj.matrix_world, dtype=np.float32).tobytes())
-        for data, key, size, dtype in (
-            (mesh.vertices, 'co', 3, np.float32),
-            (mesh.loops, 'vertex_index', 1, np.int32),
-            (mesh.polygons, 'loop_total', 1, np.int32),
-            (uv.data, 'uv', 2, np.float32),
-        ):
-            values = np.empty(len(data)*size, dtype=dtype)
-            data.foreach_get(key, values)
-            digest.update(values)
+        # The exporter groups triangles by material. First use of a colour in a
+        # previous building can reorder entire groups without changing any face.
+        def values(data, key, size=1, dtype=np.int32):
+            out = np.empty(len(data)*size, dtype=dtype)
+            data.foreach_get(key, out)
+            return out
+
+        vertices = values(mesh.vertices, 'co', 3, np.float32).reshape(-1, 3)
+        digest.update(vertices)
+        assert np.all(values(mesh.polygons, 'loop_total') == 3), obj.name
+        palette = np.asarray([m.name for m in mesh.materials])
+        colours = palette[values(mesh.polygons, 'material_index')]
+        faces = values(mesh.loops, 'vertex_index').reshape(-1, 3)
+        coords = values(uv.data, 'uv', 2, np.float32).reshape(-1, 6)
+        if check_projection:
+            world = vertices + np.asarray(obj.location, dtype=np.float32)
+            normals = values(mesh.polygons, 'normal', 3, np.float32).reshape(-1, 3)
+            axes = np.abs(normals).argmax(axis=1)
+            for axis in range(3):
+                mask = axes == axis
+                columns = [i for i in range(3) if i != axis]
+                projected = world[faces[mask]][:, :, columns].reshape(-1, 6)
+                assert np.allclose(coords[mask], projected, rtol=0, atol=.0002), obj.name
+        order = np.lexsort((*coords.T, *faces.T, colours))
+        digest.update(colours[order])
+        digest.update(faces[order])
+        digest.update(coords[order])
         result[obj.name] = (len(mesh.polygons), digest.digest())
     assert result, path
     return result
@@ -35,7 +53,7 @@ def fingerprints(path):
 previous, *expected = sys.argv[sys.argv.index('--')+1:]
 current = Path(__file__).resolve().parents[1] / 'models/centre.blend'
 before = fingerprints(Path(previous))
-after = fingerprints(current)
+after = fingerprints(current, check_projection=True)
 changed = {key for key in before.keys() | after.keys() if before.get(key) != after.get(key)}
 print(len(before), '->', len(after), 'buildings, changed', sorted(changed))
 assert changed == set(expected), sorted(changed ^ set(expected))

@@ -45,7 +45,6 @@ def bake(way):
     verts -= center
     mesh = bpy.data.meshes.new(str(way))
     mesh.from_pydata(verts.tolist(), [], faces.tolist())
-    mesh.validate()
     obj = bpy.data.objects.new(str(way), mesh)
     obj.location = center
     zone = f'{int(center[0]//200)}_{int(-center[1]//200)}'
@@ -66,6 +65,9 @@ def bake(way):
         mask = axes==axis
         uv[mask] = (verts[faces[mask]]+center)[:,:,[j for j in range(3) if j!=axis]]
     mesh.uv_layers.new(name='Metres').data.foreach_set('uv',uv.ravel())
+    # Validation can remove duplicate triangles. Assign the per-face material
+    # and per-loop UV first so Blender removes their data together with the face.
+    mesh.validate()
     tree = BVHTree.FromPolygons(verts.tolist(),faces.tolist(),all_triangles=True)
     # Offset along averaged normal to avoid self intersection at the sill.
     def shade(v):

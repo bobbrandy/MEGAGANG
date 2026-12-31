@@ -56,6 +56,12 @@ mudryi={'95928823','95928944','98662985','98663061'}
 sources['98662985']=dict(url='https://ua.m2bomber.com/obj/1398086998/view/flat-sell/bilocerkivskii-raion-11-11913383/prodaz-1k-kvartiri-29-kv-m-na-vul-aroslava-mudrogo-26-id-34757059')
 sources['98663061']=dict(url='https://procedure.prozorro.sale/api/documents/public/af415123fd1e4159afd523e68c6f09dc')
 sources['95928823']=dict(url='https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-yaroslava-mudrogo-vul-10-87724.html')
+square_fronts={'96713005','108642983','107843246','223292447','129649728'}
+sources['96713005']=dict(url='https://book-ye.com.ua/contacts/bila-tserkva/')
+sources['108642983']=dict(url='https://misto.biz.ua/bila-tserkva/company/grand-coffee/')
+sources['107843246']=dict(url='https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-torgovaya-ploschad-35069968.html')
+sources['223292447']=dict(url='https://dom.ria.com/uk/realty-dolgosrochnaya-arenda-ofisnye-pomescheniya-belaya-tserkov-torgovaya-ploschad-35251636.html')
+sources['129649728']=dict(url='https://misto.biz.ua/bila-tserkva/company/nadrossya/')
 square={'146485666','223250924','223250925'}
 with (out/'photo-references.csv').open() as f:
     for r in csv.DictReader(f):
@@ -127,7 +133,7 @@ with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
         sample = i=='128911417'
         write([i,*coords,t.get('addr:street',''),t.get('addr:housenumber',''),use,round(p.area,2) if p else '',
                t.get('building:levels','9' if i in {'282974923','91230497','98644326'} else '4' if i=='192912485' else '10' if i=='258199368' else '8' if i=='98468963' else ''),t.get('roof:shape',''),t.get('building:material',''),status,
-               sources.get(i,{}).get('url',''),'mlynova' if i in mlynova else 'kurbasa' if i in kurbasa else 'mudryi' if i in mudryi else 'tradeSquare' if i in square else 'haiok' if i=='192912485' else 'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
-               'disputed' if i in ('141835185','283851621','258199827','122454867','223250924') else 'partial' if sample or i in ('95928823','98663061','1058017112') or i in square or i in ('132666127','282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else 'estimated' if i in provisional or i in mlynova or i in kurbasa or i in ('95928944','98662985') else '', 'tested' if sample or i in measured else ''])
+               sources.get(i,{}).get('url',''),'mlynova' if i in mlynova else 'kurbasa' if i in kurbasa else 'mudryi' if i in mudryi else 'tradeSquare' if i in square or i in square_fronts else 'haiok' if i=='192912485' else 'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
+               'disputed' if i in ('141835185','283851621','258199827','122454867','223250924') else 'partial' if sample or i in ('95928823','98663061','1058017112','107843246') or i in square or i in ('132666127','282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else 'estimated' if i in provisional or i in square_fronts or i in mlynova or i in kurbasa or i in ('95928944','98662985') else '', 'tested' if sample or i in measured else ''])
 assert counts['game']==len(ids)
 print(counts)
