@@ -25,9 +25,9 @@ def visit(name=None):
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',args=['--disable-background-timer-throttling','--disable-renderer-backgrounding'])
-    a=visit()
+    a=visit('Євгеній')
     a.wait_for_function('onlineCity.peers.length===0 && document.querySelector("#online").textContent==="Онлайн · 1"')
-    b=visit('Ярік')
+    b=visit()
     a.wait_for_function("onlineCity.peers[0]?.hero===5 && onlineCity.targets.some(t=>t.slot===-1 && t.rig.jacket.color.getHex()===0xffcf08)")
     for page in [a,b]:
         page.wait_for_function('onlineCity.targets.some(t=>t.slot===-1)')
