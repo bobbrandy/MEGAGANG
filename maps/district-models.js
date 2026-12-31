@@ -102,6 +102,11 @@ function districtTile(group,material){
   group.add(panel)
  }
  function landmark(id,y){
+  if(cottages[id]){
+   const [x,z]=cottages[id]
+   put('cottage'+id,x,y,z,0)
+   return true
+  }
   if(id===293218157){
    put('cornerShop',-1965.7,y,-2259.6,0)
    const a=Math.atan2(-49.7,-53.9)

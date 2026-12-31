@@ -267,3 +267,13 @@ Blender повторно открыл модель и проверил геом�
 В Blender после открытия сверены 293 678 экземпляров. Проверил в Chrome четыре пары кадров у [футбольного поля](https://www.openstreetmap.org/way/135271120), [малых ворот](https://www.openstreetmap.org/way/1074775571), [щита](https://www.openstreetmap.org/way/273183080) и [теннисной сетки](https://www.openstreetmap.org/way/137113866). Для повторения смотреть от (4225, 1304) на (4232, 1315). Максимальное отклонение высоты от центра в выборке углов оборудования 0,328 м. На уклонах верхняя кромка сетки остаётся горизонтальной.
 
 Прошли check-js, route-check, entrance-check, avenue-check, ground-check. После прогрева в Chrome на M4 при ширине 1152 px в трёх точках около 60 FPS без кадров дольше 50 мс.
+
+## Гайок и одноэтажные многоквартирные дома
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. Для 12 одноэтажных домов по контурам © OpenStreetMap contributors (ODbL) собрал оконные рамы, отливы, крыльца, водостоки и стены, для десяти прямоугольных контуров также скатные крыши и трубы. Архитектурные детали оценочные. Восемь входов пока без расчётной дорожки. Кадры в Chrome у Гайка, 171 и 176 сняты с одинаковых камер до и после. Для повторения смотреть от (-4350, -1254) на (-4366, -1275).
+
+Запустить `blender -b --factory-startup --python-exit-code 1 --python tools/cottages.py` для `models/cottages.blend` и `maps/assets/cottages.js`. Игра подключает модели через `maps/center.html` и `maps/district-models.js`. Пересобрать дорожки `maps/assets/prospectWalks.js` через `tools/prospect-walks.py`, затем запустить district-source и `tools/district-layout.py` для `models/districts.blend`. Реестр `survey/buildings.csv` и `CITY_PROGRESS.md` обновлены через `tools/city-inventory.py` и `tools/sector-progress.py`.
+
+Проверено 12 мешей в Blender, 20 606 треугольников, 3 552 вершины стёкол и дверей находятся снаружи контуров. После сборки сверены 293 638 экземпляров в общей сцене. Прошли check-js, route-check, entrance-check, avenue-check, ground-check. В Chrome проверены три пары кадров.
+
+На Apple M4 в Chrome при ширине 1152 px после прогрева в трёх точках 59,96–60,04 FPS, без кадров длиннее 50 мс.

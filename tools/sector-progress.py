@@ -15,7 +15,7 @@ with (root/'survey/buildings.csv').open() as f:
         counts['verified']+=row['photo_check']=='complete'
         if row['type']=='apartments':
             counts['apartments']+=1
-            counts['detailed']+=row['model'] in ('house64','prospect','lowrise')
+            counts['detailed']+=row['model'] in ('house64','prospect','lowrise','cottage')
         if row['levels']=='5' and row['type']=='apartments':
             counts['five']+=1
             counts['low']+=row['model']=='lowrise'
