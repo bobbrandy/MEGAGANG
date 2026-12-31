@@ -15,6 +15,24 @@ for filename in ('district-kit.blend','landmarks.blend','house64.blend','prospec
     kit.update({mesh.name:mesh for mesh in local.meshes})
 collections={}
 palette={}
+batches={}
+painted={}
+
+def painted_mesh(name,tint):
+    if not tint:
+        return kit[name]
+    if (name,tint) not in painted:
+        # Match Three.js instanceColor, multiplying in linear colour space.
+        color=[int(tint[j:j+2],16)/255 for j in (1,3,5)]
+        rgb=[v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4 for v in color]
+        mesh=kit[name].copy()
+        mesh.name=name+tint
+        for slot in {face.material_index for face in mesh.polygons}:
+            mat=mesh.materials[slot].copy()
+            mat.diffuse_color=[a*b for a,b in zip(mat.diffuse_color,rgb)]+[1]
+            mesh.materials[slot]=mat
+        painted[name,tint]=mesh
+    return painted[name,tint]
 
 def collection(name):
     if name not in collections:
@@ -23,12 +41,50 @@ def collection(name):
     return collections[name]
 
 def place(i,name,x,y,z,a,w=1,h=1,d=1,tint=None):
-    obj=bpy.data.objects.new(f'{name} {i} {len(bpy.data.objects)}',kit[name])
-    obj.location=(x,-z,y)
-    obj.rotation_euler.z=a
-    obj.scale=(w,d,h)
-    obj['osm']=str(i)
-    collection(f'{name} {int(x//500)} {int(z//500)}').objects.link(obj)
+    mesh=painted_mesh(name,tint)
+    key=(mesh.name,int(x//500),int(z//500))
+    batches.setdefault(key,[]).append((i,(x,-z,y),(0,0,a),(w,d,h)))
+
+def instancer(mesh):
+    # Source objects stay outside the scene. The node references keep them in the file.
+    source=bpy.data.objects.new('Source '+mesh.name,mesh)
+    group=bpy.data.node_groups.new('Repeat '+mesh.name,'GeometryNodeTree')
+    group.interface.new_socket(name='Geometry',in_out='INPUT',socket_type='NodeSocketGeometry')
+    group.interface.new_socket(name='Geometry',in_out='OUTPUT',socket_type='NodeSocketGeometry')
+    def node(kind,x,y):
+        n=group.nodes.new(kind)
+        n.location=(x,y)
+        return n
+    info=node('GeometryNodeObjectInfo',-300,100)
+    info.inputs['Object'].default_value=source
+    instances=node('GeometryNodeInstanceOnPoints',0,300)
+    link=group.links.new
+    link(node('NodeGroupInput',-300,320).outputs[0],instances.inputs['Points'])
+    link(info.outputs['Geometry'],instances.inputs['Instance'])
+    for j,key in enumerate(('Rotation','Scale')):
+        attr=node('GeometryNodeInputNamedAttribute',-300,-180-200*j)
+        attr.data_type='FLOAT_VECTOR'
+        attr.inputs['Name'].default_value='city'+key
+        link(attr.outputs['Attribute'],instances.inputs[key])
+    link(instances.outputs['Instances'],node('NodeGroupOutput',260,300).inputs[0])
+    return group
+
+def populate():
+    groups={}
+    for (name,x,z),rows in batches.items():
+        if name not in groups:
+            groups[name]=instancer(bpy.data.meshes[name])
+        label=f'{name} {x} {z}'
+        mesh=bpy.data.meshes.new(label)
+        mesh.from_pydata([row[1] for row in rows],[],[])
+        for key,index in [('cityRotation',2),('cityScale',3)]:
+            attr=mesh.attributes.new(key,'FLOAT_VECTOR','POINT')
+            attr.data.foreach_set('vector',[v for row in rows for v in row[index]])
+        mesh.attributes.new('osm','INT','POINT').data.foreach_set('value',[row[0] for row in rows])
+        obj=bpy.data.objects.new(label,mesh)
+        obj['module']=name
+        obj.modifiers.new('Instances','NODES').node_group=groups[name]
+        collection('Modules '+str(x)+' '+str(z)).objects.link(obj)
 
 def surface(i,faces,group):
     verts={}
@@ -83,6 +139,7 @@ for i,kind,h,parts in layout['fences']:
         for (x,z,y),(u,v,b) in zip(part,part[1:]):
             faces.append(['#54773e' if kind=='hedge' else '#605750',x,y,-z,u,b,-v,u,b+h,-v,x,y+h,-z])
     surface(i,faces,'Fences')
+populate()
 parents={}
 for label,c in collections.items():
     category=label.split()[0]
