@@ -90,6 +90,32 @@ for code in 'PV':
 plane(0,.028,.017,3.396,2.994,'cebf9e')
 window(.064,.8,1.79,1.56,3,1)
 save('prK')
+# Zelena 25. Yellow brick, dark bands, white glazing, recessed balconies.
+# Reference https://lun.ua/new/kyiv/bila-tserkva-zelenyi
+gold,umber='dfb978','784533'
+for code in 'JLMNQT':
+    plane(0,.033,0,3.4,3,gold)
+    plane(0,.045,.02,3.4,.155,umber)
+    if code in 'LMN':
+        bar(0,.48,.06,3.4,.98,.12,'b7aa91')
+        for s in (-1,1):
+            bar(1.62*s,.47,1.5,.16,.96,3,gold)
+        bar(0,.91,.56,3.4,.14,.96,gold)
+        bar(0,1.0,.22,3.4,.05,.22,umber)
+        bar(0,1.0,1.02,3.4,.15,.09,'e4d7bf')
+        if code=='N':
+            window(.1,.98,2.4,1.72,3,1)
+        else:
+            window(.97,1.065,3.08,1.88,5 if code=='L' else 4,1)
+    else:
+        window(.09,.78,1.86 if code=='J' else 1.53,1.67,3 if code=='J' else 2,1)
+        if code=='Q':
+            bar(.59,.23,.47,.74,.38,.53,'dfded8')
+            rod((.49,.42,.47),(.49,.46,.47),.17,'646d70',n=12)
+        if code=='T':
+            for s in (-1,1):plane(s*1.41,.054,.03,.58,2.97,umber)
+    save('pr'+code)
+
 low='--low' in sys.argv
 if low:
     import lowrise
@@ -134,6 +160,7 @@ for i,kind,n,h,q in city['homes']:
     sign=1 if sum(x*v-z*u for (x,z),(u,v) in edges)>0 else -1
     lengths=[math.dist(*e) for e in edges]
     minimum=9.4 if n>=10 else 12 if low else 18
+    if i==1232635863:minimum=7.5
     plan=plans[str(i)]
     doors=set(plan[6]) if len(plan)>6 and plan[6] else set()
     if doors or max(lengths)<minimum:minimum=8.8
@@ -207,6 +234,11 @@ for i,kind,n,h,q in city['homes']:
                 if not original and code in '012345' and (col+2*i)%7 in (0,1):
                     code='3541'[i%4]
                 if i==110676348 and code in '012345':code='K'
+                if i==1232635863 and level<9 and code not in 'ES':
+                    if col%6 in (1,2,5):
+                        code='N' if (level+col+j)%11==0 else 'LM'[(j+col+level//4)%2]
+                    elif (level+col*5+j)%13==0:code='Q'
+                    else:code='T' if col%6==4 else 'J'
                 pattern+=code
                 obj=bpy.data.objects.new('pr'+code,bpy.data.meshes['pr'+code])
                 collection.objects.link(obj)

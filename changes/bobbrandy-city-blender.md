@@ -287,3 +287,13 @@ Blender повторно открыл модель и проверил геом�
 В Chrome `tools/prospect-check.py` проверил 210 430 размещений, переключение детализации и отсутствие новых модулей на стенах у отмеченных подъездов. В Blender district-verify подтвердил 295 441 экземпляр. Пять пар кадров, включая подъезд от (-1207, -1478) к (-1230, -1487). На Apple M4 в Chrome при ширине 1152 px после прогрева около 60 FPS у фасадов, без кадров дольше 50 мс.
 
 Прошли check-js, route-check, entrance-check, avenue-check, ground-check.
+
+## Зелена, 25 и 28
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. По семи [фотографиям ЛУН](https://lun.ua/new/kyiv/bila-tserkva-zelenyi) собраны шесть вариантов кирпичных секций и лоджий ЖК «Зелений». В `survey/photo-references.csv` указаны ссылки на фото и отдельно на рендер. [Застройщик](https://miskbud-bc.com.ua/product/zhk-zelenij/) и [DIM.RIA](https://dom.ria.com/uk/novostroyka-zhk-zelenyi-5283/) расходятся по высоте. Оставил девять этажей по OSM. Разбивка окон, входы и двор требуют уточнения. У [№ 28](https://dom.ria.com/uk/realty-dolgosrochnaya-arenda-kvartira-belaya-tserkov-35293313.html) внесена этажность по объявлению, фасад расчётный.
+
+Обновить `survey/buildings.csv` через `tools/city-inventory.py` до и после сборки. Запустить `blender -b --factory-startup --python-exit-code 1 --python tools/prospect.py` для `models/prospect.blend` и `maps/assets/prospect.js`. Обновлена маска кирпича в `maps/district-models.js`. Пересобраны `maps/assets/prospectWalks.js` и `models/districts.blend`, обновлён `CITY_PROGRESS.md`. Проверен состав раскладок, изменён один дом и добавлен один.
+
+Сравнил четыре пары кадров в Chrome, в том числе из (-891, -1125) в сторону (-947, -1131). После прогрева на M4 при ширине 1152 px около 60 FPS в трёх точках без кадров длиннее 50 мс. prospect-check проверил 211 260 деталей и уровни детализации, district-verify подтвердил 296 263 экземпляра в Blender.
+
+Прошли check-js, route-check, entrance-check, avenue-check, ground-check.
