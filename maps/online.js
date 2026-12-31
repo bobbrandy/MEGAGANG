@@ -1,6 +1,6 @@
 // The accounts server also hosts the city. File and static builds remain playable.
 const onlineCity=(()=>{
- const enabled=!!document.querySelector('meta[name="megagang-accounts"]')
+ const enabled=!!document.querySelector('meta[name="megagang-accounts"],meta[name="megagang-world"]')
  const badge=document.getElementById('online')
  const actors=new Map(),pool=new Map()
  let key=null,ack=0,generation=0,timer,controller,safe=false
@@ -171,7 +171,7 @@ const onlineCity=(()=>{
   return {key,ack,runner:{...pose(hero),hero:picker.selectedIndex,style:subclass,
    life:Math.min(1,battle.hp/battle.maxHp),paused:paused()},mobs:wave,hits:outbox.splice(0)}
  }
- const url='/api/world',headers={'Content-Type':'application/json'}
+ const url='api/world',headers={'Content-Type':'application/json'}
  function leave(){
   if(!enabled)return
   generation++;clearTimeout(timer);controller?.abort()
