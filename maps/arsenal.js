@@ -48,15 +48,14 @@ const battle=(()=>{
   if(w)w.rank++
   else state.items.push({id,rank:1,time:0,equippedAt:state.kills})
  }
- function reset(next=false){
+ function reset(){
   ui('.bossMarker').hidden=true
   ui('.xpGain').hidden=true
   numbers.length=0;ui('.hits').replaceChildren()
-  if(!next)Object.assign(state,{elapsed:0,abilityTime:0,gainTime:0,gain:0,wave:runRules.waves[0],won:false,totalXp:0,items:[],hp:100,level:1,xp:0,need:3,kills:0,call:0,immune:0,paused:false})
+  Object.assign(state,{elapsed:0,abilityTime:0,gainTime:0,gain:0,totalXp:0,items:[],hp:100,level:1,xp:0,need:3,kills:0,call:0,immune:0,paused:false})
   dialog.hidden=true;hud.classList.remove('hurt')
-  districtRun.setup(state,next)
+  districtRun.setup(state)
   if(tutorial.active){state.wave={...state.wave,count:0};state.immune=Infinity}
-  if(next){draw();return}
   preview(subclass);equip(personal[subclass])
   if(personal[subclass]==='phone'||personal[subclass]==='crypto')equip('camera')
   if(personal[subclass]==='crypto')equip('spit')
@@ -87,9 +86,9 @@ const battle=(()=>{
  hud.innerHTML=`
   <div class="xpTrack"><i></i><span></span></div>
   <div class="level"></div>
-  <div class="runClock"><time></time><div>${icon('skull')}<span></span></div></div>
+  <div class="runClock"><div>${icon('skull')}<span></span></div></div>
   <div class="waveStatus"></div><div class="bossMarker" hidden></div>
-  <div class="xpGain" hidden></div><div class="goal">Здолай ватажків трьох районів<br>Досвід за перемоги над ворогами</div><div class="loadout"></div>
+  <div class="xpGain" hidden></div><div class="goal">Виживай якомога довше<br>Досвід за перемоги над ворогами</div><div class="loadout"></div>
   <div class="vitals"><div class="passive"><span></span><strong></strong></div>
   <div class="healthTrack"><i></i><span></span>${icon('heart')}</div></div>
   <div class="hits"></div>`
@@ -147,18 +146,13 @@ const battle=(()=>{
  }
  function tick(){
   const t=Math.floor(state.elapsed)
-  const local=runRules.time(state)
-  const remaining=Math.ceil(Math.max(0,runRules.final-local-1e-7))
-  const clock=state.endless||!remaining?'+'+runRules.format(runRules.overtime):runRules.format(remaining)
-  if(ui('time').textContent!==clock)ui('time').textContent=clock
   const boost=runRules.boost()
   const status=ui('.waveStatus')
   ui('.goal').hidden=t>=7||state.totalXp>0
-  const phase=runRules.phase(local)
-  const boss=!state.endless&&!remaining
-  const text=transport.locked?'Бій на паузі':state.endless?'Нескінченний натиск':
-   boss?'Наташа Клиника · '+Math.max(0,Math.ceil(leader.hp??leader.maxHp))+' / '+leader.maxHp+(!remaining?' · Натиск':''):
-   (state.wave.surge?'Навала ':'Хвиля ')+(phase+1)+' / '+runRules.schedule.length+'　·　'+(runRules.duration-Math.floor(local+1e-7)%runRules.duration)+' с'
+  const boss=leader.body.visible
+  const text=transport.locked?'Бій на паузі':boss?
+   'Наташа Клиника · '+Math.max(0,Math.ceil(leader.hp))+' / '+leader.maxHp:
+   (state.wave.surge?'Навала ':'Хвиля ')+(state.wave.index+1)
   if(status.textContent!==text)status.textContent=text
   status.classList.toggle('boss',boss)
   if(boss)status.style.setProperty('--life',Math.max(0,leader.hp??leader.maxHp)/leader.maxHp*100+'%')
@@ -171,8 +165,15 @@ const battle=(()=>{
   state.kills++
   if(tutorial.active)return
   districtRun.onKill(m)
-  if(m.boss)state.won=true
-  else state.pendingXp+=m.xp||2
+  if(m.boss){
+   career.settle(state,true)
+   state.previousKills=state.kills;state.settled=false;state.trash=0
+   state.bosses++;state.stage=Math.min(3,state.bosses+1)
+   state.nextBoss=state.elapsed+runRules.bossInterval
+   leader.maxHp=130+150*state.bosses
+   state.rerolls++;state.skips++;state.bans++
+   districtRun.say('Ватажка здолано · Сміття +'+state.payout)
+  }else state.pendingXp+=m.xp||2
   ui('.runClock span').textContent=state.kills
  }
  function contact(damage=10){
@@ -284,15 +285,14 @@ const battle=(()=>{
   if(tutorial.active||transport.locked){tick();return}
   const previous=state.wave
   state.elapsed+=dt
-  const local=state.elapsed-state.stageStart
-  state.wave=state.endless?runRules.schedule.at(-1):runRules.schedule[runRules.phase(local)]
+  const index=runRules.phase(state.elapsed)
+  if(previous.index!==index)state.wave=runRules.waveAt(index)
   if(previous!==state.wave)state.shield=8*districtRun.stat('shield')
   districtRun.step(dt)
   const baseXp=state.pendingXp
   state.pendingXp=0
   state.extraXp+=baseXp*12*districtRun.stat('study')
-  // Catch up a defensive build that fell well behind this district's pace.
-  const target=10*(state.stage-1)+Math.floor(Math.min(1,local/runRules.final)*16)
+  const target=Math.min(36,Math.floor(index*.8))
   if(state.level<target)state.extraXp+=baseXp*Math.min(60,10*(target-state.level))
   const gained=baseXp+Math.floor(state.extraXp/100)
   state.extraXp%=100
@@ -319,34 +319,15 @@ const battle=(()=>{
    state.revives--;state.hp=Math.ceil(state.maxHp/2);state.immune=4
    districtRun.say('Відродження · захист на 4 с');draw()
   }
-  if(!state.hp||state.won){
+  if(!state.hp){
    if(casting.current?.id==='revo')casting.reset()
    sfx.stop()
-   sfx.play(state.won&&state.hp?'level':'loss',1.25,.84)
+   sfx.play('loss',1.25,.84)
    career.settle(state)
-   pause(state.endless?'Натиск завершено':state.won&&state.hp?(state.stage===runRules.stages?'Місто пройдено!':'Перемога!'):'Забіг завершено',
-    runRules.format(state.elapsed)+(state.endless?'　 /　 НАТИСК '+runRules.format(runRules.overtime):'')+'　 /　 РІВЕНЬ '+state.level+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills+'　 /　 СМІТТЯ +'+state.payout)
+   pause('Забіг завершено',runRules.format(state.elapsed)+'　 /　 РІВЕНЬ '+state.level+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills+'　 /　 СМІТТЯ +'+state.payout)
    const report=document.createElement('p')
    report.textContent=districtRun.damageReport()
    dialog.querySelector('h2').after(report)
-   if(state.won&&state.hp){
-    const next=document.createElement('button')
-    const final=state.stage===runRules.stages
-    next.textContent=final?'Нескінченний натиск':'Наступний район · Етап '+(state.stage+1)
-    next.onclick=()=>{
-     if(final){
-      state.endless=true;state.endlessStart=state.elapsed;state.won=false
-      state.previousKills=state.kills;state.settled=false
-      state.wave=runRules.schedule.at(-1);state.hp=state.maxHp;state.immune=3
-      state.shield=8*districtRun.stat('shield');resume();return
-     }
-     const [x,z,heading]=nextStart()
-     hero.position.set(x,footHeight(x,z),z);yaw=heading;pitch=-.125
-     resetFacing();period=attacks=0;bonus=1;cameraReach=Infinity
-     combatFX.reset(true);lockCamera()
-    }
-    dialog.querySelector('section div').append(next)
-   }
    const restart=document.createElement('button')
    restart.textContent='Ще раз';restart.onclick=()=>menu(false)
    dialog.querySelector('section div').append(restart)
@@ -356,8 +337,8 @@ const battle=(()=>{
  }
  function key(e){
   if(e.repeat)return
-  if(e.code==='KeyP')state.won||!state.hp?menu(true):pauseRun()
-  else if(e.code==='KeyR')state.won||!state.hp?menu(false):pauseRun('restart')
+  if(e.code==='KeyP')!state.hp?menu(true):pauseRun()
+  else if(e.code==='KeyR')!state.hp?menu(false):pauseRun('restart')
   else if(/^[123]$/.test(e.key))dialog.querySelectorAll('button')[Number(e.key)-1]?.click()
  }
  return state

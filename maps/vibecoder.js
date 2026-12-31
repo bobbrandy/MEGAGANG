@@ -154,5 +154,12 @@ const deskMode=(()=>{
    limb.elbow.rotation.x=mix(bend,limb.elbow.rotation.x)
   }
  }
- return {reset,step,pose,furniture,get preparing(){return idle>0},get active(){return root.visible},get seated(){return aura.visible}}
+ function remoteField(){
+  const copy=field.clone()
+  copy.material=field.material.clone()
+  copy.geometry=new T.RingGeometry(0,radius,56,1,start,arc)
+  copy.position.y=.065
+  return copy
+ }
+ return {reset,step,pose,remoteField,furniture,get preparing(){return idle>0},get active(){return root.visible},get seated(){return aura.visible}}
 })()

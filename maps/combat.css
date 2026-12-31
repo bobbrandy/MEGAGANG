@@ -24,7 +24,6 @@ body:not(.selecting) a{font-size:9px;padding:4px 7px;bottom:8px;right:9px}
 .level,.runClock,.loadout,.vitals,.hits{position:absolute}
 .level{top:0;left:0;background:#142123;color:#d6e5e2;padding:7px 21px 9px 13px;font-size:13px}
 .runClock{top:21px;left:50%;transform:translateX(-50%);text-align:center;font-variant-numeric:tabular-nums}
-.runClock time{display:block;color:#f7f1df;background:var(--ink);padding:4px 26px 10px;font-size:clamp(19px,2vw,30px);letter-spacing:.04em}
 .runClock div{display:flex;align-items:center;justify-content:center;gap:6px;margin:-2px auto 0;background:#172224de;width:max-content;min-width:76px;border:var(--rim);border-radius:0 0 9px 9px;padding:1px 12px 3px;font-size:20px}
 .runClock svg{width:26px}
 .loadout{top:54px;left:27px;display:flex;gap:31px}
@@ -56,7 +55,6 @@ body:not(.selecting) a{font-size:9px;padding:4px 7px;bottom:8px;right:9px}
 }
 @media(max-width:560px){
  .loadout{top:48px;flex-direction:column;gap:26px;left:24px}
- .runClock time{padding:6px 18px}
  #nav{width:88px}
 }
 @media(max-height:460px){

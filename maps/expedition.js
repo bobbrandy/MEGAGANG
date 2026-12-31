@@ -59,11 +59,10 @@ const career=(()=>{
   try{store(data);saved=true}catch{saved=false}
   refresh()
  }
- function settle(s){
+ function settle(s,won=false){
   if(tutorial.active)return 0
   if(s.settled)return s.payout
   s.settled=true
-  const won=s.hp>0&&s.won
   s.payout=s.trash+Math.min(10,Math.floor((s.kills-s.previousKills)/8))+(won?10:0)
   data.silver+=s.payout;data.kills+=s.kills-s.previousKills
   data.best=Math.max(s.level,data.best);if(won)data.bosses++
@@ -106,25 +105,19 @@ const districtRun=(()=>{
  prompt.id='streetPrompt';document.querySelector('#combatHud').append(prompt)
  const details=document.createElement('section')
  details.id='runStats';document.querySelector('#resumeRun').before(details)
- function setup(s,next){
-  if(!next){
-   s.heroId=heroIds[picker.selectedIndex]
-   const hero=career.data.heroes[s.heroId]
-   const hp=(career.has(2)?115:100)+(tutorial.active?0:5*career.tier(hero.kills))
-   s.mastery=Object.fromEntries(Object.entries(hero.weapons).map(([id,x])=>[id,tutorial.active?0:career.tier(x)]))
-   Object.assign(s,{stage:1,stageStart:0,endless:false,endlessStart:0,damageByWeapon:{},maxHp:hp,hp,revives:career.has(3)?1:0,
-    traits:{},loot:{},bonuses:{},slots:career.has(4)?4:3,banished:[],extraXp:0,regen:0,
-    rerolls:career.has(0)?3:2,skips:career.has(1)?2:1,bans:1,binLuck:0,lastLoot:null,previousKills:0})
-  }else{
-   s.stage++;s.gainTime=0;s.gain=0;s.stageStart=s.elapsed;s.previousKills=s.kills;s.rerolls++;s.skips++;s.bans++
-   s.hp=s.maxHp;s.immune=3;s.won=false;s.paused=false;s.wave=runRules.waves[0];s.call=0
-   for(const w of s.items)w.time=0
-  }
+ function setup(s){
+  s.heroId=heroIds[picker.selectedIndex]
+  const hero=career.data.heroes[s.heroId]
+  const hp=(career.has(2)?115:100)+(tutorial.active?0:5*career.tier(hero.kills))
+  s.mastery=Object.fromEntries(Object.entries(hero.weapons).map(([id,x])=>[id,tutorial.active?0:career.tier(x)]))
+  Object.assign(s,{stage:1,bosses:0,nextBoss:runRules.bossInterval,damageByWeapon:{},maxHp:hp,hp,revives:career.has(3)?1:0,
+   traits:{},loot:{},bonuses:{},slots:career.has(4)?4:3,banished:[],extraXp:0,regen:0,
+   rerolls:career.has(0)?3:2,skips:career.has(1)?2:1,bans:1,binLuck:0,lastLoot:null,previousKills:0})
   Object.assign(s,{running:false,coffee:0,pendingXp:0,blockReady:0,settled:false,payout:0,shield:8*(s.bonuses.shield||0),notice:'',noticeTime:0,dash:0,dashCd:0,air:0,jumps:0,vy:0})
   streetBins.reset()
   s.trash=0
-  s.wave=runRules.schedule[0]
-  leader.maxHp=[150,280,430][s.stage-1]
+  s.wave=runRules.waveAt(0)
+  leader.maxHp=150
   prompt.textContent='';display(s)
  }
  const limits={force:10,tempo:8,stride:8,armor:7,precision:12,study:6,luck:5,recovery:4,vigor:6,shield:4,leech:3,bounce:2}
@@ -168,7 +161,7 @@ const districtRun=(()=>{
  function display(s){
   const names=Object.entries(s.traits).map(([id,n])=>skills[id][0]+' '+n)
   const count=Object.values(s.loot).reduce((a,b)=>a+b,0)
-  const summary='Етап '+s.stage+'/3'+'　·　Речі '+count+'　·　Сміття '+s.trash+(s.shield?'　◈ '+s.shield:'')
+  const summary='Ватажки '+s.bosses+'　·　Речі '+count+'　·　Сміття '+s.trash+(s.shield?'　◈ '+s.shield:'')
   if(hud.firstChild.textContent!==summary)hud.firstChild.textContent=summary
   const line=names.join(' · ')
   if(hud.children[1].textContent!==line)hud.children[1].textContent=line
@@ -189,7 +182,7 @@ const districtRun=(()=>{
   const s=battle
   details.hidden=!!pendingRunAction
   details.textContent=[
-   'Час '+runRules.format(s.elapsed)+' · Етап '+s.stage+'/3 · Відродження '+s.revives,
+   'Час '+runRules.format(s.elapsed)+' · Ватажки '+s.bosses+' · Відродження '+s.revives,
    'Шкода +'+Math.round(100*((1+runRules.boost()/100)*(1+.12*stat('force'))-1))+'% · Крит '+Math.min(100,6*stat('precision'))+'% · Захист '+Math.min(60,8*stat('armor'))+'%',
    'Перезаряджання +'+9*stat('tempo')+'% · Досвід +'+12*stat('study')+'% · Удача +'+Number(luck().toFixed(3))+'%',
    damageReport(),

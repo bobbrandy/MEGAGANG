@@ -1,4 +1,5 @@
 // The face atlas is aligned to the eye line. Keep the existing ear and neck rig.
+const runnerFaces={}
 const bogdanLook=(()=>{
  const original=head.children.find(o=>o.material===portrait)
  const model=group(head,0,0,0)
@@ -94,6 +95,7 @@ const bogdanLook=(()=>{
  }
  hat.add(ribs)
  // Short, tapered whiskers follow the projected jaw and leave the lips clear.
+ runnerFaces.bogdan=i=>model.children.filter(part=>part!==cap&&part!==hat||part===[cap,hat][i])
  const whiskers=[],colors=[]
  let seed=371
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)

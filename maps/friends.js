@@ -103,6 +103,11 @@ const friendLook=(()=>{
  const body=drapeTorso(skinTorso(torso,pelvis,spine))
  const collar=group(spine,0,-.889,0)
  sections(collar,[[1.452,.117,.103],[1.493,.089,.08],[1.505,.071,.066]],dark)
+ runnerFaces.friend=look=>{
+  const parts=[faces[look]]
+  if(look<3)parts.push(blond,look===1?cap:bandana)
+  return parts
+ }
  return function(id,i){
   const look=id==='evgeniy'?4:id==='yoda'?3:id==='bogdanchik'?i:-1
   model.visible=body.visible=collar.visible=look>=0

@@ -55,9 +55,9 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 <div><button id="restartRun">Почати заново</button><button id="leaveRun">Вибір персонажа</button></div>
 <button id="confirmRun" hidden></button></dialog>
 <aside id="lesson" hidden><small></small><strong></strong><p aria-live="polite"></p><progress max="1"></progress></aside>
-<canvas id="scene"></canvas><header><b>MEGAGANG</b><small>ЦЕНТР · 01</small></header><button id="mode">Меню · P</button><footer>Микита　 /　 WASD або стрілки　 ·　 Миша — камера　 ·　 Shift — біг</footer><a href="https://www.openstreetmap.org/copyright">© Учасники OpenStreetMap · ODbL</a>
+<canvas id="scene"></canvas><header><b>MEGAGANG</b><small>ЦЕНТР · 01</small></header><button id="mode">Меню · P</button><footer>Микита　 /　 WASD або стрілки　 ·　 Миша — камера　 ·　 Shift — біг</footer><output id="online">Офлайн</output>
 <div id="sight" hidden></div><div id="nav"><canvas id="radar" width="420" height="420" aria-label="Відкрити мапу"></canvas>МАПА · M<br>ОГЛЯД · V</div>
-<section id="route" hidden><strong>Маршрутки <span id="busFilter"></span></strong><canvas id="bigMap" width="1500" height="1500"></canvas>
+<section id="route" hidden><a href="https://www.openstreetmap.org/copyright">© Учасники OpenStreetMap · ODbL</a><strong>Маршрутки <span id="busFilter"></span></strong><canvas id="bigMap" width="1500" height="1500"></canvas>
 <div><span id="busLegend">Наблизьте мапу коліщатком. Клацання — позначка.</span></div>
 <div><button id="nearestBus">Найближча зупинка</button><button id="clearMarker">Прибрати позначку</button><button id="closeMap">Закрити · M</button></div></section>
 <script src="touch.js"></script>
@@ -578,7 +578,7 @@ function reset(){cameraReach=Infinity;resetFacing();period=attacks=0;bonus=1;con
 </script><script src="assets/faces.js"></script><script src="assets/crowd.js"></script><script src="assets/altFace.js"></script><script src="assets/shepherd.js"></script><script src="crowd.js"></script><script src="shepherd.js"></script><script src="hooligans.js"></script><script src="progression.js"></script><script src="silent.js"></script><script src="arsenal.js"></script><script src="assets/weaponModels.js"></script><script src="equipment.js"></script><script src="brush.js"></script><script src="bogdan.js"></script><script src="trading.js"></script><script src="assets/revo.js"></script><script src="revo.js"></script><script src="actions.js"></script><script src="transport.js"></script><script src="minibus-data.js"></script><script src="minibus.js"></script><script>
 </script><script src="litter.js"></script><script>
 dress()
-</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="assets/bogdanchikFaces.js"></script><script src="assets/yodaFace.js"></script><script src="assets/evgeniyFace.js"></script><script src="friends.js"></script><script src="vibecoder.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="market.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
+</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="assets/bogdanchikFaces.js"></script><script src="assets/yodaFace.js"></script><script src="assets/evgeniyFace.js"></script><script src="friends.js"></script><script src="vibecoder.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="online.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="market.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
 onkeydown=e=>{
  if(battle.demo){showroom.key(e);return}
  if(selecting)return
@@ -664,6 +664,7 @@ function loop(t){
  if(market.active){market.step(t,dt);requestAnimationFrame(loop);return}
  if(battle.demo){showroom.step(t,dt);requestAnimationFrame(loop);return}
  if(selecting){webPreview(t);requestAnimationFrame(loop);return}
+ onlineCity.step(dt)
  if(expanded||battle.paused){requestAnimationFrame(loop);return}
  // Keep collision and weapon timing stable below 20 fps.
  const steps=Math.max(1,Math.ceil(dt/.05)),slice=dt/steps
