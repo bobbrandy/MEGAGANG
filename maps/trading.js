@@ -63,5 +63,5 @@ const trading=(()=>{
   draw(a)
  }
  tablet.visible=false
- return {tablet,tap,settle,pose}
+ return {tablet,tap,settle,pose,preview:()=>draw({time:0})}
 })()

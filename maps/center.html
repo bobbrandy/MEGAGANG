@@ -35,6 +35,7 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 <div class="shortcuts"><span><kbd>←</kbd> <kbd>→</kbd> Герой</span><span><kbd>Q</kbd> <kbd>E</kbd> Підклас</span><span><kbd>M</kbd> Місце старту</span></div>
 </div>
 <div class="utilities">
+<button id="marketOpen">Магазин</button>
 <button id="arsenalOpen">Арсенал</button>
 <button id="showKeys">⌨　Керування</button><button id="fullMenu" aria-label="Повний екран">⛶</button>
 </div>
@@ -577,7 +578,7 @@ function reset(){cameraReach=Infinity;resetFacing();period=attacks=0;bonus=1;con
 </script><script src="assets/faces.js"></script><script src="assets/crowd.js"></script><script src="assets/altFace.js"></script><script src="assets/shepherd.js"></script><script src="crowd.js"></script><script src="shepherd.js"></script><script src="hooligans.js"></script><script src="progression.js"></script><script src="silent.js"></script><script src="arsenal.js"></script><script src="assets/weaponModels.js"></script><script src="equipment.js"></script><script src="brush.js"></script><script src="bogdan.js"></script><script src="trading.js"></script><script src="assets/revo.js"></script><script src="revo.js"></script><script src="actions.js"></script><script src="transport.js"></script><script src="minibus-data.js"></script><script src="minibus.js"></script><script>
 </script><script src="litter.js"></script><script>
 dress()
-</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="assets/bogdanchikFaces.js"></script><script src="assets/yodaFace.js"></script><script src="friends.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
+</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="assets/bogdanchikFaces.js"></script><script src="assets/yodaFace.js"></script><script src="friends.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="market.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
 onkeydown=e=>{
  if(battle.demo){showroom.key(e);return}
  if(selecting)return
@@ -660,6 +661,7 @@ function loop(t){
  sight.hidden=!eyes||expanded||battle.paused
  const fov=selecting?63:eyes?Math.max(58,Math.min(83,2*Math.atan(1.33/camera.aspect)*180/Math.PI)):Math.min(60,Math.max(44,2*Math.atan(Math.tan(Math.PI*38/180)/camera.aspect)*180/Math.PI))
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
+ if(market.active){market.step(t,dt);requestAnimationFrame(loop);return}
  if(battle.demo){showroom.step(t,dt);requestAnimationFrame(loop);return}
  if(selecting){webPreview(t);requestAnimationFrame(loop);return}
  if(expanded||battle.paused){requestAnimationFrame(loop);return}

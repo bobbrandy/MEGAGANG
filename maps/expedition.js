@@ -4,11 +4,21 @@ const career=(()=>{
  const guestKey='megagang.career.1'
  const count=n=>Number.isSafeInteger(n)&&n>=0?n:0
  const tier=x=>Math.min(5,Math.floor(x/25))
+ const prices=[4,8,12,16,20]
+ const discount=level=>3*level
+ function upgrade(id){
+  const level=data.upgrades[id],price=prices[level]
+  if(!Object.hasOwn(data.upgrades,id)||price===undefined||data.silver<price)return
+  data.silver-=price
+  data.upgrades[id]++
+  save()
+ }
  let data,saved,store
  function load(prior,write){
   store=write
   data={silver:count(prior?.silver),kills:count(prior?.kills),bosses:count(prior?.bosses),best:count(prior?.best),
-   bought:Array.isArray(prior?.bought)?prior.bought.filter(Number.isInteger):[],heroes:{}}
+   bought:Array.isArray(prior?.bought)?prior.bought.filter(Number.isInteger):[],heroes:{},upgrades:{}}
+  for(const id of Object.keys(arsenal.weapons))data.upgrades[id]=Math.min(prices.length,count(prior?.upgrades?.[id]))
   for(const id of heroIds){
    const h=prior?.heroes?.[id]
    const hero=data.heroes[id]={kills:count(h?.kills),best:count(h?.best),bosses:count(h?.bosses),weapons:{}}
@@ -33,7 +43,7 @@ const career=(()=>{
  shop.id='career';open.id='careerOpen'
  document.body.append(shop);document.querySelector('#start').before(open)
  function refresh(){
-  open.textContent='Завдання й магазин　·　'+data.silver+' од. сміття'
+  open.textContent='Завдання'
   shop.innerHTML='<small>СМІТТЯ　'+data.silver+'　 /　 РЕКОРД　'+data.best+' РІВ.</small><h2>Завдання району</h2><p>Урни час від часу з’являються на мінімапі. Збирай банки для покупок і додаткової удачі в забігу. За кожні 8 перемог — 1 од. (до 10 за етап), за ватажка — ще 10. Усе зберігається після перемоги або поразки.</p>'
   for(const [i,[name,stat,goal,price,task,effect]] of stock.entries()){
    const btn=document.createElement('button')
@@ -65,7 +75,7 @@ const career=(()=>{
   save();return s.payout
  }
  open.onclick=()=>shop.showModal();local()
- return {has,settle,load,local,tier,stock,get data(){return data},get saved(){return saved}}
+ return {prices,discount,upgrade,has,settle,load,local,tier,stock,get data(){return data},get saved(){return saved}}
 })()
 
 const districtRun=(()=>{

@@ -111,3 +111,25 @@ body:has(#waitWeb) #lobby{display:none}
  #lobby .utilities{font-size:2.1vw}
  #lobby .utilities #accountOpen{max-width:8em}
 }
+
+#lobby .utilities #marketOpen{background:var(--lime);color:#121119}
+#market{position:fixed;inset:0;z-index:6;touch-action:none;user-select:none;font:700 clamp(13px,1.25vw,19px) system-ui;color:#fffbed}
+#market button,.marketTitle,#offer,#walkHint{background:#121119f5;color:inherit;border:0;border-radius:0;padding:.7em 1.15em;box-shadow:0 .2em #0005;font:inherit}
+#market button{position:static;transform:none;background:#d2ff2a;color:#121119}
+#market #leaveMarket,.marketTitle{position:absolute;top:3%;right:2%}
+#market #leaveMarket{background:#121119;color:#fffbed}
+.marketTitle{right:auto;left:2%;font-family:StreetOswald,system-ui}
+.marketTitle span,#market strong{color:#d2ff2a}
+.marketTitle output{margin-left:1.2em;font-family:system-ui}
+#market :enabled:hover{background:#fffbed;color:#121119}
+#offer,#walkHint{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;text-align:center}
+#offer{border-left:.32em solid #d2ff2a}
+#offer strong{font:700 1.35em StreetOswald,system-ui}
+#offer div{margin:.25em 0 .65em;font-size:.88em}
+#offer button{width:100%}
+#offer button:disabled{background:#393843;color:#fffbed;cursor:default}
+#market i{position:absolute;transform:translate(-50%,-50%);width:84px;height:84px;border:3px solid white;border-radius:50%;background:#15121f55;pointer-events:none}
+@media(max-height:540px){
+ #offer{bottom:3%;left:auto;right:2%;transform:none;font-size:12px}
+ #walkHint{font-size:12px}
+}
