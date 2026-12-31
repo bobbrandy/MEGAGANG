@@ -560,7 +560,7 @@ function details(id,kind,points,h,roof,heights){
   }
   const bays=facadeSpans.get(id)?.get(i)
   edges.push({x,z,dx,dz,l,A,at,boxAt,bays})
-  if((id!==107843246||i<3)&&!mudrohoBlocks.has(id)&&![95929665,96712817,95928823,146485666,223250924,223250925].includes(id)&&id!==1058017112&&(kind==='apartments'||id===108639471||id===95928821)&&l>14){
+  if(id!==284493416&&(id!==107843246||i<3)&&!mudrohoBlocks.has(id)&&![95929665,96712817,95928823,146485666,223250924,223250925].includes(id)&&id!==1058017112&&(kind==='apartments'||id===108639471||id===95928821)&&l>14){
    for(let along=5.1;along<l-2;along+=10.5)for(const y of heights.slice(1,-1)){
     const j=bays?(Math.floor(along/bays.step)+.5)*bays.step:along
     if(j<1.84||j>l-1.84)continue
@@ -583,6 +583,7 @@ function details(id,kind,points,h,roof,heights){
   }
  }
  if(!edges.length)return
+ if(id===284493416)return rivieraFront(points,edges,heights)
  const main=id===141244579?edges[2]:id===141244581?edges[3]:edges.reduce((a,b)=>a.l>b.l?a:b)
  if([284906178,284913878,284909389,284909394].includes(id))return millQuarter(id,edges,h,roof)
  if(id===98662985||id===98663061){mudrohoBlock(id,edges,heights);pitchedRoof(id,h,roof,edges);return}

@@ -400,6 +400,17 @@ function theatreThree(edges,h){
   b(t,-6.8,h+1.54,2.83,.16,1.94,'#666765')
  }
  b(m,.07,1.31,2.61,2.64,.18,'#8c8981')
+ for(const e of [street,edges[1]]){
+  e.boxAt(e.l/2,.19,h-.38,e.l+.21,.16,.53,'#e1ddd2')
+  for(const t of [.45,e.l-.45]){
+   e.boxAt(t,.22,h/2,.145,h,.16,'#747679')
+   for(let y=1;y<h;y+=2.95)e.boxAt(t,.22,y,.2,.08,.23,'#4d4a47')
+  }
+ }
+ for(const s of [-1,1]){
+  b(m+s*1.23,.29,1.36,.19,2.69,.49,'#d8d0bc')
+  b(m+s*1.23,.61,2.17,.145,.32,.16,'#f3d9a1')
+ }
  const saved=pad
  pad=null
  for(const t of [4,11.3,street.l-10.9,street.l-4]){

@@ -27,7 +27,7 @@ function mudrohoBlock(id,edges,levels){
   const b=e.boxAt
   for(let k=1;k<levels.length-1;k++){
    const y=levels[k],dy=levels[k+1]-y
-   const pair=id===132151666||id===132151672||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===108639481||id===98616297
+   const pair=id===284255048||id===132151666||id===132151672||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===108639481||id===98616297
    const variant=(Math.round(t*2)+k*5+id)%11
    const frame=id===96712815&&k===1?light:pair?(variant===1||variant===4?'#775945':variant===6?'#9ca5a3':light):style===3&&k%3?"#8099ab":style===1||k%3===0?light:style===2?'#736054':'#a4a295'
    const glazed=id===96712815&&k===1||(pair?variant%4!==0:style===1||style===2||((k+style)%3===0))
@@ -250,7 +250,7 @@ function mudrohoBlock(id,edges,levels){
   const n=front.l>35?2:1
   for(let j=0;j<n;j++){
    const t=front.l*(j+.5)/n
-   if(id===132151666){
+   if(id===132151666||id===284255048){
     const {step,n:count}=front.bays
     const index=Math.floor(count*(j+.5)/n),mid=(index+.5)*step
     entry(front,mid)

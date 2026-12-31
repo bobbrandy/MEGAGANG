@@ -11,12 +11,20 @@ root = Path(__file__).resolve().parents[1]
 out = root/'survey'
 out.mkdir(exist_ok=True)
 nodes, ways = {}, {}
+street_links = {}
 for file in sorted(Path(sys.argv[1]).glob('*.osm')):
     for e in ET.parse(file).getroot():
         i = e.get('id')
         if e.tag == 'node':
             nodes[i] = (round(500+(float(e.get('lon'))-30.112)*72003,2),
                         round(500+(49.793-float(e.get('lat')))*111225,2))
+        elif e.tag == 'relation':
+            tags = {t.get('k'): t.get('v') for t in e.findall('tag')}
+            if tags.get('type') != 'associatedStreet' or not tags.get('name'):
+                continue
+            for member in e.findall('member'):
+                if member.get('type') == 'way' and member.get('role') == 'house':
+                    street_links.setdefault(member.get('ref'), set()).add((i, tags['name']))
         elif e.tag == 'way':
             tags = {t.get('k'):t.get('v') for t in e.findall('tag')}
             ways[i] = tags,[v.get('ref') for v in e.findall('nd')]
@@ -29,6 +37,17 @@ south=set(json.loads((out/'south.json').read_text()))
 ids.update(south)
 assert ids <= ways.keys()
 ways = {i:v for i,v in ways.items() if i in ids or 'building' in v[0]}
+# Fill only unambiguous links. Keep the relation ID for address audits.
+with (out/'street-links.csv').open('w', encoding='utf-8', newline='') as f:
+    write = csv.writer(f, lineterminator='\n').writerow
+    write(['osm', 'relation', 'street'])
+    for way in sorted(ways.keys() & street_links.keys(), key=int):
+        tags = ways[way][0]
+        if tags.get('addr:street') or tags.get('addr:place') or len(street_links[way]) != 1:
+            continue
+        relation, name = next(iter(street_links[way]))
+        tags['addr:street'] = name
+        write([way, relation, name])
 sources = json.loads((root/'tools/district-sources.json').read_text())
 sources['128911417'] = dict(url='https://setam.net.ua/auction/444414')
 # Municipal register confirms residential use only, not the number of storeys.
@@ -63,6 +82,9 @@ brigade={'132151672','132151666','132151667'}
 sources['132151672']=dict(url='https://bczhek1.com.ua/perelik-neobhidnyh-kapitalnyh-robit-po-budynkah/')
 sources['132151666']=dict(url='https://bc-rada.gov.ua/uk/5527')
 sources['132151667']=dict(url='https://commons.wikimedia.org/wiki/File%3A%D0%91%D1%96%D0%BB%D0%B0_%D0%A6%D0%B5%D1%80%D0%BA%D0%B2%D0%B0_P1920928_%D0%93%D0%B5%D1%80%D0%BE%D1%97%D0%B2_72-%D1%97_%D0%91%D1%80%D0%B8%D0%B3%D0%B0%D0%B4%D0%B8%2C_19.jpg')
+sources['284493416']=dict(url='https://nerukhomi.ua/ukr/n-zhk-riviera-m-bila-tserkva/stroitelstvo/')
+sources['284255048']=dict(url='https://zp.asnu.net/objects/83704/')
+sources['132224303']=dict(url='https://postcode.in.ua/ua/codes/street/3cnes')
 square_fronts={'96713005','108642983','107843246','223292447','129649728'}
 sources['96713005']=dict(url='https://book-ye.com.ua/contacts/bila-tserkva/')
 sources['108642983']=dict(url='https://misto.biz.ua/bila-tserkva/company/grand-coffee/')
@@ -140,7 +162,7 @@ with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
         sample = i=='128911417'
         write([i,*coords,t.get('addr:street',''),t.get('addr:housenumber',''),use,round(p.area,2) if p else '',
                t.get('building:levels','9' if i in {'282974923','91230497','98644326'} else '4' if i=='192912485' else '10' if i=='258199368' else '8' if i=='98468963' else ''),t.get('roof:shape',''),t.get('building:material',''),status,
-               sources.get(i,{}).get('url',''),'brigade' if i in brigade else 'mlynova' if i in mlynova else 'kurbasa' if i in kurbasa else 'mudryi' if i in mudryi else 'tradeSquare' if i in square or i in square_fronts else 'haiok' if i=='192912485' else 'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
-               'disputed' if i in ('141835185','283851621','258199827','122454867','223250924','132151667','132151666') else 'partial' if sample or i in ('95928823','98663061','1058017112','107843246','96712815') or i in square or i in ('132666127','282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else 'estimated' if i in provisional or i in brigade or i in square_fronts or i in mlynova or i in kurbasa or i in ('95928944','98662985','98662830','108639469') else '', 'tested' if sample or i in measured else ''])
+               sources.get(i,{}).get('url',''),'riviera' if i=='284493416' else 'hetman' if i=='284255048' else 'theatre' if i=='132224303' else 'brigade' if i in brigade else 'mlynova' if i in mlynova else 'kurbasa' if i in kurbasa else 'mudryi' if i in mudryi else 'tradeSquare' if i in square or i in square_fronts else 'haiok' if i=='192912485' else 'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
+               'disputed' if i in ('141835185','283851621','258199827','122454867','223250924','132151667','132151666') else 'partial' if sample or i in ('95928823','98663061','1058017112','107843246','96712815','284493416') or i in square or i in ('132666127','282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else 'estimated' if i in provisional or i in brigade or i in square_fronts or i in mlynova or i in kurbasa or i in ('132224303','284255048','95928944','98662985','98662830','108639469') else '', 'tested' if sample or i in measured else ''])
 assert counts['game']==len(ids)
 print(counts)

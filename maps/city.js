@@ -188,6 +188,12 @@ function cityWall(points,h,id,heights,kind){
   const dx=(u-x)/length,dz=(v-z)/length,A=-Math.atan2(dz,dx)
   const n=Math.max(1,Math.round(length/spacing)),step=length/n
   spans.set(i,{step,n})
+  if(id===284493416){
+   // Keep the seeded shop and window sequence stable for later buildings.
+   randomTown()
+   for(let k=0;k<n*(heights.length-1);k++)randomTown()
+   continue
+  }
   function trim(y,w,d,c){batch(new T.BoxGeometry(length+.06,w,d),c,(x+u)/2,y,(z+v)/2,A)}
   trim(.19,.38,.22,'#706762');trim(h-.12,.23,.55,'#e2d6c1')
   if(heights.length>2)trim(heights[1]+.03,.14,.34,'#e2d6c1')
@@ -232,6 +238,10 @@ function cityWall(points,h,id,heights,kind){
     // Ground floor cafe bays have their own frames and interior.
     if(id===108643514&&i===4&&!index&&Math.abs((j+.5)*step-length/2)<2.06){randomTown();continue}
     if(id===129649728&&i===1&&!index&&j===Math.floor(n/2)){randomTown();continue}
+    if(id===284255048&&i===2&&Math.abs(j-Math.floor(n/2))===(index?1:0)){
+     randomTown()
+     continue
+    }
     if(id===132151666&&i===3&&[.25,.75].some(f=>Math.abs(j-Math.floor(n*f))===(index?1:0))){
      randomTown()
      continue
