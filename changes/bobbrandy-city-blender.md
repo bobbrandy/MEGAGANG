@@ -257,3 +257,13 @@ Blender повторно открыл модель и проверил геом�
 После повторного открытия Blender сверены 293 501 экземпляр. В Chrome проверены три пары кадров, в том числе из (4486, 1598) на (4474, 1590). На M4 при ширине 1152 px после прогрева около 60 FPS в трёх точках, без кадров длиннее 50 мс. Максимальная разница высот между центром и углами проверочных прямоугольников — 0,208 м.
 
 Прошли check-js, route-check, entrance-check, avenue-check, ground-check.
+
+## Спортивные площадки
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. По © OpenStreetMap contributors (ODbL) учтены 143 контура спортивных площадок. На 95 добавил 177 моделей ворот, щитов и сеток. Вписал разметку в текстуры участков и исключил расчётные деревья из размеченной зоны. Оборудование декоративное. Размеры, покрытие и разметка примерные, линии вблизи размыты. На 48 участках требуется дополнительная сверка, в том числе из-за дорожек на поле 153621184.
+
+Запускать `python3 tools/pitch-survey.py ПАПКА_OSM` с Shapely 2 и `blender -b --factory-startup --python-exit-code 1 --python tools/pitch-kit.py`. Выходные файлы — `survey/pitches.csv`, `models/pitches.blend`, `maps/assets/pitchKit.js` и `maps/assets/pitchSites.js`. Подключение в `maps/center.html`, `maps/avenue.js` и `maps/pitches.js`. Через `tools/district-source.py` и `tools/district-layout.py` обновил `models/districts.blend`. Охват указан в `CITY_PROGRESS.md`.
+
+В Blender после открытия сверены 293 678 экземпляров. Проверил в Chrome четыре пары кадров у [футбольного поля](https://www.openstreetmap.org/way/135271120), [малых ворот](https://www.openstreetmap.org/way/1074775571), [щита](https://www.openstreetmap.org/way/273183080) и [теннисной сетки](https://www.openstreetmap.org/way/137113866). Для повторения смотреть от (4225, 1304) на (4232, 1315). Максимальное отклонение высоты от центра в выборке углов оборудования 0,328 м. На уклонах верхняя кромка сетки остаётся горизонтальной.
+
+Прошли check-js, route-check, entrance-check, avenue-check, ground-check. После прогрева в Chrome на M4 при ширине 1152 px в трёх точках около 60 FPS без кадров дольше 50 мс.

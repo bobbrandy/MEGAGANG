@@ -46,6 +46,7 @@ function createAvenue(){
   const cell=at(x,z)
   if(cell)(cell.play??=[]).push([name,x,z,a])
  }
+ indexPitches(each,at)
  indexGardens(each,at,path)
  for(const q of prospectWalks){
   const walk=path(q)
@@ -276,6 +277,7 @@ function createAvenue(){
    if(k===4){ctx.strokeStyle='#ada798';ctx.lineWidth=4;ctx.stroke(m)}
    ctx.fill(m)
   }
+  drawPitches(ctx,cell)
   if(cell.courtWalks){
    ctx.lineWidth=1.86;ctx.strokeStyle='#bfb49e'
    for(const walk of cell.courtWalks)ctx.stroke(walk)
@@ -340,7 +342,9 @@ function createAvenue(){
      diffuseColor.rgb=vec3(.054,.146,.169)*(.84+.86*ripple+.13*sin(metres.y*5.+ripple*8.));
     }else if(col.g>col.r&&col.b<col.g)diffuseColor.rgb=texture2D(turf,repeatUV).rgb*mix(.36,1.,smoothstep(.046,.18,col.g))*mix(vec3(.73,1.21,.97),vec3(1.16,1.41,.84),smoothstep(.06,.22,patches));
     else if(col.r<.18&&col.b<.19)diffuseColor.rgb=bitumen*mix(.48,1.,smoothstep(.068,.095,col.r));
-    else if(col.r>.27&&col.r<.67)diffuseColor.rgb=texture2D(pavers,metres*vec2(.4,.345)).rgb*vec3(1.28,1.21,1.12)*(.76+grit+patches);`)
+    else if(col.r>.27&&col.r<.67)diffuseColor.rgb=texture2D(pavers,metres*vec2(.4,.345)).rgb*vec3(1.28,1.21,1.12)*(.76+grit+patches);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.82,.69),clamp((1.-diffuseColor.a)*1.12,0.,1.));
+    diffuseColor.a=1.;`)
   }
   const near=x>=-200&&x<=1000&&z>=-200&&z<=1000
   const grid=near?100:40
@@ -551,6 +555,7 @@ function createAvenue(){
    else fixture(name==='streetLight'?'lamp':name,u,v,a)
   }
   gardenWalls(cell,district)
+  for(const [name,x,z,a,d] of cell.sports||[])district.put(name,x,terrainHeight(x,z),z,a,1,1,d)
   for(const [name,x,z,a] of cell.play||[])district.put(name,x,terrainHeight(x,z),z,a)
   district.finish()
   // Reuse the tile's existing prop buffer and release it with the tile.
@@ -612,6 +617,10 @@ function createAvenue(){
    if(insideWall(X,Z)||X<1030&&X>=1000&&Z>204&&Z<249&&dynCourtHeight(X,Z)!=null)continue
    placement.position.set(X,terrainHeight(X,Z),Z);placement.rotation.set(0,rand()*6.28,0)
    placement.scale.setScalar(.54+rand()*.63);placement.updateMatrix()
+   if(cell.courts?.some(([cx,cz,a,l,w])=>{
+    const dx=X-cx,dz=Z-cz,c=Math.cos(a),s=Math.sin(a)
+    return Math.abs(dx*c-dz*s)<l/2+2&&Math.abs(dx*s+dz*c)<w/2+2
+   }))continue
    if(cell.mappedTrees?.some(([,u,v])=>Math.hypot(X-u,Z-v)<3.15))continue
    if(cell.furniture?.some(([,,u,v])=>Math.hypot(X-u,Z-v)<2.57))continue
    if(districtSurvey.markers.some(([,u,v,name])=>Math.hypot(u-X,v-Z)<(name==='plane'?17:5)))continue

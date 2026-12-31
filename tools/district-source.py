@@ -45,7 +45,10 @@ with sync_playwright() as pw:
        for(let j=0;j<p.length;j+=2)points.push([p[j],-p[j+1],terrainHeight(p[j],p[j+1])])
        return points
       })]),
-      markers:[...districtSurvey.markers,...playSites.map(([id,name,x,z,a])=>[id,x,z,name,a])].map(([id,x,z,name,a])=>[id,name,x,terrainHeight(x,z),z,a])
+      markers:[
+        ...districtSurvey.markers.map(([id,x,z,name,a])=>[id,name,x,terrainHeight(x,z),z,a]),
+        ...[...playSites,...pitchSites].map(([id,name,x,z,a,d=1])=>[id,name,x,terrainHeight(x,z),z,a,1,1,d])
+      ]
     })''')
     (out/'layout.json').write_text(json.dumps(survey,allow_nan=False))
     browser.close()
