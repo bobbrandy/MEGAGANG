@@ -113,15 +113,18 @@ with sync_playwright() as pw:
     }""")
     a.wait_for_function("onlineCity.peers[0].attack?.id==='paint'&&onlineCity.peers[0].launches.length>0")
     assert a.evaluate("""()=>{
+      if(onlineCity.peers[0].attack.torso?.length!==8)return false
       const remote=onlineCity.targets.find(t=>t.slot===-1)
-      onlineCity.step(.03)
+      onlineCity.step(.25)
       const ball=world.children.find(o=>o!==shot&&o.geometry===shot.geometry)
       if(!ball?.visible||!remote.rig.hands[0].children.some(o=>o.children.some(c=>c.visible&&c.children.some(m=>m.name.startsWith('paint/')))))return false
       const start=ball.position.clone()
       onlineCity.step(.03)
       if(start.distanceTo(ball.position)<.01)return false
+      if(!world.getObjectByName('trail/paint')?.visible)return false
       onlineCity.step(.25)
-      return !ball.parent
+      onlineCity.step(.25)
+      return !ball.parent&&!world.getObjectByName('trail/paint')
     }""")
     a.wait_for_timeout(240)
     assert a.evaluate("!world.children.some(o=>o!==shot&&o.geometry===shot.geometry)")
@@ -136,6 +139,17 @@ with sync_playwright() as pw:
       onlineCity.step(.05)
       return ['beer','spit','voice','mud','cheburek'].every(id=>world.getObjectByName('remote/'+id)?.visible)
     }""")
+    # A level-up can pause the sender before the first network poll after firing.
+    b.evaluate("""()=>{
+      const q=hero.position.clone()
+      onlineCity.launch('paint',q,q.clone().add(new V(0,0,2)),0xff5599)
+      battle.xp=battle.need;battle.update(.01)
+    }""")
+    a.wait_for_function("onlineCity.peers[0].paused&&!!world.getObjectByName('remote/paint')")
+    assert a.evaluate("!onlineCity.targets.some(t=>t.slot===-1)")
+    b.evaluate("battle.key({key:'1'})")
+    a.wait_for_function("onlineCity.targets.some(t=>t.slot===-1)")
+    print('Flight across upgrade pause passed')
     a.evaluate('toggleMap(true)')
     assert a.is_visible('#route a')
     a.evaluate('toggleMap(false)')

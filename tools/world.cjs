@@ -22,7 +22,8 @@ function attack(a,p){
  if(!Array.isArray(a.pose)||![16,23].includes(a.pose.length)||!a.pose.every(n=>bounded(n,2)))return
  const aim=a.id==='iqos'&&point(a.aim,p,16)?a.aim:undefined
  const burst=!!a.burst&&['camera','jug','shawarma'].includes(a.id)
- return {id:a.id,pose:a.pose,aim,burst}
+ const torso=Array.isArray(a.torso)&&a.torso.length===8&&a.torso.every(n=>bounded(n,1))?a.torso:undefined
+ return {id:a.id,pose:a.pose,torso,aim,burst}
 }
 function launches(events,p){
  const result=[]
@@ -73,7 +74,7 @@ module.exports=function exchange(input,send){
  player.last=Date.now()
  player.wave=runner.paused?[]:wave
  player.attack=runner.paused?undefined:attack(input.attack,runner)
- player.launches=runner.paused?[]:launches(input.launches,runner)
+ player.launches=launches(input.launches,runner)
  if(Number.isSafeInteger(ack))player.pending=player.pending.filter(h=>h.seq>ack)
  const peers=[]
  for(const other of players.values()){

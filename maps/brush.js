@@ -419,7 +419,16 @@ const combatFX=(()=>{
  function alignFlash(){
   if(exposure>0)handCamera.localToWorld(spark.position.set(-.012,.061,-.14))
  }
- return {voice:word,words,wound,reset,step,alignFlash,paintPose,throwPose,throwing:()=>throwPhase<.5}
+ function remoteImpact(q,id,obj){
+  const paint=id==='paint'
+  const color=paint?obj.material.color:new T.Color(arsenal.weapons[id][5])
+  effects.emit(q,color,paint)
+  for(let i=0;i<14;i++){
+   const angle=i*2.4
+   drop(q,color,.025+.007*(i%4),.36,new V(2*Math.cos(angle),1+i%4,2*Math.sin(angle)))
+  }
+ }
+ return {voice:word,words,remoteImpact,wound,reset,step,alignFlash,paintPose,throwPose,throwing:()=>throwPhase<.5}
 })()
 function resetCombat(){combatFX.reset()}
 function combat(dt){combatFX.step(dt)}
