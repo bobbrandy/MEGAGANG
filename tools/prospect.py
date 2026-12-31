@@ -1,11 +1,11 @@
-"""Linked façade modules for the nine-storey apartment blocks on Nezalezhnosti.
+"""Linked façade modules for the nine-storey apartment blocks on Nezalezhnosti and Skhidna.
 The scene contains cladding only. Existing game shells and roofs stay in place.
 """
 import csv,json,math,random,sys
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'tools'))
-from mesh_kit import bpy,bm,slot_for,kit,bar,save
+from mesh_kit import bpy,bm,slot_for,kit,bar,save,rod
 
 
 def plane(x,y,z,w,h,color):
@@ -26,6 +26,16 @@ for k,color in enumerate(colors):
     plane(0,.028,.017,3.37,2.966,color)
     window(.064,.8,[1.55,1.94,1.52,1.82,1.31,1.77][k],1.56,2+k%2,k)
     save('pr'+str(k))
+
+# Insulated panels with split-system units and different frame widths.
+for k,color in enumerate(['e6ddcd','c4b8aa']):
+    plane(0,.044,.017,3.37,2.966,color)
+    window(.086,.8,1.58,1.56,2,k)
+    bar(1.19,.25,.68,.72,.38,.49,'dad8cc')
+    rod((1.28,.448,.68),(1.28,.47,.68),.19,'505453',n=10)
+    for j in range(5):
+        bar(1.16+j*.06,.48,.68,.014,.026,.29,'b7bcb8')
+    save('pr'+str(6+k))
 for k,color in enumerate(['c6b8a7','ebe7dd','aba394','c3b9ab','9ca698','decbb4']):
     plane(0,.035,0,3.4,3,'756f68')
     bar(0,.54,.093,3.38,1.1,.186,'8b847a')
@@ -39,6 +49,17 @@ for k,color in enumerate(['c6b8a7','ebe7dd','aba394','c3b9ab','9ca698','decbb4']
         window(.952,1.19,3.17,1.69,[4,3,5,4,3][k],k)
     bar(0,.53,2.952,3.24,1.09,.096,'76746f')
     save('pr'+chr(97+k))
+for k,color in enumerate(['a9897f','788f94','b0a694']):
+    plane(0,.046,0,3.4,3,'847e73')
+    for sign in (-1,1):
+        bar(sign*1.63,.47,1.5,.12,.97,3,'cfc7bc')
+    bar(0,.48,.095,3.39,1.04,.19,'9a948a')
+    bar(0,.89,.64,3.14,.11,.93,color)
+    for j in range(-5,6):
+        plane(j*.26,.96,.2,.022,.88,'686b68')
+    bar(0,.93,1.12,3.16,.16,.07,'514f4b')
+    window(.81,1.18,3.12,1.71,4+k%2,k)
+    save('pr'+chr(103+k))
 plane(0,.036,0,3.4,3,'a29787')
 for sign in (-1,1):
     plane(.83*sign,.054,.03,1.62,2.94,'d0c3ad')
@@ -67,8 +88,35 @@ for code in 'PV':
 
 city=json.loads((root/'maps/avenue-data.js').read_text().split('const avenueData=')[1].strip().rstrip(';'))
 with (root/'survey/buildings.csv').open() as f:
-    ids={int(r['osm']):r['number'] for r in csv.DictReader(f) if r['street']=='проспект Незалежності'
+    ids={int(r['osm']):r['street']+' '+r['number'] for r in csv.DictReader(f)
+         if r['street'] in ('проспект Незалежності','Східна вулиця')
          and r['levels']=='9' and r['type']=='apartments' and r['status']=='game' and r['number']!='64'}
+# Rank long edges by access from three points. Only consider roads on
+# the exterior side, favouring courtyard drives over traffic arterials.
+segments=[]
+for width,foot,bridge,line in city['roads']:
+    if bridge:continue
+    for j in range(0,len(line)-2,2):
+        a,b,u,v=line[j:j+4]
+        if max(a,u)<3000 or min(a,u)>4700 or max(b,v)<1000 or min(b,v)>1900:continue
+        segments.append((a,b,u-a,v-b,2 if foot else 7 if width>=7 else 0))
+
+def access(edge):
+    (x,z),(u,v)=edge
+    length=math.dist(*edge)
+    nx,nz=sign*(v-z)/length,sign*(x-u)/length
+    costs=[]
+    for f in (.2,.5,.8):
+        px,pz=x+(u-x)*f,z+(v-z)*f
+        best=45
+        for a,b,dx,dz,penalty in nearby:
+            t=max(0,min(1,((px-a)*dx+(pz-b)*dz)/max(.001,dx*dx+dz*dz)))
+            rx,rz=a+dx*t-px,b+dz*t-pz
+            if nx*rx+nz*rz>1.8:
+                best=min(best,math.hypot(rx,rz)+penalty)
+        costs.append(best)
+    return sum(costs)/3
+
 layout={}
 for i,kind,n,h,q in city['homes']:
     if i not in ids:continue
@@ -78,6 +126,10 @@ for i,kind,n,h,q in city['homes']:
     sign=1 if sum(x*v-z*u for (x,z),(u,v) in edges)>0 else -1
     lengths=[math.dist(*e) for e in edges]
     longest=lengths.index(max(lengths))
+    nearby=[r for r in segments if math.dist(pts[0],r[:2])<max(lengths)*2+60+math.hypot(r[2],r[3])]
+    candidates=[j for j,l in enumerate(lengths) if l>=max(18,max(lengths)*.65)]
+    primary=min(candidates,key=lambda j:access(edges[j])+.18*(max(lengths)-lengths[j]))
+    east=ids[i].startswith('Східна')
     rng=random.Random(i)
     wall=rng.choice('0011235')
     collection=bpy.data.collections.new(f'{ids[i]} · {i}')
@@ -91,7 +143,7 @@ for i,kind,n,h,q in city['homes']:
         stairs={int((t+.5)*count/section) for t in range(section)}
         if i==141835185 and j==0:stairs={5,15}
         angle=-math.atan2(v-z,u-x)+(math.pi if sign<0 else 0)
-        entrance=j==longest or (length>35 and lengths[longest]>length*1.6)
+        entrance=j==primary or (j!=longest and length>35 and lengths[longest]>length*1.6 and access(edges[j])<14)
         grouping=rng.choice([(2,4,5),(1,3,4),(2,3),(1,4,5)])
         if i==141835185:grouping=(2,4,5)
         cols=[]
@@ -105,9 +157,11 @@ for i,kind,n,h,q in city['homes']:
                 elif not dist and entrance:
                     code='S' if level else 'E'
                 elif balcony and (level or i%2):
-                    code=rng.choice('aaaabbbccdeff')
+                    code=rng.choice('aabbcdefggghhii' if east else 'aaaabbbccdeff')
                 else:
                     code=wall if rng.random()<.67 else rng.choice('0123345')
+                if east and code in '012345' and level>0 and (i+37*col+17*level)%23==0:
+                    code=str(6+(col+level)%2)
                 pattern+=code
                 obj=bpy.data.objects.new('pr'+code,bpy.data.meshes['pr'+code])
                 collection.objects.link(obj)

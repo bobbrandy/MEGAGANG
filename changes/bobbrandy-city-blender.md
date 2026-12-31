@@ -195,3 +195,11 @@ python3 tools/build-web.py
 Для пересборки выполнить `blender -b --factory-startup --python-exit-code 1 --python tools/prospect.py`. В `models/prospect.blend` хранятся только фасады, корпуса и крыши берутся из существующей игры. Экспорт `maps/assets/prospect.js` подключён в `maps/center.html`. В `maps/district-models.js` общий рендерер размещает секции при загрузке района. Обновлены `tools/district-layout.py`, `tools/city-inventory.py`, `survey/buildings.csv`, `CITY_PROGRESS.md` и точки в `tools/city-check.py`.
 
 Проверены открытие Blender, все 16 мешей, синтаксис JS, сборка, route-check, entrance-check, avenue-check, ground-check и пять сравнений в Chrome. Команда `python3 tools/prospect-check.py` с Playwright проверяет все 22 здания, 59 участков, 1301 вертикальный ряд и 13 010 экземпляров. Веб-версия на M4 при ширине 1152 px в четырёх точках проспекта после прогрева показала около 60 FPS без кадров дольше 50 мс. Сравнить двор с позиции (4488, 1730), внешнюю сторону с (4593, 1690).
+
+## Східна и пешеходные подходы
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. Добавлены 11 девятиэтажек на Східній, новые варианты остекления, ограждения лоджий и кондиционеры. На 33 корпусах выбран фасад с учётом ближайших дорог. Для 68 из 83 подъездов рассчитаны короткие подходы с проверкой на здания, ограды, воду и ворота из локальных данных. На 15 остальных подходах прямую дорожку не строили. Геометрия участков и этажность по OSM, точные фасады, двери и тропинки фото не подтверждены.
+
+Запустить `blender -b --factory-startup --python-exit-code 1 --python tools/prospect.py`, затем `python3 tools/prospect-walks.py` с Shapely 2. Сцена `models/prospect.blend`, экспорт `maps/assets/prospect.js` и `maps/assets/prospectWalks.js`. Дорожки подключены через `maps/center.html` и `maps/avenue.js` к материалу земли без отдельных мешей. Обновлены `survey/buildings.csv`, `CITY_PROGRESS.md`, `tools/city-check.py` и `tools/prospect-check.py`.
+
+Проверены все 21 меш после открытия Blender и 18 920 экземпляров в Chrome. Прошли проверка JS, сборка, route-check, entrance-check, avenue-check, ground-check и пять сравнений кадров. Вид подъезда с позиции (4492, 1686), двора с (4522, 1663). У дома № 6 в двух точках после прогрева около 60 FPS на M4 при ширине 1152 px.

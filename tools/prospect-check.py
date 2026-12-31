@@ -39,4 +39,4 @@ with sync_playwright() as pw:
     }""")
     browser.close()
     print(result)
-    assert result['buildings']==22 and result['count']==result['bays']*10==13010
+    assert result['buildings']==33 and result['count']==result['bays']*10==18920

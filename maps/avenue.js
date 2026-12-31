@@ -43,6 +43,10 @@ function createAvenue(){
  }
  const at=(x,z)=>cells.get(key(Math.floor(x/200),Math.floor(z/200)))
  indexGardens(each,at,path)
+ for(const q of prospectWalks){
+  const walk=path(q)
+  each(q,cell=>(cell.courtWalks??=[]).push(walk),1)
+ }
  indexStreets(each,at)
  const atlas=document.createElement('canvas'),p=atlas.getContext('2d')
  atlas.width=(east-west)/4;atlas.height=(south-north)/4;p.setTransform(.25,0,0,.25,-west/4,-north/4)
@@ -256,6 +260,10 @@ function createAvenue(){
    ctx.fillStyle=['#497e90','#687f47','#99958c','#a88361','#797460'][k]
    if(k===4){ctx.strokeStyle='#ada798';ctx.lineWidth=4;ctx.stroke(m)}
    ctx.fill(m)
+  }
+  if(cell.courtWalks){
+   ctx.lineWidth=1.86;ctx.strokeStyle='#bfb49e'
+   for(const walk of cell.courtWalks)ctx.stroke(walk)
   }
   if(cell.gardenPaths){
    ctx.lineWidth=1.38;ctx.strokeStyle='#b8aa96'
