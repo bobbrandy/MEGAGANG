@@ -47,7 +47,7 @@ with sync_playwright() as pw:
       })]),
       markers:[
         ...districtSurvey.markers.map(([id,x,z,name,a])=>[id,name,x,terrainHeight(x,z),z,a]),
-        ...[...playSites,...pitchSites].map(([id,name,x,z,a,d=1])=>[id,name,x,terrainHeight(x,z),z,a,1,1,d])
+        ...[...playSites,...pitchSites,...parkingMarkers()].map(([id,name,x,z,a,d=1])=>[id,name,x,terrainHeight(x,z),z,a,1,1,d])
       ]
     })''')
     (out/'layout.json').write_text(json.dumps(survey,allow_nan=False))

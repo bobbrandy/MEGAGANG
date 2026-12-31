@@ -46,6 +46,7 @@ function createAvenue(){
   const cell=at(x,z)
   if(cell)(cell.play??=[]).push([name,x,z,a,d])
  }
+ indexParking(each,at,path)
  indexPitches(each,at)
  indexGardens(each,at,path)
  for(const q of [...prospectWalks,...playPaths]){
@@ -304,6 +305,12 @@ function createAvenue(){
   for(const [m,w,foot] of cell.roads){
    ctx.strokeStyle=foot?'#bfb49e':'#b0a996';ctx.lineWidth=w+(foot?0:w>5?5:1.55);ctx.stroke(m)
   }
+  if(cell.parking){
+   drawParking(ctx,cell)
+   for(const [m,w,foot] of cell.roads)if(foot){
+    ctx.strokeStyle='#bfb49e';ctx.lineWidth=w;ctx.stroke(m)
+   }
+  }
   // Paint a granite gutter and two tar seams before filling the carriageway.
   for(const [m,w,foot] of cell.roads)if(!foot&&w>=5){
    ctx.strokeStyle='#837c70';ctx.lineWidth=w+1.12;ctx.stroke(m)
@@ -561,6 +568,7 @@ function createAvenue(){
    else fixture(name==='streetLight'?'lamp':name,u,v,a)
   }
   gardenWalls(cell,district)
+  for(const [x,z,a] of cell.wheels||[])district.put("wheelStop",x,terrainHeight(x,z),z,a)
   for(const [name,x,z,a,d] of cell.sports||[])district.put(name,x,terrainHeight(x,z),z,a,1,1,d)
   for(const [name,x,z,a,d] of cell.play||[])district.put(name,x,terrainHeight(x,z),z,a,1,1,d)
   district.finish()

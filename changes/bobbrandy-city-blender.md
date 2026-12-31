@@ -307,3 +307,11 @@ Blender повторно открыл модель и проверил геом�
 Повторная генерация реестра и координат дала идентичные файлы. Проверены пять мешей в Blender и 296 300 экземпляров в общей сцене. Ширина проходов около 2 м, расстояние от осей секций до края дороги от 1,76 м. Проверил в Chrome три пары кадров, включая вид из (-968, -1149) на (-989, -1157). На M4 при ширине 1152 px после прогрева около 60 FPS в трёх точках, без кадров дольше 50 мс.
 
 Прошли check-js, route-check, entrance-check, avenue-check, ground-check.
+
+## Парковки внешних районов
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. По © OpenStreetMap contributors (ODbL) собрал 357 контуров. Для 353 добавил покрытие, на 326 разметил 7 801 расчётное место с отступами от дорог и зданий. Упоры без коллизий. Реальное число мест, материал и наличие упоров требуют фото. Для 27 стоянок нанесено только покрытие. Ещё четыре пропущены при отборе.
+
+Сборка через `python3 tools/parking-survey.py ПАПКА_OSM` с Shapely 2 и `blender -b --factory-startup --python-exit-code 1 --python tools/parking-kit.py`. Результаты в `survey/parking.csv`, `maps/assets/parkingSites.js`, `maps/assets/parkingKit.js`, `models/parking.blend`. Подключены через `maps/center.html`, `maps/parking.js`, `maps/avenue.js`. Обновлены `tools/district-source.py`, `tools/district-layout.py`, `models/districts.blend` и `CITY_PROGRESS.md`.
+
+Проверка `python3 tools/parking-check.py` сверяет декодированные прямоугольники с границами, зданиями, дорогами и друг с другом. В Blender district-verify подтвердил 303 905 экземпляров, включая 7 605 упоров. В Chrome сравнены четыре пары кадров, включая вид на [стоянку ЖК Зелений](https://www.openstreetmap.org/way/1082525839) от (-913, -1173) на (-937, -1171). На M4 при ширине 1152 px после прогрева около 60 FPS в четырёх точках без кадров длиннее 50 мс. Прошли check-js, route-check, entrance-check, avenue-check, ground-check.
