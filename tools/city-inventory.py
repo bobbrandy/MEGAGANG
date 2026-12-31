@@ -1,0 +1,72 @@
+"""Reconcile local OSM XML tiles against the game. Requires Shapely 2."""
+import csv
+import json
+import sys
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+from shapely import Polygon, box, union_all, STRtree
+
+root = Path(__file__).resolve().parents[1]
+out = root/'survey'
+out.mkdir(exist_ok=True)
+nodes, ways = {}, {}
+for file in sorted(Path(sys.argv[1]).glob('*.osm')):
+    for e in ET.parse(file).getroot():
+        i = e.get('id')
+        if e.tag == 'node':
+            nodes[i] = (round(500+(float(e.get('lon'))-30.112)*72003,2),
+                        round(500+(49.793-float(e.get('lat')))*111225,2))
+        elif e.tag == 'way':
+            tags = {t.get('k'):t.get('v') for t in e.findall('tag')}
+            ways[i] = tags,[v.get('ref') for v in e.findall('nd')]
+game = json.loads((root/'maps/avenue-data.js').read_text().split('const avenueData=')[1].strip().rstrip(';'))
+zone = union_all([box(*z) for z in game['zones']]+[box(0,0,1000,1000)])
+ids = {str(r[0]) for r in game['homes']}
+central = json.loads((root/'maps/center.html').read_text().split('const data=\n')[1].splitlines()[0])
+ids.update(str(r[4]) for r in central if r[0]>=6)
+assert ids <= ways.keys()
+ways = {i:v for i,v in ways.items() if i in ids or 'building' in v[0]}
+sources = json.loads((root/'tools/district-sources.json').read_text())
+sources['128911417'] = dict(url='https://setam.net.ua/auction/444414')
+sources['141835185'] = dict(url='https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-levanyevskogo-vul-68-85308.html')
+def shape(i):
+    refs = ways[i][1]
+    if len(refs)>=4 and refs[0]==refs[-1] and all(k in nodes for k in refs):
+        return Polygon([nodes[k] for k in refs]).buffer(0)
+shapes = {i:shape(i) for i in ways}
+index = STRtree([shapes[i] for i in sorted(ids)])
+counts = Counter()
+with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
+    write = csv.writer(f,lineterminator='\n').writerow
+    write('osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,material,status,source,model,photo_check,performance'.split(','))
+    for i in sorted(ways,key=int):
+        t,refs = ways[i]
+        p = shapes[i]
+        use = t.get('building','unknown')
+        if p is None or p.is_empty:
+            coords = ['']*5
+            status = 'geometry'
+        else:
+            x,z = p.centroid.coords[0]
+            coords = [round(x,2),round(z,2),round(49.793-(z-500)/111225,7),round(30.112+(x-500)/72003,7),f'{int(x//1000)}/{int(z//1000)}']
+            if i in ids:
+                status = 'game'
+            elif use in ('no','roof','ruins'):
+                status = 'excluded'
+            elif not zone.covers(p.centroid):
+                status = 'outside'
+            elif p.area<5:
+                status = 'small'
+            elif any(p.intersection(index.geometries[j]).area>.5*p.area for j in index.query(p)):
+                status = 'overlap'
+            else:
+                status = 'candidate'
+        counts[status]+=1
+        sample = i=='128911417'
+        write([i,*coords,t.get('addr:street',''),t.get('addr:housenumber',''),use,round(p.area,2) if p else '',
+               t.get('building:levels',''),t.get('roof:shape',''),t.get('building:material',''),status,
+               sources.get(i,{}).get('url',''),'house64' if sample else 'base' if i in ids else '',
+               'partial' if sample else '', 'tested' if sample else ''])
+assert counts['game']==len(ids)
+print(counts)
