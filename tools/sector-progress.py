@@ -21,7 +21,7 @@ with (root/'survey/buildings.csv').open() as f:
         counts['verified']+=row['photo_check']=='complete'
         if row['type']=='apartments':
             counts['apartments']+=1
-            counts['detailed']+=row['model'] in ('house64','prospect','lowrise','cottage','haiok','tradeSquare')
+            counts['detailed']+=row['model'] in ('house64','prospect','lowrise','cottage','haiok','tradeSquare','mudryi')
         levels=estimated.get(row['osm'],row['levels'])
         if levels=='5' and row['type']=='apartments':
             counts['five']+=1

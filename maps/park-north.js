@@ -193,6 +193,24 @@ function parkKiosks(id,edges,h){
 
 // Yard geometry follows the two OSM leisure outlines. Equipment is estimated.
 function mudrohoYard(){
+ // Mudryi 10. Paved shop thresholds and estimated links to the existing sidewalk.
+ g.save()
+ g.setTransform(3,0,0,3,0,0)
+ g.translate(651.71,441.39)
+ g.rotate(Math.atan2(-35.81,39.4))
+ g.fillStyle='#a69f95'
+ g.fillRect(.1,-4.4,53,4.4)
+ for(const t of [9,20.2,43.5]){
+  g.fillStyle='#928e85'
+  g.fillRect(t-1.71,-13.1,3.42,9)
+  g.fillStyle='#b5afa4'
+  g.fillRect(t-1.54,-13.1,3.08,9)
+ }
+ g.fillStyle='#7d7972'
+ g.fillRect(.1,-4.52,53,.13)
+ g.fillStyle='#b7afa2'
+ g.fillRect(5.2,-4.68,7.6,4.62)
+ g.restore()
  const pitch=parkFrame(655.53,266.07,-.8),chalk='#e7e1ce',steel='#466660'
  for(const side of [-1,1]){
   const t=side*12.2

@@ -107,7 +107,7 @@ const profiles={
  108642983:[4,'#ecdcb8','#686660'],
 
  95928822:[3,'#faf4e1','#973b3c'],95928819:[2,'#ede7d7','#756e62'],
- 95928821:[5,'#eddbaa'],95928823:[5,'#d7c6a9'],108639473:[2,'#cac9bd'],
+ 95928821:[5,'#eddbaa'],95928823:[5,'#ded4bf'],95928944:[5,'#cfc7b8','#666870'],108639473:[2,'#cac9bd'],
  491969493:[3,'#e4e6df'],1571745905:[2,'#e4e6df'],1571745906:[1,'#4e5053'],
  108639471:[5,'#c69879'],108637774:[4,'#d4ad8e','#72483c'],
  132151376:[3,'#e3ae6d','#686660'],132151437:[2,'#f3d9a1','#57736e'],
@@ -881,6 +881,27 @@ function details(id,kind,points,h,roof,heights){
     wall.boxAt(mid+.488*tile,1.205,.122,.483,.039,.043,'#aaa59a')
    }
    for(let i=0;i<3;i++)wall.boxAt(mid,1.148+.018*i,.145,2.374,.004,.008,'#534f47')
+   if(id===95928823&&name==='ROZETKA'){
+    // Store frontage at Yaroslav Mudryi 10. Keep the existing interaction point.
+    const b=wall.boxAt,green='#29944b',metal='#5c6262',stone='#787977'
+    b(mid,.362,2.4,storeWidth,.11,.14,green)
+    b(mid,.42,3.43,storeWidth+.16,.13,.8,'#474747')
+    for(const side of [-1,1]){
+     const post=mid+side*(storeWidth/2-.06)
+     b(post,.33,1.26,.136,2.49,.18,green)
+     b(mid+side*.88,.415,1.28,.108,2.23,.09,green)
+     b(mid+side*.48,.402,.39,.79,.43,.042,green)
+     for(const z of [.53,1.42,2.34])
+      b(mid+side*1.65,z,.55,.055,1.08,.055,metal)
+     for(const y of [.42,.71,1.08])
+      b(mid+side*1.65,1.45,y,.055,.05,1.91,metal)
+    }
+    b(mid,1.2,-.12,3.58,.46,1.62,stone)
+    for(let j=0;j<3;j++){
+     b(mid,2.12+j*.34,-.24-.055*j,3.54,.64-.11*j,.35,stone)
+     b(mid,2.281+j*.34,.078-.11*j,3.54,.032,.043,'#c9b562')
+    }
+   }
    if(id===223289438){
     // Stagger the joints and cut the end stones flush with the border.
     const half=storeWidth*.5
@@ -1021,6 +1042,15 @@ function mudrohoTen(edges,heights){
  }
  for(const e of edges.filter(e=>e.l>30)){
   const n=Math.round(e.l/(3.2+(95928823%7)*.18)),b=e.boxAt
+  // Different plaster repairs on the house photographed in 2013.
+  for(const [j,k] of (e===front?[[2,3],[3,3],[6,2],[9,4],[10,4]]:[[0,2],[5,4],[8,1]])){
+   const t=e.l*(j+.5)/n
+   b(t,.014,heights[k]+1.49,e.l/n-.035,2.98,.024,'#eee5d3')
+  }
+  for(const t of [e.l*.315,e.l*.685]){
+   b(t,.146,h/2,.095,h-.28,.12,'#8a8882')
+   for(let k=1;k<5;k++)b(t,.155,heights[k],.15,.064,.17,'#5b5e5e')
+  }
   if(e!==front)for(const j of [3,n-4]){
    const t=e.l*(j+.5)/n
    b(t,.09,1.52,2.38,3.04,.23,'#595854')
@@ -1039,7 +1069,7 @@ function mudrohoTen(edges,heights){
    for(let k=1;k<5;k++){
     const y=heights[k],style=(j*7+k*3+(e===front?0:3))%5
     b(t,.62,y+.035,3.21,.17,1.36,'#928f86')
-    const tone=['#a19781','#afbec0','#ddd5c1','#978b81','#a6aba9'][style]
+    const tone=['#a19781','#e8e4d7','#ddd5c1','#917563','#c0bdb4'][style]
     if(style===0){
      b(t,1.24,y+1.06,3.19,.075,.15,'#504c43')
      openBalcony(e,t,y,3.12,1.24,y+1.06,j*21+k*5)
@@ -1052,6 +1082,10 @@ function mudrohoTen(edges,heights){
     b(t,1.24,y+1.06,3.19,.075,.15,'#504c43')
     const frame=style===3?'#725743':'#e4e1d7'
     b(t,.65,y+1.93,3.03,1.67,1.12,'#526776')
+    if(style===3){
+     for(let q=-1;q<=1;q++)b(t+q*.72,1.291,y+.56,.052,.91,.048,frame)
+     b(t,1.29,y+.56,3.08,.049,.043,frame)
+    }
     for(let q=-2;q<=2;q++)b(t+q*.765,1.24,y+1.94,.075,1.77,.075,frame)
     b(t,1.24,y+2.45,3.12,.065,.09,frame)
     b(t,.64,y+2.83,3.23,.12,1.36,'#726f67')
