@@ -219,7 +219,7 @@ const pastryTrap=(()=>{
   const origin=pile.position.clone()
   origin.y+=.23
   const radius=arsenal.weapons.cheburek[4]
-  for(const m of mobs){
+  for(const m of mobs.concat(onlineCity.targets)){
    const q=m.body.position
    if(m.body.visible&&Math.hypot(q.x-origin.x,q.z-origin.z)<=radius&&clearPath(origin,q))
     hit(m,damage,brown.color,'cheburek')

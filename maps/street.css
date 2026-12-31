@@ -148,3 +148,8 @@ body:has(#waitWeb) #lobby{display:none}
  #offer label{padding:.5em}
  #offer strong{font-size:1.12em}
 }
+
+#online{position:fixed;right:10px;bottom:9px;z-index:3;pointer-events:none;padding:5px 10px;border:1px solid #85969277;border-radius:5px;color:#fff4db;background:#101a1ced;font:700 12px system-ui;font-variant-numeric:tabular-nums}
+#online::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#c2c2bf;margin-right:6px;vertical-align:1px}
+#online.live::before{background:#55ffd1;box-shadow:0 0 7px #55ffd180}
+.touch #online{bottom:max(2px,env(safe-area-inset-bottom));right:5px;font-size:10px;padding:2px 6px}

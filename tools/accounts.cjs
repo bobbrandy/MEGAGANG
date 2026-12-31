@@ -5,6 +5,7 @@ const {randomBytes,createHash,scrypt,timingSafeEqual}=require('node:crypto')
 const derive=require('node:util').promisify(scrypt)
 const {join}=require('node:path')
 const {readFileSync,mkdirSync,createReadStream}=require('node:fs')
+const exchange=require('./world.cjs')
 const port=Number(process.env.PORT||18792)
 const origin=process.env.PUBLIC_ORIGIN||'http://127.0.0.1:'+port
 if(process.env.PUBLIC_ORIGIN && (new URL(origin).protocol!=='https:'||new URL(origin).origin!==origin))
@@ -58,6 +59,7 @@ async function handle(req,res){
  let input
  try{input=JSON.parse(raw)}catch{return send(400)}
  if(!input||typeof input!=='object')return send(400)
+ if(path==='/api/world')return exchange(input,send)
  const sid=digest((req.headers.cookie||'').split('; ').find(s=>s.startsWith(cookie+'='))?.split('=')[1]||'')
  const setCookie=value=>{
   res.setHeader('Set-Cookie',cookie+'='+value+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+(value?ttl:0)+(process.env.PUBLIC_ORIGIN?'; Secure':''))

@@ -75,6 +75,7 @@ function selectHero(){
 picker.onchange=selectHero
 selectHero()
 function menu(open,training=tutorial.active){
+ onlineCity.restart()
  tutorial.reset(!open&&training)
  if(open)document.getElementById('spawnSite').value='market' 
  selecting=open;lobby.hidden=!open;document.body.classList.toggle('selecting',open)

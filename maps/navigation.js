@@ -61,6 +61,13 @@ function renderNav(){
   ctx.beginPath();ctx.arc(X(q.x),Y(q.z),m.boss?10:m.elite?8:5,0,Math.PI*2)
   ctx.fillStyle=m.boss?'#711aba':m.elite?'#ff8b00':'#bc2037';ctx.fill()
  }
+ for(const peer of onlineCity.peers){
+  const u=X(peer.x),v=Y(peer.z)
+  ctx.beginPath();ctx.arc(u,v,expanded?11:7,0,Math.PI*2)
+  ctx.fillStyle=peer.paused||peer.safe?'#717583':'#dd341e';ctx.fill()
+  ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()
+  if(expanded)label(picker.options[peer.hero].text+' #'+peer.id,u,v-17,19,'#9b2518')
+ }
  // Gold bin with a dark outline on both street and park backgrounds.
  for(const b of streetBins.pool){
   if(!b.root.visible||!b.mark.visible)continue

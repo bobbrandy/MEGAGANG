@@ -25,6 +25,7 @@ function rotateEnemy(m){
  incoming.slot=slot;incoming.delay=3;incoming.relocating=false
 }
 const mobs=[...streetCrew,leader]
+let spawnNumber=0
 function spawn(m,relocate=false){
  const p=hero.position,wave=battle.wave
  const first=battle.elapsed<.1
@@ -37,6 +38,7 @@ function spawn(m,relocate=false){
   m.body.position.set(x,footHeight(x,z)+.9*m.body.scale.y,z)
   m.body.visible=true;m.flash=0;m.stuck=0;m.skin.material.color.setHex(m.base)
   if(!relocate){
+   m.spawn=++spawnNumber
    m.elite=!m.boss&&battle.elapsed-battle.stageStart>=30&&Math.random()<.12
    m.hp=m.boss?m.maxHp:Math.ceil(wave.hp*(1+.45*(battle.stage-1)+.012*runRules.overtime)*(m.elite?1.8:1))
    m.xp=m.elite?3:wave.xp
@@ -121,9 +123,12 @@ const combatFX=(()=>{
   for(const o of [shot,word])o.visible=false; spark.intensity=0
   pending=shot.target=word.target=null;exposure=0;age=1
  }
+ function wound(m,damage){
+  if((m.hp-=damage)<=1e-6){m.collapse();m.delay=tutorial.active?Infinity:3;battle.kill(m);rotateEnemy(m)}
+ }
  function hit(m,damage,color,id){
   const q=m.body.position
-  if(!m.body.visible)return
+  if(!m.body.visible||m.remote&&!m.canHit)return
   // The flash rewards turning to face the boss at short range.
   if(id==='camera'&&m.boss)damage*=1.5
   const critical=Math.random()<districtRun.stat('precision')*.06
@@ -140,7 +145,8 @@ const combatFX=(()=>{
    const splash=q.clone().add(new V(.16*Math.sin(m.body.rotation.y),.15,.16*Math.cos(m.body.rotation.y)))
    for(let i=0;i<31;i++)drop(splash,color,.005+Math.random()**2*.023,.52,new V(Math.random()*7-3.5,Math.random()*5.4-1.7,Math.random()*7-3.5))
   }
-  if((m.hp-=damage)<=1e-6){m.collapse();m.delay=tutorial.active?Infinity:3;battle.kill(m);rotateEnemy(m)}
+  if(m.remote)onlineCity.hit(m,damage,id)
+  else wound(m,damage)
  }
  function launch(obj,m,origin,damage,weapon){
   sfx.play(weapon)
@@ -242,6 +248,10 @@ const combatFX=(()=>{
    }
    m.walk(dt,travelSpeed>0,contactIn,dist,travelSpeed)
    if(visible)targets.push({m,dist})
+  }
+  if(!transport.locked)for(const m of onlineCity.targets){
+   const q=m.body.position,dist=Math.hypot(p.x-q.x,p.z-q.z)
+   if(m.body.visible&&dist<=23&&clearPath(p,q))targets.push({m,dist})
   }
   const priority=m=>m.boss?0:1
   targets.sort((a,b)=>priority(a.m)-priority(b.m)||a.dist-b.dist)
@@ -399,7 +409,7 @@ const combatFX=(()=>{
  function alignFlash(){
   if(exposure>0)handCamera.localToWorld(spark.position.set(-.012,.061,-.14))
  }
- return {voice:word,reset,step,alignFlash,paintPose,throwPose,throwing:()=>throwPhase<.5}
+ return {voice:word,wound,reset,step,alignFlash,paintPose,throwPose,throwing:()=>throwPhase<.5}
 })()
 function resetCombat(){combatFX.reset()}
 function combat(dt){combatFX.step(dt)}

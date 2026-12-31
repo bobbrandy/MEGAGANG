@@ -286,7 +286,7 @@ function makeOpponent(i,boss,kind){
   reach=T.MathUtils.clamp((dist-.59)/.51,0,1)
   windup=0
  }
- return {body,kind,soles:feet.map(f=>f.ankle),skin,i,base,guard,collapse,settle,stain,strike,walk(dt,moving,untilContact=Infinity,distance=1.12,speed=1.35){
+ return {body,head,jacket,kind,soles:feet.map(f=>f.ankle),skin,i,base,guard,collapse,settle,stain,strike,walk(dt,moving,untilContact=Infinity,distance=1.12,speed=1.35){
   coverage.value=Math.max(0,coverage.value-dt*.24)
   // Advance by distance, in unscaled skeleton metres. Keep breathing on
   // a separate clock so waiting for an opening never advances a planted foot.
