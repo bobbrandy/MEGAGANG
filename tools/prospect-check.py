@@ -1,0 +1,42 @@
+"""Audit each exported façade using the actual game tile instancer in Chrome."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel='chrome',args=['--enable-gpu'])
+    page = browser.new_page()
+    page.goto((root/'maps/center.html').as_uri(),timeout=120000)
+    page.wait_for_selector('#waitWeb',state='detached',timeout=90000)
+    result = page.evaluate("""()=>{
+     const group=new T.Group(),material=new T.MeshLambertMaterial()
+     const tile=districtTile(group,material)
+     let buildings=0,bays=0,sections=0
+     for(const [id,,n,h,q] of avenueData.homes){
+      if(!prospect[id])continue
+      if(n!==9||neighbourhoods[id][6]||id===128911417)throw Error('Incorrect selection '+id)
+      buildings++
+      let area=0
+      for(let j=0;j<q.length;j+=2)area+=q[j]*q[(j+3)%q.length]-q[j+1]*q[(j+2)%q.length]
+      for(const [edge,cols] of Object.entries(prospect[id])){
+       const j=Number(edge),a=q[j*2],b=q[j*2+1]
+       const dx=q[(j*2+2)%q.length]-a,dz=q[(j*2+3)%q.length]-b,l=Math.hypot(dx,dz)
+       if(!tile.frontage(id,'apartments',n,h,0,j,-1,a,b,dx/l,dz/l,l,Math.sign(area)))throw Error('Skipped '+id)
+       if(!cols.every(col=>col.length===10&&/[PV]$/.test(col)))throw Error('Incomplete '+id)
+       sections++
+       bays+=cols.length
+      }
+     }
+     tile.finish()
+     let count=0
+     for(const m of group.children){
+      if(!m.instanceMatrix.array.every(Number.isFinite))throw Error('Invalid placement')
+      count+=m.count
+      m.dispose()
+     }
+     material.dispose()
+     return {buildings,bays,sections,count}
+    }""")
+    browser.close()
+    print(result)
+    assert result['buildings']==22 and result['count']==result['bays']*10==13010

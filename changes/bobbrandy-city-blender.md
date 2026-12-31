@@ -187,3 +187,11 @@ python3 tools/build-web.py
 Проверены 12 мешей после повторного открытия Blender, три пары кадров сверху, два наземных вида, отсутствие стволов внутри контуров, сборка и синтаксис JS. В Chrome на M4 четыре точки по 180 кадров после прогрева дали около 60 FPS без кадров дольше 50 мс. В route-check на 5016 позициях расхождений индекса стен нет.
 
 Дополнительно прошли entrance-check (37 входов), avenue-check и ground-check.
+
+## Девятиэтажки проспекта Незалежності
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. По адресам, этажности и длинам стен OSM собраны 22 раскладки из 16 общих модулей. Использованы [описание дома № 68](https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-levanyevskogo-vul-68-85308.html) и [снимок двора](https://domik.ua/images/orig/full/000061388465408142ec). На фотографии несколько зданий. Привязка каждой секции, расположение входов, цвета и остекление оценочные. Дом № 64 оставлен отдельно. Здания остаются в очереди индивидуальной проверки.
+
+Для пересборки выполнить `blender -b --factory-startup --python-exit-code 1 --python tools/prospect.py`. В `models/prospect.blend` хранятся только фасады, корпуса и крыши берутся из существующей игры. Экспорт `maps/assets/prospect.js` подключён в `maps/center.html`. В `maps/district-models.js` общий рендерер размещает секции при загрузке района. Обновлены `tools/district-layout.py`, `tools/city-inventory.py`, `survey/buildings.csv`, `CITY_PROGRESS.md` и точки в `tools/city-check.py`.
+
+Проверены открытие Blender, все 16 мешей, синтаксис JS, сборка, route-check, entrance-check, avenue-check, ground-check и пять сравнений в Chrome. Команда `python3 tools/prospect-check.py` с Playwright проверяет все 22 здания, 59 участков, 1301 вертикальный ряд и 13 010 экземпляров. Веб-версия на M4 при ширине 1152 px в четырёх точках проспекта после прогрева показала около 60 FPS без кадров дольше 50 мс. Сравнить двор с позиции (4488, 1730), внешнюю сторону с (4593, 1690).
