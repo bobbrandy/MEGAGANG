@@ -172,6 +172,7 @@ function plantCard(m,x,y,z,w,h,angle,tint){
  m.setMatrixAt(m.count,placement.matrix);m.setColorAt(m.count++,tint)
 }
 function plantTree(x,z,type,h,turn){
+ if(z>930&&z<995&&southPaths.some(path=>g.isPointInPath(path,x,z)))return
  if(railClearance(x,z))return
  treeSites.push([x,z,h,turn,type])
 }

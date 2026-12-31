@@ -25,6 +25,8 @@ zone = union_all([box(*z) for z in game['zones']]+[box(0,0,1000,1000)])
 ids = {str(r[0]) for r in game['homes']}
 central = json.loads((root/'maps/center.html').read_text().split('const data=\n')[1].splitlines()[0])
 ids.update(str(r[4]) for r in central if r[0]>=6)
+south=set(json.loads((out/'south.json').read_text()))
+ids.update(south)
 assert ids <= ways.keys()
 ways = {i:v for i,v in ways.items() if i in ids or 'building' in v[0]}
 sources = json.loads((root/'tools/district-sources.json').read_text())
@@ -66,7 +68,7 @@ with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
         sample = i=='128911417'
         write([i,*coords,t.get('addr:street',''),t.get('addr:housenumber',''),use,round(p.area,2) if p else '',
                t.get('building:levels',''),t.get('roof:shape',''),t.get('building:material',''),status,
-               sources.get(i,{}).get('url',''),'house64' if sample else 'base' if i in ids else '',
+               sources.get(i,{}).get('url',''),'house64' if sample else 'south' if i in south else 'base' if i in ids else '',
                'partial' if sample else '', 'tested' if sample else ''])
 assert counts['game']==len(ids)
 print(counts)
