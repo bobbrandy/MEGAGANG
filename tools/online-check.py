@@ -29,8 +29,45 @@ with sync_playwright() as pw:
     for page in [a,b]:
         page.wait_for_function('onlineCity.targets.some(t=>t.slot===-1)')
         assert page.inner_text('#online')=='Онлайн · 2'
-        assert page.evaluate('onlineCity.targets.some(t=>t.slot>=0)')
-    print('Connected')
+    def separate(distance,expected):
+        b.evaluate("d=>hero.position.set(794,footHeight(794,106-d),106-d)",distance)
+        a.wait_for_function("onlineCity.peers[0].z==="+str(106-distance))
+        for page in [a,b]:
+            count=page.evaluate("""()=>{
+              combat(.05)
+              return streetCrew.filter(m=>m.body.visible).length
+            }""")
+            assert count==expected,(distance,count)
+    a.evaluate('hero.position.set(794,footHeight(794,106),106)')
+    b.wait_for_function('onlineCity.peers[0].z===106')
+    separate(6,0)
+    separate(12,1)
+    separate(18,2)
+    separate(24,3)
+    separate(30,4)
+    separate(3,4)  # Existing enemies stay alive.
+    for page in [a,b]:
+        page.wait_for_function('onlineCity.targets.some(t=>t.slot>=0)')
+    assert a.evaluate("""()=>{
+      const previous=battle.nextBoss
+      battle.nextBoss=0
+      for(const m of streetCrew){m.body.visible=false;m.delay=0}
+      for(let i=0;i<80;i++)combat(.05)
+      battle.nextBoss=previous
+      return !mobs.some(m=>m.body.visible)
+    }""")
+    b.evaluate("hero.position.z=88")
+    a.wait_for_function('onlineCity.peers[0].z===88')
+    assert a.evaluate("""()=>{
+      for(const m of streetCrew)m.delay=3
+      for(let i=0;i<100;i++)combat(.05)
+      if(streetCrew.some(m=>m.body.visible))return false
+      for(let i=0;i<22;i++)combat(.05)
+      return streetCrew.filter(m=>m.body.visible).length===2
+    }""")
+    b.evaluate("hero.position.z=103")
+    a.wait_for_function('onlineCity.peers[0].z===103')
+    print('Proximity limits, survivors, slower respawns and zero spawns passed')
     b.evaluate('''()=>{
       const m=mobs.find(m=>m.body.visible)
       window.testMob=m
