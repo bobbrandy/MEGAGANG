@@ -63,6 +63,13 @@ bar(1.34,-.621,1.677,.458,.046,.701,lime)
 for j in range(10):
     bar(1.34,-.593,1.91-j*.052,.375,.017,.013,zinc)
 save('shelter')
+# Double-sided name plate above the stop pictogram, lettering via shared atlas.
+bar(0,0,3.10,.074,.074,.28,zinc)
+bar(0,0,3.36,2.52,.087,.43,'174977')
+for side in (-1,1):
+    bar(0,0,3.36+side*.192,2.48,.10,.018,lime)
+    bar(side*1.235,0,3.36,.018,.10,.39,lime)
+save('stopPlate')
 
 def face(points,c):
     bm.faces.new([bm.verts.new(p) for p in points]).material_index=slot_for(c)

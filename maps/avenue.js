@@ -93,10 +93,8 @@ function createAvenue(){
  for(const q of rail){
   const m=path(q);each(q,c=>c.rails.push(m));p.strokeStyle='#a89e91';p.lineWidth=2;p.stroke(m)
  }
- const stopAngle=new Map(streetSurvey.stops.map(([x,z,a])=>[Math.round(x*10)*200000+Math.round(z*10),a]))
- for(const [x,z] of stops){
-  const angle=stopAngle.get(Math.round(x*10)*200000+Math.round(z*10))||0
-  at(x,z)?.stops.push([x,z,angle])
+ for(const [x,z,angle,,name] of streetSurvey.stops){
+  at(x,z)?.stops.push([x,z,angle,name])
  }
  const lobby=(kind,plan)=>kind===2||plan?.[2]==='train_station'
  const supportOffset=1.4,supportDepth=1.64
@@ -585,7 +583,11 @@ function createAvenue(){
     }
    }
   }
-  for(const [u,v,a] of cell.stops)fixture('bus',u,v,a)
+  for(const [u,v,a,name] of cell.stops){
+   fixture('bus',u,v,a)
+   if(name)fixture('stopPlate',u,v,a)
+  }
+  stopLabels(group,cell.stops)
   const placed=[]
   for(const [u,v,a] of cell.lamps){
    const i=4*(Math.floor((u-x)*2.56)+512*Math.floor((v-z)*2.56))

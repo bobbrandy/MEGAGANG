@@ -1,6 +1,6 @@
 """Align mapped public furniture and crossings to the game's road edges. Shapely 2."""
 import xml.etree.ElementTree as ET
-import sys,json,math
+import sys,json,math,csv
 from pathlib import Path
 from shapely import LineString,Polygon,Point,STRtree,box,union_all
 from collections import Counter
@@ -60,6 +60,7 @@ fixtures=[]
 stripes=[]
 trees=[]
 stops=[]
+stopRows=[]
 def add(i,model,x,z,a):
     fixtures.append([i,model,round(x,2),round(z,2),round(a,4)])
 
@@ -88,9 +89,23 @@ for i,(x,z,t) in sorted(nodes.items()):
     a=facing(road,p)
     c,s=math.cos(a),-math.sin(a)
     if highway=='bus_stop':
-        stops.append([x,z,round(a,4)])
+        name=t.get('name:uk') or t.get('name','')
+        X0,Z0=min(city['stops'],key=lambda xy:math.hypot(xy[0]-x,xy[1]-z))
+        assert math.hypot(X0-x,Z0-z)<.08
+        # Keep the OSM anchor in the register. Shift the visual pole only where
+        # the plate would intersect a wall. Leave the station passage open.
+        shifts=[(0,0),(.5,0),(-.5,0),(1,0),(-1,0),(1.4,0),(-1.4,0)]
+        if i==1556197425:shifts=[(-1.4,-5.55)]
+        for along,off in shifts:
+            X,Z=round(X0+c*along-s*off,2),round(Z0+s*along+c*off,2)
+            line=LineString([(X+c*t,Z+s*t) for t in (-1.28,1.28)])
+            if not name or not any(k<len(city['homes']) for k in blocks.query(line,predicate='intersects')):break
+        else:raise ValueError(('No clear name plate',i))
+        stops.append([X,Z,round(a,4),i,name])
+        stopRows.append([i,X0,Z0,name,t.get('shelter',''),t.get('bench',''),t.get('bin',''),X,Z])
         if t.get('shelter')=='yes':
             options=((offset,along) for along in (0,-2.62,2.62,-4,4) for offset in (1.14,1.67,2.18,2.8))
+            if i==1556197425:options=[(-5.3,-4.2)]
             for offset,along in options:
                 X,Z=x-s*offset+c*along,z+c*offset+s*along
                 floor=Polygon([(X+c*t-s*r,Z+s*t+c*r) for t,r in ((-2.16,-.81),(2.16,-.81),(2.16,.81),(-2.16,.81))])
@@ -116,6 +131,12 @@ for i,(x,z,t) in sorted(nodes.items()):
                 if clear(X,Z,.14):
                     add(i,'traffic' if signal else 'crosswalk',X,Z,a-sign*math.pi/2)
                     break
+assert sorted(r[1:3] for r in stopRows)==sorted(city['stops'])
+shelters={i for i,name,*_ in fixtures if name=='shelter'}
+with (root/'survey/stops.csv').open('w',newline='') as stream:
+    writer=csv.writer(stream,lineterminator='\n')
+    writer.writerow(['osm','x','z','name','shelter','bench','bin','sign_x','sign_z','shelter_model'])
+    for row in stopRows:writer.writerow(row+[int(row[0] in shelters)])
 print('Zebras',len(stripes),'trees',len(trees),'stops',len(stops),Counter(v[1] for v in fixtures))
 out=dict(fixtures=fixtures,stripes=stripes,trees=trees,stops=stops)
 (src/'assets/streetSurvey.js').write_text('// © OpenStreetMap contributors, ODbL. Street furniture positions and road offsets.\nconst streetSurvey='+json.dumps(out,separators=(',',':'))+'\n')

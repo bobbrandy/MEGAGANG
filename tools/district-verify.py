@@ -17,9 +17,11 @@ for obj in bpy.context.scene.objects:
     name=source.inputs['Object'].default_value.data.name
     assert name==obj['module']
     rows=[]
+    high=mesh.attributes.get("osmHigh")
     for vertex,osm,rotation,scale in zip(mesh.vertices,*(mesh.attributes[k].data for k in ('osm','cityRotation','cityScale'))):
-        ids.add(osm.value)
-        rows.append((osm.value,(*vertex.co,*rotation.vector,*scale.vector)))
+        identifier=osm.value+((high.data[vertex.index].value<<31) if high else 0)
+        ids.add(identifier)
+        rows.append((identifier,(*vertex.co,*rotation.vector,*scale.vector)))
     objects[name,*map(int,obj.name.split()[-2:])]=iter(rows)
 paints=Counter()
 transforms={}

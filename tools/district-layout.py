@@ -9,9 +9,9 @@ src=root/'build/survey'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
 kit={}
-for filename in ('district-kit.blend','landmarks.blend','house64.blend','prospect.blend','lowrise.blend','corner-shop.blend','playgrounds.blend','pitches.blend','cottages.blend','parking.blend'):
+for filename in ('district-kit.blend','landmarks.blend','house64.blend','prospect.blend','lowrise.blend','corner-shop.blend','playgrounds.blend','pitches.blend','cottages.blend','parking.blend','streets.blend','city-kit.blend'):
     with bpy.data.libraries.load(str(root/'models'/filename)) as (data,local):
-        local.meshes=list(data.meshes)
+        local.meshes=['bus'] if filename=='city-kit.blend' else list(data.meshes)
     kit.update({mesh.name:mesh for mesh in local.meshes})
 collections={}
 palette={}
@@ -80,7 +80,11 @@ def populate():
         for key,index in [('cityRotation',2),('cityScale',3)]:
             attr=mesh.attributes.new(key,'FLOAT_VECTOR','POINT')
             attr.data.foreach_set('vector',[v for row in rows for v in row[index]])
-        mesh.attributes.new('osm','INT','POINT').data.foreach_set('value',[row[0] for row in rows])
+        # Blender INT attributes are signed 32-bit. Keep large OSM node ids lossless.
+        mesh.attributes.new('osm','INT','POINT').data.foreach_set('value',[row[0]%(1<<31) for row in rows])
+        high=[row[0]>>31 for row in rows]
+        if any(high):
+            mesh.attributes.new('osmHigh','INT','POINT').data.foreach_set('value',high)
         obj=bpy.data.objects.new(label,mesh)
         obj['module']=name
         obj.modifiers.new('Instances','NODES').node_group=groups[name]
