@@ -11,6 +11,7 @@ out = root / 'build' / 'city'
 out.mkdir(parents=True, exist_ok=True)
 page = (src / 'center.html').read_text()
 page = page.replace('const shadowBlocks=[]', '''
+globalThis.collectEastFences={}
 const models=[], starts=new Map()
 function commitBuilding(){
  if(!models.length)return
@@ -49,6 +50,7 @@ with tempfile.NamedTemporaryFile('w', dir=src, prefix='tmp', suffix='.html') as 
     if errors:
         raise RuntimeError(errors)
     count = tab.evaluate('models.length')
+    (out/'east-fences.json').write_text(json.dumps(tab.evaluate('globalThis.collectEastFences')))
     (out/'parts.json').write_text(json.dumps(tab.evaluate('cityAdditions')))
     print(count, tab.evaluate('models.reduce((n,m)=>n+m.parts.reduce((v,p)=>v+p[1].length/9,0),0)'))
     for i in range(count):

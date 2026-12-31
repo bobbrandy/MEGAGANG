@@ -102,7 +102,7 @@ for key,values in light.items():
     samples = np.pad(samples,(0,-len(samples)%4)).reshape(-1,4)
     encoded = (samples * np.array([1,4,16,64],dtype='B')).sum(axis=1,dtype='B')
     packed[key] = [len(values),*[round(v,2) for v in fingerprints[key]],base64.b64encode(encoded).decode()]
-(root/'maps/assets/cityShade.js').write_text('const cityShade='+json.dumps(packed,separators=(',',':'))+'\n')
+(root/'maps/assets/cityShade.js').write_text('const eastFenceCounts='+(src/'east-fences.json').read_text()+'\nconst cityShade='+json.dumps(packed,separators=(',',':'))+'\n')
 # Linked mesh instances in the very same local frames as the game.
 extras = bpy.data.collections.new('Façade details')
 scene.collection.children.link(extras)

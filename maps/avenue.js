@@ -18,7 +18,16 @@ function createAvenue(){
   const cx=Math.max(0,Math.min(1000,x)),cz=Math.max(0,Math.min(1000,z))
   const dist=Math.hypot(cx-x,cz-z)
   if(dist>=70)return h
-  return T.MathUtils.lerp(terrainHeight(cx,cz),h,T.MathUtils.smoothstep(dist,10,70))
+  const mapped=T.MathUtils.lerp(terrainHeight(cx,cz),h,T.MathUtils.smoothstep(dist,10,70))
+  // Continue the central 10.55 m building pads over the eastern DEM seam.
+  if(x>1000&&x<1069&&z>65&&z<178){
+   const a=x-998.24,b=z-105.17,c=x-1028.47,d=z-137.61
+   const gap26=Math.hypot(Math.max(0,Math.abs(.738*a-.675*b)-34.3),Math.max(0,Math.abs(.675*a+.738*b)-6.9))
+   const gap28=Math.hypot(Math.max(0,Math.abs(.724*c-.69*d)-34.25),Math.max(0,Math.abs(.69*c+.724*d)-7.47))
+   const apron=1-T.MathUtils.smoothstep(Math.min(gap26,gap28),3.7,10)
+   return T.MathUtils.lerp(mapped,10.55,apron*T.MathUtils.smoothstep(x,1000,1004))
+  }
+  return mapped
  }
  const cells=new Map(),key=(i,j)=>i+j*256
  for(const [x0,z0,x1,z1] of zones)for(let x=x0;x<x1;x+=200)for(let z=z0;z<z1;z+=200){
@@ -281,6 +290,16 @@ function createAvenue(){
    ctx.fill(m)
   }
   drawPitches(ctx,cell)
+  if(x===1000&&z===0){
+   // Paving along the commercial frontage and links to the parallel sidewalk.
+   ctx.save()
+   ctx.translate(998.52,155.82)
+   ctx.rotate(Math.atan2(-47.21,49.6))
+   ctx.fillStyle='#ada798'
+   ctx.fillRect(0,-3.6,68.48,3.6)
+   for(const t of [11.41,34.24,57.07])ctx.fillRect(t-1.7,-8.4,3.4,5)
+   ctx.restore()
+  }
   if(cell.courtWalks){
    ctx.lineWidth=1.86;ctx.strokeStyle='#bfb49e'
    for(const walk of cell.courtWalks)ctx.stroke(walk)

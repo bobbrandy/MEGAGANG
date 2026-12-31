@@ -47,7 +47,9 @@ sources['192912485']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-haiok-st-224
 sources['91230497']=dict(url='https://ua.m2bomber.com/obj/1408831626/view/flat-rent/bilocerkivskii-raion-11-11913383/dovgotrivala-orenda-1k-kvartiri-na-bul-mihaila-grusevskogo-12a-id-35074914')
 sources['122454867']=dict(url='https://setam.net.ua/auction/411380')
 sources['98468963']=dict(url='https://meget.kiev.ua/prodazha-kvartir/details/2431703/')
-mudryi={'95928823','95928944'}
+mudryi={'95928823','95928944','98662985','98663061'}
+sources['98662985']=dict(url='https://ua.m2bomber.com/obj/1398086998/view/flat-sell/bilocerkivskii-raion-11-11913383/prodaz-1k-kvartiri-29-kv-m-na-vul-aroslava-mudrogo-26-id-34757059')
+sources['98663061']=dict(url='https://procedure.prozorro.sale/api/documents/public/af415123fd1e4159afd523e68c6f09dc')
 sources['95928823']=dict(url='https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-yaroslava-mudrogo-vul-10-87724.html')
 square={'146485666','223250924','223250925'}
 with (out/'photo-references.csv').open() as f:
@@ -121,6 +123,6 @@ with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
         write([i,*coords,t.get('addr:street',''),t.get('addr:housenumber',''),use,round(p.area,2) if p else '',
                t.get('building:levels','9' if i in {'282974923','91230497','98644326'} else '4' if i=='192912485' else '10' if i=='258199368' else '8' if i=='98468963' else ''),t.get('roof:shape',''),t.get('building:material',''),status,
                sources.get(i,{}).get('url',''),'mudryi' if i in mudryi else 'tradeSquare' if i in square else 'haiok' if i=='192912485' else 'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
-               'disputed' if i in ('141835185','283851621','258199827','122454867','223250924') else 'partial' if sample or i=='95928823' or i in square or i in ('132666127','282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else 'estimated' if i in provisional or i=='95928944' else '', 'tested' if sample or i in measured else ''])
+               'disputed' if i in ('141835185','283851621','258199827','122454867','223250924') else 'partial' if sample or i in ('95928823','98663061') or i in square or i in ('132666127','282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else 'estimated' if i in provisional or i in ('95928944','98662985') else '', 'tested' if sample or i in measured else ''])
 assert counts['game']==len(ids)
 print(counts)

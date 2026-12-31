@@ -417,3 +417,11 @@ Blender повторно открыл модель и проверил геом�
 Обновлены maps/district.js, park-north.js, surfaces.js, maps/assets/cityShade.js, models/centre.blend, реестры survey, tools/city-inventory.py, tools/sector-progress.py и CITY_PROGRESS.md. После правок геометрии центра запустить tools/city-source.py и tools/city-bake.py в Blender для второго шага.
 
 Для проверки посмотреть с (647, 431) на (658, 435) с высоты двух метров. Пройдены sh tools/check-js.sh, route, entrance, avenue, ground, проверка 508 зданий в Blender, затенение 1 689 групп в Chrome и девять сравнений. На восьми точках 59,98–60,01 FPS на M4. Другие устройства не проверены.
+
+## Ярослава Мудрого, 26 и 28
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. В maps/mudroho.js, district.js и surfaces.js уточнены кладка, балконы и витрины. В avenue.js устранён наплыв грунта у входов. В east-houses.js количество секций оград читается из экспорта tools/city-source.py и city-bake.py для совпадения с освещением. Обновлены models/centre.blend, city-massing.blend, cityShade.js и cityMassing.js, реестры survey, tools/city-inventory.py и CITY_PROGRESS.md.
+
+В Chrome поставить камеру (1031, 102) на высоте 3 м в направлении (1039, 117). Проверить ступени и витрины № 28. Три запуска tools/centre-shade-check.py на сборке подтвердили 1705 групп затенения и перепад до 9,2 см в 24 точках. Blender повторно открыл 508 зданий с UV Metres. Проверены девять пар кадров. Для № 26 нет подтверждённого внешнего снимка, дворы и часть балконов приблизительны. При изменении оград повторить экспорт центра перед запеканием.
+
+Пройдены sh tools/check-js.sh, route, entrance, avenue и ground. На восьми точках Chrome при ширине 1152 px на M4 получено 59,99–60,03 FPS, p95 до 18 мс.

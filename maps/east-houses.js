@@ -474,8 +474,14 @@ function eastGarden(id,front){
   const [x,z]=front.at(t,0)
   const f=parkFrame(x,z,front.A)
   const count=3+(id%4),length=1.84
+  // The baked vertex order must survive variation in canvas rasterisation.
+  const key=id+':'+s
+  const capture=globalThis.collectEastFences
+  const preset=capture||typeof eastFenceCounts==='undefined'?undefined:eastFenceCounts[key]
   let n=0
-  while(n<count&&[0,.5,1].every(k=>clear(t,-(n+k)*length)))n++
+  if(Number.isInteger(preset))n=preset
+  else while(n<count&&[0,.5,1].every(k=>clear(t,-(n+k)*length)))n++
+  if(capture)capture[key]=n
   if(n<2)continue
   const hedge=(id+s)%3===0
   const color=['#746b5d','#57685f','#7d7061','#686d70'][id%4]

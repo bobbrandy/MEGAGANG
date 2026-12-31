@@ -278,7 +278,7 @@ const finishes=[
  [painted_brickDiffuse,painted_bricknor_gl,'edcfab d6c6b7 d9c9ae e7e5df d7c6a9'],
  [grey_roof_tilesDiffuse,grey_roof_tilesnor_gl,'6d7476 525f52 686660 72483c'],
  [clay_roof_tilesDiffuse,clay_roof_tilesnor_gl,'774137 943d36 734337'],
- [brick_wall_003Diffuse,brick_wall_003nor_gl,'b4b1a3 e3c88e c4bcb0'],
+ [brick_wall_003Diffuse,brick_wall_003nor_gl,'b4b1a3 e3c88e c4bcb0 c7ae8d e1dacf'],
  [null,null,'f5d399 f4e3c8 e5a682 e3ae6d e1d4b8 eddbaa eed0a2 ded4bf cfc7b8 eee5d3']
 ]
 function pierFinish(){
@@ -323,6 +323,9 @@ function finishCity(){
    }
    geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
    const tint=m.material.color.clone().lerp(new T.Color(0xffffff),color?.74:0).multiplyScalar(color?1.32:1.75)
+   // Neutralise the brown scan for the two pale brick elevations.
+   if(m.material.color.getHexString()==='e1dacf')tint.setRGB(1.95,2.18,2.42)
+   if(m.material.color.getHexString()==='c7ae8d')tint.setRGB(1.62,1.66,1.63)
    if(m.material.color.getHexString()==='ded4bf')tint.multiplyScalar(1.46)
    if(m.material.color.getHexString()==='eee5d3')tint.multiplyScalar(1.57)
    if(m.material.color.getHexString()==='aa634a')tint.set('#ecaa90')

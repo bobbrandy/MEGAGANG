@@ -27,13 +27,21 @@ function mudrohoBlock(id,edges,levels){
   const b=e.boxAt
   for(let k=1;k<levels.length-1;k++){
    const y=levels[k],dy=levels[k+1]-y
-   const frame=style===3&&k%3?"#8099ab":style===1||k%3===0?light:style===2?'#736054':'#a4a295'
-   const glazed=style===1||style===2||((k+style)%3===0)
+   const pair=id===98662985||id===98663061
+   const variant=(Math.round(t*2)+k*5+id)%11
+   const frame=pair?(variant===1||variant===4?'#775945':variant===6?'#9ca5a3':light):style===3&&k%3?"#8099ab":style===1||k%3===0?light:style===2?'#736054':'#a4a295'
+   const glazed=pair?variant%4!==0:style===1||style===2||((k+style)%3===0)
    b(t,.62,y+.05,width+.18,.145,1.32,stone)
    for(const s of [-1,1])b(t+s*(width/2-.04),.62,y+.57,.09,1,1.17,frame)
-   b(t,1.19,y+.58,width,.99,.085,frame)
+   if(pair){
+    const panel=glazed?(variant===6?'#9aafb3':variant===1?'#8f7761':'#dedbd0'):'#6d7476'
+    b(t,1.19,y+.54,width,.91,.085,panel)
+    for(let i=-5;i<=5;i++)b(t+width*i/12,1.245,y+.54,.025,.89,.032,glazed?'#b4b3ad':iron)
+    if(glazed)for(const side of [-1,1])
+     b(t+side*(width/2-.055),.65,y+(dy+1)/2,.083,dy-1,.99,frame)
+   }else b(t,1.19,y+.58,width,.99,.085,frame)
    b(t,1.25,y+1.09,width+.06,.058,.15,iron)
-   if(id===132151672&&!glazed){
+   if((pair||id===132151672)&&!glazed){
     const hand=t>e.l/2?1:-1
     b(t+hand*.72,.085,y+1.23,.86,2.3,.19,light)
     b(t+hand*.72,.204,y+1.54,.71,1.48,.06,'#607880')
@@ -51,6 +59,7 @@ function mudrohoBlock(id,edges,levels){
   }
  }
  if(id===98662985||id===98663061){
+  // Prozorro, Yaroslav Mudryi 28. Street-facing commercial floor and a shared canopy.
   const shops=id===98663061
   for(const e of edges){
    const {l,boxAt:b}=e,front=e.dz<0&&l>40
@@ -74,9 +83,21 @@ function mudrohoBlock(id,edges,levels){
     }
     if(!front)entry(e,c)
     if(front&&shops){
-     const accent=['#ae4930','#df9246','#903f36'][i]
+     const accent=['#ac3531','#ac3531','#bd6945'][i]
      b(c,.14,1.52,span,3.04,.28,'#e1cfae')
      b(c,.38,2.77,span,.53,.49,accent)
+     b(c,.71,2.48,span,.093,1.26,'#565550')
+     b(c,1.31,2.54,span,.16,.098,accent)
+     b(c,1.3,2.65,span,.044,.11,'#ddd7c8')
+     for(const side of [-1,1]){
+      const pillar=c+side*(span*.5-.18)
+      b(pillar,.41,1.26,.34,2.48,.33,'#dfd2b9')
+      b(pillar,.5,.31,.38,.61,.26,'#776e61')
+      b(c+side*.16,.52,1.27,.05,.51,.074,'#d7dad8')
+      b(c+side*.54,.485,.54,.99,.33,.079,'#64605c')
+     }
+     for(const j of [-3,-2,-1,1,2,3])
+      b(c+j*span/7,.495,.4,3.15,.42,.18,'#8e7363')
      for(let j=-3;j<=3;j++)if(j)boulevardPane(b,c+j*span/7,.26,1.51,2.91,1.67,light,3)
      b(c,.34,1.4,2.22,2.18,.21,'#30434c')
      for(const s of [-1,0,1])b(c+s*1.07,.47,1.4,.08,2.16,.09,light)
@@ -87,7 +108,16 @@ function mudrohoBlock(id,edges,levels){
      }
     }
    }
-   for(const t of [.4,l-.4])b(t,.24,h/2,.14,h,.16,'#796f63')
+   if(front&&shops){
+    for(const t of [span*.67,span*1.5,span*2.18]){
+     b(t,.36,3.67,.88,.53,.56,'#d4d0c4')
+     for(let q=-2;q<=2;q++)b(t+.1,.651,3.67+q*.067,.56,.022,.035,'#737570')
+    }
+   }
+   for(const t of [.4,span,2*span,l-.4]){
+    b(t,.24,h/2,.14,h,.16,'#796f63')
+    for(let k=1;k<levels.length-1;k++)b(t,.24,levels[k],.19,.065,.2,iron)
+   }
   }
   return
  }
