@@ -1258,9 +1258,55 @@ function socialHouse(e,h){
  wall.closePath();indexWall(wall,pts)
 }
 
+// Steel garage doors. Bay positions are inferred from the mapped rows.
+// Use different hardware on each side of the long double row.
+function garageDoors(id,e,n){
+ const {boxAt:b,l,at,A}=e,pitch=l/n
+ const paints=['#467571','#924f42','#57768b','#5b6961','#645959','#736457','#607a93']
+ const iron='#393b39',zinc='#8a8982'
+ for(let i=0;i<n;i++){
+  const t=(i+.5)*pitch,w=Math.min(pitch-.32,3.18)
+  const key=Math.imul(id^(i+1+(e.dx<0?71:0)),0x45d9f3b)>>>0
+  const paint=paints[(key>>>17)%paints.length],hood=(key>>>11)%3!==0
+  const wicket=(key>>>21)%3===1
+  b(t,.075,1.25,w,2.5,.18,'#352f2c')
+  b(t,.17,2.53,w+.25,.19,.35,'#9b9689')
+  b(t,.34,.015,w,.075,.74,'#93918b')
+  for(const s of [-1,1]){
+   const u=t+s*w*.25
+   b(u,.19,1.23,w/2-.065,2.37,.09,paint)
+   for(const y of [.37,2.12]){
+    if(!wicket&&!hood)b(u,.25,y,w/2-.13,.054,.041,iron)
+    b(t+s*(w/2-.08),.27,y,.087,.21,.091,iron)
+   }
+  }
+  b(t,.25,1.21,.062,2.32,.057,paint)
+  b(t,.31,1.12,.23,.09,.08,iron)
+  b(t+.06,.37,1.06,.058,.11,.053,zinc)
+  if(wicket){
+   const u=t+w*.23
+   for(const s of [-1,1])b(u+s*.48,.25,1.14,.033,2.03,.04,iron)
+   for(const y of [.13,2.15])b(u,.25,y,.99,.04,.04,iron)
+   b(u-.35,.31,1.08,.041,.19,.12,iron)
+  }
+  if(hood){
+   const [x,z]=at(t,.46)
+   batch(new T.BoxGeometry(w+.23,.061,.89).rotateX(-.16),zinc,x,2.68,z,A)
+   b(t,.9,2.57,w+.23,.09,.048,iron)
+   for(const s of [-1,1]){
+    const [u,v]=at(t+s*w*.42,.49)
+    batch(new T.BoxGeometry(.046,.044,.66).rotateX(.49),iron,u,2.44,v,A)
+   }
+  }
+  if(i&&i%4===0){
+   b(t-pitch/2,.16,1.34,.097,2.69,.13,zinc)
+   for(const y of [.34,2.25])b(t-pitch/2,.17,y,.14,.064,.17,iron)
+  }
+ }
+}
 function garageRows(id,edges,h){
- const panels=['#5f6a67','#74665b','#6a737f','#6c6862','#536160']
- for(const {boxAt:b,l,dx} of edges){
+ for(const e of edges){
+  const {boxAt:b,l,dx}=e
   b(l/2,.08,.14,l,.28,.21,'#636360')
   b(l/2,.08,h+.21,l+.32,.16,.41,'#494949')
   if(l<28)continue
@@ -1277,21 +1323,7 @@ function garageRows(id,edges,h){
    b(l/2,.27,h+.04,l,.12,.17,'#75746d')
    for(let j=0;j<=n;j++)b(j*pitch,-2.61,h+.385,.075,.066,5.46,'#555452')
   }
-  for(let i=0;i<n;i++){
-   const t=(i+.5)*pitch,w=pitch-.33
-   b(t,.04,1.25,w,2.5,.15,'#352f2c')
-   b(t,.17,2.53,w+.25,.19,.35,'#9b9689')
-   for(const s of [-1,1]){
-    const u=t+s*w*.25
-    b(u,.13,1.23,w/2-.065,2.37,.09,panels[(i*7+i%3+id)%5])
-    for(const y of [.37,2.12]){
-     b(u,.19,y,w/2-.13,.054,.041,'#454746')
-     b(t+s*(w/2-.08),.21,y,.11,.21,.091,'#343b3c')
-    }
-    b(t+s*.12,.21,1.12,.044,.23,.076,'#2d3233')
-   }
-   b(t,.34,.015,w,.075,.74,'#93918b')
-  }
+  garageDoors(id,e,n)
  }
 }
 

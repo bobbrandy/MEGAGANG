@@ -24,15 +24,7 @@ function clubLane(id,edges,h){
    e.boxAt(e.l/2,.085,.19,e.l,.38,.22,'#68665d')
    e.boxAt(e.l/2,.12,h+.27,e.l+.22,.15,.36,'#4e4b46')
   }
-  const n=Math.max(1,Math.floor(l/3.3)),step=l/n
-  for(let i=0;i<n;i++){
-   const t=(i+.5)*step
-   box(t,.13,1.21,step-.16,2.4,.28,'#383d40')
-   for(const side of [-1,1]){
-    box(t+side*step*.23,.3,1.22,step*.45,2.29,.08,['#565f58','#6c5245','#4f5d68'][i%3])
-    box(t+side*.1,.38,1.18,.05,.22,.07,'#272729')
-   }
-  }
+  garageDoors(id,face,Math.max(1,Math.floor(l/3.3)))
   return
  }
  if(institution){

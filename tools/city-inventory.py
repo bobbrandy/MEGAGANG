@@ -127,6 +127,7 @@ assert set(cottages)<=ids-set(prospect)-set(lowrise)
 assert set(prospect) <= ids and set(lowrise) <= ids and not set(lowrise).intersection(prospect)
 with (out/'garage-fronts.csv').open() as f:
     garage_rows={r['osm'] for r in csv.DictReader(f) if int(r['doors'])>0}
+garage_rows.update({'1058013869','1058021525','1058021527','1058023685','1058023684'})
 assert garage_rows <= ids
 with (out/'facade-performance.csv').open() as f:
     measured={r['osm'] for r in csv.DictReader(f)}
