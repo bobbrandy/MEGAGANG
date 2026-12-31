@@ -73,7 +73,7 @@ for i,(t,l) in sorted(ways.items()):
   a=abs(sum(x*v-u*z for (x,z),(u,v) in zip(pts,pts[1:])))/2
   if a<5:continue
   kind=1 if b in ('apartments','dormitory','residential') else 2 if b in ('retail','commercial','public','school','hospital','university','office','kindergarten') else 3 if b in ('industrial','warehouse','factory','hangar') or a>1800 else 4 if b in ('garages','garage','shed','service') or a<46 else 0
-  levels=t.get('building:levels',{91230497:'9',98644326:'9',192912485:'4'}.get(i,''))
+  levels=t.get('building:levels',{91230497:'9',98644326:'9',192912485:'4',258199368:'10'}.get(i,''))
   n=min(26,max(1,int(float(levels)))) if re.fullmatch(r'\d+(\.\d+)?',levels) else (1,9 if a>650 else 5,2,1,1)[kind]
   if i in haiok and (not levels or i==283851621):
    kind,n=1,haiok[i]

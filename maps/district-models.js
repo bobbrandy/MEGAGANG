@@ -218,6 +218,10 @@ function districtTile(group,material){
    const bay=l/columns.length,step=(h-1.36)/9
    for(let k=0;k<columns.length;k++){
     const t=(k+.5)*bay
+    if(columns[k][0]==='z'||columns[k][0]==='y'){
+     const side=k===0?-1:1,at=t-side*bay
+     sign(columns[k][0]==='z'?'38':'51',a+c*at,base+3.26,b+s*at,turn,.15,.65,.325,'#fff',true)
+    }
     for(let level=0;level<10;level++){
      put('pr'+columns[k][level],a+c*t,base+.54+level*step,b+s*t,turn,bay/3.4,level===9?1:step/3)
     }

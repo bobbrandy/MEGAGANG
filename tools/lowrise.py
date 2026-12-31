@@ -116,7 +116,36 @@ def modules(plane,window):
                 plane(j*.48,-1.325,1.09,.31,.32,'424445')
         save('lrV'+str(k))
 
+    # Pavlichenko 8. Dark brick base, pale repaired bays, blue balcony cladding.
+    for k in range(7):
+        plane(0,.034,0,3.4,3,'d5cdba' if k==1 else 'a45740')
+        if k==5:
+            bar(0,.13,1.14,1.76,.25,2.29,'422d23')
+            bar(.28,.29,1.14,.043,.05,.35,'c8c0aa')
+            bar(0,.78,2.51,2.96,1.62,.145,'827867')
+            for side in (-1,1):
+                bar(1.34*side,.59,1.22,.19,1.19,2.43,'a45740')
+            for j in range(3):
+                bar(0,.71+j*.36,-.68-j*.086,2.47,.76,1.42-j*.172,'978a7f')
+        elif k==4:window(.094,.38,1.23,1.64,2,2)
+        else:
+            window(.095,.79,1.65 if k!=1 else 2.03,1.58,2 if k!=1 else 3,1)
+            if k in (2,3,6):
+                bar(0,.61,.09,2.88,1.29,.17,'918675')
+                bar(0,1.18,.66,2.83,.11,1.05,{2:'7c5c46',3:'678494',6:'e5ded2'}[k])
+                for side in (-1,1):
+                    bar(side*1.38,.63,1.49,.065,1.18,2.84,'6b7678')
+                window(1.11,1.19,2.77,1.71,4,2 if k==2 else 1)
+                bar(0,.6,2.94,2.91,1.35,.105,'686360')
+        save('lrD'+str(k))
+
 def pattern(i,n,j,col,dist,entrance,rng,series):
+    if i==287092378:
+        if entrance and not dist:return 'D5D4D4D4D4P0'
+        if dist==2:return ('D0D3D6D6D2' if col%2 else 'D0D2D3D6D6')+'P0'
+        return ''.join('D1' if (level+col*3+j)%7==1 else 'D0' for level in range(n))+'P0'
+    if i==258199368:
+        series=2
     if i==283851620:
         if entrance and not dist:return 'H5H4H4H4H4V1'
         if dist==2:

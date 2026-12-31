@@ -37,6 +37,10 @@ for osm in ('283851612','283851615','283851622','192912490','283851620','1929124
 sources['283851620']=dict(url='https://setam.net.ua/auction/543114')
 sources['283851613']=dict(url='https://maps.visicom.ua/c/30.04586%2C49.81147%2C17/f/ADR3K0MY2UTV4NM9XM?lang=uk')
 sources['283851653']=dict(url='https://maps.visicom.ua/c/30.04564%2C49.81055%2C17/f/ADR3K0MY2UTVQ933DE?lang=uk')
+sources['258199827']=dict(url='https://setam.net.ua/auction/289825')
+sources['122454638']=dict(url='https://setam.net.ua/auction/573800')
+sources['287092378']=dict(url='https://setam.net.ua/auction/370764')
+sources['258199368']=dict(url='https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-tsentr-lyudmily-pavlichenko-ulitsa-35080231.html')
 sources['283851621']=dict(url='https://lun.ua/sale/kyiv/vulicya-gayok-104')
 sources['98644326']=dict(url='https://flagma.ua/uk/prodam-odnokimnatnu-kvartyru-v-tsentri-na-hrushevskoho-o6252333.html')
 sources['192912485']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-haiok-st-224b')
@@ -94,8 +98,8 @@ with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
         counts[status]+=1
         sample = i=='128911417'
         write([i,*coords,t.get('addr:street',''),t.get('addr:housenumber',''),use,round(p.area,2) if p else '',
-               t.get('building:levels','9' if i in {'282974923','91230497','98644326'} else '4' if i=='192912485' else ''),t.get('roof:shape',''),t.get('building:material',''),status,
+               t.get('building:levels','9' if i in {'282974923','91230497','98644326'} else '4' if i=='192912485' else '10' if i=='258199368' else ''),t.get('roof:shape',''),t.get('building:material',''),status,
                sources.get(i,{}).get('url',''),'haiok' if i=='192912485' else 'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
-               'disputed' if i in ('141835185','283851621') else 'partial' if sample or i in ('283851620','192912485','98869835','293218157','1232635863') else '', 'tested' if sample else ''])
+               'disputed' if i in ('141835185','283851621','258199827') else 'partial' if sample or i in ('122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else '', 'tested' if sample else ''])
 assert counts['game']==len(ids)
 print(counts)

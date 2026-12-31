@@ -116,6 +116,52 @@ for code in 'JLMNQT':
             for s in (-1,1):plane(s*1.41,.054,.03,.58,2.97,umber)
     save('pr'+code)
 
+# Pavlichenko 38 and 51. SETAM 289825, 573800.
+for code in 'rstu':
+    color={'r':'aaa9a1','s':'d7d2c4','t':'e1dfd3','u':'beb7a8'}[code]
+    plane(0,.039,0,3.4,3,'777772')
+    plane(0,.055,.032,3.356,2.939,color)
+    window(.104,.77,1.52 if code in 'rt' else 1.94,1.59,2 if code in 'rt' else 3,1)
+    if code=='u':
+        bar(0,.14,.15,3.4,.15,.29,'387a76')
+        bar(0,.17,.58,3.4,.05,.058,'d1a936')
+    save('pr'+code)
+for code in 'vw':
+    plane(0,.04,0,3.4,3,'a6a69f')
+    bar(0,.51,.08,3.4,1.05,.16,'797874')
+    bar(0,.99,.645,3.38,.13,1.03,'eeeeeb' if code=='v' else '969486')
+    for s in (-1,1):
+        bar(s*1.63,.49,1.52,.14,1,2.84,'b0aea2')
+    for j in range(9):
+        plane(-1.5+.375*j,1.06,.17,.024,.98,'d2d3d0' if code=='v' else '797866')
+    window(.939,1.14,3.11,1.76,4,0 if code=='v' else 2)
+    bar(0,.51,2.95,3.4,1.07,.1,'757a75')
+    save('pr'+code)
+plane(0,.04,0,3.4,3,'a7a8a2')
+window(.114,.23,1.44,1.77,2,1)
+for s in (-1,1):
+    bar(s*1.32,.14,1.5,.19,.23,3,'999890')
+save('prx')
+# Green porch and overhead pipe for no. 51, grey canopy and blue door for no. 38.
+for code in 'yz':
+    wall='387a76' if code=='y' else 'a7a8a2'
+    plane(0,.042,0,3.4,3,wall)
+    bar(0,.1,1.15,1.52,.19,2.3,'52342e' if code=='y' else '25486c')
+    bar(.47,.23,1.14,.055,.06,.36,'b3b0a7')
+    bar(0,.85,2.44,3.38,1.85,.19,'827f73')
+    for s in (-1,1):
+        bar(1.43*s,.68,1.19,.25,1.39,2.38,wall)
+    for k in range(3):
+        bar(0,.66+k*.39,-.73-k*.09,2.58,.72,1.52-k*.18,'928e86')
+    if code=='y':
+        bar(0,.22,2.79,3.4,.083,.086,'ddb746')
+        bar(1.1,.24,1.42,.082,.08,2.81,'ddb746')
+    save('pr'+code)
+plane(0,.05,0,3.4,1.32,'999992')
+bar(0,.11,1.31,3.4,.34,.11,'555853')
+plane(0,.092,.52,.52,.41,'333a3f')
+save('prR')
+
 low='--low' in sys.argv
 if low:
     import lowrise
@@ -248,6 +294,16 @@ for i,kind,n,h,q in city['homes']:
                         code='N' if (level+col+j)%11==0 else 'LM'[(j+col+level//4)%2]
                     elif (level+col*5+j)%13==0:code='Q'
                     else:code='T' if col%6==4 else 'J'
+                if i in (258199827,122454638):
+                    green=i==122454638
+                    if level==9:code='R' if col%2==0 else 'P'
+                    elif entrance and not dist:
+                        code='x' if level else 'y' if green else 'z'
+                    elif dist in (2,3) and (level or not green):
+                        code='w' if (level+col*3+j)%7==0 else 'v'
+                    elif not level and entrance and green:code='u'
+                    elif (level*5+col*3+j)%11 in (3,4):code='s'
+                    else:code='t' if green else 'r'
                 pattern+=code
                 obj=bpy.data.objects.new('pr'+code,bpy.data.meshes['pr'+code])
                 collection.objects.link(obj)
