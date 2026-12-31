@@ -201,6 +201,16 @@ const onlineCity=(()=>{
   }
   return {sync,step,reset}
  }
+ // Use all nearby runners, including those still under spawn protection.
+ // The target list excludes protected players and is capped for rendering.
+ function spawnScale(){
+  if(!enabled||!active())return 1
+  // Wait for the first snapshot before populating a shared starting point.
+  if(!key&&battle.elapsed<3.5)return 0
+  let nearest=30
+  for(const p of peers)if(!p.paused)nearest=Math.min(nearest,distance(p))
+  return Math.max(0,(nearest-6)/24)
+ }
  function makeRunner(){
   const rig=hooligan(0)
   rig.fx=visuals(rig)
@@ -416,5 +426,5 @@ const onlineCity=(()=>{
  }
  addEventListener('pagehide',leave)
  addEventListener('pageshow',e=>{if(e.persisted)restart()})
- return {step,hit,launch,restart,shoulder,get targets(){return targets},get peers(){return peers}}
+ return {step,hit,launch,restart,shoulder,spawnScale,get targets(){return targets},get peers(){return peers}}
 })()

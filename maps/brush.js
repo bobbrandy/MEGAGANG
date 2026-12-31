@@ -113,10 +113,11 @@ const combatFX=(()=>{
   battle.reset()
   handCamera.userData.raise=0
   recoil.time=0
+  const initial=Math.ceil(battle.wave.count*onlineCity.spawnScale())
   streetCrew.forEach((m,i)=>m.slot=i)
   for(const m of mobs){
    m.guard();m.body.visible=false;m.hp=m.maxHp??0;m.delay=0;m.relocating=false
-   if(!m.boss&&m.slot<battle.wave.count)spawn(m)
+   if(!m.boss&&m.slot<initial)spawn(m)
   }
   splashBatch.count=0
   for(const d of drops)d.visible=false
@@ -212,17 +213,26 @@ const combatFX=(()=>{
   if(!casting.drinking&&!transport.locked){period+=dt;battle.abilityTime+=dt}
   if(period>=3){period-=3;bonus=1+Math.max(0,4-attacks)*.25;attacks=0}
   const targets=[]
+  const scale=onlineCity.spawnScale()
+  // Count survivors regardless of slot. Closing in never removes a live enemy.
+  const limit=Math.ceil(battle.wave.count*scale)
+  let living=0
+  for(const m of streetCrew)if(m.body.visible)living++
   for(const m of mobs){
    const q=m.body.position
    m.settle(dt)
    if(transport.locked)continue
    if(!m.body.visible){
-    if(m.boss?battle.elapsed<battle.nextBoss:m.slot>=battle.wave.count)continue
-    if((m.delay-=dt)<=0)spawn(m,m.relocating)
+    if(!scale)continue
+    if(m.boss?battle.elapsed<battle.nextBoss:m.slot>=battle.wave.count||living>=limit)continue
+    if((m.delay-=dt*scale)<=0){
+     spawn(m,m.relocating)
+     if(!m.boss&&m.body.visible)living++
+    }
     continue
    }
    const dist=Math.hypot(p.x-q.x,p.z-q.z)
-   if(dist>40){spawn(m,true);continue}
+   if(dist>40){if(scale)spawn(m,true);continue}
    m.body.rotation.y=Math.atan2(p.x-q.x,p.z-q.z)
    const visible=dist<=23&&clearPath(p,q)
    const speed=m.boss?battle.wave.speed+.63:battle.wave.speed*(m.elite?1.18:1)*(m.kind==='dog'?1.44:streetTypes[m.kind]?.[4]??1)
@@ -244,7 +254,7 @@ const combatFX=(()=>{
     const x=q.x+(p.x-q.x)*dt*speed/dist,z=q.z+(p.z-q.z)*dt*speed/dist
     if(free(x,z)){
      q.set(x,footHeight(x,z)+.9*m.body.scale.y,z);m.stuck=0;travelSpeed=speed
-    }else if((m.stuck+=dt)>2){spawn(m,true);continue}
+    }else if(scale&&(m.stuck+=dt)>2){spawn(m,true);continue}
    }
    m.walk(dt,travelSpeed>0,contactIn,dist,travelSpeed)
    if(visible)targets.push({m,dist})
