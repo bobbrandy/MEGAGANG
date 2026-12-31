@@ -8,7 +8,8 @@ function districtMesh(name,material,count){
   const [xyz,groups]=districtKit[name],positions=[],colors=[],panes=[],color=new T.Color()
   for(const [hex,indices] of Object.entries(groups)){
    color.set(hex)
-   const glass=districtGlass.has(hex)?1:0
+   const tile=name.startsWith('bc64_')&&['#c6b8a7','#baaf98','#89705e','#d0c3ad'].includes(hex)
+   const glass=tile?2:districtGlass.has(hex)?1:0
    for(const i of indices){
     positions.push(xyz[i*3],xyz[i*3+1],xyz[i*3+2])
     colors.push(color.r,color.g,color.b)
@@ -83,6 +84,13 @@ function districtTile(group,material){
   group.add(panel)
  }
  function landmark(id,y){
+  if(id===128911417){
+   for(const [name,x,z,h,a] of house64){
+    put(name,x,name==='bc64_bench'?terrainHeight(x,z):y+h,z,a)
+    if(name==='bc64_entry')sign('ПЕРУКАРНЯ',x-2.01*Math.cos(a),y+3.29,z+2.01*Math.sin(a),a,2.44,2.47,.36,'#fff')
+   }
+   return true
+  }
   if(id===223327715){put('magdalene',695.9,y,1308.82,2.7);return true}
   if(id===294722469){put('panteleimon',1243.21,y,-2261.34,1.88);return true}
   if(id===97245652){

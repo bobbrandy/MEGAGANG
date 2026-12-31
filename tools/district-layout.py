@@ -9,7 +9,7 @@ src=root/'build/survey'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
 kit={}
-for filename in ('district-kit.blend','landmarks.blend'):
+for filename in ('district-kit.blend','landmarks.blend','house64.blend'):
     with bpy.data.libraries.load(str(root/'models'/filename)) as (data,local):
         local.meshes=list(data.meshes)
     kit.update({mesh.name:mesh for mesh in local.meshes})

@@ -223,7 +223,14 @@ function createAvenue(){
      diffuseColor.rgb*=1.+closeUp*(.158*rib-.31*lap);
     }
    #endif`).replace('#include <opaque_fragment>',`
-   if(glazing>.5){
+   if(glazing>1.5){
+    // Ceramic panel cladding fades before mortar lines become subpixel.
+    vec2 grid=vec2(dot(surfacePoint.xz,vec2(.05917,-.99825)),surfacePoint.y)*9.;
+    if(abs(paneDirection.x)<.5)grid.x=dot(surfacePoint.xz,vec2(.99825,.05917))*9.;
+    vec2 pixel=fwidth(grid);
+    vec2 seam=1.-smoothstep(vec2(.018),.035+pixel,abs(fract(grid)-.5));
+    outgoingLight*=1.-.24*max(seam.x,seam.y)*(1.-smoothstep(.2,.82,max(pixel.x,pixel.y)));
+   }else if(glazing>.5){
     vec3 paneNormal=normalize(paneDirection);
     vec3 eyeRay=normalize(cameraPosition-surfacePoint);
     vec3 ray=reflect(-eyeRay,paneNormal);
@@ -559,6 +566,15 @@ function createAvenue(){
   const species=Math.abs(x/200*7+z/200*13)%5
   const [treeBark,treeLeaves]=streetTrees[species===4?2:species%2]
   const trees=[]
+  // Approximate courtyard trees visible in the SETAM view of No. 64.
+  if(cell.houses.some(([id])=>id===128911417)){
+   for(const [X,Z,size] of [[4426,1561,.77],[4427,1572,.63]]){
+    placement.position.set(X,terrainHeight(X,Z),Z)
+    placement.rotation.set(0,Z,0)
+    placement.scale.setScalar(size);placement.updateMatrix()
+    trees.push(placement.matrix.clone())
+   }
+  }
   for(const [id,X,Z] of cell.mappedTrees||[]){
    placement.position.set(X,terrainHeight(X,Z),Z)
    placement.rotation.set(0,id%101*.062,0)
