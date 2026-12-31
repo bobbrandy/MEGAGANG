@@ -51,6 +51,8 @@ for j,row in enumerate(mask):
 print('Cells',mask.sum(),flush=True)
 def intersects(a,b,c,d):
  return any(a<x2 and c>x1 and b<z2 and d>z1 for x1,z1,x2,z2 in zones)
+with (root/'survey/haiok-levels.csv').open() as f:
+ haiok={int(r['osm']):int(r['model_levels']) for r in csv.DictReader(f)}
 roads=[];areas=[];homes=[];audit=[];rail=[]
 widths={'trunk':10,'primary':10,'secondary':8,'tertiary':7,'residential':6,'unclassified':5,'service':3.7,'living_street':4.4,'pedestrian':4,'footway':1.9,'cycleway':2,'path':1.1,'track':2.8,'steps':1.8}
 for i,(t,l) in sorted(ways.items()):
@@ -73,8 +75,10 @@ for i,(t,l) in sorted(ways.items()):
   kind=1 if b in ('apartments','dormitory','residential') else 2 if b in ('retail','commercial','public','school','hospital','university','office','kindergarten') else 3 if b in ('industrial','warehouse','factory','hangar') or a>1800 else 4 if b in ('garages','garage','shed','service') or a<46 else 0
   levels=t.get('building:levels',{91230497:'9',98644326:'9',192912485:'4'}.get(i,''))
   n=min(26,max(1,int(float(levels)))) if re.fullmatch(r'\d+(\.\d+)?',levels) else (1,9 if a>650 else 5,2,1,1)[kind]
+  if i in haiok and (not levels or i==283851621):
+   kind,n=1,haiok[i]
   if i in [98661541,95842995,257353551,97245076]:kind=2
-  height={98661541:9,95842995:13,257353551:11,97245076:6}.get(i,n*(3.08 if kind==1 else 3.65)+.35 if kind!=3 else 8)
+  height={283851621:13.95,98661541:9,95842995:13,257353551:11,97245076:6}.get(i,n*(3.08 if kind==1 else 3.65)+.35 if kind!=3 else 8)
   if re.fullmatch(r'\d+(\.\d+)?',t.get('height','')):height=min(105,max(2,float(t['height'])))
   homes.append([i,kind,n,round(height,2),q[:-2]])
   audit.append([i,b,t.get('addr:street',''),t.get('addr:housenumber',''),levels,n,round(height,2),t.get('name','')])

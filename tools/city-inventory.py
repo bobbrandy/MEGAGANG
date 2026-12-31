@@ -31,6 +31,10 @@ assert ids <= ways.keys()
 ways = {i:v for i,v in ways.items() if i in ids or 'building' in v[0]}
 sources = json.loads((root/'tools/district-sources.json').read_text())
 sources['128911417'] = dict(url='https://setam.net.ua/auction/444414')
+# Municipal register confirms residential use only, not the number of storeys.
+for osm in ('283851612','283851615','283851622','192912490','283851620','192912487','192912488'):
+    sources[osm]=dict(url='https://bc-rada.gov.ua/uk/actual/13735')
+sources['283851621']=dict(url='https://lun.ua/sale/kyiv/vulicya-gayok-104')
 sources['98644326']=dict(url='https://flagma.ua/uk/prodam-odnokimnatnu-kvartyru-v-tsentri-na-hrushevskoho-o6252333.html')
 sources['192912485']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-haiok-st-224b')
 sources['91230497']=dict(url='https://ua.m2bomber.com/obj/1408831626/view/flat-rent/bilocerkivskii-raion-11-11913383/dovgotrivala-orenda-1k-kvartiri-na-bul-mihaila-grusevskogo-12a-id-35074914')
@@ -50,6 +54,12 @@ lowrise=json.loads((root/'maps/assets/lowrise.js').read_text().split('const lowr
 sources['293218157']=dict(url='https://commons.wikimedia.org/wiki/File:Вулиця_Січневого_прориву_%28Біла_Церква%29_фото.jpg')
 sources['98869835']=dict(url='https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-oleksandriyskiy-bul-64-120616.html')
 cottages=json.loads((root/'maps/assets/cottages.js').read_text().split('const cottages=')[1])
+# Each lowrise column contains two characters per storey plus a parapet.
+for osm,kind,levels,height,ring in game['homes']:
+    sides=lowrise.get(str(osm))
+    if sides:
+        for cols in sides.values():
+            assert cols and all(len(col)==2*(levels+1) for col in cols), (osm,levels)
 assert set(cottages)<=ids-set(prospect)-set(lowrise)
 assert set(prospect) <= ids and set(lowrise) <= ids and not set(lowrise).intersection(prospect)
 counts = Counter()
@@ -83,6 +93,6 @@ with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
         write([i,*coords,t.get('addr:street',''),t.get('addr:housenumber',''),use,round(p.area,2) if p else '',
                t.get('building:levels','9' if i in {'282974923','91230497','98644326'} else '4' if i=='192912485' else ''),t.get('roof:shape',''),t.get('building:material',''),status,
                sources.get(i,{}).get('url',''),'haiok' if i=='192912485' else 'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
-               'disputed' if i=='141835185' else 'partial' if sample or i in ('192912485','98869835','293218157','1232635863') else '', 'tested' if sample else ''])
+               'disputed' if i in ('141835185','283851621') else 'partial' if sample or i in ('192912485','98869835','293218157','1232635863') else '', 'tested' if sample else ''])
 assert counts['game']==len(ids)
 print(counts)

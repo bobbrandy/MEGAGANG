@@ -5,6 +5,8 @@ import csv
 root=Path(__file__).resolve().parents[1]
 progress=root/'CITY_PROGRESS.md'
 sectors=defaultdict(Counter)
+with (root/'survey/haiok-levels.csv').open() as f:
+    estimated={r['osm']:r['model_levels'] for r in csv.DictReader(f)}
 with (root/'survey/buildings.csv').open() as f:
     for row in csv.DictReader(f):
         if row['status'] not in ('game','candidate'):continue
@@ -16,10 +18,11 @@ with (root/'survey/buildings.csv').open() as f:
         if row['type']=='apartments':
             counts['apartments']+=1
             counts['detailed']+=row['model'] in ('house64','prospect','lowrise','cottage','haiok')
-        if row['levels']=='5' and row['type']=='apartments':
+        levels=estimated.get(row['osm'],row['levels'])
+        if levels=='5' and row['type']=='apartments':
             counts['five']+=1
             counts['low']+=row['model']=='lowrise'
-        if row['levels']=='9' and row['type']=='apartments':
+        if levels=='9' and row['type']=='apartments':
             counts['nine']+=1
             counts['model']+=row['model'] in ('house64','prospect')
 table=['| Сектор X/Z | В игре | Кандидаты | Есть источник | Фасады девятиэтажек | Фасады пятиэтажек | Все многоквартирные дома | Проверено полностью |',

@@ -126,6 +126,11 @@ with (root/'survey/buildings.csv').open() as f:
     ids={int(r['osm']):r['street']+' '+r['number'] for r in csv.DictReader(f)
          if r['osm'] in plans and (len(plans[r['osm']])<=(4 if low else 3) or r['osm'] in {'107540258','107790003','110676348','292767736'}) and r['osm'] not in {'128911417','192912485'}
          and (r['levels'] in {'2','3','4','5','6','7','8','10','11','14','16'} if low else r['levels']=='9') and r['type']=='apartments' and r['status']=='game'}
+if low:
+    # Preserve raw inventory fields. Inferred heights are recorded separately.
+    with (root/'survey/haiok-levels.csv').open() as f:
+        for record in csv.DictReader(f):
+            ids[int(record['osm'])]='вулиця Гайок '+record['number']
 # Rank long edges by access from three points. Only consider roads on
 # the exterior side, favouring courtyard drives over traffic arterials.
 segments=[]
@@ -178,6 +183,7 @@ for i,kind,n,h,q in city['homes']:
     east=ids[i].startswith('Східна') or (not original and i%3!=0)
     rng=random.Random(i)
     series=0 if i==98869835 else 1 if 'brick' in plans[str(i)] else rng.choice([1,2,3])
+    if i in (283851621,283851612):series=1
     if not low:rng.seed(i)
     wall=rng.choice('0011235')
     collection=bpy.data.collections.new(f'{ids[i]} · {i}')
@@ -188,6 +194,7 @@ for i,kind,n,h,q in city['homes']:
         # Both adjoining spans retain the mapped door, landing and stair windows.
         if j in doors or (j+1)%len(edges) in doors:continue
         if length<minimum:continue
+        if i in (283851612,283851621,283852118,283852120) and length<18:continue
         if n==5 and length<18 and max(lengths)>=18:continue
         count=round(length/(3.38 if original else (3.18,3.38,3.54)[i%3]))
         section=max(1,round(count/(6 if low and n<=5 else 11)))
