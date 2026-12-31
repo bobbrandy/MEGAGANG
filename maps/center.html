@@ -693,7 +693,14 @@ function loop(t){
  let distance=minibus.riding?11:5.35
  if(chasePitch<orbit)aim.y+=Math.tan(orbit-chasePitch)*distance
  let dir=new T.Vector3(-s*Math.cos(orbit),Math.sin(orbit),c*Math.cos(orbit))
+ // Check the actual shoulder camera path against walls, including the lateral offset.
+ const shoulder=onlineCity.shoulder(dt)
+ if(shoulder){
+  dir.multiplyScalar(distance).addScaledVector(new V(c,.48,s),shoulder)
+  distance=dir.length();dir.normalize()
+ }
  distance=cameraClearance(p,dir,distance,dt)
+ if(shoulder)aim.addScaledVector(new V(c,.3,s),shoulder*Math.min(.54,distance/10))
  hero.visible=!transport.riding&&distance>.82
  camera.position.copy(p).addScaledVector(dir,distance);camera.position.y+=minibus.riding?5.2:1.48+.18*(pelvis.position.y-.877)
  camera.position.y=Math.max(camera.position.y,elevation(camera.position.x,camera.position.z)+.34)
