@@ -11,20 +11,23 @@ with sync_playwright() as pw:
     result = page.evaluate("""()=>{
      const group=new T.Group(),material=new T.MeshLambertMaterial()
      const tile=districtTile(group,material)
-     let buildings=0,bays=0,sections=0
+     let buildings=0,bays=0,sections=0,low=0,expected=0
      for(const [id,,n,h,q] of avenueData.homes){
-      if(!prospect[id])continue
-      if(n!==9||neighbourhoods[id][6]||id===128911417)throw Error('Incorrect selection '+id)
+      const small=lowrise[id],layout=small||prospect[id]
+      if(!layout)continue
+      if(small)low++
+      if((small?![3,5].includes(n):n!==9)||neighbourhoods[id][6]||id===128911417)throw Error('Incorrect selection '+id)
       buildings++
       let area=0
       for(let j=0;j<q.length;j+=2)area+=q[j]*q[(j+3)%q.length]-q[j+1]*q[(j+2)%q.length]
-      for(const [edge,cols] of Object.entries(prospect[id])){
+      for(const [edge,cols] of Object.entries(layout)){
        const j=Number(edge),a=q[j*2],b=q[j*2+1]
        const dx=q[(j*2+2)%q.length]-a,dz=q[(j*2+3)%q.length]-b,l=Math.hypot(dx,dz)
        if(!tile.frontage(id,'apartments',n,h,0,j,-1,a,b,dx/l,dz/l,l,Math.sign(area)))throw Error('Skipped '+id)
-       if(!cols.every(col=>col.length===10&&/[PV]$/.test(col)))throw Error('Incomplete '+id)
+       if(!cols.every(col=>small?col.length===2*(n+1)&&/P[01]$/.test(col):col.length===10&&/[PV]$/.test(col)))throw Error('Incomplete '+id)
        sections++
        bays+=cols.length
+       expected+=cols.length*(n+1)
       }
      }
      tile.finish()
@@ -46,8 +49,9 @@ with sync_playwright() as pw:
       asset.detail(d)
       if(mesh.geometry!==mesh.userData.facades[idx]||mesh.castShadow===Boolean(idx))throw Error('LOD switch')
      }
-     return {buildings,bays,sections,count,near,far}
+     return {buildings,low,bays,sections,count,expected,near,far}
     }""")
     browser.close()
     print(result)
-    assert result['buildings']==260 and result['count']==result['bays']*10==119080
+    assert result['buildings']==447 and result['low']==187
+    assert result['count']==result['expected']==165910

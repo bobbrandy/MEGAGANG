@@ -1,4 +1,4 @@
-"""Linked façade modules for the nine-storey apartment blocks with surveyed floor counts.
+"""Linked façades for nine-storey blocks. Pass -- --low for five-storey blocks and Oleksandriiskyi 64.
 The scene contains cladding only. Existing game shells and roofs stay in place.
 """
 import csv,json,math,random,sys
@@ -86,12 +86,16 @@ for code in 'PV':
             plane(0,.11,z,.41,.035,'93877a')
     save('pr'+code)
 
+low='--low' in sys.argv
+if low:
+    import lowrise
+    lowrise.modules(plane,window)
 city=json.loads((root/'maps/avenue-data.js').read_text().split('const avenueData=')[1].strip().rstrip(';'))
 plans=json.loads((root/'maps/neighbourhood-data.js').read_text().split('const neighbourhoods=')[1])
 with (root/'survey/buildings.csv').open() as f:
     ids={int(r['osm']):r['street']+' '+r['number'] for r in csv.DictReader(f)
-         if r['osm'] in plans and len(plans[r['osm']])==3 and r['osm']!='128911417'
-         and r['levels']=='9' and r['type']=='apartments' and r['status']=='game'}
+         if r['osm'] in plans and len(plans[r['osm']])<=(4 if low else 3) and r['osm']!='128911417'
+         and (r['levels']=='5' or r['osm']=='98869835' if low else r['levels']=='9') and r['type']=='apartments' and r['status']=='game'}
 # Rank long edges by access from three points. Only consider roads on
 # the exterior side, favouring courtyard drives over traffic arterials.
 segments=[]
@@ -120,7 +124,7 @@ def access(edge):
 layout={}
 for i,kind,n,h,q in city['homes']:
     if i not in ids:continue
-    assert n==9
+    assert n in ((3,5) if low else (9,))
     pts=list(zip(q[::2],q[1::2]))
     edges=list(zip(pts,pts[1:]+pts[:1]))
     sign=1 if sum(x*v-z*u for (x,z),(u,v) in edges)>0 else -1
@@ -132,18 +136,21 @@ for i,kind,n,h,q in city['homes']:
     nearby=[r for r in segments if math.dist(pts[0],r[:2])<max(lengths)*2+60+math.hypot(r[2],r[3])]
     candidates=[j for j,l in enumerate(lengths) if l>=max(18,max(lengths)*.65)]
     primary=min(candidates,key=lambda j:access(edges[j])+.18*(max(lengths)-lengths[j]))
+    if i==98869835:primary=1  # Unobstructed frontage facing the service drive.
     original=ids[i].startswith(('Східна','проспект Незалежності'))
     east=ids[i].startswith('Східна') or (not original and i%3!=0)
     rng=random.Random(i)
+    series=0 if i==98869835 else 1 if 'brick' in plans[str(i)] else rng.choice([1,2,3])
+    if not low:rng.seed(i)
     wall=rng.choice('0011235')
     collection=bpy.data.collections.new(f'{ids[i]} · {i}')
     bpy.context.scene.collection.children.link(collection)
     layout[i]={}
     for j,((x,z),(u,v)) in enumerate(edges):
         length=lengths[j]
-        if length<18:continue
+        if length<18 and i!=98869835:continue
         count=round(length/(3.38 if original else (3.18,3.38,3.54)[i%3]))
-        section=max(1,round(count/11))
+        section=max(1,round(count/(6 if low else 11)))
         stairs={int((t+.5)*count/section) for t in range(section)}
         if i==141835185 and j==0:stairs={5,15}
         angle=-math.atan2(v-z,u-x)+(math.pi if sign<0 else 0)
@@ -156,6 +163,20 @@ for i,kind,n,h,q in city['homes']:
         for col in range(count):
             dist=min(abs(col-s) for s in stairs)
             balcony=dist in grouping and col not in (0,count-1)
+            if low:
+                pattern=lowrise.pattern(i,n,j,col,dist,entrance,rng,series)
+                step=(h-.68)/n
+                for level in range(n+1):
+                    code=pattern[2*level:2*level+2]
+                    mesh=bpy.data.meshes['lr'+code]
+                    obj=bpy.data.objects.new(f'{i}-{j}-{col}-{level}',mesh)
+                    collection.objects.link(obj)
+                    t=(col+.5)/count
+                    obj.location=(x+(u-x)*t,-z-(v-z)*t,.49+level*step)
+                    obj.rotation_euler.z=angle
+                    obj.scale=(length/count/3.4,1,1 if level==n else step/3)
+                cols.append(pattern)
+                continue
             pattern=''
             for level in range(10):
                 if level==9:
@@ -180,9 +201,11 @@ for i,kind,n,h,q in city['homes']:
             cols.append(pattern)
         layout[i][j]=cols
     assert layout[i]
-assert set(layout)<=set(ids) and len(ids)-len(layout)==4
+assert set(layout)<=set(ids) and (low or len(ids)-len(layout)==4)
 for name in kit:
     bpy.data.objects.remove(bpy.data.objects[name],do_unlink=True)
+if low:
+    kit={name:mesh for name,mesh in kit.items() if name.startswith('lr')}
 bpy.context.view_layer.update()
 for area in bpy.context.screen.areas:
     if area.type=='VIEW_3D':
@@ -190,9 +213,10 @@ for area in bpy.context.screen.areas:
         space.shading.color_type='MATERIAL'
         space.clip_end=5000
         space.region_3d.view_distance=103
-        space.region_3d.view_location=(4540,-1690,14)
-bpy.ops.wm.save_as_mainfile(filepath=str(root/'models/prospect.blend'),compress=True)
+        space.region_3d.view_location=(-1161,1727,5) if low else (4540,-1690,14)
+stem='lowrise' if low else 'prospect'
+bpy.ops.wm.save_as_mainfile(filepath=str(root/'models'/(stem+'.blend')),compress=True)
 def dump(data):
     return json.dumps(data,separators=(',',':'))
-(root/'maps/assets/prospect.js').write_text('// Generated by tools/prospect.py\nObject.assign(districtKit,'+dump(kit)+')\nconst prospect='+dump(layout)+'\n')
+(root/'maps/assets'/(stem+'.js')).write_text('// Generated by tools/prospect.py\nObject.assign(districtKit,'+dump(kit)+')\nconst '+stem+'='+dump(layout)+'\n')
 print(len(layout),len(bpy.context.scene.objects))

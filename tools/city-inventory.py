@@ -39,7 +39,9 @@ def shape(i):
 shapes = {i:shape(i) for i in ways}
 index = STRtree([shapes[i] for i in sorted(ids)])
 prospect = json.loads((root/'maps/assets/prospect.js').read_text().split('const prospect=')[1])
-assert set(prospect) <= ids
+lowrise=json.loads((root/'maps/assets/lowrise.js').read_text().split('const lowrise=')[1])
+sources['98869835']=dict(url='https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-oleksandriyskiy-bul-64-120616.html')
+assert set(prospect) <= ids and set(lowrise) <= ids and not set(lowrise).intersection(prospect)
 counts = Counter()
 with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
     write = csv.writer(f,lineterminator='\n').writerow
@@ -70,7 +72,7 @@ with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
         sample = i=='128911417'
         write([i,*coords,t.get('addr:street',''),t.get('addr:housenumber',''),use,round(p.area,2) if p else '',
                t.get('building:levels',''),t.get('roof:shape',''),t.get('building:material',''),status,
-               sources.get(i,{}).get('url',''),'house64' if sample else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
-               'partial' if sample else '', 'tested' if sample else ''])
+               sources.get(i,{}).get('url',''),'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
+               'partial' if sample or i=='98869835' else '', 'tested' if sample else ''])
 assert counts['game']==len(ids)
 print(counts)

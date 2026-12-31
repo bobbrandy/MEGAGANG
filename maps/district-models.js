@@ -9,7 +9,8 @@ function districtMesh(name,material,count){
   for(const [hex,indices] of Object.entries(groups)){
    color.set(hex)
    const tile=(name.startsWith('bc64_')||name.startsWith('pr')&&name.length===3)&&['#c6b8a7','#baaf98','#89705e','#d0c3ad'].includes(hex)
-   const glass=tile?2:districtGlass.has(hex)?1:0
+   const brick=name.startsWith('lr')&&(hex==='#a45740'||hex==='#cebf9e')
+   const glass=brick?3:tile?2:districtGlass.has(hex)?1:0
    for(const i of indices){
     positions.push(xyz[i*3],xyz[i*3+1],xyz[i*3+2])
     colors.push(color.r,color.g,color.b)
@@ -159,6 +160,18 @@ function districtTile(group,material){
   const turn=-Math.atan2(s,c)+(signum<0?Math.PI:0)
   const X=t=>a+c*t+s*signum*.09,Z=t=>b+s*t-c*signum*.09
   const centre=l/2,x=X(centre),z=Z(centre)
+  const rows=lowrise[id]?.[j]
+  if(rows){
+   const bay=l/rows.length,step=(h-.68)/n
+   for(let k=0;k<rows.length;k++){
+    const t=(k+.5)*bay
+    for(let level=0;level<=n;level++){
+     const code=rows[k].slice(level*2,level*2+2)
+     put('lr'+code,a+c*t,base+.49+level*step,b+s*t,turn,bay/3.4,level===n?1:step/3)
+    }
+   }
+   return true
+  }
   const columns=prospect[id]?.[j]
   if(columns&&n===9){
    const bay=l/columns.length,step=(h-1.36)/9
@@ -227,7 +240,7 @@ function districtTile(group,material){
     mesh.setMatrixAt(i,matrix)
     if(tint)mesh.setColorAt(i,color.set(tint))
    })
-   if(/^pr.$/.test(name)){
+   if(/^(pr.|lr..)$/.test(name)){
     mesh.userData.facades=[mesh.geometry,prospectGeometry(name,mesh.geometry)]
    }
    mesh.castShadow=!['drain','garage','casing','privet','pier','stake'].includes(name)

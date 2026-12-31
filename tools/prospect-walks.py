@@ -11,6 +11,8 @@ def coords(q):
     return list(zip(q[::2],q[1::2]))
 city=read('avenue-data.js','avenueData')
 plans=read('assets/prospect.js','prospect')
+lowrise=read('assets/lowrise.js','lowrise')
+plans.update(lowrise)
 survey=read('assets/districtSurvey.js','districtSurvey')
 obstacles=[LineString(coords(p)) for _,_,_,parts in survey['lines'] for p in parts]
 obstacles.extend(Point(x,z) for _,x,z in survey['posts'])
@@ -34,7 +36,7 @@ for i,_,_,_,q in city['homes']:
         length=math.hypot(u-x,v-z)
         nx,nz=sign*(v-z)/length,sign*(x-u)/length
         for col,pattern in enumerate(cols):
-            if pattern[0]!='E':continue
+            if not (pattern[1]=='5' if str(i) in lowrise else pattern[0]=='E'):continue
             doors+=1
             f=(col+.5)/len(cols)
             start=Point(x+f*(u-x)+1.55*nx,z+f*(v-z)+1.55*nz)

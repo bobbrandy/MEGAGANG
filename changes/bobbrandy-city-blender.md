@@ -211,3 +211,13 @@ python3 tools/build-web.py
 Запустить `blender -b --factory-startup --python-exit-code 1 --python tools/prospect.py`, затем `python3 tools/prospect-walks.py`, `python3 tools/city-inventory.py ПАПКА_OSM` и `python3 tools/sector-progress.py`. Обновлены `models/prospect.blend`, `maps/assets/prospect.js`, `maps/assets/prospectWalks.js`, `survey/buildings.csv`. В `maps/district-models.js` упрощённые фасады используют общие буферы. В `maps/avenue.js` дальняя детализация включается при расстоянии до центра сектора больше 334 м, полная возвращается при приближении до 302 м. Проверить на Стуса, 20 и Архипа Люльки, 16.
 
 После открытия в Blender проверены 260 коллекций, 21 меш и 119 080 объектов. `tools/prospect-check.py` проверил переключение детализации и 786 участков фасадов. Прошли проверка JS, сборка, route-check, entrance-check, avenue-check, ground-check и сравнение шести ракурсов в Chrome. На M4 при ширине 1152 px в 25 точках `tools/city-check.py --districts` после прогрева около 60 FPS, максимум 21,8 мс за кадр. Мобильные устройства не проверены.
+
+## Пятиэтажки и кирпичный дом на бульваре
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. Отдельная сцена охватывает 186 пятиэтажек и дом на Олександрійському бульварі, 64. По [фотографии Domik](https://domik.ua/images/orig/full/000061388d7d5da5c29a) добавлены красная кладка, рисунок карниза, светлый вход и парные балконы. Видимый фрагмент не подтверждает расположение всех дверей. Остальные фасады рассчитаны по контурам, этажности и ближайшим проездам. Сохранены 13 центральных объектов и шесть домов с короткими стенами.
+
+Пересборка из корня проекта через `blender -b --factory-startup --python-exit-code 1 --python tools/prospect.py -- --low` использует `tools/lowrise.py` и создаёт `models/lowrise.blend`, `maps/assets/lowrise.js`. Затем `python3 tools/prospect-walks.py` обновляет `maps/assets/prospectWalks.js`. Подключение и шейдер в `maps/center.html`, `maps/district-models.js`, `maps/avenue.js`. Обновлены `tools/district-layout.py`, `tools/city-inventory.py`, `survey/buildings.csv`, `tools/sector-progress.py` и `CITY_PROGRESS.md`.
+
+Повторное открытие Blender подтвердило 187 коллекций, 25 используемых мешей и 46 830 объектов. В Chrome `tools/prospect-check.py` подтвердил 165 910 размещений в двух сценах и переключение дальности. Исправлена ошибка компиляции шейдера при первом запуске. Пройдены сборка, проверка JS и шесть сравнений в браузере. В пяти точках после прогрева на M4 около 60 FPS, максимум 20,4 мс. В `tools/city-check.py` добавлены точки около бульвара (-1179, -1707), Січневого Прориву и Волонтерської.
+
+Дополнительно прошли route-check, entrance-check, avenue-check, ground-check.

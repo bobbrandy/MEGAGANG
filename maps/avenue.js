@@ -227,7 +227,18 @@ function createAvenue(){
      diffuseColor.rgb*=1.+closeUp*(.158*rib-.31*lap);
     }
    #endif`).replace('#include <opaque_fragment>',`
-   if(glazing>1.5){
+   if(glazing>2.5){
+    vec2 along=normalize(vec2(paneDirection.z,-paneDirection.x));
+    vec2 uv=vec2(dot(surfacePoint.xz,along)/.26,surfacePoint.y/.079);
+    vec2 pixel=fwidth(uv);
+    uv.x+=.5*mod(floor(uv.y),2.);
+    vec2 edge=min(fract(uv),1.-fract(uv));
+    vec2 mortar=1.-smoothstep(vec2(.012,.036),vec2(.03,.085)+pixel*.5,edge);
+    float fade=1.-smoothstep(.2,1.1,max(pixel.x,pixel.y));
+    float brickVariation=fract(sin(dot(mod(floor(uv),128.),vec2(12.13,78.56)))*4375.5);
+    outgoingLight*=1.+fade*.24*(brickVariation-.5);
+    outgoingLight=mix(outgoingLight,vec3(.24,.205,.17),fade*.46*max(mortar.x,mortar.y));
+   }else if(glazing>1.5){
     // Ceramic panel cladding fades before mortar lines become subpixel.
     vec2 grid=vec2(dot(surfacePoint.xz,vec2(.05917,-.99825)),surfacePoint.y)*9.;
     if(abs(paneDirection.x)<.5)grid.x=dot(surfacePoint.xz,vec2(.99825,.05917))*9.;
