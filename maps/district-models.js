@@ -9,7 +9,7 @@ function districtMesh(name,material,count){
   for(const [hex,indices] of Object.entries(groups)){
    color.set(hex)
    const tile=(name.startsWith('bc64_')||name.startsWith('pr')&&name.length===3)&&['#c6b8a7','#baaf98','#89705e','#d0c3ad'].includes(hex)
-   const brick=(/^pr[JLMNQT]$/.test(name)&&(hex==='#dfb978'||hex==='#784533'))||(name==='prK'||name.startsWith('lr'))&&(hex==='#a45740'||hex==='#cebf9e')
+   const brick=(name==='haiok224'&&hex==='#ac6448')||(/^pr[JLMNQT]$/.test(name)&&(hex==='#dfb978'||hex==='#784533'))||(name==='prK'||name.startsWith('lr'))&&(hex==='#a45740'||hex==='#cebf9e')
    const glass=brick?3:tile?2:districtGlass.has(hex)?1:0
    for(const i of indices){
     positions.push(xyz[i*3],xyz[i*3+1],xyz[i*3+2])
@@ -105,6 +105,10 @@ function districtTile(group,material){
   if(cottages[id]){
    const [x,z]=cottages[id]
    put('cottage'+id,x,y,z,0)
+   return true
+  }
+  if(id===192912485){
+   put('haiok224',-4385.38,y,-891.02,Math.atan2(-.75,.66))
    return true
   }
   if(id===293218157){

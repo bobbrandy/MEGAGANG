@@ -9,7 +9,7 @@ src=root/'build/survey'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
 kit={}
-for filename in ('district-kit.blend','landmarks.blend','house64.blend','prospect.blend','lowrise.blend','corner-shop.blend','playgrounds.blend','pitches.blend','cottages.blend','parking.blend','streets.blend','city-kit.blend'):
+for filename in ('district-kit.blend','landmarks.blend','house64.blend','prospect.blend','lowrise.blend','corner-shop.blend','haiok.blend','playgrounds.blend','pitches.blend','cottages.blend','parking.blend','streets.blend','city-kit.blend'):
     with bpy.data.libraries.load(str(root/'models'/filename)) as (data,local):
         local.meshes=['bus'] if filename=='city-kit.blend' else list(data.meshes)
     kit.update({mesh.name:mesh for mesh in local.meshes})

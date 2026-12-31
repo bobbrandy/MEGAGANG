@@ -333,3 +333,13 @@ Blender повторно открыл модель и проверил геом�
 Для проверки посмотреть с (1610, −258) на (1645, −233), высота камеры 8 м. В Chrome сравнены три ракурса до и после. На M4 при ширине 1152 px на трёх точках около 60 FPS после прогрева. В Blender проверены 15 448 объектов основной сцены и 304 450 экземпляров районов. Из всех профилей cityMassing изменён только 91230497.
 
 Прошли sh tools/check-js.sh и проверки route, entrance, avenue, ground.
+
+## Гайок 224-Б и Грушевского 46
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. Исправил девятиэтажный объём на Гайке по описанию DIM.RIA и восьми снимкам ЛУН. В tools/haiok.py и models/haiok.blend сделаны три секции с мансардой, остекление, козырьки и клумбы. В игру модель входит через maps/assets/haiok.js, maps/center.html и maps/district-models.js. В districts.blend включена через tools/district-layout.py. Основная сцена city-massing.blend хранит упрощённый объём.
+
+Для Грушевского добавлены фасады prospect и три подхода. Этажность из карточки Flagma, внешность приблизительная. Обновлены models/prospect.blend, maps/avenue-data.js и выгрузки cityMassing, prospect, prospectWalks. В tools изменены expand-city, city-inventory, prospect, sector-progress. Ссылки и ограничения в CITY_PROGRESS.md, survey/buildings.csv и survey/photo-references.csv.
+
+Для повтора запустить Blender с `-b --factory-startup --python-exit-code 1 --python tools/haiok.py`, затем пересобрать district-source и district-layout. Проверить двор с (−4414, −867) в сторону (−4385, −891), Грушевского с (1983, −117) к (1950, −73). Окна, клумбы, точные размеры и вид отдельных стен требуют натурной сверки. Оградой сада предстоит заняться отдельно.
+
+Проверены check-js, route, entrance, avenue, ground, 15 448 объёмов и 305 096 экземпляров в Blender. Сравнил восемь пар кадров в Chrome. На M4 при ширине 1152 px в трёх точках около 60 FPS после прогрева.

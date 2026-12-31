@@ -124,7 +124,7 @@ city=json.loads((root/'maps/avenue-data.js').read_text().split('const avenueData
 plans=json.loads((root/'maps/neighbourhood-data.js').read_text().split('const neighbourhoods=')[1])
 with (root/'survey/buildings.csv').open() as f:
     ids={int(r['osm']):r['street']+' '+r['number'] for r in csv.DictReader(f)
-         if r['osm'] in plans and (len(plans[r['osm']])<=(4 if low else 3) or r['osm'] in {'107540258','107790003','110676348','292767736'}) and r['osm']!='128911417'
+         if r['osm'] in plans and (len(plans[r['osm']])<=(4 if low else 3) or r['osm'] in {'107540258','107790003','110676348','292767736'}) and r['osm'] not in {'128911417','192912485'}
          and (r['levels'] in {'2','3','4','5','6','7','8','10','11','14','16'} if low else r['levels']=='9') and r['type']=='apartments' and r['status']=='game'}
 # Rank long edges by access from three points. Only consider roads on
 # the exterior side, favouring courtyard drives over traffic arterials.

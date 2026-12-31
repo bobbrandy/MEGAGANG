@@ -71,7 +71,7 @@ for i,(t,l) in sorted(ways.items()):
   a=abs(sum(x*v-u*z for (x,z),(u,v) in zip(pts,pts[1:])))/2
   if a<5:continue
   kind=1 if b in ('apartments','dormitory','residential') else 2 if b in ('retail','commercial','public','school','hospital','university','office','kindergarten') else 3 if b in ('industrial','warehouse','factory','hangar') or a>1800 else 4 if b in ('garages','garage','shed','service') or a<46 else 0
-  levels=t.get('building:levels','9' if i==91230497 else '')
+  levels=t.get('building:levels',{91230497:'9',98644326:'9',192912485:'4'}.get(i,''))
   n=min(26,max(1,int(float(levels)))) if re.fullmatch(r'\d+(\.\d+)?',levels) else (1,9 if a>650 else 5,2,1,1)[kind]
   if i in [98661541,95842995,257353551,97245076]:kind=2
   height={98661541:9,95842995:13,257353551:11,97245076:6}.get(i,n*(3.08 if kind==1 else 3.65)+.35 if kind!=3 else 8)
