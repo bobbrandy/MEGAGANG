@@ -27,7 +27,7 @@ function mudrohoBlock(id,edges,levels){
   const b=e.boxAt
   for(let k=1;k<levels.length-1;k++){
    const y=levels[k],dy=levels[k+1]-y
-   const pair=id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===108639481||id===98616297
+   const pair=id===132151666||id===132151672||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===108639481||id===98616297
    const variant=(Math.round(t*2)+k*5+id)%11
    const frame=id===96712815&&k===1?light:pair?(variant===1||variant===4?'#775945':variant===6?'#9ca5a3':light):style===3&&k%3?"#8099ab":style===1||k%3===0?light:style===2?'#736054':'#a4a295'
    const glazed=id===96712815&&k===1||(pair?variant%4!==0:style===1||style===2||((k+style)%3===0))
@@ -200,6 +200,11 @@ function mudrohoBlock(id,edges,levels){
    b(l/2,.22,levels[1],l,.18,.46,light)
    if(l<19)continue
    if(!angled&&e.bays){
+    b(l/2,.17,h-.34,l+.17,.26,.45,light)
+    for(const t of [.38,l-.38]){
+     b(t,.2,h/2,.13,h,.15,'#747679')
+     for(const y of levels.slice(1,-1))b(t,.2,y,.19,.09,.21,iron)
+    }
     const {n,step}=e.bays
     for(let j=0;j<n;j++){
      const t=(j+.5)*step
@@ -245,8 +250,19 @@ function mudrohoBlock(id,edges,levels){
   const n=front.l>35?2:1
   for(let j=0;j<n;j++){
    const t=front.l*(j+.5)/n
-   entry(front,t)
-   for(const s of [-1,1])stack(front,t+s*5.15,j+1,2.52)
+   if(id===132151666){
+    const {step,n:count}=front.bays
+    const index=Math.floor(count*(j+.5)/n),mid=(index+.5)*step
+    entry(front,mid)
+    for(const side of [-1,1]){
+     stack(front,mid+side*step,j+1,2.52)
+     front.boxAt(mid+side*1.08,.65,.59,.056,1.12,.06,iron)
+     front.boxAt(mid+side*1.08,.57,1.17,.064,.067,1.14,iron)
+    }
+   }else{
+    entry(front,t)
+    for(const s of [-1,1])stack(front,t+s*5.15,j+1,2.52)
+   }
   }
   for(const e of edges){
    e.boxAt(e.l/2,.21,levels[1],e.l,.17,.42,light)
@@ -483,26 +499,48 @@ function brigadeBank(edges,h,roof){
   const lo=i===7?3.46:0,hi=i===8?l-3.52:l,m=(lo+hi)/2
   b(m,.1,.36,hi-lo,.72,.24,'#84786d')
   for(const y of [h-.32,h+.12])b(m,.1,y,hi-lo,.16,.35,brick)
+  if(i===7||i===8){
+   // Posterrr P1920927/8: projecting brick courses and recessed panels.
+   for(const [y,height,depth] of [[.82,.13,.26],[3.93,.11,.34],[4.12,.17,.46],[4.34,.08,.28],[7.56,.14,.42],[7.83,.11,.57]])
+    b(m,depth*.45,y,hi-lo,height,depth,brick)
+   const count=Math.floor((hi-lo)/.43)
+   for(let j=0;j<count;j++)b(lo+(j+.5)*(hi-lo)/count,.19,7.36,.18,.28,.24,brick)
+  }
   if(i===8)continue
   const n=Math.max(1,Math.floor((hi-lo)/2.99))
   for(let j=0;j<n;j++){
    const t=lo+(hi-lo)*(j+.5)/n
-   for(const y of [1.01,4.98])opening(b,t,y,1.43)
+   for(const y of [1.01,4.98])opening(b,t,y,1.43,false,i===7&&j%3===0?iron:cream)
+   if(i===7){
+    b(t,.13,4.61,1.64,.32,.2,'#8e5e47')
+    for(let k=-3;k<=3;k++)b(t+k*.205,.29,2.03,.026,2.09,.033,iron)
+    for(const y of [1.43,2.52])b(t,.3,y,1.49,.032,.045,iron)
+   }
   }
  }
  const e=edges[8],b=e.boxAt
  for(const t of [1.62,4.04,7.44,10,12.58,15.46,18.05]){
   opening(b,t,4.98,1.48)
-  if(t<11)opening(b,t,1.03,1.42,t===4.04)
+  if(t<11)opening(b,t,t===4.04?.38:1.03,1.42,t===4.04)
+  if(t<11&&t!==4.04)for(let k=-3;k<=3;k++)b(t+k*.2,.295,2.07,.028,2.07,.034,iron)
  }
  for(const t of [.29,5.75,8.85]){
   b(t,.16,4.21,.56,8.39,.42,brick)
   b(t,.21,8.44,.75,.19,.56,brick)
  }
+ for(const t of [5.75,8.74]){
+  b(t,.49,2.38,.84,.64,.56,iron)
+  b(t,.81,2.38,.82,.59,.1,'#d8d0bc')
+  for(let k=0;k<6;k++)b(t-.29+k*.11,.875,2.38,.04,.47,.03,'#92877c')
+ }
  b(7.32,.19,8.1,3.54,1.54,.48,brick)
  b(7.32,.45,8.18,1.3,.57,.055,'#503a2d')
  b(7.32,.21,8.94,3.92,.17,.63,brick)
- b(14.86,.02,1.86,8.32,3.23,.054,cream)
+ b(14.86,.061,1.86,8.32,3.23,.12,cream)
+ for(const t of [10.84,12.93,15.1,17.14,18.99]){
+  b(t,.18,1.86,.135,3.23,.18,cream)
+  b(t,.19,3.29,.29,.26,.23,cream)
+ }
  for(const t of [11.84,14.01,16.18])opening(b,t,.93,1.67)
  opening(b,18.08,.38,1.52,true,iron)
  b(18.08,.98,3.16,2.1,.135,1.8,iron)
@@ -527,7 +565,12 @@ function brigadeBank(edges,h,roof){
   f.box(0,8.56,4.69,.485,.19,.31,'#8e5e47')
   f.box(0,4.12,5.19,.584,.22,1.45,'#b8aa95')
   f.box(0,5.19,5.84,.566,.069,.083,iron)
+  for(const y of [4.34,5.02])f.box(0,y,5.84,.56,.042,.054,iron)
   for(const t of [-.18,0,.18])f.box(t,4.69,5.84,.032,.97,.031,iron)
+  for(const s of [-1,1])f.put(new T.BoxGeometry(.033,.74,.035).rotateZ(s*.6),0,4.68,5.87,iron)
+  for(const y of [.83,3.98,7.65,7.91])f.box(0,y,4.79,.49,.13,.29,brick)
+  f.box(0,7.42,4.79,.21,.31,.23,brick)
+  f.box(0,.37,4.77,.48,.74,.14,'#84786d')
  }
  for(const a of [-.058,.63,1.31]){
   const f=parkFrame(cx,cz,a)
