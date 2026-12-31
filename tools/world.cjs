@@ -11,6 +11,28 @@ const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
 const bounded=(n,max)=>Number.isFinite(n)&&Math.abs(n)<=max
 const pose=p=>p&&bounded(p.x,20000)&&bounded(p.z,20000)&&bounded(p.y,2000)&&bounded(p.angle,1000000)
 const index=(n,count)=>Number.isInteger(n)&&n>=0&&n<count
+const actions=new Set([...range.keys(),'phone','coffee','crypto'])
+const shots=new Set(['beer','paint','voice','mud','spit','cheburek'])
+function point(v,p,r){
+ return Array.isArray(v)&&v.length===3&&v.every(n=>bounded(n,20000))&&Math.hypot(v[0]-p.x,v[1]-p.y,v[2]-p.z)<=r
+}
+function attack(a,p){
+ if(!actions.has(a?.id))return
+ if(a.id==='desk')return {id:a.id,angle:bounded(a.angle,10)?a.angle:0}
+ if(!Array.isArray(a.pose)||![16,23].includes(a.pose.length)||!a.pose.every(n=>bounded(n,2)))return
+ const aim=a.id==='iqos'&&point(a.aim,p,16)?a.aim:undefined
+ const burst=!!a.burst&&['camera','jug','shawarma'].includes(a.id)
+ return {id:a.id,pose:a.pose,aim,burst}
+}
+function launches(events,p){
+ const result=[]
+ if(Array.isArray(events))for(const e of events.slice(-8)){
+  if(!shots.has(e?.id)||!Number.isSafeInteger(e.seq)||e.seq<=0||!point(e.from,p,20)||!point(e.to,p,45))continue
+  const {id,seq,from,to,color}=e
+  if(index(color,id==='voice'?3:16777216))result.push({id,seq,from,to,color})
+ }
+ return result
+}
 function expire(){
  const cutoff=Date.now()-8000
  for(const [key,p] of players)if(p.last<cutoff)players.delete(key)
@@ -50,12 +72,14 @@ module.exports=function exchange(input,send){
  player.state={id:player.id,x,y,z,angle,hero,life,style,paused:!!runner.paused,safe:now<player.ready}
  player.last=Date.now()
  player.wave=runner.paused?[]:wave
+ player.attack=runner.paused?undefined:attack(input.attack,runner)
+ player.launches=runner.paused?[]:launches(input.launches,runner)
  if(Number.isSafeInteger(ack))player.pending=player.pending.filter(h=>h.seq>ack)
  const peers=[]
  for(const other of players.values()){
   if(other===player)continue
   const near=distance(other.state,runner)<110
-  peers.push(near?{...other.state,mobs:other.wave}:other.state)
+  peers.push(near?{...other.state,mobs:other.wave,attack:other.attack,launches:other.launches}:other.state)
   if(!near||other.pending.length>=64||runner.paused||other.state.paused)continue
   for(const hit of hits){
    if(hit?.id!==other.id||!bounded(hit.damage,1000)||hit.damage<=0)continue

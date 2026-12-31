@@ -17,7 +17,7 @@ if(location.hash==='#reload'){
  check(battle.air>0&&battle.jumps===2,'jump')
  D.input('KeyQ');check(battle.dash>0&&battle.immune>0,'dash')
  reset()
- battle.elapsed=runRules.final/2;D.input('KeyE');combat(.05)
+ battle.elapsed=battle.nextBoss/2;D.input('KeyE');combat(.05)
  check(!leader.body.visible&&!D.mark&&!D.skills.reach,'no street events')
  reset()
  battle.xp=battle.need;battle.update(.05)
@@ -62,7 +62,7 @@ if(location.hash==='#reload'){
  hero.position.z=bin.z+1
  for(let i=0;i<20;i++)battle.update(.05)
  check(battle.trash===3&&battle.binLuck===.75&&!drops.length&&!bin.mark.visible,'collect only once')
- check(runRules.schedule.filter(w=>w.surge).length===2&&runRules.schedule[8].surge,'surge times')
+ check(runRules.waveAt(8).surge&&runRules.waveAt(26).surge,'surge times')
  const random=Math.random
  Math.random=()=>.03
  check(D.rarity()===2,'base epic roll')
@@ -73,10 +73,9 @@ if(location.hash==='#reload'){
  const firstLoot=JSON.stringify(battle.loot)
  D.onKill({elite:true})
  check(firstLoot!=='{}'&&JSON.stringify(battle.loot)===firstLoot,'first elite and cooldown')
- battle.kills=713;battle.won=true;battle.update(.05)
- check(battle.payout===23&&career.settle(battle)===23,'trash and combat rewards')
- battle.key({key:'1'})
- check(battle.stage===2&&battle.binLuck===.75&&!battle.trash&&!pool.some(visible)&&!battle.won&&leader.maxHp===280,'advance')
+ battle.kills=712;battle.kill(leader);battle.update(.05)
+ check(battle.payout===23&&battle.previousKills===713,'trash and combat rewards')
+ check(battle.stage===2&&battle.binLuck===.75&&!battle.trash&&!battle.paused&&leader.maxHp===280,'advance')
  autoChoice.checked=true
  const lvl=battle.level
  battle.xp=battle.need;combat(.05)
@@ -100,4 +99,4 @@ with tempfile.TemporaryDirectory() as profile,tempfile.NamedTemporaryFile(mode='
         dom=subprocess.check_output([chrome,'--headless','--enable-unsafe-swiftshader',
            '--user-data-dir='+profile,'--dump-dom',Path(f.name).as_uri()+part],timeout=90)
         assert b'data-expedition="passed"' in dom,part
-print('Litter, timed encounters, cards, next district and permanent unlock passed.')
+print('Litter, timed encounters, cards, boss rewards and permanent unlock passed.')

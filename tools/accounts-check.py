@@ -48,7 +48,7 @@ with sync_playwright() as pw:
           for(let i=0;i<10;i++)simulateRun(i*50,.05,false,true)
           if(hero.position.distanceTo(start)<.1)throw Error("movement")
           keys={}
-          battle.kills=80;battle.won=true;battle.update(.05)
+          battle.kills=79;battle.kill(leader);battle.update(.05)
           menu(true)
           document.querySelector('#career button').click()
         }""")

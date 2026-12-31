@@ -6,7 +6,7 @@ const onlineCity=(()=>{
  let key=null,ack=0,generation=0,timer,controller,safe=false
  let defeat=0,score=0
  let peers=[],targets=[],outbox=[],inbox=[]
- const active=()=>!selecting&&!battle.demo&&!tutorial.active&&battle.hp>0&&!battle.won
+ const active=()=>!selecting&&!battle.demo&&!tutorial.active&&battle.hp>0
  const paused=()=>runMenu.open||expanded||battle.paused||transport.locked||document.hidden
  const distance=p=>Math.hypot(p.x-hero.position.x,p.z-hero.position.z)
  function status(n){
@@ -14,8 +14,152 @@ const onlineCity=(()=>{
   if(badge.textContent!==text)badge.textContent=text
   badge.classList.toggle('live',n!=null)
  }
+ // Visuals never call combat or enter the hit queue. Keep recent launches across
+ // polls so a projectile that hits within one frame is still seen by observers.
+ let serial=0,launches=[]
+ const point=v=>v.toArray().map(round)
+ function launch(id,from,to,color){
+  if(!enabled||!active())return
+  launches.push({seq:++serial,id,from:point(from),to:point(to),color,at:performance.now()})
+  if(launches.length>8)launches.shift()
+ }
+ function props(){
+  return {paint:brush,camera:handCamera,beer:bottle,phone,crypto:trading.tablet,revo:revo.can,
+   coffee:coffeeCup,iqos:heatStick,cheburek:pastry,shawarma:wrapMeal,jug,mud:handMud}
+ }
+ function attack(){
+  if(paused())return
+  if(deskMode.seated)return {id:'desk',angle:round(turnRoot.rotation.y)}
+  const a=casting.current
+  if(!a)return
+  const held=props()[a.id]
+  const pose=[arm,right.elbow,idleArm,left.elbow].flatMap(o=>o.quaternion.toArray().map(round))
+  if(held?.visible)pose.push(...point(held.position),...held.quaternion.toArray().map(round))
+  const aim=thinJet.visible&&a.target?point(a.target.body.position):undefined
+  return {id:a.id,pose,aim,burst:a.id==='camera'&&a.fired&&a.time<a.wind+.22||rearGas.visible||breathCloud.visible}
+ }
+ function visuals(rig){
+  const gear=new Map(),flights=new Map(),rotation=new T.Quaternion()
+  const joints=[rig.arms[0],rig.elbows[0],rig.arms[1],rig.elbows[1]]
+  const smoothed=joints.map(()=>new T.Quaternion())
+  let blending=false
+  const wrist=group(rig.hands[0],0,0,0)
+  wrist.rotation.y=Math.PI
+  let seq=0,action,held,desk,beam
+  function reset(){
+   seq=0;action=null;blending=false
+   if(held)held.visible=false
+   if(desk)desk.visible=false
+   if(beam)beam.visible=false
+   for(const f of flights.values())f.obj.removeFromParent()
+  }
+  function sync(p){
+   action=p.paused?null:p.attack
+   if(held)held.visible=false
+   if(desk)desk.visible=false
+   if(beam)beam.visible=false
+   if(action?.id==='desk'){
+    if(!desk){
+     desk=group(rig.body,0,-.9,0)
+     desk.add(deskMode.furniture.clone(),deskMode.remoteField())
+     desk.children[0].scale.y=1
+    }
+    desk.visible=true;desk.rotation.y=Math.PI+action.angle
+   }else if(action?.pose.length===23){
+    const id=action.id
+    if(!gear.has(id)){
+     const source=props()[id]
+     if(source){
+      const copy=source.clone()
+      wrist.add(copy);gear.set(id,copy)
+     }
+    }
+    held=gear.get(id)
+    if(held){
+     held.visible=true
+     held.position.fromArray(action.pose,16)
+     held.quaternion.fromArray(action.pose,19).normalize()
+    }
+   }
+   for(const event of p.launches||[]){
+    if(event.seq<=seq)continue
+    seq=event.seq
+    if(p.paused)continue
+    const {id,color}=event
+    let f=flights.get(id)
+    if(!f){
+     const obj=({paint:shot,beer:thrown,voice:combatFX.voice,mud:mudBall,spit:spitBall,cheburek:pastryTrap.pile})[id].clone()
+     if(id==='paint')obj.material=obj.material.clone()
+     if(id==='voice')obj.children[0].material=obj.children[0].material.clone()
+     f={obj,from:new V(),to:new V()}
+     flights.set(id,f)
+    }
+    const {obj,from,to}=f
+    from.fromArray(event.from);to.fromArray(event.to)
+    f.age=0
+    f.duration=id==='cheburek'?2:Math.max(id==='beer'?.24:.14,from.distanceTo(to)/({paint:29,beer:16,voice:16,mud:17,spit:24})[id])
+    obj.position.copy(from);obj.visible=true;obj.scale.setScalar(1)
+    if(id==='paint'){obj.material.color.setHex(color);obj.scale.set(.49,.54,1.68)}
+    if(id==='voice')obj.children[0].material.map=combatFX.words[color]
+    obj.name='remote/'+id
+    obj.lookAt(to)
+    world.add(obj)
+   }
+  }
+  function step(dt){
+   if(!action?.pose)blending=false
+   if(action?.pose){
+    for(let i=0;i<4;i++){
+     rotation.fromArray(action.pose,i*4).normalize()
+     // Runner skeleton faces +Z, the local hero faces -Z.
+     rotation.x*=-1;rotation.z*=-1
+     if(blending)smoothed[i].slerp(rotation,1-Math.exp(-dt*28))
+     else smoothed[i].copy(rotation)
+     joints[i].quaternion.copy(smoothed[i])
+    }
+    blending=true
+    if(action.aim||action.burst){
+     if(!beam){
+      beam=make(rig.body,new T.SphereGeometry(1,12,8),new T.MeshBasicMaterial({transparent:true,opacity:.46,depthWrite:false}))
+     }
+     const id=action.id,back=id==='shawarma',flash=id==='camera'
+     const start=new V(0,back?0:.61,back?-.25:.25)
+     const end=action.aim?rig.body.worldToLocal(new V().fromArray(action.aim)):new V(0,start.y,back?-5:flash?1:6)
+     const r=action.aim?.065:flash?.46:1.02
+     beam.castShadow=beam.receiveShadow=false
+     beam.visible=true;beam.material.color.set(arsenal.weapons[id][5])
+     beam.position.lerpVectors(start,end,.5)
+     beam.scale.set(r,r,start.distanceTo(end)/2)
+     beam.quaternion.setFromUnitVectors(new V(0,0,1),end.sub(start).normalize())
+    }
+   }
+   if(desk?.visible){
+    desk.children[1].material.uniforms.pulse.value=(performance.now()/1000)%1
+    rig.waist.position.y=-.36
+    for(const {hip,knee,ankle} of rig.feet){
+     hip.position.y=-.36
+     hip.rotation.x=-1.44;knee.rotation.x=1.44;ankle.rotation.x=0
+    }
+   }
+   for(const [id,f] of flights){
+    const {obj,from,to,duration}=f
+    if(!obj.parent)continue
+    const t=(f.age+=dt)/duration
+    if(t>=1){obj.removeFromParent();continue}
+    obj.position.lerpVectors(from,to,t)
+    if(id==='voice')obj.quaternion.copy(camera.quaternion)
+    if(id==='beer'||id==='mud'||id==='spit'){
+     const height=id==='beer'?4*Math.min(2,duration*1.6):(id==='mud'?4:.35)*duration
+     obj.position.y+=height*t*(1-t)
+     if(id!=='spit')obj.rotateX(dt*14)
+    }
+   }
+  }
+  return {sync,step,reset}
+ }
  function makeRunner(){
   const rig=hooligan(0)
+  rig.fx=visuals(rig)
   rig.head.clear()
   const canvas=document.createElement('canvas')
   canvas.width=384;canvas.height=72
@@ -61,6 +205,7 @@ const onlineCity=(()=>{
  }
  function release(id,a){
   actors.delete(id)
+  a.rig.fx?.reset()
   a.canHit=false
   a.body.visible=false
   a.body.removeFromParent()
@@ -110,7 +255,7 @@ const onlineCity=(()=>{
    }
    a.hp=runner?p.life*100:p.hp
    a.elite=p.elite
-   if(runner)a.rig.label(p)
+   if(runner){a.rig.label(p);a.rig.fx.sync(p)}
    a.canHit=!runner||!(p.paused||p.safe||safe)
    if(a.canHit)targets.push(a)
   }
@@ -152,6 +297,7 @@ const onlineCity=(()=>{
    body.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*alpha
    if(a.flash>0&&(a.flash-=dt)<=0&&a.slot!==-1)rig.skin.material.color.setHex(a.elite?0xd07918:rig.base)
    rig.walk(dt,speed>.15,Infinity,5,speed)
+   rig.fx?.step(dt)
   }
  }
  function hit(a,damage,weapon){
@@ -168,7 +314,8 @@ const onlineCity=(()=>{
    if(m.body.visible&&m.hp>0&&distance(m.body.position)<64)
     wave.push({...pose(m.body),slot,spawn:m.spawn,hp:m.hp,elite:m.elite})
   })
-  return {key,ack,runner:{...pose(hero),hero:picker.selectedIndex,style:subclass,
+  launches=paused()?[]:launches.filter(e=>performance.now()-e.at<950)
+  return {key,ack,attack:attack(),launches,runner:{...pose(hero),hero:picker.selectedIndex,style:subclass,
    life:Math.min(1,battle.hp/battle.maxHp),paused:paused()},mobs:wave,hits:outbox.splice(0)}
  }
  const url='api/world',headers={'Content-Type':'application/json'}
@@ -176,7 +323,7 @@ const onlineCity=(()=>{
   if(!enabled)return
   generation++;clearTimeout(timer);controller?.abort()
   if(key)fetch(url,{method:'POST',headers,body:JSON.stringify({key,leave:true,defeat:battle.hp?0:defeat}),keepalive:true}).catch(()=>{})
-  key=null;ack=0;safe=false;defeat=score=0;outbox=[];inbox=[];clear()
+  key=null;ack=0;safe=false;defeat=score=0;outbox=[];inbox=[];launches=[];clear()
  }
  function restart(){
   if(!enabled)return
@@ -224,5 +371,5 @@ const onlineCity=(()=>{
  }
  addEventListener('pagehide',leave)
  addEventListener('pageshow',e=>{if(e.persisted)restart()})
- return {step,hit,restart,get targets(){return targets},get peers(){return peers}}
+ return {step,hit,launch,restart,get targets(){return targets},get peers(){return peers}}
 })()

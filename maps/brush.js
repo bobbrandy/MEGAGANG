@@ -39,8 +39,8 @@ function spawn(m,relocate=false){
   m.body.visible=true;m.flash=0;m.stuck=0;m.skin.material.color.setHex(m.base)
   if(!relocate){
    m.spawn=++spawnNumber
-   m.elite=!m.boss&&battle.elapsed-battle.stageStart>=30&&Math.random()<.12
-   m.hp=m.boss?m.maxHp:Math.ceil(wave.hp*(1+.45*(battle.stage-1)+.012*runRules.overtime)*(m.elite?1.8:1))
+   m.elite=!m.boss&&battle.elapsed>=30&&Math.random()<.12
+   m.hp=m.boss?m.maxHp:Math.ceil(wave.hp*(m.elite?1.8:1))
    m.xp=m.elite?3:wave.xp
   }
   m.relocating=false
@@ -98,7 +98,7 @@ const combatFX=(()=>{
  let vocalAge=1
  let throwAge=1,throwPhase=1
  let exposure=0,age=1,hue=0,pending=null
- function reset(next=false){
+ function reset(){
   sfx.stop()
   deskMode.reset()
   casting.reset()
@@ -110,7 +110,7 @@ const combatFX=(()=>{
   flash.emissive.setScalar(0)
   handCamera.userData.display(0,0)
   transport.reset()
-  battle.reset(next)
+  battle.reset()
   handCamera.userData.raise=0
   recoil.time=0
   streetCrew.forEach((m,i)=>m.slot=i)
@@ -150,6 +150,7 @@ const combatFX=(()=>{
  }
  function launch(obj,m,origin,damage,weapon){
   sfx.play(weapon)
+  onlineCity.launch(weapon,origin,m.body.position,weapon==='voice'?words.indexOf(caption.material.map):weapon==='paint'?shot.material.color.getHex():0)
   obj.weapon=weapon
   obj.target=m;obj.damage=damage;obj.position.copy(origin);obj.visible=true
  }
@@ -216,7 +217,7 @@ const combatFX=(()=>{
    m.settle(dt)
    if(transport.locked)continue
    if(!m.body.visible){
-    if(m.boss?battle.endless||(battle.elapsed-battle.stageStart<runRules.final)||battle.won:m.slot>=battle.wave.count)continue
+    if(m.boss?battle.elapsed<battle.nextBoss:m.slot>=battle.wave.count)continue
     if((m.delay-=dt)<=0)spawn(m,m.relocating)
     continue
    }
@@ -224,8 +225,7 @@ const combatFX=(()=>{
    if(dist>40){spawn(m,true);continue}
    m.body.rotation.y=Math.atan2(p.x-q.x,p.z-q.z)
    const visible=dist<=23&&clearPath(p,q)
-   const pressure=Math.min(5,Math.max(0,runRules.overtime-10)*.045)
-   const speed=(m.boss?3.65:battle.wave.speed*(m.elite?1.18:1)*(m.kind==='dog'?1.44:streetTypes[m.kind]?.[4]??1))+pressure
+   const speed=m.boss?battle.wave.speed+.63:battle.wave.speed*(m.elite?1.18:1)*(m.kind==='dog'?1.44:streetTypes[m.kind]?.[4]??1)
    if(visible&&dist<=1.12&&battle.air<1.25&&battle.call&&battle.elapsed>=battle.blockReady){
     battle.pendingXp+=battle.wave.xp
     battle.blockReady=battle.elapsed+1.5
@@ -234,7 +234,7 @@ const combatFX=(()=>{
     m.strike(dist)
     recoil.time=.34
     recoil.direction.set(p.x-q.x,0,p.z-q.z).normalize()
-    battle.contact(m.boss?18+2*battle.stage:Math.round(battle.wave.damage*(1+.09*(battle.stage-1)+.014*runRules.overtime)*(m.elite?1.3:1)))
+    battle.contact(m.boss?battle.wave.damage+7:Math.round(battle.wave.damage*(m.elite?1.3:1)))
    }
    const contactIn=visible?Math.max(battle.immune,(dist-1.12)/speed):Infinity
    m.flash-=dt
@@ -409,7 +409,7 @@ const combatFX=(()=>{
  function alignFlash(){
   if(exposure>0)handCamera.localToWorld(spark.position.set(-.012,.061,-.14))
  }
- return {voice:word,wound,reset,step,alignFlash,paintPose,throwPose,throwing:()=>throwPhase<.5}
+ return {voice:word,words,wound,reset,step,alignFlash,paintPose,throwPose,throwing:()=>throwPhase<.5}
 })()
 function resetCombat(){combatFX.reset()}
 function combat(dt){combatFX.step(dt)}

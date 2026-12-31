@@ -64,7 +64,41 @@ with sync_playwright() as pw:
     }""")
     assert a.evaluate('battle.damageByWeapon.desk>0')
     b.wait_for_function('()=>{onlineCity.step(.05);return battle.hp<battle.maxHp}')
-    print('Movement and PvP passed')
+    b.wait_for_function("onlineCity.peers[0].attack?.id==='desk'")
+    assert b.evaluate("""()=>{
+      const rig=onlineCity.targets.find(t=>t.slot===-1).rig
+      return rig.body.children.some(o=>o.visible&&o.children.some(c=>c.material?.uniforms?.pulse))
+    }""")
+    print('Movement, desk aura and PvP passed')
+    b.evaluate("""()=>{
+      battle.items[0].id='paint';battle.items[0].time=0
+      for(let i=0;i<6;i++)simulateRun(500+i*50,.05,false,true)
+    }""")
+    a.wait_for_function("onlineCity.peers[0].attack?.id==='paint'&&onlineCity.peers[0].launches.length>0")
+    assert a.evaluate("""()=>{
+      const remote=onlineCity.targets.find(t=>t.slot===-1)
+      onlineCity.step(.03)
+      const ball=world.children.find(o=>o!==shot&&o.geometry===shot.geometry)
+      if(!ball?.visible||!remote.rig.hands[0].children.some(o=>o.children.some(c=>c.visible&&c.children.some(m=>m.name.startsWith('paint/')))))return false
+      const start=ball.position.clone()
+      onlineCity.step(.03)
+      if(start.distanceTo(ball.position)<.01)return false
+      onlineCity.step(.25)
+      return !ball.parent
+    }""")
+    a.wait_for_timeout(240)
+    assert a.evaluate("!world.children.some(o=>o!==shot&&o.geometry===shot.geometry)")
+    print('Remote brush, projectile flight and deduplication passed')
+    b.evaluate("""()=>{
+      const from=hero.position.clone();from.y+=1
+      for(const id of ['beer','spit','voice','mud','cheburek'])
+        onlineCity.launch(id,from,from.clone().add(new V(0,0,6)),0)
+    }""")
+    a.wait_for_function("world.children.filter(o=>o.name.startsWith('remote/')).length===5")
+    assert a.evaluate("""()=>{
+      onlineCity.step(.05)
+      return ['beer','spit','voice','mud','cheburek'].every(id=>world.getObjectByName('remote/'+id)?.visible)
+    }""")
     a.evaluate('toggleMap(true)')
     assert a.is_visible('#route a')
     a.evaluate('toggleMap(false)')

@@ -203,6 +203,7 @@ const pastryTrap=(()=>{
   q.set(x,0,z)
   if(!free(x,z)||!clearPath(p,q))q.copy(p)
   q.y=footHeight(q.x,q.z)
+  onlineCity.launch('cheburek',q,q,0)
   age=0;damage=amount;pile.visible=true
   pile.scale.setScalar(1)
   sfx.play('splash',.5,.75)
@@ -233,7 +234,7 @@ const pastryTrap=(()=>{
   sfx.play('splash',volume,.89,.075)
  }
  reset()
- return {place,step,reset,get active(){return pile.visible}}
+ return {pile,place,step,reset,get active(){return pile.visible}}
 })()
 const rearGas=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),
  new T.MeshBasicMaterial({color:0xb8bd49,transparent:true,opacity:.22,depthWrite:false}),80)
