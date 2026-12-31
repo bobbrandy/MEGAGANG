@@ -4,7 +4,7 @@ const market=(()=>{
  const panel=document.createElement('section')
  panel.id='market';panel.hidden=true
  panel.innerHTML=`
-  <div class="marketTitle">МЕГА<span>МАРКЕТ</span><output></output></div>
+  <div class="marketTitle">АТБ<output></output></div>
   <button id="leaveMarket">← До меню</button>
   <button id="inspect" hidden></button>
   <div id="offer" hidden>
@@ -31,9 +31,88 @@ const market=(()=>{
   })
   return make(parent,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}),x,y,z)
  }
+ // Match the glass arcade of crystalPassage in district.js. Its local
+ // entrance faces +Z so the same camera can follow the hero into the aisle.
+ const entrance=group(hall,0,0,6.6),doors=[],goods=[]
+ let arrival=0,basket
+ function storefront(cube,packaging){
+  const steel=new T.MeshStandardMaterial({color:0x343d41})
+  const red=new T.MeshBasicMaterial({color:0xed2933})
+  const white=new T.MeshBasicMaterial({color:0xffffff})
+  const glass=new T.MeshBasicMaterial({color:0x87cee9,transparent:true,opacity:.26,depthWrite:false})
+  function bar(parent,x,y,z,w,h,d,mat=steel){
+   const part=make(parent,cube,mat,x,y,z)
+   part.scale.set(w,h,d)
+   return part
+  }
+  const sky=instrumentMap(512,512,g=>{
+   const grad=g.createLinearGradient(0,0,0,512)
+   grad.addColorStop(0,'#42617d');grad.addColorStop(.58,'#a8c9da');grad.addColorStop(1,'#314651')
+   g.fillStyle=grad;g.fillRect(0,0,512,512)
+   for(let i=0;i<32;i++){
+    const y=320+Math.sin(i*17)*43
+    g.fillStyle='#31485699';g.fillRect(i*16,y,16,220)
+    g.fillStyle='#a5d1dc66'
+    for(let j=0;j<12;j++)g.fillRect(i*16+3,y+6+j*13,8,6)
+   }
+   g.fillStyle='#ffffff21'
+   g.transform(1,0,-.47,1,0,0)
+   for(const x of [140,330,610]){g.fillRect(x,0,59,512);g.fillRect(x+69,0,11,512)}
+  })
+  const mirror=new T.MeshBasicMaterial({map:sky})
+  const arch=new T.Shape()
+  arch.moveTo(-3.38,3);arch.lineTo(3.38,3)
+  arch.absarc(0,6,3.38,0,Math.PI,false)
+  const pane=new T.ShapeGeometry(arch),uv=pane.attributes.uv
+  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/6.76+.5,(uv.getY(i)-3)/6.38)
+  make(entrance,pane,mirror)
+  make(entrance,new T.TorusGeometry(3.38,.115,8,40,Math.PI),steel,0,6,.05)
+  for(let i=-2;i<=2;i++)bar(entrance,i*1.12,6,0.06,.062,6,.09)
+  for(const y of [3,4.5,6,7.5])bar(entrance,0,y,.09,y>6?6:6.76,.08,.1)
+  for(const s of [-1,1]){
+   bar(entrance,s*3.38,3,.04,.22,6,.24)
+   bar(entrance,s*7,3,0,7,6,.12,mirror)
+   for(let i=1;i<=5;i++)bar(entrance,s*(3.38+i*1.4),3,.1,.08,6,.12)
+   for(let i=1;i<=4;i++)bar(entrance,s*7,i*1.5,.1,7,.08,.13)
+   bar(entrance,s*2.24,1.5,0,2.24,3,.03,glass)
+   bar(entrance,s*2.24,1.07,.06,2.24,.09,.04,red)
+   bar(entrance,s*1.12,1.5,.06,.09,3,.12)
+   const door=group(entrance,s*.56,0,.18)
+   doors.push(door)
+   bar(door,0,1.5,0,1.12,3,.04,glass)
+   for(const x of [-.54,.54])bar(door,x,1.5,0,.045,3,.08)
+   bar(door,0,1.07,.04,1.08,.09,.04,red)
+   bar(door,0,.08,0,1.12,.16,.08)
+   sign(door,s<0?'◀':'▶',0,1.55,.05,.22,.21,'#ed2933','#ffffff')
+  }
+  bar(entrance,0,3,.34,7,.18,.9)
+  bar(entrance,0,2.9,.7,6.8,.035,.05,white)
+  const logo=instrumentMap(768,320,g=>{
+   g.font='900 302px Arial';g.lineWidth=15;g.strokeStyle='#fff'
+   g.strokeText('АТБ',384,171);g.fillStyle='#ed2933';g.fillText('АТБ',384,171)
+  })
+  make(entrance,new T.PlaneGeometry(4.5,1.86),new T.MeshBasicMaterial({map:logo,transparent:true}),0,5.25,.25)
+  sign(entrance,'ЛАСКАВО ПРОСИМО',0,3.52,.23,2.95,.49,'#21272c','#ffffff')
+  // Keep the basket upright while its handles follow the moving wrist.
+  basket=group(hall,0,0,0)
+  bar(basket,0,-.47,0,.34,.03,.49,red)
+  for(const s of [-1,1]){
+   for(let i=0;i<4;i++){
+    bar(basket,s*.16,-.44+i*.065,0,.022,.035,.49,red)
+    bar(basket,0,-.44+i*.065,s*.235,.34,.035,.022,red)
+   }
+   for(const x of [-.15,.15])bar(basket,x,-.35,s*.225,.03,.23,.03,red)
+   bar(basket,0,-.125,s*.15,.021,.31,.025).rotation.x=-s*.68
+  }
+  bar(basket,-.064,0,0,.17,.028,.035)
+  for(let i=0;i<6;i++){
+   const pack=make(basket,cube,packaging[i],(i%2-.5)*.138,-.3,(Math.floor(i/2)-1)*.14)
+   pack.scale.set(.126,.32,.125);goods.push(pack)
+  }
+ }
  function build(){
-  hall.background=new T.Color(0x263344)
-  hall.fog=new T.Fog(0x577486,11,32)
+  hall.background=new T.Color(0xabcde3)
+  hall.fog=new T.Fog(0x84888d,15,40)
   hall.add(new T.HemisphereLight(0xfffcf4,0xb7cfea,1.65))
   const sun=new T.DirectionalLight(0xfff1d8,1.8)
   sun.position.set(-4,8,4);hall.add(sun)
@@ -42,14 +121,31 @@ const market=(()=>{
   function box(x,y,z,w,h,d,color){
    blocks.push([new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z),new T.Color(color)])
   }
-  for(let x=-8;x<8;x++)for(let z=-23;z<12;z++)
-   box(x+.5,-.06,z+.5,.992,.12,.992,(x+z)%2?0xa2b9ba:0xc2d1ce)
+  for(let x=-8;x<8;x++)for(let z=-23;z<7;z++)
+   box(x+.5,-.06,z+.5,.992,.12,.992,(x+z)%2?0xbdbab5:0xc8c6c1)
+  for(let x=-12;x<12;x++)for(let z=7;z<18;z++)
+   box(x+.5,-.06,z+.5,.99,.12,.99,(x+z)%3?0x898c90:0x999ca2)
+  box(0,.01,6.65,3,.02,1.35,0x353639)
+  for(const s of [-1,1]){
+   for(let i=0;i<4;i++){
+    const x=s*(2.5+i*1.65)
+    box(x,.42,8.4,.15,.84,.15,0x303335)
+    box(x,.7,8.4,.16,.08,.16,0xe33436)
+   }
+   box(s*5,.36,9.8,2.4,.72,.83,0x4b4c4a)
+   for(let i=0;i<9;i++)box(s*(4+i*.25),.8,9.8,.29,.45+.15*Math.sin(i*3.7),.68,i%2?0x507036:0x426531)
+  }
+  box(0,4.85,-8,15,.2,28,0x252629)
+  for(let z=5;z>=-21;z-=2){
+   box(0,4.61,z,15,.16,.13,0x39393b)
+   for(const x of [-5,0,5])box(x,4.46,z,3.75,.075,.22,0xffffff)
+  }
   const packs=[0xe95139,0xffcb38,0x098575,0x2975b6,0xe9a64a,0x9b3b66]
   for(const side of [-1,1]){
-   box(side*7.45,3,-6,.2,6,34,0x295666)
-   for(let j=0;j<10;j++){
-    const z=8-j*3
-    box(side*6.92,2.95,z,1,.38,2.95,j%2?0x008983:0x15445c)
+   box(side*7.45,3,-7.8,.2,6,28.6,0x39393b)
+   for(let j=0;j<9;j++){
+    const z=5-j*3
+    box(side*6.92,2.95,z,1,.38,2.95,j%2?0xd62030:0x252629)
     box(side*6.39,2.78,z,.06,.055,2.85,0xfffacf)
     for(let k=0;k<5;k++){
      const y=.2+k*.51
@@ -63,10 +159,10 @@ const market=(()=>{
     }
    }
   }
-  box(0,3,-22,15,7,.25,0x163545)
-  sign(hall,'МЕГА  /  МАРКЕТ',0,3.8,-21.8,9,1.6,'#d2ff2a','#111529')
+  box(0,3,-22,15,7,.25,0x242527)
+  sign(hall,'АТБ   •   НИЗЬКІ ЦІНИ',0,3.56,-21.8,6.5,1.08,'#d82030','#ffffff')
   for(let i=-3;i<=3;i++){
-   box(i*2,1.38,-21.4,1.94,2.76,.7,0x217187)
+   box(i*2,1.38,-21.4,1.94,2.76,.7,0x31343b)
    for(let k=0;k<4;k++){
     box(i*2,.32+k*.57,-21,1.88,.05,.22,0x92e4fa)
     for(let j=-3;j<=3;j++)box(i*2+j*.25,.55+k*.57,-21,.19,.38,.2,packs[(k+i+6)%6])
@@ -74,7 +170,7 @@ const market=(()=>{
   }
   for(const x of [-5,5]){
    for(let z=4;z>=-16;z-=4.6){
-    sign(hall,'▲    ▲    ▲',x,.012,z,1.05,.34,'#223745','#d2ff2a').rotation.x=-Math.PI/2
+    sign(hall,'▲    ▲    ▲',x,.012,z,1.05,.34,'#bc1e2c','#ffffff').rotation.x=-Math.PI/2
    }
   }
   const fixtures=new T.InstancedMesh(cube,new T.MeshStandardMaterial(),blocks.length)
@@ -109,6 +205,7 @@ const market=(()=>{
    })
    return new T.MeshStandardMaterial({map})
   })
+  storefront(cube,packaging)
   const cylinder=new T.CylinderGeometry(.5,.5,1,16)
   const lit=new T.MeshBasicMaterial({color:0xd2ff2a}),unlit=new T.MeshBasicMaterial({color:0x52667b})
   const layout=[['camera','voice','paint'],['beer','phone','mud','desk'],['shawarma','revo','coffee','jug'],
@@ -127,20 +224,23 @@ const market=(()=>{
    const plain=new T.MeshStandardMaterial()
    const width=ids.length*2.35
    footprint(row,width*1.35,2.1)
-   const back=make(hall,cube,new T.MeshStandardMaterial({color:0x233d49}),0,.11,z)
+   const back=make(hall,cube,new T.MeshStandardMaterial({color:0x252527}),0,.11,z)
    back.scale.set(width,.22,.85)
    backs.push(back)
-   stock(0,1.08,-.32,width,2.16,.14,0x243546)
+   stock(0,1.08,-.32,width,2.16,.14,0x323234)
    stock(0,.1,0,width,.2,.9,0x182338)
-   stock(0,2.23,0,width,.24,.87,0x125260)
+   stock(0,2.23,0,width,.24,.87,0x292a2c)
    stock(0,2.115,.43,width,.025,.02,0xffeeaf)
+   for(const side of [-1,1]){
+    sign(row,'АКЦІЯ',side*(width/2-.63),2.23,.445,1.12,.23,'#de1728','#ffffff')
+   }
    const departments=['СНІДАНКИ','НАПОЇ','ПЕРЕКУСИ','БАКАЛІЯ']
-   sign(row,'0'+(rowIndex+1)+'   /   '+departments[rowIndex],0,2.23,.444,1.82,.22,'#125260','#fffbea')
+   sign(row,'0'+(rowIndex+1)+'   /   '+departments[rowIndex],0,2.23,.444,1.82,.22,'#292a2c','#fffbea')
    for(let j=0;j<=ids.length;j++)stock(j*2.35-width/2,1.14,.02,.046,2.06,.77,0x536273)
    const shelves=[.21,.6,.99,1.73,2.1]
    shelves.forEach((y,k)=>{
     stock(0,y,.06,width,.05,.79,0xc0cacf)
-    stock(0,y,.464,width,.085,.025,0x1e3649)
+    stock(0,y,.464,width,.085,.025,0x252527)
     if(k===4)return
     for(let i=0;i<ids.length*12;i++){
      const x=(i+.5)*2.35/12-width/2
@@ -255,7 +355,10 @@ const market=(()=>{
   choose(options[(options.indexOf(selected)+dir+options.length)%options.length])
  }
  buy.onclick=()=>{
-  if(selected&&!buy.disabled){career.upgrade(selected.id);show()}
+  if(selected&&!buy.disabled){career.upgrade(selected.id)
+   const pack=goods.find(item=>!item.visible)
+   if(pack)pack.visible=true
+   show()}
  }
  open.onclick=()=>{
   if(!stands.length)build()
@@ -263,11 +366,16 @@ const market=(()=>{
    s.base.visible=(s.id!=='crypto'||startingWeapons()===arsenal.yoda)&&(s.id!=='desk'||startingWeapons()===arsenal.evgeniy)
    s.filler.visible=!s.base.visible
   }
+  for(const row of rows)row.visible=true
+  for(const back of backs)back.visible=false
+  arrival=matchMedia('(prefers-reduced-motion: reduce)').matches?0:3
+  entrance.visible=!!arrival
+  for(const pack of goods)pack.visible=false
   trading.preview()
   home.copy(hero.position);hall.add(hero)
   hero.visible=true;hero.position.set(0,0,3.65);hero.rotation.set(0,0,0)
   resetFacing();keys={};near=null
-  lobby.hidden=true;panel.hidden=false;show();open.blur()
+  lobby.hidden=true;panel.hidden=false;show();hint.hidden=!!arrival;open.blur()
  }
  leave.onclick=()=>{
   if(selected){choose(null);return}
@@ -307,7 +415,21 @@ const market=(()=>{
   eye.aspect=innerWidth/innerHeight
   const narrow=eye.aspect<=1
   hero.visible=shadow.visible=!selected
-  if(selected){
+  basket.visible=!selected&&!arrival
+  if(arrival){
+   arrival=Math.max(0,arrival-dt)
+   const progress=1-arrival/3,blend=(a,b)=>T.MathUtils.smoothstep(progress,a,b)
+   p.z=3.65+arrival*3.2
+   animateStyle(t,true,dt,3.2,true)
+   shadow.position.set(0,.01,p.z)
+   doors.forEach((door,i)=>door.position.x=(i?1:-1)*(.56+1.08*blend(.34,.62)))
+   const follow=blend(0,.85)
+   eye.position.set((1-follow)*1.3,2.95-.85*blend(.28,.7)+.85*blend(.82,1),p.z+3.15+2.55*(1-follow))
+   eye.fov=(narrow?71:57)+12*(1-follow)
+   eye.lookAt(0,1.05+1.94*(1-follow),6.6-4.55*follow)
+   entrance.visible=arrival>0
+   hint.hidden=!!arrival
+  }else if(selected){
    for(const row of rows)row.visible=row===selected.row
    for(const back of backs)back.visible=false
    const target=selected.x-(narrow?0:.51)
@@ -318,6 +440,9 @@ const market=(()=>{
    eye.lookAt(eye.position.x,narrow?.64:1.32,selected.z)
   }else{
    walk(t,dt)
+   right.hand.getWorldPosition(basket.position)
+   basket.rotation.y=hero.rotation.y
+   basket.translateX(.14)
    rows.forEach((row,i)=>{
     row.visible=row.position.z<p.z||Math.abs(p.x)>backs[i].scale.x/2+.24
     backs[i].visible=!row.visible
