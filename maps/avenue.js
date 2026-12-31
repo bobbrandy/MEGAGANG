@@ -410,7 +410,7 @@ function createAvenue(){
     if(bespoke?.includes(j)){panel(base+.29,roof+.35,tone);continue}
     const clearSpan=!entries||((lowrise[id]?.[j]||prospect[id]?.[j])&&!entries.includes(j)&&!entries.includes((j+1)%pts.length))
     if(!bespoke&&clearSpan&&district.frontage(id,use,n,h,base,j,front>=0?front:longest,a,b,c,s,l,sign)){
-     panel(base+.29,roof+.35,tone)
+     panel(base+.29,roof+.35,id===283851620?'#cebf9e':tone)
      continue
     }
     // A mapped entrance is a vertex shared by two nearly collinear edges.

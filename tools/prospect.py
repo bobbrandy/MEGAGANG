@@ -200,6 +200,7 @@ for i,kind,n,h,q in city['homes']:
         section=max(1,round(count/(6 if low and n<=5 else 11)))
         if n>=10 and length<16:count=max(3,round(length/3.15))
         stairs={int((t+.5)*count/section) for t in range(section)}
+        if i==283851620:count,stairs=21,{3,10,17}
         if i==141835185 and j==0:stairs={5,15}
         angle=-math.atan2(v-z,u-x)+(math.pi if sign<0 else 0)
         entrance=j==primary or (j!=longest and length>35 and lengths[longest]>length*1.6 and access(edges[j])<14)

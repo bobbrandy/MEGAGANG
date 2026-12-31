@@ -89,12 +89,13 @@ function districtTile(group,material){
   if(tilt)m.multiply(new T.Matrix4().makeRotationZ(tilt))
   items.get(name).push([m.clone(),tint])
  }
- function sign(text,x,y,z,a,off,w,h,ink){
+ function sign(text,x,y,z,a,off,w,h,ink,compact=false){
   const canvas=document.createElement('canvas')
-  canvas.width=1024;canvas.height=96
+  canvas.width=compact?192:1024;canvas.height=96
   const ctx=canvas.getContext('2d')
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 86px Arial'
-  ctx.fillStyle=ink;ctx.fillText(text,512,50,1000)
+  if(compact){ctx.fillStyle='#21519a';ctx.fillRect(0,0,192,96)}
+  ctx.fillStyle=ink;ctx.fillText(text,canvas.width/2,50,canvas.width-24)
   const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
   const panel=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,alphaTest:.47}))
   panel.userData.districtSign=true
@@ -191,11 +192,20 @@ function districtTile(group,material){
   const turn=-Math.atan2(s,c)+(signum<0?Math.PI:0)
   const X=t=>a+c*t+s*signum*.09,Z=t=>b+s*t-c*signum*.09
   const centre=l/2,x=X(centre),z=Z(centre)
+  if(id===283851620&&(j===0||j===2)){
+   // The photographed end has a single window stack, with the rest left solid.
+   const t=l*.64,step=(h-.68)/n
+   for(let floor=0;floor<n;floor++)
+    put('lrH0',a+c*t,base+.49+floor*step,b+s*t,turn,1,step/3)
+   return true
+  }
   const rows=lowrise[id]?.[j]
   if(rows){
    const bay=l/rows.length,step=(h-.68)/n
    for(let k=0;k<rows.length;k++){
     const t=(k+.5)*bay
+    if(id===283851620&&rows[k].startsWith('H5')&&k===10)
+     sign('219',a+c*(t+3.1),base+3.34,b+s*(t+3.1),turn,.13,.63,.315,'#ffffff',true)
     for(let level=0;level<=n;level++){
      const code=rows[k].slice(level*2,level*2+2)
      put('lr'+code,a+c*t,base+.49+level*step,b+s*t,turn,bay/3.4,level===n?1:step/3)

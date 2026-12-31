@@ -65,7 +65,64 @@ def modules(plane,window):
                 bar(-1.53+.34*j,.095,.25,.17,.14,.19,'c78862')
         save('lrP'+str(k))
 
+    # Haiok 219. Light brick, blue base, open rails and metal balcony skirts.
+    # SETAM lot 543114, images 6708, 2917 and 4100.
+    for k in range(8):
+        plane(0,.035,0,3.4,3,'cebf9e')
+        if k==5:
+            bar(0,.65,2.52,3.2,1.52,.17,'a09c91')
+            for side in (-1,1):
+                bar(1.46*side,.61,1.21,.23,1.18,2.47,'cebf9e')
+                bar(1.46*side,.61,.41,.25,1.22,.84,'708897')
+            bar(0,.16,1.11,1.85,.22,2.24,'284d44')
+            bar(.42,.28,1.09,.025,.02,2.15,'1d302d')
+            bar(.28,.31,1.1,.04,.05,.33,'a2aaa0')
+            plane(1.1,.12,1.77,.34,.25,'31587a')
+            for t in range(3):
+                bar(0,1.05+t*.36,-.61-t*.08,2.72,.69,1.23-t*.16,'908d87')
+        elif k==4:
+            window(.095,.23,1.26,1.58,2,2)
+            bar(-1.06,.14,1.5,.095,.1,3,'8c8881')
+        else:
+            window(.1,.77,1.65 if k!=1 else 2.08,1.58,2 if k!=1 else 3,k%3)
+            if k in (2,3,6,7):
+                bar(0,.58,.06,2.87,1.2,.15,'847c70')
+                for side in (-1,1):
+                    bar(side*1.39,.6,.62,.055,1.1,1.02,'74685b')
+                if k==2:
+                    for side in (-1,1):
+                        bar(side*1.39,.6,1.16,.045,1.12,.06,'4d4a47')
+                    for j in range(-8,9):
+                        bar(j*.169,1.145,.64,.025,.04,1.06,'4d4a47')
+                    bar(0,1.15,1.16,2.85,.065,.064,'4d4a47')
+                else:
+                    skirt={3:'e9e9e0',6:'987e65',7:'8d969b'}[k]
+                    bar(0,1.135,.66,2.85,.09,1.12,skirt)
+                    window(1.14,1.2,2.84,1.71,4,2 if k==6 else 0)
+                    for side in (-1,1):
+                        bar(side*1.39,.61,2.03,.055,1.03,1.66,'526b7a')
+                    bar(0,.62,2.94,2.93,1.29,.115,'726e68')
+            if k==7:
+                bar(0,.89,-.21,.78,.37,.45,'d7d3c9')
+                rod((0,1.08,-.21),(0,1.12,-.21),.166,'666768',n=10)
+        save('lrH'+str(k))
+    for k in range(2):
+        bar(0,.09,.26,3.4,.28,.52,'cebf9e')
+        bar(0,.09,.55,3.4,.43,.09,'5f6364')
+        if k:
+            bar(0,-1.92,.83,2.72,1.16,1.72,'cebf9e')
+            bar(0,-1.92,1.72,2.89,1.32,.12,'66594b')
+            for j in range(-2,3):
+                plane(j*.48,-1.325,1.09,.31,.32,'424445')
+        save('lrV'+str(k))
+
 def pattern(i,n,j,col,dist,entrance,rng,series):
+    if i==283851620:
+        if entrance and not dist:return 'H5H4H4H4H4V1'
+        if dist==2:
+            stacks=['H0H3H2H3H6','H0H6H7H2H3','H0H3H3H6H2','H0H2H6H3H3']
+            return stacks[(col+j)%4]+'V0'
+        return ('H1' if dist==1 else 'H0')*5+('V1' if not dist else 'V0')
     if i==98869835:
         if j in (0,2):return '000000P0'
         if entrance and not dist:return '050100P0'

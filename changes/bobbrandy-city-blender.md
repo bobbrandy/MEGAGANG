@@ -359,3 +359,11 @@ Blender повторно открыл модель и проверил геом�
 Затронуты tools/expand-city.py, tools/prospect.py, tools/city-inventory.py, tools/sector-progress.py, карты avenue-data, cityMassing, lowrise, prospectWalks и модели city-massing, lowrise, districts. При обновлении OSM проверить таблицу оценок перед повторной генерацией. Для пересборки фасадов использовать tools/prospect.py с аргументами `-- --low`, затем пересчитать подходы и районную сцену. В Chrome проверить № 104 с (−4153, −1370) в сторону (−4185, −1343).
 
 Сравнены восемь пар кадров. На M4 при ширине 1152 px после прогрева около 60 FPS в четырёх точках. Проверены 15 448 объёмов, 306 567 экземпляров, этажность всех 415 фасадных раскладок lowrise и неизменность контуров 14 940 домов вне центра. Прошли check-js, route, entrance, avenue, ground.
+
+## Гайок 219, 130 и 181
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. По семи фото СЕТАМ заменил одноэтажную модель № 219 пятиэтажной. Для неё сделал десять модулей в tools/lowrise.py, раскладку в tools/prospect.py, торцы и табличку в maps/district-models.js и maps/avenue.js. Сторона подъездов, число секций, шаг окон и позиция таблички оценочные. Для № 130 и 181 фасады и этажность предварительные.
+
+Обновлены maps/avenue-data.js, карты cityMassing, lowrise, prospectWalks, модели city-massing, lowrise, districts, tools/city-inventory.py, survey/buildings.csv, survey/haiok-levels.csv, survey/photo-references.csv и CITY_PROGRESS.md. Для повтора после экспорта карты пересобрать massing и prospect с `-- --low`, затем подходы и районную сцену. Проверить вход с (−4109, −1388) в сторону (−4106, −1385). Номер перенёс выше окна, чтобы его не перекрывала опора козырька.
+
+В Blender проверены 15 448 объёмов и 307 257 экземпляров. В Chrome сравнены семь пар кадров и замерены четыре точки на M4 при ширине 1152 px, после прогрева около 60 FPS. Прошли check-js, route, entrance, avenue, ground.
