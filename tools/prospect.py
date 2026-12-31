@@ -162,6 +162,34 @@ bar(0,.11,1.31,3.4,.34,.11,'555853')
 plane(0,.092,.52,.52,.41,'333a3f')
 save('prR')
 
+# Zelena 28, SETAM 271377. Rendered panels and ribbed balcony skirts.
+for code in 'UWXYZ':
+    plane(0,.04,0,3.4,3,'89867f')
+    plane(0,.061,.031,3.36,2.94,'e0dcca' if code=='W' else 'bcb5a9')
+    if code=='Z':
+        bar(0,.15,1.14,1.53,.28,2.28,'392c28')
+        bar(.25,.312,1.14,.033,.05,2.24,'211e19')
+        bar(.09,.348,1.09,.04,.06,.33,'afa895')
+        bar(0,.79,2.4,3.36,1.7,.18,'827e70')
+        for s in (-1,1):
+            bar(1.43*s,.72,1.17,.23,1.49,2.34,'aea798')
+        for k in range(3):
+            bar(0,.73+k*.41,-.68-.09*k,2.59,.89,1.4-.18*k,'938d83')
+        bar(0,.22,2.76,3.4,.09,.09,'d6ad47')
+        bar(1.22,.25,1.41,.09,.09,2.75,'d6ad47')
+    elif code in 'XY':
+        bar(0,.58,.09,3.39,1.18,.18,'898378')
+        bar(0,1.07,.67,3.37,.17,1.04,'e6e1d1' if code=='X' else '9f9e96')
+        for k in range(12):
+            plane((k-5.5)*.274,1.162,.19,.018,.96,'b9b6aa' if code=='X' else '84847e')
+        for s in (-1,1):
+            bar(1.61*s,.56,1.49,.16,1.14,2.83,'bcb5a9')
+        window(1.016,1.18,3.07,1.72,5 if code=='X' else 4,0 if code=='X' else 2)
+        bar(0,.59,2.95,3.4,1.21,.1,'8d887d')
+    else:
+        window(.105,.78,1.56 if code=='U' else 1.94,1.56,2 if code=='U' else 3,1)
+    save('pr'+code)
+
 low='--low' in sys.argv
 if low:
     import lowrise
@@ -304,6 +332,12 @@ for i,kind,n,h,q in city['homes']:
                     elif not level and entrance and green:code='u'
                     elif (level*5+col*3+j)%11 in (3,4):code='s'
                     else:code='t' if green else 'r'
+                if i==282974923:
+                    if level==9:code='R' if col%3==0 else 'P'
+                    elif entrance and not dist:code='x' if level else 'Z'
+                    elif dist in (2,3) and (level or not entrance):
+                        code='Y' if (level+col*3+j)%5==0 else 'X'
+                    else:code='W' if (level//2+col*3+j)%7==1 else 'U'
                 pattern+=code
                 obj=bpy.data.objects.new('pr'+code,bpy.data.meshes['pr'+code])
                 collection.objects.link(obj)

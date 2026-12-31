@@ -139,7 +139,39 @@ def modules(plane,window):
                 bar(0,.6,2.94,2.91,1.35,.105,'686360')
         save('lrD'+str(k))
 
+    # Zelena 30, SETAM 285697. Split metal door, low rail and projecting loggias.
+    for k in range(7):
+        plane(0,.044,0,3.4,3,'999790')
+        plane(0,.062,.025,3.36,2.95,'e8e4d8' if k==1 else 'c5c3ba')
+        if k==5:
+            bar(0,.17,1.16,1.69,.29,2.32,'4b3b38')
+            bar(.26,.33,1.16,.045,.04,2.32,'302724')
+            bar(.09,.36,1.15,.048,.066,.36,'9b9285')
+            bar(0,.88,2.53,3.38,1.88,.22,'aba69b')
+            for side in (-1,1):
+                bar(1.47*side,.61,1.23,.22,1.21,2.46,'bebbb1')
+                for depth in (1.14,2.2):
+                    bar(side*1.35,depth,.36,.065,.065,1.12,'504f49')
+                bar(side*1.35,1.67,.9,.07,1.15,.07,'504f49')
+            for j in range(3):
+                bar(0,.79+j*.45,-.66-j*.09,2.67,1.1,1.39-j*.18,'99968e')
+        elif k==4:window(.108,.34,1.42,1.68,2,1)
+        elif k in (2,3,6):
+            bar(0,.57,.08,3.4,1.19,.16,'827e77')
+            bar(0,1.07,.65,3.39,.14,1.04,{2:'dad9cf',3:'a09d8e',6:'b5bbb9'}[k])
+            for side in (-1,1):
+                bar(side*1.61,.54,1.49,.17,1.12,2.84,'aaa89e')
+            window(.99,1.16,3.07,1.74,4 if k!=3 else 5,2 if k==3 else 1)
+            bar(0,.56,2.94,3.4,1.2,.12,'8d8a81')
+        else:window(.109,.79,1.56 if k==0 else 2.12,1.58,2 if k==0 else 3,1)
+        save('lrG'+str(k))
+
 def pattern(i,n,j,col,dist,entrance,rng,series):
+    if i==108644888:
+        if entrance and not dist:return 'G5'+'G4'*(n-1)+'V0'
+        if j in (0,2) and dist in (2,3,5):
+            return ''.join(('G2','G2','G3','G2','G6')[(level+3*col+j)%5] for level in range(n))+'V0'
+        return ''.join('G1' if (level+4*col+j)%8==2 else 'G0' for level in range(n))+'P0'
     if i==287092378:
         if entrance and not dist:return 'D5D4D4D4D4P0'
         if dist==2:return ('D0D3D6D6D2' if col%2 else 'D0D2D3D6D6')+'P0'

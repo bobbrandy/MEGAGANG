@@ -1,10 +1,11 @@
 """Refresh the sector table without changing the research notes."""
 from pathlib import Path
 from collections import defaultdict, Counter
-import csv
+import csv,re
 root=Path(__file__).resolve().parents[1]
 progress=root/'CITY_PROGRESS.md'
 sectors=defaultdict(Counter)
+checks=Counter()
 with (root/'survey/haiok-levels.csv').open() as f:
     estimated={r['osm']:r['model_levels'] for r in csv.DictReader(f)}
 with (root/'survey/buildings.csv').open() as f:
@@ -13,6 +14,7 @@ with (root/'survey/buildings.csv').open() as f:
         counts=sectors[row['sector']]
         counts[row['status']]+=1
         if row['status']!='game':continue
+        checks[row['photo_check']]+=1
         counts['source']+=bool(row['source'])
         counts['verified']+=row['photo_check']=='complete'
         if row['type']=='apartments':
@@ -34,6 +36,14 @@ for name,c in sorted(sectors.items()):
     ratio=c['verified']*100/max(1,c['game'])
     table.append(f"| {name} | {c['game']} | {c['candidate']} | {c['source']} | {models} | {low} | {total} | {ratio:g}% |")
 doc=progress.read_text()
+with (root/'survey/photo-references.csv').open() as f:
+    photos={r['image'] for r in csv.DictReader(f) if r['kind']=='photo' and r['image']}
+sources=sum(c['source'] for c in sectors.values())
+summary=(f"- Объектов со ссылками на источники — {sources}. "
+         f"Частичная сверка — {checks['partial']}, расхождения — {checks['disputed']}, полная сверка — {checks['complete']}. "
+         f"В [реестре снимков](survey/photo-references.csv) разных ссылок на фотографии — {len(photos)}. "
+         "Рендеры исключены, один снимок может встречаться по разным адресам.")
+doc=re.sub(r'^- Объектов со ссылками на источники .*$',summary,doc,flags=re.M)
 a=doc.index('| Сектор X/Z')
 b=doc.find('\n\n',a)
 progress.write_text(doc[:a]+'\n'.join(table)+(doc[b:] if b!=-1 else '\n'))
