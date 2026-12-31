@@ -1,0 +1,57 @@
+"""Measure the local web build in Chrome. Run after build-web.py and serve on port 18791."""
+from playwright.sync_api import sync_playwright
+
+locations = [(794, 106, -.16), (511, 543, 0), (529, 402, 2.45), (3453, 1336, .24), (794, 106, -.16)]
+sample = """async ([x,z,a])=>{
+ hero.position.set(x,footHeight(x,z),z)
+ yaw=a
+ keys={}
+ resetCombat()
+ const times=[]
+ let calls=0,t=performance.now(),tri=0
+ for(let i=-45;i<180;i++){
+  battle.hp=100
+  if(battle.paused)battle.key({key:'1'})
+  renderer.info.reset()
+  await new Promise(requestAnimationFrame)
+  const n=performance.now()
+  if(i>=0){
+   times.push(n-t)
+   calls+=renderer.info.render.calls
+   tri+=renderer.info.render.triangles
+  }
+  t=n
+ }
+ times.sort((a,b)=>a-b)
+ return {x,fps:180000/times.reduce((a,b)=>a+b),p95:times[170],max:times[179],
+  over50:times.filter(t=>t>50).length,calls:calls/180,tri:tri/180,
+  heap:performance.memory.usedJSHeapSize,width:scene.width}
+}"""
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(channel='chrome', args=['--enable-gpu', '--enable-precise-memory-info'])
+    tab = browser.new_page(viewport={'width': 1152, 'height': 720})
+    errors = []
+    tab.on('pageerror', lambda e: errors.append(str(e)))
+    tab.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+    tab.goto('http://127.0.0.1:18791/', timeout=90000)
+    tab.wait_for_selector('#waitWeb', state='detached', timeout=90000)
+    print(tab.evaluate("""()=>{
+     const gl=renderer.getContext()
+     return [performance.now(),performance.memory.usedJSHeapSize,
+       gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)]
+    }"""))
+    tab.evaluate("""()=>{
+     scene.requestPointerLock=()=>{}
+     document.querySelector('#enterGuest').click()
+     document.querySelector('#spawnSite').value='market'
+     let seed=123456
+     Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
+     menu(false,false)
+     renderer.info.autoReset=false
+    }""")
+    for site in locations:
+        result = tab.evaluate(sample, site)
+        print(result, flush=True)
+        assert result['tri'] > 10000 and result['calls'] > 0
+    browser.close()
+    assert not errors, errors

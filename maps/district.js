@@ -902,17 +902,14 @@ function details(id,kind,points,h,roof,heights){
 function squareDetails(){
  const x=511,z=527
  function disk(radius,y,color){batch(new T.CylinderGeometry(radius,radius,.06,72),color,x,y,z)}
- disk(12,.04,'#928978');disk(11.6,.08,'#6b8640');disk(9,.12,'#912f46')
+ disk(12,.04,'#928978');disk(11.6,.08,'#6b8640');disk(9,.12,'#384b24')
  batch(new T.CylinderGeometry(.11,.23,14,12),'#345c68',x,7,z)
  for(let i=0;i<120;i++){
   if(i%30<3)continue
   const a=i*Math.PI/60
   for(let j=0;j<5;j++)batch(new T.DodecahedronGeometry(.54).scale(1,.65,1),['#5d782d','#4d692f','#526837'][j%3],x+Math.sin(a+j*.012)*(20.8+j%2*.38),.32+randomTown()*.14,z+Math.cos(a+j*.012)*(20.8+j%2*.38),a+j)
  }
- for(let i=0;i<1200;i++){
-  const a=randomTown()*6.28,r=Math.sqrt(randomTown())*9
-  batch(new T.IcosahedronGeometry(.115),['#b63751','#ce5657','#942b36'][i%3],x+r*Math.cos(a),.22,z+r*Math.sin(a))
- }
+ squareFlowers(x,z)
  const cream='#e5dcc9',brick='#8d3832'
  for(let j=-15;j<=16;j++){
   if(Math.abs(j)<3)continue
@@ -1299,6 +1296,10 @@ function councilHouse(edges,h,roof){
   windows(rear,-e.l+.78,e.l-1.56,Math.round(e.l/3.6),false)
  }
  pitchedRoof(95928822,h,roof,edges)
+ for(const [t,d,angle] of [[3.39,.97,a],[-.97,-3.39,a-Math.PI/2]]){
+  const [X,Z]=position(t,d)
+  facadePart('tower',X,8.78,Z,angle)
+ }
  frame.box(3.43,8.48,-3.43,7.28,16.96,7.28,stone)
  frame.box(3.43,16.65,-3.43,7.55,1.59,7.55,red)
  frame.box(3.43,15.87,-3.43,7.71,.16,7.71,dark)

@@ -35,29 +35,37 @@ function partitionCity(){
    if(!cells.has(key))cells.set(key,{family,n:0,items:[]})
    const cell=cells.get(key)
    cell.n+=list.length*9
-   cell.items.push({p,n:normal.array,uv:uv?.array,c:color?.array,tint:mat.color.toArray(),list})
+   cell.items.push({p,ao:source.geometry.userData.ao,n:normal.array,uv:uv?.array,c:color?.array,tint:mat.color.toArray(),list})
   }
   world.remove(source)
  }
  solids.length=0
  for(const [key,cell] of cells){
   const geo=new T.BufferGeometry(),mat=materials.get(cell.family)
-  const positions=new Float32Array(cell.n),normals=new Float32Array(cell.n)
-  const shades=new Float32Array(cell.n),uvs=mat.map?new Float32Array(cell.n/3*2):null
+  const positions=new Float32Array(cell.n),normals=new Int8Array(cell.n)
+  const packed=!mat.map&&cell.items.every(({tint,c})=>!c&&Math.max(...tint)<=1)
+  const shades=packed?new Uint8Array(cell.n):new Float32Array(cell.n),uvs=mat.map?new Float32Array(cell.n/3*2):null
   let cursor=0
-  for(const {p,n,c,uv,tint,list} of cell.items)for(const start of list){
+  for(const {p,n,c,uv,tint,list,ao} of cell.items)for(const start of list){
    if(uvs){
     const from=start/3*2
     for(let k=0;k<6;k++)uvs[cursor/3*2+k]=uv[from+k]
    }
-   for(let j=0;j<9;j++){
-    positions[cursor]=p[start+j];normals[cursor]=n[start+j]
-    shades[cursor++]=tint[j%3]*(c?c[start+j]:1)
+   for(let j=start;j<start+9;j+=3){
+    const v=j/3
+    const shade=ao&&v<ao.length*4?(ao.charCodeAt(v>>2)>>((v&3)*2))&3:0
+    const light=(1-.105*shade)*(packed?255:1)
+    for(let k=0;k<3;k++){
+     positions[cursor]=p[j+k]
+     normals[cursor]=Math.round(127*n[j+k])
+     shades[cursor++]=tint[k]*light*(c?c[j+k]:1)+(packed?.5:0)
+    }
    }
   }
   geo.setAttribute('position',new T.BufferAttribute(positions,3))
-  geo.setAttribute('normal',new T.BufferAttribute(normals,3))
-  geo.setAttribute('color',new T.BufferAttribute(shades,3))
+  // Static geometry is flat shaded. Normalised bytes save 9 bytes per vertex.
+  geo.setAttribute('normal',new T.BufferAttribute(normals,3,true))
+  geo.setAttribute('color',new T.BufferAttribute(shades,3,packed))
   if(uvs)geo.setAttribute('uv',new T.BufferAttribute(uvs,2))
   if(mat.userData.patina){
    const grade=new Float32Array(positions.length/3)

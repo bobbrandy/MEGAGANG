@@ -373,11 +373,11 @@ for(let i=0;i<180000;i++){
 }
 g.resetTransform()
 const T=THREE,world=new T.Scene(),camera=new T.PerspectiveCamera(63,1,.15,820),renderer=new T.WebGLRenderer({canvas:scene,antialias:false,powerPreference:"high-performance"})
-world.background=new T.Color(0x9bdafa);world.fog=new T.FogExp2(0x9aaeb4,.0105)
+world.background=new T.Color(0x9bdafa);world.fog=new T.FogExp2(0xb0c3ce,.0105)
 // Clear the middle distance without pushing sector culling farther out.
 // At 240 m the original density is fully restored before the visibility limit.
 T.ShaderChunk.fog_fragment=T.ShaderChunk.fog_fragment.replace(
- 'fogDensity * fogDensity','fogDensity * fogDensity * mix(.39,1.,smoothstep(85.,240.,vFogDepth))')
+ 'fogDensity * fogDensity','fogDensity * fogDensity * mix(.225,1.,smoothstep(85.,240.,vFogDepth))')
 world.add(new T.HemisphereLight(0xc3d8e6,0x998e7a,1.67))
 let sun=new T.DirectionalLight(0xffe6c6,3.05);sun.position.set(-16,43,54);world.add(sun)
 function mesh(geo,color,x,y,z,parent=world){
@@ -394,6 +394,24 @@ sun.shadow.mapSize.set(1024,1024);sun.shadow.normalBias=.018;sun.shadow.bias=-.0
 ground.receiveShadow=true
 let seed=13,rand=()=> (seed=seed*16807%2147483647)/2147483647
 const solids=[],batches=new Map()
+// Reserve the baked part once. Roads, plants and other unbaked geometry
+// extend the same per-colour buffer, using Float32 throughout.
+function cityBuffer(color,size){
+ let b=batches.get(color)
+ if(!b){
+  const count=cityShade[color]?.[0]||0
+  b={array:new Float32Array(Math.max(108,count*3,size)),length:0}
+  batches.set(color,b)
+ }
+ const end=b.length+size
+ if(end>b.array.length){
+  const next=new Float32Array(Math.max(end,b.array.length*2))
+  next.set(b.array)
+  b.array=next
+ }
+ b.length=end
+ return b
+}
 function batch(geo,color,x,y,z,angle=0){
  if(geo.type==='DodecahedronGeometry'&&color!=='#847c89'){
   bush(x,z,geo.parameters.radius*1.9);return
@@ -404,11 +422,23 @@ function batch(geo,color,x,y,z,angle=0){
   for(let i=0;i<pos.count;i++)pos.setY(i,pos.getY(i)+elevation(x+pos.getX(i),z+pos.getZ(i))+.009)
   geo.translate(x,y,z)
  }else geo.translate(x,y+(pad??elevation(x,z)),z)
- let a=batches.get(color)||[];batches.set(color,a)
- let v=(geo.index?geo.toNonIndexed():geo).attributes.position.array
- for(let value of v)a.push(value)
+ // Expand only positions. Temporary copies of UVs and normals used to
+ // dominate allocation during initial construction of the static district.
+ const v=geo.attributes.position.array
+ if(geo.index){
+  const indices=geo.index.array
+  const b=cityBuffer(color,3*indices.length),a=b.array
+  let k=b.length-3*indices.length
+  for(let i=0;i<indices.length;i++){
+   const j=indices[i]*3
+   a[k++]=v[j];a[k++]=v[j+1];a[k++]=v[j+2]
+  }
+ }else{
+  const b=cityBuffer(color,v.length)
+  b.array.set(v,b.length-v.length)
+ }
 }
-</script><script src="assets/foliage.js"></script><script src="assets/ash.js"></script><script src="assets/linden.js"></script><script src="woodland.js"></script><script src="environment.js"></script><script src="hotel.js"></script><script src="arcade.js"></script><script src="mudroho17.js"></script><script src="east-square.js"></script><script src="trade-square.js"></script><script src="roof-data.js"></script><script src="roofs.js"></script><script src="club-lane.js"></script><script src="park-rides.js"></script><script src="campus.js"></script><script src="mlynova.js"></script><script src="mill.js"></script><script src="castle-hill.js"></script><script src="theatre.js"></script><script src="shevchenko.js"></script><script src="east-houses.js"></script><script src="boulevard.js"></script><script src="mudroho.js"></script><script src="district.js"></script><script src="scale.js"></script><script src="roadside.js"></script><script src="city.js"></script><script>
+</script><script src="assets/foliage.js"></script><script src="assets/ash.js"></script><script src="assets/linden.js"></script><script src="assets/cityKit.js"></script><script src="assets/cityShade.js"></script><script src="city-kit.js"></script><script src="woodland.js"></script><script src="environment.js"></script><script src="hotel.js"></script><script src="arcade.js"></script><script src="mudroho17.js"></script><script src="east-square.js"></script><script src="trade-square.js"></script><script src="roof-data.js"></script><script src="roofs.js"></script><script src="club-lane.js"></script><script src="park-rides.js"></script><script src="campus.js"></script><script src="mlynova.js"></script><script src="mill.js"></script><script src="castle-hill.js"></script><script src="theatre.js"></script><script src="shevchenko.js"></script><script src="east-houses.js"></script><script src="boulevard.js"></script><script src="mudroho.js"></script><script src="district.js"></script><script src="scale.js"></script><script src="roadside.js"></script><script src="city.js"></script><script>
 const shadowBlocks=[]
 const skylineCanvas=document.createElement('canvas'),skylineContext=skylineCanvas.getContext('2d')
 skylineCanvas.width=skylineCanvas.height=1024
@@ -496,7 +526,10 @@ for(let [k,d,levels,bridge,id,kind] of data){
 pad=null
 const turnWheel=parkWheel()
 turnWheel(0)
+for(const args of cityAdditions)cityPart(...args)
+cityAdditions.length=0
 squareDetails()
+squarePlanting()
 mudrohoYard()
 g.save();g.scale(3,3);campusCourt();g.restore()
 millWalks()
@@ -527,7 +560,7 @@ for(let i=0;i<6500;i++){
  if(x>255&&x<299&&z>396&&z<425){rand();rand();rand();continue}
  addTree(x,z)
 }
-for(const [x,z] of [[736,112],[756,128],[792,112],[688,68],[710,39],[750,147],[602,457],[577,494],[631,424],[621,439],[564,484],[572,451]])addTree(x,z)
+for(const [x,z] of [[736,112],[756,128],[792,112],[688,68],[710,39],[750,147],[602,457],[571,489],[631,424],[621,439],[564,484],[572,451]])addTree(x,z)
 for(const [x,z,h] of [[990,137,8.2],[997,132,10.8],[995,141,7.3]]){
  plantTree(x,z,1,h,x*.39)
  bush(x-1,z+.8,1.1)
@@ -562,9 +595,15 @@ riverBanks()
 buildBridge()
 const riverTime=buildRiver()
 streets()
-for(let [color,a] of batches){let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(a,3));geo.computeVertexNormals();solids.push(mesh(geo,color,0,0,0))}
+for(const [color,a] of batches){
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.BufferAttribute(a.array.subarray(0,a.length),3))
+ batches.delete(color)
+ geo.computeVertexNormals()
+ geo.userData.ao=bakedSky(color,geo.attributes.position.array)
+ solids.push(mesh(geo,color,0,0,0))
+}
 finishCity();limeRender();ageCity()
-batches.clear()
 const cityTriangleCounts=partitionCity()
 const updateGrass=groundCover()
 </script><script src="avenue-data.js"></script><script src="neighbourhood-data.js"></script><script src="neighbourhoods.js"></script><script src="avenue.js"></script><script>

@@ -129,6 +129,10 @@ ground.material.onBeforeCompile=s=>{
  float weather=texture2D(road,tile*.113).r;
  float grit=clamp(.65+1.23*aggregate+.81*patchTone,.58,1.22);
  vec3 pavingColor=stone*mix(vec3(1.09,1.18,1.25),vec3(1.52,1.42,1.31),smoothstep(.05,.24,weather));
+ // Quartz flecks and darkened joints, resolved only within walking distance.
+ float closeStone=1.-smoothstep(.05,.4,length(fwidth(flagUV)));
+ float inset=smoothstep(.058,.21,stone.g);
+ pavingColor*=mix(vec3(1.),mix(vec3(.78,.76,.72),vec3(1.11,1.08,1.03),inset),closeStone);
  diffuseColor.rgb=mix(diffuseColor.rgb,pavingColor*grit,paving);
  base=mix(base,texture2D(turf,tile.yx*.64).rgb,.26);
  vec3 asphalt=texture2D(road,tile*.68).rgb;
@@ -144,13 +148,14 @@ ground.material.onBeforeCompile=s=>{
  // Fresh aggregate and dark bitumen along the saw cut. Mud collects
  // along the low edge by the kerb, where tyre wear is lightest.
  asphalt=mix(asphalt,repairs*vec3(.69,.718,.76),overlay);
- asphalt*=1.-.39*seam;
+ asphalt*=vec3(.86,.95,1.045)*(1.-.41*seam);
+ asphalt*=1.+.82*(aggregate-.12)*closeStone;
  asphalt=mix(asphalt,vec3(.094,.071,.047)*(.55+3.1*aggregate),gutter*.73);
  float worn=smoothstep(.11,.18,weather+.23*aggregate);
  float margin=1.-smoothstep(.2,.8,abs(side-34.25));
  asphalt*=mix(vec3(1.),vec3(1.37,1.28,1.18)*(.84+.43*worn-.34*margin),apron);
  diffuseColor.rgb=mix(diffuseColor.rgb,asphalt*(.88+.77*patchTone+1.14*weather)*wheelTracks,street);
- diffuseColor.rgb=mix(diffuseColor.rgb,base*vec3(.78,1.24,1.06)*(.78+1.1*patchTone),lawn);
+ diffuseColor.rgb=mix(diffuseColor.rgb,base*mix(vec3(.73,1.29,1.13),vec3(1.23,1.43,.93),smoothstep(.09,.24,patchTone))*(.78+1.1*patchTone),lawn);
  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.62,.40)*(.81+.38*texture2D(road,tile*1.6).r),beach);
  diffuseColor.rgb=mix(diffuseColor.rgb,rawGround*(.85+.36*texture2D(road,tile).r),sport);
  vec2 pitch=abs(mat2(.696707,-.717356,.717356,.696707)*(q-vec2(483.03,-149.93)));
@@ -264,6 +269,7 @@ sky.material.onBeforeCompile=shader=>{
  shader.uniforms.airTint={value:world.fog.color}
  shader.fragmentShader='uniform vec3 airTint;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
   float elevationAngle=(vMapUv.y-.5)*3.14159265;
+  diffuseColor.rgb*=vec3(.96,1.046,1.09);
   diffuseColor.rgb=mix(airTint,diffuseColor.rgb,smoothstep(.013,.24,elevationAngle));`)
 }
 world.add(sky)
@@ -338,7 +344,7 @@ function finishCity(){
 // Weathered lime render with a darker splash zone near the pavement.
 function limeRender(){
  for(const m of solids){
-  if(!['eee5cd','938776','fff4dc','e5dcc9','f1ede0','faf4e1','f5ecd8','eee4ce','fff7e6','fff6e3','fff9e9'].includes(m.material.color.getHexString()))continue
+  if(!['efd3ac','eee5cd','938776','fff4dc','e5dcc9','f1ede0','faf4e1','f5ecd8','eee4ce','fff7e6','fff6e3','fff9e9'].includes(m.material.color.getHexString()))continue
   const p=m.geometry.attributes.position,n=m.geometry.attributes.normal,uv=[],colors=[]
   for(let i=0;i<p.count;i++){
    const x=p.getX(i),z=p.getZ(i),y=p.getY(i)

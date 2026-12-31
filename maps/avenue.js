@@ -22,7 +22,7 @@ function createAvenue(){
  }
  const cells=new Map(),key=(i,j)=>i+j*256
  for(const [x0,z0,x1,z1] of zones)for(let x=x0;x<x1;x+=200)for(let z=z0;z<z1;z+=200){
-  cells.set(key(x/200,z/200),{x,z,plots:[],roads:[],houses:[],rails:[],stops:[],water:[],bridges:[]})
+  cells.set(key(x/200,z/200),{x,z,plots:[],roads:[],houses:[],rails:[],stops:[],lamps:[],water:[],bridges:[]})
  }
  function path(q,closed=false){
   const p=new Path2D()
@@ -57,6 +57,21 @@ function createAvenue(){
  for(const [w,foot,bridge,q] of roads){
   const m=path(q)
   each(q,c=>{c.roads.push([m,w,foot]);if(bridge)c.bridges.push([m,w])})
+  if(w>=7&&!foot&&!bridge){
+   // Continuous spacing across bends. Each lamp belongs to just one tile.
+   let gap=17,side=1
+   for(let j=2;j<q.length;j+=2){
+    const x=q[j-2],z=q[j-1],dx=q[j]-x,dz=q[j+1]-z,len=Math.hypot(dx,dz)
+    if(len<.1)continue
+    for(;gap<len;gap+=34){
+     const d=(w*.5+.97)*side
+     const u=x+(dx*gap-dz*d)/len,v=z+(dz*gap+dx*d)/len
+     at(u,v)?.lamps.push([u,v,Math.atan2(-dz*side,dx*side)])
+     side*=-1
+    }
+    gap-=len
+   }
+  }
   p.strokeStyle=w>=7?'#f2bd61':'white';p.lineWidth=w+1.6;p.stroke(m)
  }
  for(const q of rail){
@@ -165,7 +180,7 @@ function createAvenue(){
     #include <opaque_fragment>`)
  }
  const neutral=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
- const treeBark=timberGeometry(0,false),treeLeaves=crownGeometry(0,false)
+ const streetTrees=[0,1,2].map(type=>[timberGeometry(type,false),crownGeometry(type,false)])
  const bark=new T.MeshLambertMaterial({map:photo(barkPhoto),vertexColors:true})
  const leaves=crownMaterials(canopy)
  function make(cell){
@@ -194,6 +209,11 @@ function createAvenue(){
   for(const [m,w,foot] of cell.roads){
    ctx.strokeStyle=foot?'#bfb49e':'#b0a996';ctx.lineWidth=w+(foot?0:w>5?5:1.55);ctx.stroke(m)
   }
+  // Paint a granite gutter and two tar seams before filling the carriageway.
+  for(const [m,w,foot] of cell.roads)if(!foot&&w>=5){
+   ctx.strokeStyle='#837c70';ctx.lineWidth=w+1.12;ctx.stroke(m)
+   ctx.strokeStyle='#484644';ctx.lineWidth=w+.54;ctx.stroke(m)
+  }
   for(const [m,w,foot] of cell.roads)if(!foot){
    ctx.strokeStyle='#595959';ctx.lineWidth=w;ctx.stroke(m)
   }
@@ -217,17 +237,20 @@ function createAvenue(){
     vec2 metres=tileOrigin+vMapUv*200.;
     vec2 repeatUV=metres*.24;
     vec3 col=diffuseColor.rgb;
+    float grit=texture2D(asphalt,repeatUV*1.9).g;
+    float patches=texture2D(asphalt,repeatUV*.113).r;
+    vec3 bitumen=texture2D(asphalt,repeatUV*.68).rgb*vec3(.84,.91,1.)*(.74+.85*grit+1.13*patches);
     // Encode lane coverage in red only. Filtered dashes stay asphalt at the edges.
     if(col.r-col.g>.025 && abs(col.g-col.b)<.008){
-     vec3 pavement=texture2D(asphalt,repeatUV*.68).rgb*.83;
+     vec3 pavement=bitumen;
      float paint=smoothstep(.03,.54,col.r-col.g)*smoothstep(.015,.14,pavement.r);
      diffuseColor.rgb=mix(pavement,vec3(.69,.64,.49),paint*.83);
     }else if(col.b>col.g&&col.g>col.r){
      float ripple=texture2D(turf,repeatUV*vec2(.56,2.1)).g;
-     diffuseColor.rgb=vec3(.065,.165,.19)*(.84+.86*ripple);
-    }else if(col.g>col.r&&col.b<col.g)diffuseColor.rgb=texture2D(turf,repeatUV).rgb*vec3(.96,1.08,.83);
-    else if(col.r<.18&&col.b<.19)diffuseColor.rgb=texture2D(asphalt,repeatUV*.68).rgb*.83;
-    else if(col.r>.27&&col.r<.67)diffuseColor.rgb=texture2D(pavers,metres*vec2(.4,.345)).rgb*vec3(1.16,1.18,1.17);`)
+     diffuseColor.rgb=vec3(.054,.146,.169)*(.84+.86*ripple+.13*sin(metres.y*5.+ripple*8.));
+    }else if(col.g>col.r&&col.b<col.g)diffuseColor.rgb=texture2D(turf,repeatUV).rgb*mix(.36,1.,smoothstep(.046,.18,col.g))*mix(vec3(.73,1.21,.97),vec3(1.16,1.41,.84),smoothstep(.06,.22,patches));
+    else if(col.r<.18&&col.b<.19)diffuseColor.rgb=bitumen*mix(.48,1.,smoothstep(.068,.095,col.r));
+    else if(col.r>.27&&col.r<.67)diffuseColor.rgb=texture2D(pavers,metres*vec2(.4,.345)).rgb*vec3(1.28,1.21,1.12)*(.76+grit+patches);`)
   }
   const near=x>=-200&&x<=1000&&z>=-200&&z<=1000
   const grid=near?100:40
@@ -399,10 +422,28 @@ function createAvenue(){
    }
    neighbourhoodRoof(plan,pts,roof+.35,cap,tone,quad)
   }
-  for(const [u,v] of cell.stops){
-   const y=terrainHeight(u,v)
-   box(u,y,v,.082,3,.082,0,'#444a4a');box(u,y+2.24,v,.53,.73,.11,0,'#2d649b')
-   box(u,y+2.44,v+.062,.38,.38,.02,0,'#e1e3d9')
+  // Reuse the tile's existing prop buffer and release it with the tile.
+  function fixture(name,u,v,angle){
+   const [vertices,groups]=cityKit[name],c=Math.cos(angle),s=Math.sin(angle)
+   const level=terrainHeight(u,v)
+   for(const [hex,indices] of Object.entries(groups)){
+    color.set(hex)
+    for(const index of indices){
+     const i=index*3,a=vertices[i],b=vertices[i+2]
+     props.push(u+c*a+s*b,level+vertices[i+1],v-s*a+c*b)
+     tints.push(color.r,color.g,color.b)
+    }
+   }
+  }
+  for(const [u,v] of cell.stops)fixture('bus',u,v,0)
+  const placed=[]
+  for(const [u,v,a] of cell.lamps){
+   const i=4*(Math.floor((u-x)*2.56)+512*Math.floor((v-z)*2.56))
+   if(pixels[i]<150||pixels[i+1]>pixels[i]||insideWall(u,v))continue
+   if(placed.some(([X,Z])=>Math.hypot(X-u,Z-v)<14))continue
+   if(cell.stops.some(([X,Z])=>Math.hypot(X-u,Z-v)<3))continue
+   fixture('lamp',u,v,a)
+   placed.push([u,v])
   }
   for(const [buf,tint,mat] of [[walls,colors,facade],[props,tints,neutral]])if(buf.length){
    const geo=new T.BufferGeometry()
@@ -414,6 +455,8 @@ function createAvenue(){
   }
   let seed=1+Math.abs(x*137+z*791)
   const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+  const species=Math.abs(x/200*7+z/200*13)%5
+  const [treeBark,treeLeaves]=streetTrees[species===4?2:species%2]
   const trees=[]
   for(let j=0;j<125;j++){
    const u=rand(),v=rand(),i=4*(Math.floor(u*512)+512*Math.floor(v*512))
@@ -423,10 +466,24 @@ function createAvenue(){
    placement.position.set(X,terrainHeight(X,Z),Z);placement.rotation.set(0,rand()*6.28,0)
    placement.scale.setScalar(.54+rand()*.63);placement.updateMatrix()
    trees.push(placement.matrix.clone())
+   // Bake the root shadow into the grass mask before the first GPU upload.
+   // Preserve the grass classification and the original placement samples.
+   const radius=3.1*placement.scale.x
+   const shade=ctx.createRadialGradient(X,Z,.13,X,Z,radius)
+   shade.addColorStop(0,'#303f1c')
+   shade.addColorStop(.38,'#48582cad')
+   shade.addColorStop(1,'#66764400')
+   ctx.fillStyle=shade
+   ctx.fillRect(X-radius,Z-radius,2*radius,2*radius)
   }
   if(trees.length)for(const [geo,mat] of [[treeBark,bark],[treeLeaves,leaves.mat]]){
    const mesh=new T.InstancedMesh(geo,mat,trees.length)
-   trees.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.receiveShadow=true
+   trees.forEach((m,i)=>{
+    mesh.setMatrixAt(i,m)
+    const tone=Math.sin(m.elements[12]*17+m.elements[14])
+    mesh.setColorAt(i,color.setRGB(.91+.19*tone,1+.11*tone,.82-.08*tone))
+   })
+   mesh.receiveShadow=true
    if(mat===leaves.mat)mesh.customDepthMaterial=leaves.depth
    group.add(mesh)
   }

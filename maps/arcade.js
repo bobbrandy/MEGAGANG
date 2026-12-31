@@ -10,7 +10,7 @@ function marketFloor(x,z){
  return marketBase+(d<=36?(d-16)*.1105:Math.min(13,1+Math.floor((42.1-d)/.34))*.17)
 }
 function marketHall(outline){
- const plaster='#eee5cd',trim='#fff4dc',tin='#788688',seam='#586568',pine='#305b43',iron='#414840'
+ const plaster='#efd3ac',trim='#fff4dc',tin='#647479',seam='#586568',pine='#305b43',iron='#414840'
  // Circular stone basin and turned pedestal visible in BRUM_inside_3.
  marketBase=pad
  const pool=new Path2D()
@@ -34,6 +34,11 @@ function marketHall(outline){
  const W=34.1,finish=limePlinth()
  for(let side=0;side<4;side++){
   const a=Math.PI/4+side*Math.PI/2,c=Math.cos(a),s=Math.sin(a)
+  function ornament(name,x,y,z){
+   facadePart(name,776+x*c+z*s,y,56-x*s+z*c,a)
+  }
+  ornament('pediment',0,9.16,36.5)
+  ornament('arch',0,5.84,36.09)
   function put(geo,col,x,y,z){
    batch(geo,col,776+x*c+z*s,y,56-x*s+z*c,a)
   }
@@ -357,6 +362,7 @@ function marketHall(outline){
     put(new T.CylinderGeometry(.28,.28,5.51,16),trim,d*2.58,5.47,36.48)
     box(d*2.58,8.29,36.48,.78,.2,.77,trim)
     box(d*2.58,2.52,36.48,.78,.65,.77,'#cfc4aa')
+    ornament('shutter',d*3.54,2.2,37.105)
     box(d*3.54,3.37,36.97,1.29,2.34,.1,'#39362e')
     for(let j=-3;j<=3;j++)box(d*3.54+j*.16,3.34,37.04,.15,2.26,.06,pine)
     box(d*3.54,4.61,37.05,1.54,.12,.25,trim)

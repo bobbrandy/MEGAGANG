@@ -10,7 +10,7 @@ function roadside(roads,crossings){
   return buckets.get(color)
  }
  const kerbs=['#928d80','#999489','#89867f','#a29e94'].map(bucket)
- const iron=bucket('#494a46'),slot=bucket('#232625'),white=bucket('#d1cdbc')
+ const white=bucket('#d1cdbc')
  const covers=[]
  const nearCrossing=(x,z)=>crossings.some(([u,v])=>(x-u)**2+(z-v)**2<4.4**2)
  for(const {x,z,dx,dz,l,travel} of roads){
@@ -33,21 +33,14 @@ function roadside(roads,crossings){
     const sample=b=>red(X-dz*b*side,Z+dx*b*side)
     if(sample(2.94)>131||sample(4.05)<147)continue
     const base=3.56*side,out=kerbs[(i+Math.floor(x+z)+side+4)&3]
-    const profile=[[-.113,-.03],[-.113,.069],[-.088,.094],[.066,.094],[.102,.058],[.102,-.03]]
-    for(let k=1;k<profile.length;k++){
-     const [a,ha]=profile[k-1],[b,hb]=profile[k]
-     quad(out,point(-limit,base+a,ha),point(-limit,base+b,hb),point(limit,base+b,hb),point(limit,base+a,ha))
-    }
-    for(const dir of [-1,1]){
-     const t=dir*limit,A=point(t,base-.11,-.03),B=point(t,base+.1,-.03)
-     const C=point(t,base+.066,.091),D=point(t,base-.088,.091)
-     if(dir>0)quad(out,A,D,C,B)
-     else quad(out,A,B,C,D)
+    const [vertices,faces]=cityKit.kerb
+    for(const index of Object.values(faces)[0]){
+     const j=index*3
+     out.push(...point(vertices[j]*2*limit,base+vertices[j+2],vertices[j+1]))
     }
     if((i+Math.floor(x)+side)%19===0&&length>.8){
      const drain=side*3.21
-     slab(iron,-.33,.33,drain-.204,drain+.204,.019)
-     for(let q=-5;q<=5;q++)slab(slot,q*.055-.017,q*.055+.017,drain-.168,drain+.168,.023)
+     cityPart('grate',X-dz*drain,.008,Z+dx*drain,-Math.atan2(dz,dx),1,1,true)
     }
    }
    // Worn longitudinal paint, with breaks at junctions.
@@ -69,9 +62,8 @@ function roadside(roads,crossings){
  }
  for(const [color,points] of buckets){
   if(!points.length)continue
-  const target=batches.get(color)||[]
-  for(const p of points)target.push(p)
-  batches.set(color,target)
+  const target=cityBuffer(color,points.length)
+  target.array.set(points,target.length-points.length)
  }
 }
 

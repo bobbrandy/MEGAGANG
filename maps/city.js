@@ -206,6 +206,9 @@ function cityWall(points,h,id,heights,kind){
    }
    continue
   }
+  if(length>8&&h>2.9){
+   facadePart('pipe',x+dx*.32+dz*.165,.04,z+dz*.32-dx*.165,A,1,h-.21)
+  }
   const shop=Math.floor(randomTown()*8)
   for(let j=0;j<n;j++){
    for(let index=0;index<heights.length-1;index++){
@@ -252,6 +255,8 @@ function cityWall(points,h,id,heights,kind){
      batch(new T.BoxGeometry(w*.75,.132,.32),'#ede1cf',px,lintel,pz,A)
      if(institution)batch(new T.BoxGeometry(w*.82,.092,.42),'#e0cba9',px,lintel+.1,pz,A)
     }
+    if(!retail&&!institution&&!house&&!factory&&index===0&&step>2.6&&spanY>2.63)
+     facadePart('hood',px,bottom+spanY*.877,pz,A,w*.733)
     if(!retail)registerCasement(px,pz,A,w,bottom+.015,spanY-.025,tile)
     bay(px-dx*w/2,pz-dz*w/2,px+dx*w/2,pz+dz*w/2,bottom+.015,bottom+spanY-.01,tile)
 
@@ -311,6 +316,10 @@ function streets(){
    const X=x+sign*(dz*4.1-dx*2),Z=z-sign*(dx*4.1+dz*2)
    batch(new T.CylinderGeometry(.04,.04,2.9,8),metal,X,1.45,Z)
    batch(new T.BoxGeometry(.085,.72,.72),'#164c95',X,2.57,Z,A)
+   cityPart('base',X,elevation(X,Z),Z,A)
+   if(x>460&&x<560&&z>480&&z<570){
+    cityPart('signal',X,elevation(X,Z),Z,A+sign*Math.PI/2)
+   }
    signFace(X,Z,A)
   }
  }

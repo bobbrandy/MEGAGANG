@@ -1,6 +1,6 @@
 // Coordinates are the surveyed footprint. Internal divisions and heights are estimates.
 function theatre(p,block){
- const cream='#e5cbaa',wine='#842431',stone='#806554',iron='#332c2c'
+ const cream='#e7c283',wine='#842431',stone='#806554',iron='#332c2c'
  block(-1.8,2.1,stone)
  block(.3,4.62,cream)
  block(4.92,.25,'#63544d')
@@ -45,20 +45,27 @@ function theatre(p,block){
   }
  }
  const {l,box,at,A}=wall(p.at(-3),p.at(-2)),m=l/2
- box(m,.12,2.54,l,4.65,.26,'#c29975')
- box(m,.3,2.1,5.66,3.11,.25,wine)
- for(let i=-2;i<=2;i++){
-  const t=m+i*1.07
-  box(t,.47,1.86,.97,2.27,.1,'#34414a')
-  box(t,.47,3.31,.97,.48,.1,'#536874')
-  box(t+.33,.57,1.71,.045,.58,.11,'#e1c38a')
-  box(t,.55,1.06,1,.08,.09,wine)
+ box(m,.12,2.54,l,4.65,.26,cream)
+ const [fx,fz]=at(m,.41)
+ facadePart('portico',fx,0,fz,A,l/6.25)
+ for(const i of [-1,0,1]){
+  const t=m+i*l*.304
+  box(t,.27,2.13,1.51,2.94,.18,'#704430')
+  for(const d of [-1,1]){
+   box(t+d*.337,.39,2.14,.616,2.74,.086,'#432d27')
+   for(const [y,h] of [[1.14,.59],[2.25,1.36],[3.22,.39]])
+    box(t+d*.337,.441,y,.502,h,.046,y<1.5?'#744735':'#354c5a')
+   box(t+d*.104,.49,1.71,.033,.41,.09,'#dab76e')
+  }
+  const [x,z]=at(t,.358)
+  batch(new T.CircleGeometry(.65,20,0,Math.PI).scale(1,.855,1).rotateY(Math.PI),'#354c5a',x,3.788,z,A)
  }
  box(m,.98,3.74,l+.14,.19,2.16,stone)
- box(m,.4,4.32,l,.91,.39,wine)
- const [X,Z]=at(m,.61)
- letters('ТЕАТР ім. П. К. САКСАГАНСЬКОГО',l-.16,.73,wine,X,4.32,Z,A+Math.PI)
- displayedBusinesses.push(['ТЕАТР ім. П. К. САКСАГАНСЬКОГО',X,Z])
+ const [ux,uz]=at(m,1.13)
+ facadePart('marquee',ux,3.61,uz,A,l/6.18)
+ const [X,Z]=at(m,2.09)
+ letters('ТЕАТР ім. П. К. САКСАГАНСЬКОГО',l,.405,'#60342a',X,3.86,Z,A+Math.PI)
+ displayedBusinesses.push(['ТЕАТР ім. П. К. САКСАГАНСЬКОГО',...at(m,.61)])
  box(m,1.21,-.19,l,1.68,2.52,stone)
  for(let i=0;i<5;i++)box(m,2.67+i*.36,-.45-i*.12,5,1.96,.37,'#c4b4a1')
  for(const side of [-1,1]){

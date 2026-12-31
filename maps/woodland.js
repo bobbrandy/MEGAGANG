@@ -1,4 +1,4 @@
-// Share branch tips between the wood and foliage meshes.
+// Seeded leaf sprays shared by crown cards and pendant shoots.
 function broadleafSprays(type,emit){
  let state=1273+type*472
  const random=()=> (state=state*16807%2147483647)/2147483647
@@ -12,64 +12,19 @@ function broadleafSprays(type,emit){
   emit(spread*Math.cos(a),height,spread*Math.sin(a),angle,tilt,width,.38+random()*.25+.29*t,j)
  }
 }
-// Sweep tapered rings along each trunk, fork and root. Coordinates describe a 10 m tree.
+// Two Blender meshes per species, sharing the foliage's ten-metre local frame.
 function timberGeometry(variant,detail){
- const pos=[],uv=[],idx=[],colors=[]
- function limb(path,n,repeat){
-  const axis=new T.Vector3(),right=new T.Vector3(1,0,0),out=new T.Vector3()
-  const origin=pos.length/3
-  let length=0
-  for(let j=0;j<path.length;j++){
-   const [x,y,z,r]=path[j],a=path[Math.max(0,j-1)],b=path[Math.min(path.length-1,j+1)]
-   axis.set(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize()
-   right.addScaledVector(axis,-axis.dot(right)).normalize()
-   out.crossVectors(right,axis)
-   if(j)length+=Math.hypot(x-a[0],y-a[1],z-a[2])
-   for(let i=0;i<=n;i++){
-    const angle=i/n*Math.PI*2
-    const radius=r*(1+.07*Math.cos(3*angle+length)+.055*Math.cos(7*angle+variant))
-    const u=Math.cos(angle)*radius,v=Math.sin(angle)*radius
-    pos.push(x+right.x*u+out.x*v,y+right.y*u+out.y*v,z+right.z*u+out.z*v)
-    uv.push(i/n*repeat,length*.72+variant*.26)
-    const ao=.48+.52*T.MathUtils.smoothstep(y,-.1,.68)
-    colors.push(ao,ao+.05*(1-ao),ao*.91)
-    const k=origin+j*(n+1)+i
-    if(i&&j)idx.push(k-n-2,k-1,k,k-n-2,k,k-n-1)
-   }
-  }
+ const [p,groups,uv]=cityKit['tree'+variant+'_'+Number(detail)]
+ const geo=new T.BufferGeometry(),colors=[]
+ for(let i=1;i<p.length;i+=3){
+  const ao=.48+.52*T.MathUtils.smoothstep(p[i],-.1,.68)
+  colors.push(ao,ao+.05*(1-ao),ao*.91)
  }
- const pine=variant===2
- const trunk=[ [0,-.26,0,.42],[0,.06,0,.315],[.02,.37,.01,.262],
- [.036,1.28,-.015,.22],[-.016,2.25,.04,.199],[0,2.96,0,.179],
- [.08,3.8,.04,.153],[.13,5.1,.12,.099],[0,7.6,0,.027] ]
- if(!detail)trunk.splice(1,3)
- limb(trunk.map(([x,y,z,r])=>[x,y,z,pine?r*.66:r]),detail?16:5,1)
- for(let j=0;j<(detail?(pine?6:5):2);j++){
-  const a=j*2.39+variant*.63,c=Math.cos(a),s=Math.sin(a)
-  const y=pine?1.8+j*.56:2.08+j*.53
-  limb([[0,y,0,.134],[.48*c,y+.58,.48*s,.113],[.82*c,y+1.32,.82*s,.079],
-   [1.73*c,y+2,1.73*s,.04],[2.12*c,y+2.7,2.12*s,.009]],detail?8:3,.58)
- }
- if(detail&&!pine)broadleafSprays(variant,(x,y,z,angle,tilt,width,shade,j)=>{
-  if(j>24)return
-  const dx=Math.sin(angle)*Math.sin(tilt),dz=Math.cos(angle)*Math.sin(tilt)
-  const u=x-.4*width*dx,v=z-.4*width*dz,h=y-.4*width*Math.cos(tilt)
-  if(j<13){
-   const a=angle+.67*Math.sin(j*13)
-   const tip=[u+.68*Math.cos(a),h+.06+.34*Math.cos(j),v+.68*Math.sin(a),.008]
-   limb([[u*.43,h-.24,v*.47,.029],[u*.83,h-.21,v*.89,.021],tip,
-    [tip[0]+.31*Math.cos(a+.48),tip[1]+.32,tip[2]+.31*Math.sin(a+.48),.002]],4,.16)
-  }
-  limb([[0,h-.68,0,.076],[u*.43,h-.24,v*.47,.055],[u,h,v,.029],[x,y,z,.007]],5,.27)
- })
- if(detail)for(let j=0;j<7;j++){
-  const a=j*.898+variant,c=Math.cos(a),s=Math.sin(a),l=.88+.22*Math.sin(9*j)
-  limb([[.09*c,.49,.09*s,.126],[.25*c,.16,.25*s,.118],[.5*c,.047,.5*s,.076],
-   [.76*l*c-.066*s,.008,.76*l*s+.066*c,.046],[l*c,-.09,l*s,.016]],7,.45)
- }
- const geo=new T.BufferGeometry()
- for(const [key,data,size] of [['position',pos,3],['uv',uv,2],['color',colors,3]])geo.setAttribute(key,new T.Float32BufferAttribute(data,size))
- geo.setIndex(idx);geo.computeVertexNormals()
+ geo.setAttribute('position',new T.Float32BufferAttribute(p,3))
+ geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+ geo.setIndex(Object.values(groups).flat())
+ geo.computeVertexNormals()
  return geo
 }
 // Use the same silhouette for bark, foliage and shadow passes.
@@ -110,7 +65,7 @@ function forestFloor(){
    placement.rotation.set(0,turn,0);placement.scale.setScalar(h*.1)
    placement.updateMatrix();mesh.setMatrixAt(i,placement.matrix)
    const warmth=Math.sin(x*.71+z*1.12)
-   mesh.setColorAt(i,new T.Color(.86+.12*warmth,.92,.79-.09*warmth).multiplyScalar(.95+.16*Math.sin(turn*11)))
+   mesh.setColorAt(i,new T.Color(.94+.19*warmth,1.04,.82-.16*warmth).multiplyScalar(.95+.16*Math.sin(turn*11)))
   })
   mesh.computeBoundingSphere()
   mesh.boundingSphere.radius+=2
@@ -128,7 +83,7 @@ function forestFloor(){
   for(const {mesh,pair,crown,foliage,pine} of tiles){
    const b=mesh.boundingSphere,dist=b.center.distanceTo(p)-b.radius
    crown.visible=mesh.visible=dist<210
-   const near=dist<15
+   const near=dist<12
    const foliageMaterials=near&&!pine?sprays:leaves
    crown.material=foliageMaterials.mat
    crown.customDepthMaterial=foliageMaterials.depth
