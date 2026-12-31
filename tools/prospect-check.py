@@ -28,15 +28,26 @@ with sync_playwright() as pw:
       }
      }
      tile.finish()
-     let count=0
+     let count=0,near=0,far=0
      for(const m of group.children){
       if(!m.instanceMatrix.array.every(Number.isFinite))throw Error('Invalid placement')
+      const [full,simple]=m.userData.facades
+      if(!simple.index.count||simple.index.count>full.attributes.position.count)throw Error('Invalid LOD')
+      near+=full.attributes.position.count*m.count/3
+      far+=simple.index.count*m.count/3
       count+=m.count
       m.dispose()
      }
      material.dispose()
-     return {buildings,bays,sections,count}
+     avenue.update(4508,1707)
+     const pair=[...avenue.loaded].find(([c,asset])=>asset.group.children.some(m=>m.userData.facades))
+     const asset=pair[1],mesh=asset.group.children.find(m=>m.userData.facades)
+     for(const [d,idx] of [[200,0],[360,1],[320,1],[280,0],[320,0]]){
+      asset.detail(d)
+      if(mesh.geometry!==mesh.userData.facades[idx]||mesh.castShadow===Boolean(idx))throw Error('LOD switch')
+     }
+     return {buildings,bays,sections,count,near,far}
     }""")
     browser.close()
     print(result)
-    assert result['buildings']==33 and result['count']==result['bays']*10==18920
+    assert result['buildings']==260 and result['count']==result['bays']*10==119080

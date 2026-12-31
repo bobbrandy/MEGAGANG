@@ -203,3 +203,11 @@ python3 tools/build-web.py
 Запустить `blender -b --factory-startup --python-exit-code 1 --python tools/prospect.py`, затем `python3 tools/prospect-walks.py` с Shapely 2. Сцена `models/prospect.blend`, экспорт `maps/assets/prospect.js` и `maps/assets/prospectWalks.js`. Дорожки подключены через `maps/center.html` и `maps/avenue.js` к материалу земли без отдельных мешей. Обновлены `survey/buildings.csv`, `CITY_PROGRESS.md`, `tools/city-check.py` и `tools/prospect-check.py`.
 
 Проверены все 21 меш после открытия Blender и 18 920 экземпляров в Chrome. Прошли проверка JS, сборка, route-check, entrance-check, avenue-check, ground-check и пять сравнений кадров. Вид подъезда с позиции (4492, 1686), двора с (4522, 1663). У дома № 6 в двух точках после прогрева около 60 FPS на M4 при ширине 1152 px.
+
+## Девятиэтажные кварталы по всей карте
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. Добавлены 227 раскладок фасадов в 28 секторах общей сцены. Из 269 жилых девятиэтажек по реестру 260 используют новую библиотеку, 64 на проспекте Незалежності сохранён отдельно, восемь оставлены с прежними моделями. Обход домов с нанесёнными входами, короткими стенами и центральной геометрией описан в `CITY_PROGRESS.md`. Фасады параметрические, цвета и входы оценочные. Планировка не означает индивидуальную фотосверку.
+
+Запустить `blender -b --factory-startup --python-exit-code 1 --python tools/prospect.py`, затем `python3 tools/prospect-walks.py`, `python3 tools/city-inventory.py ПАПКА_OSM` и `python3 tools/sector-progress.py`. Обновлены `models/prospect.blend`, `maps/assets/prospect.js`, `maps/assets/prospectWalks.js`, `survey/buildings.csv`. В `maps/district-models.js` упрощённые фасады используют общие буферы. В `maps/avenue.js` дальняя детализация включается при расстоянии до центра сектора больше 334 м, полная возвращается при приближении до 302 м. Проверить на Стуса, 20 и Архипа Люльки, 16.
+
+После открытия в Blender проверены 260 коллекций, 21 меш и 119 080 объектов. `tools/prospect-check.py` проверил переключение детализации и 786 участков фасадов. Прошли проверка JS, сборка, route-check, entrance-check, avenue-check, ground-check и сравнение шести ракурсов в Chrome. На M4 при ширине 1152 px в 25 точках `tools/city-check.py --districts` после прогрева около 60 FPS, максимум 21,8 мс за кадр. Мобильные устройства не проверены.

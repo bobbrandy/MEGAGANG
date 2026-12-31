@@ -1,4 +1,4 @@
-"""Linked façade modules for the nine-storey apartment blocks on Nezalezhnosti and Skhidna.
+"""Linked façade modules for the nine-storey apartment blocks with surveyed floor counts.
 The scene contains cladding only. Existing game shells and roofs stay in place.
 """
 import csv,json,math,random,sys
@@ -87,10 +87,11 @@ for code in 'PV':
     save('pr'+code)
 
 city=json.loads((root/'maps/avenue-data.js').read_text().split('const avenueData=')[1].strip().rstrip(';'))
+plans=json.loads((root/'maps/neighbourhood-data.js').read_text().split('const neighbourhoods=')[1])
 with (root/'survey/buildings.csv').open() as f:
     ids={int(r['osm']):r['street']+' '+r['number'] for r in csv.DictReader(f)
-         if r['street'] in ('проспект Незалежності','Східна вулиця')
-         and r['levels']=='9' and r['type']=='apartments' and r['status']=='game' and r['number']!='64'}
+         if r['osm'] in plans and len(plans[r['osm']])==3 and r['osm']!='128911417'
+         and r['levels']=='9' and r['type']=='apartments' and r['status']=='game'}
 # Rank long edges by access from three points. Only consider roads on
 # the exterior side, favouring courtyard drives over traffic arterials.
 segments=[]
@@ -98,7 +99,6 @@ for width,foot,bridge,line in city['roads']:
     if bridge:continue
     for j in range(0,len(line)-2,2):
         a,b,u,v=line[j:j+4]
-        if max(a,u)<3000 or min(a,u)>4700 or max(b,v)<1000 or min(b,v)>1900:continue
         segments.append((a,b,u-a,v-b,2 if foot else 7 if width>=7 else 0))
 
 def access(edge):
@@ -125,11 +125,15 @@ for i,kind,n,h,q in city['homes']:
     edges=list(zip(pts,pts[1:]+pts[:1]))
     sign=1 if sum(x*v-z*u for (x,z),(u,v) in edges)>0 else -1
     lengths=[math.dist(*e) for e in edges]
+    if max(lengths)<18:
+        print('Short edges, keeping original',i)
+        continue
     longest=lengths.index(max(lengths))
     nearby=[r for r in segments if math.dist(pts[0],r[:2])<max(lengths)*2+60+math.hypot(r[2],r[3])]
     candidates=[j for j,l in enumerate(lengths) if l>=max(18,max(lengths)*.65)]
     primary=min(candidates,key=lambda j:access(edges[j])+.18*(max(lengths)-lengths[j]))
-    east=ids[i].startswith('Східна')
+    original=ids[i].startswith(('Східна','проспект Незалежності'))
+    east=ids[i].startswith('Східна') or (not original and i%3!=0)
     rng=random.Random(i)
     wall=rng.choice('0011235')
     collection=bpy.data.collections.new(f'{ids[i]} · {i}')
@@ -138,7 +142,7 @@ for i,kind,n,h,q in city['homes']:
     for j,((x,z),(u,v)) in enumerate(edges):
         length=lengths[j]
         if length<18:continue
-        count=round(length/3.38)
+        count=round(length/(3.38 if original else (3.18,3.38,3.54)[i%3]))
         section=max(1,round(count/11))
         stairs={int((t+.5)*count/section) for t in range(section)}
         if i==141835185 and j==0:stairs={5,15}
@@ -146,6 +150,8 @@ for i,kind,n,h,q in city['homes']:
         entrance=j==primary or (j!=longest and length>35 and lengths[longest]>length*1.6 and access(edges[j])<14)
         grouping=rng.choice([(2,4,5),(1,3,4),(2,3),(1,4,5)])
         if i==141835185:grouping=(2,4,5)
+        if not original and i%4==0:grouping=(1,2,5)
+        if not original and i%4==1:grouping=(2,3,6)
         cols=[]
         for col in range(count):
             dist=min(abs(col-s) for s in stairs)
@@ -162,6 +168,8 @@ for i,kind,n,h,q in city['homes']:
                     code=wall if rng.random()<.67 else rng.choice('0123345')
                 if east and code in '012345' and level>0 and (i+37*col+17*level)%23==0:
                     code=str(6+(col+level)%2)
+                if not original and code in '012345' and (col+2*i)%7 in (0,1):
+                    code='3541'[i%4]
                 pattern+=code
                 obj=bpy.data.objects.new('pr'+code,bpy.data.meshes['pr'+code])
                 collection.objects.link(obj)
@@ -172,7 +180,7 @@ for i,kind,n,h,q in city['homes']:
             cols.append(pattern)
         layout[i][j]=cols
     assert layout[i]
-assert set(layout)==set(ids)
+assert set(layout)<=set(ids) and len(ids)-len(layout)==4
 for name in kit:
     bpy.data.objects.remove(bpy.data.objects[name],do_unlink=True)
 bpy.context.view_layer.update()

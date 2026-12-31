@@ -27,6 +27,23 @@ function districtMesh(name,material,count){
  mesh.receiveShadow=true
  return mesh
 }
+// Distant façades retain large front-facing surfaces and share the vertex buffers.
+function prospectGeometry(name,source){
+ const key=name+'-far'
+ if(!districtGeometry.has(key)){
+  const reduced=new T.BufferGeometry(),indices=[]
+  for(const [key,attr] of Object.entries(source.attributes))reduced.setAttribute(key,attr)
+  const p=source.attributes.position
+  for(let i=0;i<p.count;i+=3){
+   const area=(p.getX(i+1)-p.getX(i))*(p.getY(i+2)-p.getY(i))
+             -(p.getX(i+2)-p.getX(i))*(p.getY(i+1)-p.getY(i))
+   if(area<-.055)indices.push(i,i+1,i+2)
+  }
+  reduced.setIndex(indices)
+  districtGeometry.set(key,reduced)
+ }
+ return districtGeometry.get(key)
+}
 function installSurvey(){
  const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  const batches=new Map(),m=new T.Matrix4()
@@ -210,6 +227,9 @@ function districtTile(group,material){
     mesh.setMatrixAt(i,matrix)
     if(tint)mesh.setColorAt(i,color.set(tint))
    })
+   if(/^pr.$/.test(name)){
+    mesh.userData.facades=[mesh.geometry,prospectGeometry(name,mesh.geometry)]
+   }
    mesh.castShadow=!['drain','garage','casing','privet','pier','stake'].includes(name)
    group.add(mesh)
   }

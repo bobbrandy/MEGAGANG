@@ -623,7 +623,17 @@ function createAvenue(){
    group.add(mesh)
   }
   world.add(group)
-  return {group,dispose(){
+  const facades=group.children.filter(m=>m.userData.facades)
+  let far=false
+  return {group,detail(distance){
+   const next=distance>(far?302:334)
+   if(far===next)return
+   far=next
+   for(const mesh of facades){
+    mesh.geometry=mesh.userData.facades[Number(far)]
+    mesh.castShadow=!far
+   }
+  },dispose(){
    world.remove(group);material.dispose();tex.dispose()
    for(const m of group.children)if(m.isInstancedMesh)m.dispose();else{
     m.geometry.dispose()
@@ -641,12 +651,18 @@ function createAvenue(){
   for(const [c,asset] of loaded){
    const dist=Math.hypot(x-c.x-100,z-c.z-100)
    if(dist>535){asset.dispose();loaded.delete(c)}
-   else asset.group.visible=dist<453
+   else {asset.group.visible=dist<453;asset.detail(dist)}
   }
   for(let i=Math.floor(x/200)-3;i<=Math.floor(x/200)+3;i++)
    for(let j=Math.floor(z/200)-3;j<=Math.floor(z/200)+3;j++){
     const c=cells.get(key(i,j))
-    if(c&&!loaded.has(c)&&Math.hypot(x-c.x-100,z-c.z-100)<453)loaded.set(c,make(c))
+    if(!c||loaded.has(c))continue
+    const dist=Math.hypot(x-c.x-100,z-c.z-100)
+    if(dist<453){
+     const asset=make(c)
+     asset.detail(dist)
+     loaded.set(c,asset)
+    }
    }
  }
  function sidewalk(x,z){
