@@ -9,9 +9,14 @@ if '--districts' in sys.argv:
                         (-740, 1142, -.8), (-790, 1090, -.8), (672, 1360, -.46),
                         (3576, 1363, 2.2), (-916, -1312, -2.35), (-3216, -3812, 2.56), (-1179, -1707, .67), (-2460, -2819, -2.85), (-2636, -2400, -1.9), (-1425, -1414, 2.1), (-1400, -1730, -.9), (2887, 377, -2.3), (1607, 2788, -2.8), (4508, 1707, -1.6), (4492, 1686, -1.57), (4488, 1730, .8), (4524, 1685, 1.6), (3809, 1456, .7), (4406, 1589, 1.0), (4421, 1584, 1.38), (6308, 1572, 2.88), (3149, 322, -1.62)]
 views=[]
-if '--facades' in sys.argv:
-    with (Path(__file__).resolve().parents[1]/'survey/facade-views.csv').open() as f:
+if '--facades' in sys.argv or '--outer' in sys.argv:
+    filename='outer-levels.csv' if '--outer' in sys.argv else 'facade-views.csv'
+    with (Path(__file__).resolve().parents[1]/'survey'/filename).open() as f:
         views=list(csv.DictReader(f))
+    if '--osm' in sys.argv:
+        selected=set(sys.argv[sys.argv.index('--osm')+1].split(','))
+        views=[view for view in views if view['osm'] in selected]
+        assert selected=={view['osm'] for view in views}
     assert views
     locations=[]
     for view in views:

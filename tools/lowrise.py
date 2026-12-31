@@ -167,6 +167,12 @@ def modules(plane,window):
         save('lrG'+str(k))
 
 def pattern(i,n,j,col,dist,entrance,rng,series):
+    # Short wings along Shevchenka, and paired houses on Sichnevoho Proryvu.
+    if i in (122454842,122455154,122455161,122455158,293231113,293231114):
+        if entrance and not dist:return 'G5'+'G4'*(n-1)+'P1'
+        if dist==2 and (j+i)%3:
+            return 'G0'+''.join(('G2','G3','G6')[(level+i+col)%3] for level in range(1,n))+'V0'
+        return ''.join('G1' if (level+col+i)%7==0 else 'G0' for level in range(n))+'P1'
     if i==98468963:
         # Eight floors in both Meget listings. Approximate panel layout.
         if entrance and not dist:return 'G5'+'G4'*(n-1)+'V0'

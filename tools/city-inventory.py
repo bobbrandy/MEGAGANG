@@ -47,6 +47,13 @@ sources['192912485']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-haiok-st-224
 sources['91230497']=dict(url='https://ua.m2bomber.com/obj/1408831626/view/flat-rent/bilocerkivskii-raion-11-11913383/dovgotrivala-orenda-1k-kvartiri-na-bul-mihaila-grusevskogo-12a-id-35074914')
 sources['122454867']=dict(url='https://setam.net.ua/auction/411380')
 sources['98468963']=dict(url='https://meget.kiev.ua/prodazha-kvartir/details/2431703/')
+square={'146485666','223250924','223250925'}
+with (out/'photo-references.csv').open() as f:
+    for r in csv.DictReader(f):
+        if r['osm'] in square:sources[r['osm']]=dict(url=r['source'])
+sources['132373552']=dict(url='https://new.bc-rada.gov.ua/miska_rada/protokoly/obie_dnannia_spivvla_snykiv_bahatokvarty_rnoho_budy_nku/m_bila_tserkva__vulytsia_melnyka__45.html')
+sources['98453330']=dict(url='https://new.bc-rada.gov.ua/zhyteliam/bezpeka/tsyvilnyi_zakhyst_ta_bezpeka_zhyttiediialnosti/perelik_skhovyshch_ta_naiprostishykh_ukryttiv_na_terytorii_bilotserkivskoi_miskoi_terytorialnoi_hromady/perelik_naiprostishykh_ukryttiv_bahatopoverkhovykh_zhytlovykh_budynkiv_na_terytorii_bilotserkivskoi_miskoi_terytorialnoi_hromady_Text.html')
+sources['108635147']=dict(url='https://new.bc-rada.gov.ua/miska_rada/protokoly/obie_dnannia_spivvla_snykiv_bahatokvarty_rnoho_budy_nku/m_bila_tserkva__vulytsia_vodopiina__9a.html')
 sources['132666127']=dict(url='https://setam.net.ua/auction/571565')
 sources['282974923']=dict(url='https://setam.net.ua/auction/271377')
 sources['108644888']=dict(url='https://setam.net.ua/auction/285697')
@@ -75,6 +82,11 @@ assert set(cottages)<=ids-set(prospect)-set(lowrise)
 assert set(prospect) <= ids and set(lowrise) <= ids and not set(lowrise).intersection(prospect)
 with (out/'facade-performance.csv').open() as f:
     measured={r['osm'] for r in csv.DictReader(f)}
+if (out/'outer-performance.csv').exists():
+    with (out/'outer-performance.csv').open() as f:
+        measured.update(r['osm'] for r in csv.DictReader(f))
+with (out/'outer-levels.csv').open() as f:
+    provisional={r['osm'] for r in csv.DictReader(f)}
 assert measured <= ids
 counts = Counter()
 with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
@@ -106,7 +118,7 @@ with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
         sample = i=='128911417'
         write([i,*coords,t.get('addr:street',''),t.get('addr:housenumber',''),use,round(p.area,2) if p else '',
                t.get('building:levels','9' if i in {'282974923','91230497','98644326'} else '4' if i=='192912485' else '10' if i=='258199368' else '8' if i=='98468963' else ''),t.get('roof:shape',''),t.get('building:material',''),status,
-               sources.get(i,{}).get('url',''),'haiok' if i=='192912485' else 'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
-               'disputed' if i in ('141835185','283851621','258199827','122454867') else 'partial' if sample or i in ('132666127','282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else '', 'tested' if sample or i in measured else ''])
+               sources.get(i,{}).get('url',''),'tradeSquare' if i in square else 'haiok' if i=='192912485' else 'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
+               'disputed' if i in ('141835185','283851621','258199827','122454867','223250924') else 'partial' if sample or i in square or i in ('132666127','282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else 'estimated' if i in provisional else '', 'tested' if sample or i in measured else ''])
 assert counts['game']==len(ids)
 print(counts)

@@ -8,6 +8,8 @@ sectors=defaultdict(Counter)
 checks=Counter()
 with (root/'survey/haiok-levels.csv').open() as f:
     estimated={r['osm']:r['model_levels'] for r in csv.DictReader(f)}
+with (root/'survey/outer-levels.csv').open() as f:
+    estimated.update({r['osm']:r['model_levels'] for r in csv.DictReader(f)})
 with (root/'survey/buildings.csv').open() as f:
     for row in csv.DictReader(f):
         if row['status'] not in ('game','candidate'):continue
@@ -19,7 +21,7 @@ with (root/'survey/buildings.csv').open() as f:
         counts['verified']+=row['photo_check']=='complete'
         if row['type']=='apartments':
             counts['apartments']+=1
-            counts['detailed']+=row['model'] in ('house64','prospect','lowrise','cottage','haiok')
+            counts['detailed']+=row['model'] in ('house64','prospect','lowrise','cottage','haiok','tradeSquare')
         levels=estimated.get(row['osm'],row['levels'])
         if levels=='5' and row['type']=='apartments':
             counts['five']+=1

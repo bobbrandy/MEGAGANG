@@ -70,6 +70,8 @@ with sync_playwright() as pw:
         rows=list(csv.DictReader(f))
     with (root/'survey/haiok-levels.csv').open() as f:
         estimates={r['osm']:r['model_levels'] for r in csv.DictReader(f)}
+    with (root/'survey/outer-levels.csv').open() as f:
+        estimates.update({r['osm']:r['model_levels'] for r in csv.DictReader(f)})
     assert checked=={r['osm']:int(estimates.get(r['osm'],r['levels'])) for r in rows if r['model'] in ('lowrise','prospect')}
     low=sum(r['model']=='lowrise' for r in rows)
     assert low>=187 and result['low']==low

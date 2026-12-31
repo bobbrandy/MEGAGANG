@@ -259,6 +259,12 @@ if low:
         for record in csv.DictReader(f):
             if record['model_levels']=='1':continue
             ids[int(record['osm'])]='вулиця Гайок '+record['number']
+# Provisional facades follow current model heights without changing OSM fields.
+with (root/'survey/outer-levels.csv').open() as f:
+    provisional={int(r['osm']):r for r in csv.DictReader(f)}
+for osm,r in provisional.items():
+    if (r['model_levels']=='9')!=low:
+        ids[osm]=r['street']+' '+r['number']
 # Rank long edges by access from three points. Only consider roads on
 # the exterior side, favouring courtyard drives over traffic arterials.
 segments=[]
@@ -297,6 +303,9 @@ for i,kind,n,h,q in city['homes']:
     plan=plans[str(i)]
     doors=set(plan[6]) if len(plan)>6 and plan[6] else set()
     if doors or max(lengths)<minimum:minimum=8.8
+    if i in provisional:
+        minimum=min(minimum,max(lengths))
+        assert n==int(provisional[i]['model_levels'])
     if max(lengths)<minimum:
         print('Short edges, keeping original',i)
         continue
@@ -312,6 +321,8 @@ for i,kind,n,h,q in city['homes']:
     rng=random.Random(i)
     series=0 if i==98869835 else 1 if 'brick' in plans[str(i)] else rng.choice([1,2,3])
     if i in (283851621,283851612):series=1
+    if i in provisional:
+        series=(0,1,2,3,1,2)[(i+round(max(lengths)))%6]
     if not low:rng.seed(i)
     wall=rng.choice('0011235')
     collection=bpy.data.collections.new(f'{ids[i]} · {i}')
