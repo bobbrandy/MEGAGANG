@@ -323,3 +323,13 @@ Blender повторно открыл модель и проверил геом�
 Повторить через `python3 tools/street-survey.py ПАПКА_OSM` и `blender -b --factory-startup --python-exit-code 1 --python tools/street-kit.py`. Выходные файлы — `maps/assets/streetKit.js`, `maps/assets/streetSurvey.js`, `models/streets.blend`. Подключение в `maps/avenue.js` и `maps/streets.js`. Изменены `tools/district-source.py`, `tools/district-layout.py`, `tools/district-verify.py` и `models/districts.blend`. Для крупных ID добавлено поле osmHigh, формула в `CITY_PROGRESS.md`.
 
 В Chrome проверил шесть пар кадров. Вид на «Музична школа» от (3290, 1019) к (3282, 1019), обратная сторона от (3273, 1019). На M4 при ширине 1152 px после прогрева около 60 FPS в трёх точках без кадров длиннее 50 мс. Прошли check-js, route-check, entrance-check, avenue-check, ground-check. В Blender сверено 304 192 экземпляра с идентификаторами и матрицами.
+
+## Грушевского, 12-А
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. По двум объявлениям исправил этажность дома 91230497 с пяти на девять. Добавил фасады, подъезд и подход. Внешний вид предварительный, полной фотосверки нет. Ссылки внесены в CITY_PROGRESS.md и survey/buildings.csv.
+
+Изменены tools/expand-city.py, tools/city-inventory.py, maps/avenue-data.js и выгрузки cityMassing, prospect, prospectWalks в maps/assets. Пересобраны модели city-massing, prospect и districts в models. В tools/massing-check.py добавлена проверка этажности по данным карты и высоты по игровому профилю. При изменении этажности нужно заново собрать massing-source и city-massing до district-source, иначе рендер сожмёт окна до старой высоты.
+
+Для проверки посмотреть с (1610, −258) на (1645, −233), высота камеры 8 м. В Chrome сравнены три ракурса до и после. На M4 при ширине 1152 px на трёх точках около 60 FPS после прогрева. В Blender проверены 15 448 объектов основной сцены и 304 450 экземпляров районов. Из всех профилей cityMassing изменён только 91230497.
+
+Прошли sh tools/check-js.sh и проверки route, entrance, avenue, ground.

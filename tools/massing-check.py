@@ -9,6 +9,7 @@ rows=json.loads((src/'center.html').read_text().split('const data=\n')[1].splitl
 district=json.loads((src/'avenue-data.js').read_text().split('const avenueData=')[1].strip().rstrip(';'))
 central={str(row[4]) for row in rows if row[0]>=6}
 outer={str(row[0]) for row in district['homes']}
+storeys={str(row[0]):row[2] for row in district['homes']}
 expected=central|outer
 profiles=json.loads((src/'assets/cityMassing.js').read_text().split('const cityMassing=')[1])
 assert not central&outer
@@ -18,6 +19,10 @@ issues=[]
 for obj in bpy.data.objects:
     key=obj.name
     wall,cap,h,shape,*_=profiles[key]
+    if key in storeys and obj['storeys']!=storeys[key]:
+        issues.append((key,'storeys'))
+    if abs(obj['wall_height']-h)>.001:
+        issues.append((key,'profile height'))
     mesh=obj.data
     heights=[v[2] for v in obj.bound_box]
     if not all(math.isfinite(x) for v in obj.bound_box for x in v):

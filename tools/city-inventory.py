@@ -32,6 +32,7 @@ ways = {i:v for i,v in ways.items() if i in ids or 'building' in v[0]}
 sources = json.loads((root/'tools/district-sources.json').read_text())
 sources['128911417'] = dict(url='https://setam.net.ua/auction/444414')
 # Zelena 28 has no mapped level count. The linked listing gives nine floors.
+sources['91230497']=dict(url='https://ua.m2bomber.com/obj/1408831626/view/flat-rent/bilocerkivskii-raion-11-11913383/dovgotrivala-orenda-1k-kvartiri-na-bul-mihaila-grusevskogo-12a-id-35074914')
 sources['282974923']=dict(url='https://dom.ria.com/uk/realty-dolgosrochnaya-arenda-kvartira-belaya-tserkov-35293313.html')
 sources['1232635863']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-zelenyi')
 sources['110676348']=dict(url='https://dom.ria.com/uk/realty-dolgosrochnaya-arenda-kvartira-belaya-tserkov-dns-vasiliya-stusa-slavina-ulitsa-34840367.html')
@@ -79,7 +80,7 @@ with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
         counts[status]+=1
         sample = i=='128911417'
         write([i,*coords,t.get('addr:street',''),t.get('addr:housenumber',''),use,round(p.area,2) if p else '',
-               t.get('building:levels','9' if i=='282974923' else ''),t.get('roof:shape',''),t.get('building:material',''),status,
+               t.get('building:levels','9' if i in {'282974923','91230497'} else ''),t.get('roof:shape',''),t.get('building:material',''),status,
                sources.get(i,{}).get('url',''),'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
                'disputed' if i=='141835185' else 'partial' if sample or i in ('98869835','293218157','1232635863') else '', 'tested' if sample else ''])
 assert counts['game']==len(ids)
