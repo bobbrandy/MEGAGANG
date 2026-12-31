@@ -367,3 +367,11 @@ Blender повторно открыл модель и проверил геом�
 Обновлены maps/avenue-data.js, карты cityMassing, lowrise, prospectWalks, модели city-massing, lowrise, districts, tools/city-inventory.py, survey/buildings.csv, survey/haiok-levels.csv, survey/photo-references.csv и CITY_PROGRESS.md. Для повтора после экспорта карты пересобрать massing и prospect с `-- --low`, затем подходы и районную сцену. Проверить вход с (−4109, −1388) в сторону (−4106, −1385). Номер перенёс выше окна, чтобы его не перекрывала опора козырька.
 
 В Blender проверены 15 448 объёмов и 307 257 экземпляров. В Chrome сравнены семь пар кадров и замерены четыре точки на M4 при ширине 1152 px, после прогрева около 60 FPS. Прошли check-js, route, entrance, avenue, ground.
+
+## Гайок 143 и 399–402
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. Для пяти контуров добавлены предварительные одноэтажные модели со скатными крышами. Число этажей по аналогии, детали требуют снимков. Оценки в survey/haiok-levels.csv, адреса и ограничения в survey/buildings.csv и CITY_PROGRESS.md. В tools/cottages.py и tools/prospect-walks.py поддержаны два крыльца и общая дорожка. Обновлены tools/prospect.py, tools/city-inventory.py, maps/avenue-data.js, выгрузки cityMassing, cottages, prospectWalks и модели city-massing, cottages, districts.
+
+Повторить после генерации карты через Blender с tools/cottages.py, затем prospect-walks, district-source и district-layout. У № 400 проверить с (−4193, −1557) к (−4172, −1533). Данные cottages после первых двух координат содержат одну или несколько групп по четыре числа. Для семи подходов проверен зазор 0,98 м от препятствий в выборке генератора.
+
+В Blender проверены 15 448 объёмов и 307 242 экземпляра. В Chrome сравнены шесть пар кадров. На M4 при ширине 1152 px на трёх точках около 60 FPS после прогрева. Прошли check-js, route, entrance, avenue, ground.

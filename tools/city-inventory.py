@@ -35,6 +35,8 @@ sources['128911417'] = dict(url='https://setam.net.ua/auction/444414')
 for osm in ('283851612','283851615','283851622','192912490','283851620','192912487','192912488'):
     sources[osm]=dict(url='https://bc-rada.gov.ua/uk/actual/13735')
 sources['283851620']=dict(url='https://setam.net.ua/auction/543114')
+sources['283851613']=dict(url='https://maps.visicom.ua/c/30.04586%2C49.81147%2C17/f/ADR3K0MY2UTV4NM9XM?lang=uk')
+sources['283851653']=dict(url='https://maps.visicom.ua/c/30.04564%2C49.81055%2C17/f/ADR3K0MY2UTVQ933DE?lang=uk')
 sources['283851621']=dict(url='https://lun.ua/sale/kyiv/vulicya-gayok-104')
 sources['98644326']=dict(url='https://flagma.ua/uk/prodam-odnokimnatnu-kvartyru-v-tsentri-na-hrushevskoho-o6252333.html')
 sources['192912485']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-haiok-st-224b')

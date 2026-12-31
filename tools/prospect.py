@@ -130,6 +130,7 @@ if low:
     # Preserve raw inventory fields. Inferred heights are recorded separately.
     with (root/'survey/haiok-levels.csv').open() as f:
         for record in csv.DictReader(f):
+            if record['model_levels']=='1':continue
             ids[int(record['osm'])]='вулиця Гайок '+record['number']
 # Rank long edges by access from three points. Only consider roads on
 # the exterior side, favouring courtyard drives over traffic arterials.

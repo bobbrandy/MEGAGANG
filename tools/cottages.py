@@ -1,4 +1,4 @@
-"""One-storey apartment buildings. Footprints and levels mapped, elevations estimated."""
+"""One-storey apartment buildings. Mapped footprints, partly estimated storey counts and elevations."""
 import csv,sys,math,json
 from pathlib import Path
 from mathutils import Vector,Matrix
@@ -8,6 +8,9 @@ from mesh_kit import bpy,bm,slot_for,kit,bar,rod,save
 city=json.loads((root/'maps/avenue-data.js').read_text().split('const avenueData=')[1].strip().rstrip(';'))
 with (root/'survey/buildings.csv').open() as f:
     ids={int(r['osm']) for r in csv.DictReader(f) if r['type']=='apartments' and r['levels']=='1' and r['status']=='game'}
+with (root/'survey/haiok-levels.csv').open() as f:
+    estimated={int(r['osm']) for r in csv.DictReader(f) if r['model_levels']=='1'}
+ids.update(estimated)
 def face(points,color):
     bm.faces.new([bm.verts.new(p) for p in points]).material_index=slot_for(color)
 def access(p,q):
@@ -37,6 +40,8 @@ for i,_,n,h,q in city['homes']:
     wall=['d5c6a9','bfa38b','ddd1b9','c3c0ac','d0b38b'][i%5]
     trim=['597271','f5eedb','81614a','d9e3da'][i%4]
     cap=['765853','677477','7a8277','8d5745','5f6668'][i%5]
+    doors=[]
+    twin=i in (283851613,283851653)
     for j,(p,t) in enumerate(edges):
         initial=set(bm.verts)
         l=lengths[j]
@@ -45,10 +50,11 @@ for i,_,n,h,q in city['homes']:
         bar(0,.085,3.36,l+.23,.32,.16,'e4d7ba')
         if l>3.1:
             count=max(1,round(l/(3.35+.18*(i%3))))
+            slots={count//4,count-1-count//4} if twin else {count//2}
             for k in range(count):
                 x=(k+.5)*l/count-l/2
-                if j==entry and k==count//2:
-                    door=x
+                if j==entry and k in slots:
+                    doors.append(x)
                     bar(x,.06,1.48,1.34,.16,2.38,trim)
                     bar(x,.16,1.47,1.08,.105,2.21,'654738')
                     bar(x,.225,2.13,.77,.04,.62,'354c55')
@@ -57,6 +63,11 @@ for i,_,n,h,q in city['homes']:
                     for s in (-.87,.87):
                         bar(x+s,1.11,1.57,.075,.075,2.48,trim)
                     bar(x,.72,2.85,2.19,1.56,.14,cap)
+                    if i in estimated:
+                        for side in (-1,1):
+                            rod((x+side*.87,.34,1.31),(x+side*.87,1.67,1.04),.037,trim)
+                            rod((x+side*.87,1.67,.11),(x+side*.87,1.67,1.04),.035,trim)
+                        bar(x+.92,.19,2.19,.23,.21,.21,'dfd5ad')
                 else:
                     w=min(l/count-.55,1.34+.16*((i+k)%3))
                     bar(x,.045,1.87,w+.22,.13,1.69,trim)
@@ -68,10 +79,13 @@ for i,_,n,h,q in city['homes']:
             rod((-l/2+.24,.15,-.15),(-l/2+.24,.15,3.39),.057,'626862')
         transform=Matrix.Translation(((p.x+t.x)/2,(p.y+t.y)/2,0)) @ Matrix.Rotation(math.atan2(p.y-t.y,p.x-t.x),4,'Z')
         if j==entry:
-            approach=transform@Vector((door,1.55,0))
+            sites[i]=[x0,z0]
             normal=transform.to_3x3()@Vector((0,1,0))
             assert normal.xy.dot(Vector(((t-p).y,(p-t).x)))>0
-            sites[i]=[x0,z0,round(x0+approach.x,3),round(z0-approach.y,3),round(normal.x,6),round(-normal.y,6)]
+            for door in doors:
+                approach=transform@Vector((door,1.55,0))
+                sites[i].extend([round(x0+approach.x,3),round(z0-approach.y,3),round(normal.x,6),round(-normal.y,6)])
+            assert len(sites[i])==(10 if twin else 6)
         for vertex in set(bm.verts)-initial:vertex.co=transform@vertex.co
     def top(p,h=3.48):return (p.x,p.y,h)
     if len(pts)==4:
@@ -83,6 +97,19 @@ for i,_,n,h,q in city['homes']:
         u,v=top(left.lerp(right,inset),3.48+rise),top(right.lerp(left,inset),3.48+rise)
         for corners in [(top(a),top(b),u),(top(b),top(c),v,u),(top(c),top(d),v),(top(d),top(a),u,v)]:face(corners,cap)
         rod(u,v,.087,cap)
+        if i in estimated:
+            # Roof seams follow the hipped planes between the two triangular ends.
+            total=max(2,round((right-left).length*(1-2*inset)/1.08))
+            for k in range(total+1):
+                f=inset+(1-2*inset)*k/total
+                ridge=top(left.lerp(right,f),3.49+rise)
+                for eave in (a.lerp(d,f),b.lerp(c,f)):
+                    rod(top(eave,3.49),ridge,.023,cap,n=4)
+            for p,t in edges:rod(top(p),top(t),.082,'696965',n=6)
+            if twin:
+                second=left.lerp(right,.79)
+                bar(*second,3.58+rise,.56,.45,1.68,'986b55')
+                bar(*second,4.43+rise,.68,.57,.13,'696563')
         chimney=left.lerp(right,.32+.1*(i%4))
         bar(*chimney,3.58+rise,.56,.45,1.68,'9c6047')
         bar(*chimney,4.43+rise,.68,.57,.13,'696563')
