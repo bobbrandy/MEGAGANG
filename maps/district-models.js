@@ -102,6 +102,14 @@ function districtTile(group,material){
   group.add(panel)
  }
  function landmark(id,y){
+  if(id===293218157){
+   put('cornerShop',-1965.7,y,-2259.6,0)
+   const a=Math.atan2(-49.7,-53.9)
+   sign('ПРОДУКТИ',-1965.7+5.8*Math.cos(a),y+3.55,-2259.6-5.8*Math.sin(a),a,.58,8.2,.64,'#702d24')
+   sign('ПРОДУКТИ',-1967.2,y+3.55,-2261.05,Math.atan2(-2.9,3),.58,3.65,.53,'#702d24')
+   sign('АПТЕКА',-1981.3,y+3.55,-2275.85,Math.atan2(-10.1,9.6),.58,6,.58,'#314333')
+   return true
+  }
   if(id===128911417){
    for(const [name,x,z,h,a] of house64){
     put(name,x,name==='bc64_bench'?terrainHeight(x,z):y+h,z,a)
