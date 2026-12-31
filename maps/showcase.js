@@ -40,7 +40,7 @@ const showroom=(()=>{
   if(eyes)toggle()
   list.replaceChildren()
   for(const [id,[name]] of Object.entries(arsenal.weapons)){
-   if(id!=='crypto'||startingWeapons()===arsenal.yoda)list.add(new Option(name,id))
+   if((id!=='crypto'||startingWeapons()===arsenal.yoda)&&(id!=='desk'||startingWeapons()===arsenal.evgeniy))list.add(new Option(name,id))
   }
   list.value=startingWeapons()[subclass]
   lobby.hidden=true;panel.hidden=false
@@ -79,7 +79,7 @@ const showroom=(()=>{
   const p=hero.position
   hero.visible=!eyes
   if(eyes){
-   camera.position.set(p.x,p.y+1.64,p.z)
+   camera.position.set(p.x,p.y+1.64+(deskMode.active?pelvis.position.y-.877:0),p.z)
    camera.rotation.set(-.12,0,0,'YXZ')
   }else{
    const side=battle.demo==='shawarma'||battle.demo==='cheburek'?1:battle.running?0:-1
@@ -91,7 +91,7 @@ const showroom=(()=>{
   renderView()
   if(eyes){
    drawHand??=createViewHand()
-   drawHand(t,dt,speed)
+   if(!deskMode.active)drawHand(t,dt,speed)
   }
  }
  return {key,step,advance}

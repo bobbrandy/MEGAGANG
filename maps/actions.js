@@ -24,10 +24,10 @@ const casting=(()=>{
   }
   if(active&&active.time+1e-8>=active.duration)active=null
   const items=battle.items
-  if(!active){
+  if(!active&&!deskMode.preparing){
    for(let j=0;j<items.length;j++){
     const i=(next+j)%items.length,w=items[i],id=w.id
-    if(w.time>1e-7||busy(id))continue
+    if(id==='desk'||w.time>1e-7||busy(id))continue
     const [,,base,,range]=arsenal.weapons[id]
     const target=targets.find(t=>t.dist<=range&&t.m.body.visible&&inArc(id,t))
     if(id==='crypto'){
@@ -50,7 +50,7 @@ const casting=(()=>{
     break
    }
   }
-  for(const w of items)if(active?.id!=='jug'||w.id==='jug')w.time=Math.max(0,w.time-dt*(1+.09*districtRun.stat("tempo")))
+  for(const w of items)if(w.id!=='desk'&&(active?.id!=='jug'||w.id==='jug'))w.time=Math.max(0,w.time-dt*(1+.09*districtRun.stat("tempo")))
   battle.call=0
   if(!active)return
   const a=active

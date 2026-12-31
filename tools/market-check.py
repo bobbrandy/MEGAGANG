@@ -28,7 +28,16 @@ with sync_playwright() as pw:
     page.keyboard.press('Escape')
     page.keyboard.press('Escape')
     # Pass all four shelves via the right aisle and check the personal item.
-    page.select_option('#character', index=3)
+    page.click('#marketOpen')
+    for key, condition in [('d', 'x>5.5'), ('w', 'z< -4.1'), ('a', 'x<3.8')]:
+        page.keyboard.down(key)
+        page.wait_for_function('hero.position.' + condition)
+        page.keyboard.up(key)
+    page.click('#inspect')
+    assert 'Робоче місце' in page.inner_text('#offer strong')
+    page.click('#leaveMarket')
+    page.click('#leaveMarket')
+    page.select_option('#character', label='ЙОДА')
     page.click('#marketOpen')
     for key, condition in [('d', 'x>5.5'), ('w', 'z< -15.4'), ('a', 'x<3.8')]:
         page.keyboard.down(key)

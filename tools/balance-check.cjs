@@ -11,7 +11,7 @@ for(const mode of (process.argv.slice(2).length?process.argv.slice(2):['move','s
 for(const i of (process.env.SLOTS||'0,1,2,3,4,5').split(',').map(Number))console.log(await page.evaluate(([i,mode])=>{
  let seed=8317+Number(mode.match(/-(\d+)/)?.[1]||0)
  Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- picker.selectedIndex=Math.floor(i/3);selectHero();choose(i%3);selecting=false;reset()
+ picker.selectedIndex=heroIds.indexOf(i<3?'nikita':'bogdan');selectHero();choose(i%3);selecting=false;reset()
  const dt=.05,stats=[],p=hero.position,start=p.clone()
  let distance=0
  for(let n=0;n<(runRules.final+80)/dt;n++){

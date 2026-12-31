@@ -4,6 +4,8 @@ const picker=document.querySelector('#character')
 let classes,skills,heroName
 const photographer='Що рідше ти атакуєш протягом 3 секунд, то більше шкоди завдаєш у наступні 3 секунди.'
 const roster=[
+ {weapons:arsenal.evgeniy,colors:['#55FFD1'],classes:['Вайбкодер'],
+  skills:['Зупинись. Поки гортаєш телефон за столом, аура щосекунди лікує на 3 ЗД і завдає 4 шкоди у секторі 126° до 5 м.']},
  {weapons:arsenal.nikita,colors:['#23E6CE','#FFBC42','#FF568D'],classes:['Аналітик','Фотограф','Художник'],
   skills:['Що більше мобів на мапі, то сильніший кожен удар. Максимум +60%.',photographer,'Усі атаки завдають на 25% більше шкоди.']},
  {weapons:arsenal.bogdan,colors:['#499BFF','#B174FF','#FF734B'],classes:['Синій','Фотограф','Батя'],order:[1,0,2],
@@ -23,12 +25,14 @@ function highlightClass(i){
 }
 function choose(i){
  highlightClass(i)
- subclass=i;outfit(i);bogdanLook(picker.selectedIndex===1,i);friendLook(picker.selectedIndex,i);lightActor(hero);battle.preview(i)
+ const id=heroIds[picker.selectedIndex]
+ subclass=i;outfit(i);bogdanLook(id==='bogdan',i);friendLook(id,i);lightActor(hero);battle.preview(i)
  document.querySelectorAll('#choices button').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.slot)===i))
  document.querySelector('#skill').textContent=skills[i]
  document.querySelector('header small').textContent=classes[i].toUpperCase()+' · ЦЕНТР'
 }
 const classIcons={
+ 'Вайбкодер':'M2 4h20v13H2z M8 21h8m-4-4v4M9 8l-3 3 3 3m6-6 3 3-3 3',
  'Класний хлопець':'M2 8h20M3 8l1 7q4 4 7-1l1-5 1 5q3 5 7 1l1-7',
  'Поешник':'M2 9l5-6h10l5 6-10 12z M2 9h20M8 9l4 12 4-12-4-6z',
  'Дотер':'M3 3l18 18M21 3L3 21M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5',

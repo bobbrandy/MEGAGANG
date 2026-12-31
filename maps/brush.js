@@ -98,6 +98,7 @@ const combatFX=(()=>{
  let exposure=0,age=1,hue=0,pending=null
  function reset(next=false){
   sfx.stop()
+  deskMode.reset()
   casting.reset()
   pastryTrap.reset()
   vocalAge=1;speech.value=0
@@ -246,6 +247,7 @@ const combatFX=(()=>{
   targets.sort((a,b)=>priority(a.m)-priority(b.m)||a.dist-b.dist)
   exposure=Math.max(0,exposure-dt)
   pastryTrap.step(dt,hit)
+  deskMode.step(dt,targets,hit)
   casting.step(dt,targets,({id,target,damage})=>{
    if(id==='cheburek'){pastryTrap.place(damage);return}
    if(id==='revo'){hit(target,damage,revo.red,id);return}

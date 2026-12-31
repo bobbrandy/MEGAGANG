@@ -10,11 +10,51 @@ document.querySelector('#arsenalOpen').click()
 renderer.setSize(480,300)
 const list=document.querySelector('#weaponList')
 if([...list.options].some(o=>o.value==='crypto'))throw Error('personal weapon leaked')
+if(list.value!=='desk'||heroName!=='Євгеній'||picker.selectedIndex!==0)throw Error('first hero')
+for(let k=0;k<36;k++)showroom.advance(k*50,.05)
+if(!deskMode.seated||battle.damageByWeapon.desk!==4)throw Error('desk demo')
+// Target the two sector boundaries and the area immediately outside them.
+for(const angle of [62,-62,63,-63,64,-64,90,180]){
+ const a=angle*Math.PI/180,p=hero.position,m=mobs[0],before=battle.damageByWeapon.desk
+ m.body.position.set(p.x+2*Math.sin(a),p.y+.9,p.z-2*Math.cos(a))
+ for(let k=0;k<20;k++)showroom.advance(1800+k*50,.05)
+ if(battle.damageByWeapon.desk-before!==(Math.abs(angle)<=63?4:0))throw Error('desk angle '+angle)
+}
+showroom.step(1810,.01)
+showroom.key({code:'KeyV'});showroom.step(1820,.01)
 document.querySelector('#closeArsenal').click()
-picker.selectedIndex=3;picker.onchange()
+menu(false)
+{
+ const advance=n=>{for(let k=0;k<n;k++)simulateRun(k*50,.05,false,false)}
+ if(deskMode.active||battle.heroId!=='evgeniy')throw Error('desk reset')
+ for(const m of mobs){m.body.visible=false;m.delay=999}
+ const p=hero.position
+ yaw=0;battle.hp=80;battle.immune=10
+ for(const [i,m] of mobs.slice(0,4).entries()){
+  m.body.visible=true;m.hp=100
+  m.body.position.set(p.x+(i===1?-1:1),p.y+.9,p.z+(i===2?-14:i===3?2:-2))
+ }
+ advance(12)
+ if(deskMode.seated||battle.hp!==80)throw Error('early aura')
+ advance(22)
+ if(!deskMode.seated||battle.hp!==83||battle.damageByWeapon.desk!==8||mobs[2].hp!==100||mobs[3].hp!==100)throw Error('desk pulse')
+ yaw=Math.PI
+ battle.hp=battle.maxHp-1;advance(20)
+ if(mobs[3].hp!==96||battle.damageByWeapon.desk!==12)throw Error('wrong facing after turn')
+ if(battle.hp!==battle.maxHp)throw Error('overheal')
+ keys.KeyW=1;advance(1)
+ if(deskMode.active)throw Error('desk while running')
+ keys={};advance(15)
+ if(!deskMode.seated)throw Error('desk after stop')
+ districtRun.input('Space');advance(1)
+ if(deskMode.active)throw Error('desk while jumping')
+}
+menu(true)
+picker.selectedIndex=heroIds.indexOf('yoda');picker.onchange()
 document.querySelector('#arsenalOpen').click()
+if([...list.options].some(o=>o.value==='desk'))throw Error('desk leaked')
 if(list.value!=='crypto')throw Error('wrong Yoda preview')
-for(const id of Object.keys(arsenal.weapons)){
+for(const {value:id} of list.options){
  list.value=id;list.onchange()
  if(id!=="revo"){
  const asset=weaponModels.items[id]
@@ -88,7 +128,7 @@ for(const delta of [1,-1,-1]){
  for(let k=0;k<19;k++)combat(.05)
  if(battle.trash!==before+delta||career.data.silver!==savedBalance||trading.tablet.visible)throw Error('trade accounting')
 }
-menu(true);picker.selectedIndex=0;picker.onchange()
+menu(true);picker.selectedIndex=heroIds.indexOf('nikita');picker.onchange()
 document.querySelector('#start').click()
 window.requestAnimationFrame=()=>0
 
@@ -147,7 +187,7 @@ renderer.setSize(480,300)
 }
 const audit=[]
 for(const [j,ids] of [['jug','phone','spit'],['mud','beer','camera'],['paint','voice','spit']].entries()){
- menu(true);picker.selectedIndex=j%2;picker.onchange();menu(false)
+ menu(true);picker.selectedIndex=heroIds.indexOf(j%2?'bogdan':'nikita');picker.onchange();menu(false)
  const p=hero.position,m=mobs[0],row=[]
  for(const other of mobs){other.body.visible=false;other.delay=999}
  hero.rotation.y=0;m.body.visible=true;m.hp=1000;battle.immune=99
@@ -166,7 +206,7 @@ for(const [j,ids] of [['jug','phone','spit'],['mud','beer','camera'],['paint','v
  audit.push(row)
 }
 // Check mouth origin and single-target damage for ordinary spit.
-menu(true);picker.selectedIndex=0;picker.onchange();choose(2);menu(false,false)
+menu(true);picker.selectedIndex=heroIds.indexOf('nikita');picker.onchange();choose(2);menu(false,false)
 for(const m of mobs){m.body.visible=false;m.delay=999}
 const base=hero.position,near=mobs.slice(0,3)
 battle.immune=99

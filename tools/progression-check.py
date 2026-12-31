@@ -21,7 +21,7 @@ for(let round=0;round<12;round++){
 }
 check(seen.size===streetCrew.length,'all street types')
 for(let i=0;i<6;i++){
- picker.selectedIndex=Math.floor(i/3);selectHero();choose(i%3);menu(false)
+ picker.selectedIndex=heroIds.indexOf(i<3?'nikita':'bogdan');selectHero();choose(i%3);menu(false)
  check(battle.hp===100 && battle.level===1 && battle.xp===0 && battle.elapsed===0,'restart')
  const m=streetCrew[0]
  m.body.position.copy(hero.position);m.body.position.x+=10;m.body.position.y+=.9

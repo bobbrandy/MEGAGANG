@@ -10,7 +10,7 @@ const audit=[]
 const advance=n=>{for(let i=0;i<n&&!runMenu.open;i++)simulateRun(i*50,.05,false,false)}
 const startLesson=()=>document.querySelector('#trainingStart').click()
 const check=ok=>audit.push(!!ok)
-const expected=[['voice','camera','paint'],['beer','camera','phone'],['voice','paint','mud'],['crypto']]
+const expected=[['desk'],['voice','camera','paint'],['beer','camera','phone'],['voice','paint','mud'],['crypto']]
 check(picker.length===expected.length)
 for(const [index,weapons] of expected.entries())for(const [slot,weapon] of weapons.entries()){
  picker.selectedIndex=index;picker.onchange()
@@ -19,13 +19,13 @@ for(const [index,weapons] of expected.entries())for(const [slot,weapon] of weapo
  startLesson()
  check(tutorial.active&&!mobs.some(m=>m.body.visible))
  check(battle.items[0].id===weapon)
- if(index===2){
+ if(heroIds[index]==='bogdanchik'){
   check(runRules.boost()===[30,5,0][slot])
   if(slot===0){battle.hp=.74*battle.maxHp;check(runRules.boost()===0);battle.hp=battle.maxHp}
   if(slot===1){battle.level=11;check(runRules.boost()===50);battle.level=1}
   if(slot===2){battle.kills=16;check(runRules.boost()===45);battle.kills=0}
  }
- if(index===3){
+ if(heroIds[index]==='yoda'){
   check(battle.items.map(w=>w.id).join(',')==='crypto,camera,spit'&&runRules.boost()===10)
   battle.abilityTime=5;check(runRules.boost()===40);battle.abilityTime=0
  }

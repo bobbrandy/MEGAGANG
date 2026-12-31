@@ -88,7 +88,8 @@ const menuPortrait=(()=>{
    renderer.setRenderTarget(city);renderer.render(world,camera)
    hero.visible=true;dirty=false
   }
-  u.blond.value=picker.selectedIndex===2
+  const id=heroIds[picker.selectedIndex]
+  u.blond.value=id==='bogdanchik'
   u.pointer.value.lerp(target,.09)
   const {x,y}=u.pointer.value
   u.shape.value.set(narrow?1:1.44,aspect)
@@ -100,11 +101,11 @@ const menuPortrait=(()=>{
   legs.forEach(l=>l.rotation.x=0)
   arm.rotation.x=.12;brush.rotation.set(-2.26,0,-.2)
   animateStyle(t,false)
-  head.rotation.y+=(picker.selectedIndex>=2?.23:picker.selectedIndex===1?-.05:-.29)-.103*x+.026*Math.sin(t*.0015)
+  head.rotation.y+=(id==='nikita'?-.29:id==='bogdan'?-.05:.23)-.103*x+.026*Math.sin(t*.0015)
   head.rotation.x+=.053*y+.02*Math.sin(t*.002)
   eye.aspect=w/h;eye.updateProjectionMatrix()
-  eye.position.set(p.x,p.y+1.625,p.z+(narrow?3.7:picker.selectedIndex>=1?1.64:1.46))
-  eye.lookAt(p.x,p.y+(narrow?1.407:picker.selectedIndex===1?1.637:1.632),p.z)
+  eye.position.set(p.x,p.y+1.625,p.z+(narrow?3.7:id==='nikita'?1.46:1.64))
+  eye.lookAt(p.x,p.y+(narrow?1.407:id==='bogdan'?1.637:1.632),p.z)
   if(narrow)eye.setViewOffset(w,h,0,h*.217,w,h)
   else eye.clearViewOffset()
   stage.add(hero)
