@@ -115,7 +115,12 @@ function createAvenue(){
   const c=at(x,z)||points.map(a=>at(...a)).find(Boolean)
   if(!c)continue
   c.houses.push(house)
-  indexWall(m,points)
+  if(house[0]===281028373){
+   // The porch is recessed 2.51 metres behind the gable wall.
+   const outline=[[-4.92,-3.63],[4.88,-3.63],[4.88,1.12],[2.44,1.12],[2.44,3.63],[-4.92,3.63]]
+    .map(([u,v])=>bandery207Point(u,v))
+   indexWall(path(outline.flat(),true),outline)
+  }else indexWall(m,points)
   // Register canopy supports once, independently of streaming mesh lifetime.
   const plan=neighbourhoods[house[0]]
   if(plan?.[6]&&lobby(house[1],plan)){

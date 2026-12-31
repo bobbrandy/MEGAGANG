@@ -1,5 +1,10 @@
 // Mesh data is shared across streamed tiles. Only transforms belong to a tile.
 const districtGeometry=new Map()
+const bandery207Site={x:-1490.31,z:-40.97,a:Math.atan2(-7.6,6.35)}
+function bandery207Point(u,v){
+ const {x,z,a}=bandery207Site,c=Math.cos(a),s=Math.sin(a)
+ return [x+c*u-s*v,z-s*u-c*v]
+}
 // Glass swatches in the Blender palettes. The mask is constant on a triangle.
 const districtGlass=new Set(['#426076','#57707c','#294962','#354c55','#3e515e',
  '#32495a','#475d6b','#3e515b','#406778','#415d6b','#416478','#375363','#526b7a','#495d62','#698796'])
@@ -9,7 +14,7 @@ function districtMesh(name,material,count){
   for(const [hex,indices] of Object.entries(groups)){
    color.set(hex)
    const tile=(name.startsWith('bc64_')||name.startsWith('pr')&&name.length===3)&&['#c6b8a7','#baaf98','#89705e','#d0c3ad'].includes(hex)
-   const brick=(name==='haiok224'&&hex==='#ac6448')||(/^pr[JLMNQT]$/.test(name)&&(hex==='#dfb978'||hex==='#784533'))||(name==='prK'||name.startsWith('lr'))&&(hex==='#a45740'||hex==='#cebf9e')
+   const brick=(name==='bandery207'&&hex==='#a8bbce')||(name==='haiok224'&&hex==='#ac6448')||(/^pr[JLMNQT]$/.test(name)&&(hex==='#dfb978'||hex==='#784533'))||(name==='prK'||name.startsWith('lr'))&&(hex==='#a45740'||hex==='#cebf9e')
    const glass=brick?3:tile?2:districtGlass.has(hex)?1:0
    for(const i of indices){
     positions.push(xyz[i*3],xyz[i*3+1],xyz[i*3+2])
@@ -104,6 +109,11 @@ function districtTile(group,material){
   group.add(panel)
  }
  function landmark(id,y){
+  if(id===281028373){
+   const {x,z,a}=bandery207Site
+   put('bandery207',x,y,z,a)
+   return true
+  }
   if(cottages[id]){
    const [x,z]=cottages[id]
    put('cottage'+id,x,y,z,0)

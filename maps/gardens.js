@@ -1,8 +1,10 @@
 // Estimated private gardens. A mapped fence takes precedence in residential.py.
 function indexGardens(each,at,path){
  for(const [id,q,edges,shrubs,gate] of gardens){
-  const walk=path(q)
-  each(q,cell=>(cell.gardenPaths??=[]).push(walk),1)
+  // The door of no. 207 is recessed into the side veranda.
+  const approach=id===281028373?[...bandery207Point(3.66,2.1),...bandery207Point(3.66,5.3),...q.slice(2)]:q
+  const walk=path(approach)
+  each(approach,cell=>(cell.gardenPaths??=[]).push(walk),1)
   if(gate.length){
    const cell=at(gate[0],gate[1])
    if(cell)(cell.wickets??=[]).push(gate)

@@ -21,7 +21,7 @@ capture = '''start=>{
  const result=[],bayData=[],openings=[]
  let current
  function quad(a,b,c,d,hex){current[1].push([hex,...a,...b,...c,...d])}
- function put(...args){if(!['porch','casing'].includes(args[0]))current[2].push(args)}
+ function put(...args){current[2].push(args)}
  function sign(){}
  function box(){}
  const district={put,landmark,frontage}
