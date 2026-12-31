@@ -457,11 +457,10 @@ function aimCamera(raise,breath){
  head.rotation.x-=.09*raise
  head.rotation.y-=.055*raise
 }
-function animateStyle(t,moving,dt=0,speed=0){
+function animateStyle(t,moving,dt=0,speed=0,shopping=false){
  faceTime.value=t*.001
- followSun(hero.position)
- updateGrass(hero.position)
- if(selecting&&!battle.demo)resetFacing()
+ if(!shopping){followSun(hero.position);updateGrass(hero.position)}
+ if(selecting&&!battle.demo&&!shopping)resetFacing()
  else pace+=((moving?speed:0)-pace)*(1-Math.exp(-dt*17))
  const weight=Math.min(1,pace/3.8),sprint=T.MathUtils.smoothstep(pace,3.8,6.8)
  // At sprint speed spend less of the cycle on the ground. At low speed

@@ -26,10 +26,13 @@ const battle=(()=>{
  const hud=document.createElement('div'),dialog=document.createElement('div')
  hud.id='combatHud';dialog.id='reward';dialog.hidden=true
  document.body.append(hud,dialog)
- const state={paused:false,cooldown,preview,key,reset,update,kill,contact}
+ const state={paused:false,icon,cooldown,preview,key,reset,update,kill,contact}
  let personal=arsenal.nikita
  const name=id=>arsenal.weapons[id][0]
- function cooldown(id){return arsenal.weapons[id][3]*(1-.02*state.mastery[id])}
+ function cooldown(id){
+  const shopBonus=tutorial.active||state.demo?0:career.discount(career.data.upgrades[id])
+  return arsenal.weapons[id][3]*(1-.02*state.mastery[id]-shopBonus/100)
+ }
  function preview(i){
   personal=startingWeapons()
   bottle.visible=personal[i]==='beer'

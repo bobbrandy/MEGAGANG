@@ -111,3 +111,40 @@ body:has(#waitWeb) #lobby{display:none}
  #lobby .utilities{font-size:2.1vw}
  #lobby .utilities #accountOpen{max-width:8em}
 }
+
+#lobby .utilities #marketOpen{background:var(--lime);color:#121119}
+#market{position:fixed;inset:0;z-index:6;touch-action:none;user-select:none;font:700 clamp(13px,1.25vw,19px) system-ui;color:#fffbed}
+#market button,.marketTitle,#offer,#walkHint{background:#121119f5;color:inherit;border:0;border-radius:0;padding:.7em 1.15em;box-shadow:0 .2em #0005;font:inherit}
+#market button{position:static;transform:none;background:#d2ff2a;color:#121119}
+#market #leaveMarket,.marketTitle{position:absolute;top:3%;right:2%}
+#market #leaveMarket{background:#121119;color:#fffbed}
+.marketTitle{right:auto;left:2%;font-family:StreetOswald,system-ui}
+.marketTitle span,#market strong{color:#d2ff2a}
+.marketTitle output{margin-left:1.2em;font-family:system-ui}
+#market :enabled:hover{background:#fffbed;color:#121119}
+#market #inspect,#walkHint{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;text-align:center}
+#market #offer{position:absolute;top:15%;left:3%;width:min(34vw,370px);text-align:center;background:none;box-shadow:none;padding:0}
+#offer .dial{width:min(34vw,42vh,350px);aspect-ratio:1;position:relative;margin:0 auto 1em;display:grid;place-items:center;background:radial-gradient(circle,#111520f5 51%,#111520cc 52%);border:2px solid #fff9;border-radius:50%}
+#offer strong{font:700 1.4em StreetOswald,system-ui}
+#offer small{font-weight:bold;letter-spacing:1px}
+#wheel{position:absolute;inset:0}
+#market #wheel button{position:absolute;transform:translate(-50%,-50%);width:25%;aspect-ratio:1;padding:3%;border-radius:50%;background:#151928;border:2px solid #ffffff73;display:grid;place-items:center}
+#market #wheel button:hover,#market #wheel button[aria-pressed=true]{background:#d2ff2a;border-color:white}
+#wheel svg{width:100%;height:100%}
+#offer p,#offer label{display:block;background:#111520f5;padding:.75em 1em;margin:0;font:600 .94em/1.35 system-ui}
+#offer label{padding-top:0;color:#d2ff2a}
+#offer progress{display:block;width:100%;height:6px;accent-color:#d2ff2a;margin:0 0 .45em}
+#offer #buyUpgrade{width:100%}
+#offer #buyUpgrade:disabled{background:#393843;color:#fffbed;cursor:default}
+#market i{position:absolute;transform:translate(-50%,-50%);width:84px;height:84px;border:3px solid white;border-radius:50%;background:#15121f55;pointer-events:none}
+@media(orientation:portrait){
+ #market #offer{top:auto;bottom:3%;left:5%;width:90%}
+ #offer .dial{width:min(57vw,29vh)}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #market #offer{top:auto;bottom:3%;font-size:12px;width:36vw}
+ #offer .dial{width:min(38vh,28vw);margin-bottom:4px}
+ #offer p{display:none}
+ #offer label{padding:.5em}
+ #offer strong{font-size:1.12em}
+}
