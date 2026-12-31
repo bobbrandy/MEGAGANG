@@ -146,7 +146,7 @@ function lepsza(edges,h){
 // Dynastia BC, Sholom-Aleikhema 1. Street and courtyard photographs from
 // the DIM.RIA construction log. Heights are estimates, not survey elevations.
 function dynastia(points,block,levels){
- const white='#e6e5df',sand='#c7ab90',brown='#805d4f',iron='#463e3a',glass='#354c5a'
+ const white='#e6e5df',sand='#c7ab90',brown='#72564d',iron='#463e3a',glass='#354c5a'
  const podium=levels[2],top=levels[10]
  dynastiaCourt()
  const lower=dynastiaPodium(points)
@@ -250,6 +250,9 @@ function dynastia(points,block,levels){
    }
    const rear=i===2||i===3
    const color=rear?(frame?white:j%3===1?brown:sand):tower?white:inset?sand:j%3===0?'#745345':brown
+   // March 2026 courtyard views. Two projecting sand-coloured window
+   // surrounds start halfway up the wall below the roof terraces.
+   const oriel=i===3&&(j===1||j===9)
    const depth=street?(tower?.48:inset?1.44:.75):.2
    const limit=rear&&(i===2||j>=6)?9:inset?8:main&&j>=8&&j<=11?9:10
    if(rear){
@@ -264,6 +267,18 @@ function dynastia(points,block,levels){
    if(inset)b(q,levels[8]+.06,depth*.5,pitch,.16,depth+.3,iron)
    for(let floor=rear?1:2;floor<10;floor++){
     const high=floor>=limit
+    if(high&&rear){
+     const y=levels[floor],crown='#634c46'
+     b(q,y+1.49,.11,pitch+.01,3.01,.26,crown)
+     b(q,y+1.37,.28,pitch-.13,2.38,.13,'#343a3e')
+     for(const k of [-1,1])b(q+k*pitch*.238,y+1.36,.37,pitch*.45,2.23,.09,glass)
+     b(q,y+.06,.84,pitch,.18,1.81,white)
+     b(q,y+.62,1.69,pitch,.97,.07,'#4e585c')
+     b(q,y+1.12,1.69,pitch,.066,.12,iron)
+     b(q-pitch*.5,y+.59,1.69,.06,1.11,.1,iron)
+     b(q,top-.24,.89,pitch+.01,.69,1.98,crown)
+     continue
+    }
     if(high&&inset){
      const y=levels[floor]
      b(q,y+1.53,.1,pitch-.26,2.68,.17,iron)
@@ -276,10 +291,25 @@ function dynastia(points,block,levels){
     }
     const balcony=rear?!high&&(i===3?[0,2,4,6,8,11].includes(j):j===2):!tower&&!high&&(main?[0,5,9,13].includes(j):!frame&&j%4===3)
     const y=levels[floor]+1.54
-    windowAt(q,y,high?.12:depth+.11,pitch*(tower?.54:frame?.64:.58),balcony||tower?2.54:1.99,balcony)
+    const projection=oriel&&floor>=5?.63:0
+    if(projection)b(q,(levels[floor]+levels[floor+1])/2,depth+projection/2,pitch-.08,levels[floor+1]-levels[floor],projection,sand)
+    windowAt(q,y,high?.12:depth+projection+.11,pitch*(tower?.54:frame?.64:.58),balcony||tower?2.54:1.99,balcony)
    }
   }
   b(w/2,top+.41,.02,w,.61,.34,iron)
+  if(i===3){
+   // Lift housing, cap flashings and paired flues above the rear setback.
+   for(const j of [0,5,10]){
+    const q=t(j),h=j===10?1.32:3.26
+    b(q,top+h/2,-1.89,3.05,h,4.19,'#664d46')
+    b(q,top+h,-1.89,3.28,.14,4.41,iron)
+    b(q,top+h*.48,.24,.63,h*.77,.14,'#32383a')
+    for(const k of [-1,1]){
+     b(q+.6*k,top+h+.41,-2.36,.5,.82,.59,iron)
+     b(q+.6*k,top+h+.87,-2.36,.69,.1,.76,'#313239')
+    }
+   }
+  }
   if(main){
    b(w-pitch*.5,top+.45,-2.61,pitch*1.12,1.62,6.52,white)
    for(const j of [4,9,13]){

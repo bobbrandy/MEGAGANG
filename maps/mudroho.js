@@ -27,7 +27,7 @@ function mudrohoBlock(id,edges,levels){
   const b=e.boxAt
   for(let k=1;k<levels.length-1;k++){
    const y=levels[k],dy=levels[k+1]-y
-   const pair=millFlats.has(id)||id===284255048||id===132151666||id===132151672||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===108639481||id===98616297
+   const pair=id===288204927||id===1576361009||millFlats.has(id)||id===284255048||id===132151666||id===132151672||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===108639481||id===98616297
    const variant=(Math.round(t*2)+k*5+id)%11
    const frame=id===96712815&&k===1?light:pair?(variant===1||variant===4?'#775945':variant===6?'#9ca5a3':light):style===3&&k%3?"#8099ab":style===1||k%3===0?light:style===2?'#736054':'#a4a295'
    const glazed=id===96712815&&k===1||(pair?variant%4!==0:style===1||style===2||((k+style)%3===0))
@@ -147,14 +147,20 @@ function mudrohoBlock(id,edges,levels){
     }
     entry(e,l/2,true)
    }else if(l>15){
-    for(const u of [.17,.83])stack(e,l*u,1,3.62)
+    const {n,step}=e.bays
+    for(let j=0;j<n;j++)if(mudryiOpening(id,i+1,n,j,true))
+     stack(e,step*(j+.5),1,Math.min(step-.24,3.62))
     for(const u of [.31,.69])b(l*u,.21,(h+levels[1])/2,.52,h-levels[1],.46,'#9b795e')
    }
   }
  }else if(id===288204927){
   const street=edges[1]
-  entry(street,street.l*.5)
-  for(const u of [.23,.77])stack(street,u*street.l,0,2.88)
+  const {n,step}=street.bays
+  for(let j=0;j<n;j++){
+   if(mudryiOpening(id,2,n,j,false))entry(street,(j+.5)*step)
+   if(mudryiOpening(id,2,n,j,true))stack(street,(j+.5)*step,0,2.88)
+   street.boxAt((j+.5)*step,.18,h-.68,2.53,.14,.42,light)
+  }
   for(const {boxAt:b,l} of edges){
    b(l/2,.24,levels[1],l,.19,.53,light)
    for(const t of [.44,l-.44])for(let i=0;i<14;i++)b(t,.14,i*.45+.71,.74,.36,.33,'#d8c6ad')
@@ -303,10 +309,12 @@ function mudrohoBlock(id,edges,levels){
    b(l/2,.22,h-.13,l+.21,.16,.49,light)
    for(const t of [.46,l-.46])b(t,.13,h*.5,.68,h-.12,.31,bank?iron:light)
    if(corner&&(side.dz>.9||side.dx<-.9)){
-    const bays=Math.round(l/3.55)
+    const bays=side.bays.n
     for(let i=0;i<bays;i++){
      const t=l*(i+.5)/bays
      b(t,.26,h-.83,2.29,.21,.56,light)
+     b(t,.31,h-.69,.37,.31,.54,'#dbc2a4')
+     for(const k of [-1,1])b(t+k*.81,.24,h-1.04,.24,.28,.48,light)
      b(t,.25,levels[1]+.58,2.08,.14,.48,light)
      for(const s of [-1,1])b(t+s*.98,.21,levels[1]+1.49,.14,1.77,.41,light)
      if(side.dx<-.9||Math.abs(side.z+side.dz*t-78)>4)
@@ -323,8 +331,26 @@ function mudrohoBlock(id,edges,levels){
     for(let t=2;t<side.l-1;t+=4.2)side.boxAt(t,.23,h/2,.29,h,.54,stone)
    }
   }else entry(e,e.l*.52)
- }else if([96712815,96712880,287358256].includes(id)){
-  const corner=id===96712815,small=id===287358256
+ }else if(id===287358256){
+  // Shevchenka 9. Large panes are reported, their layout is estimated.
+  for(const [i,e] of edges.entries()){
+   const {boxAt:b,l,bays:{n,step}}=e
+   b(l/2,.19,levels[1],l,.25,.5,stone)
+   b(l/2,.18,h-.27,l+.12,.26,.45,light)
+   for(let j=0;j<n;j++){
+    const t=(j+.5)*step
+    if(mudryiOpening(id,i+1,n,j,false))entry(e,t)
+    if(!mudryiOpening(id,i+1,n,j,true))continue
+    for(let k=1;k<levels.length-1;k++){
+     const y=levels[k],dy=levels[k+1]-y
+     b(t,.23,y+dy/2,step-.25,dy,.51,'#645c58')
+     boulevardPane(b,t,.54,y+dy/2,step-.57,dy-.42,'#e1dbcf',3)
+     b(t,.54,y,step-.15,.17,1.1,light)
+    }
+   }
+  }
+ }else if([96712815,96712880].includes(id)){
+  const corner=id===96712815
   if(corner){
    for(const [i,e] of edges.entries()){
     const {n,step}=e.bays
@@ -356,10 +382,9 @@ function mudrohoBlock(id,edges,levels){
    }
    return
   }
-  const sides=edges.filter(e=>e.l>(small?11:20))
+  const sides=edges.filter(e=>e.l>20)
   for(const e of sides){
-   if(small&&e.dx>0)continue
-   const bays=small?1:Math.floor(e.l/10)
+   const bays=Math.floor(e.l/10)
    for(let j=0;j<bays;j++){
     const t=e.l*(j+.5)/bays
     stack(e,t,(j+id)%4,2.72)
@@ -370,7 +395,7 @@ function mudrohoBlock(id,edges,levels){
    }
   }
   if(id===96712880)squareBakery(edges[3],h)
-  const yard=sides.find(e=>small?e.dx>0:id===96712880?e.l<25:e.dz>0)||main
+  const yard=sides.find(e=>e.l<25)||main
   entry(yard,yard.l*.5)
  }else if(clinic){
   const face=edges[4],side=edges[5],yard=edges[1]
@@ -674,6 +699,9 @@ function hotelLink(levels,roof){
 // Share exact window axes with the wall generator. Positive values are balcony
 // bays and negative values reserve the ground-floor opening for a stair door.
 function mudryiOpening(id,edge,n,j,upper){
+ if(id===288204927)return edge===2&&(upper?j===1||j===n-2:j===Math.floor(n/2))
+ if(id===1576361009)return upper&&[1,3,5,7].includes(edge)&&(j===1||j===n-2)
+ if(id===287358256)return (upper||edge===1)&&j===Math.floor(n/2)
  if(id===96712815){
   if(!upper)return edge===3&&(j===2||j===6)?-1:0
   if(edge===3)return [1,4,7,10,12].includes(j)?1:0

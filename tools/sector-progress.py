@@ -21,14 +21,16 @@ with (root/'survey/buildings.csv').open() as f:
         counts['verified']+=row['photo_check']=='complete'
         if row['type']=='apartments':
             counts['apartments']+=1
-            counts['detailed']+=row['model'] in ('house64','prospect','lowrise','cottage','haiok','tradeSquare','mudryi')
+            # Every residential facade counts, including the individual centre models.
+            facade=row['model'] not in ('','base','cornerShop')
+            counts['detailed']+=facade
         levels=estimated.get(row['osm'],row['levels'])
         if levels=='5' and row['type']=='apartments':
             counts['five']+=1
-            counts['low']+=row['model']=='lowrise'
+            counts['low']+=facade
         if levels=='9' and row['type']=='apartments':
             counts['nine']+=1
-            counts['model']+=row['model'] in ('house64','prospect')
+            counts['model']+=facade
 table=['| Сектор X/Z | В игре | Кандидаты | Есть источник | Фасады девятиэтажек | Фасады пятиэтажек | Все многоквартирные дома | Проверено полностью |',
        '|---|---:|---:|---:|---:|---:|---:|---:|']
 for name,c in sorted(sectors.items()):
