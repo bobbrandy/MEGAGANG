@@ -126,14 +126,15 @@ function createAvenue(){
  const facade=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,side:T.DoubleSide})
  const brick=photo(painted_brickDiffuse)
  facade.onBeforeCompile=s=>{
-  const vars='varying vec2 blockUV; varying vec3 wallData,outerPos;\n'
+  const vars='varying vec2 blockUV,windowSize; varying vec3 wallData,outerPos;\n'
   s.uniforms.plaster={value:stucco};s.uniforms.bond={value:brick};s.uniforms.skyGlass={value:sky.material.map}
-  s.vertexShader=vars+'attribute vec3 bayData;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n blockUV=uv;wallData=bayData;outerPos=position;')
+  s.vertexShader=vars+'attribute vec3 bayData; attribute vec2 opening;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n blockUV=uv;windowSize=opening;wallData=bayData;outerPos=position;')
   s.fragmentShader=vars+'uniform sampler2D plaster,bond,skyGlass;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    vec2 cell=floor(blockUV),u=fract(blockUV);
    vec2 metres=blockUV*wallData.xy;
    float style=wallData.z;
    float variant=fract(sin(dot(cell+style,vec2(23.05,16.53)))*167.7);
+   vec2 halfSpan=windowSize*.5;
    vec2 win=abs(u-vec2(.5,.53));
    vec3 N=normalize(cross(dFdx(outerPos),dFdy(outerPos)));
    vec3 eye=normalize(cameraPosition-outerPos);
@@ -159,9 +160,9 @@ function createAvenue(){
     float linen=.67+.21*sin(u.x*123.);
     diffuseColor.rgb=mix(vec3(.037,.052,.059),vec3(.21,.19,.15)*linen,(1.-screen)*.7);
     reflectedSky=skyLight*(.17+.38*pow(1.-clamp(dot(eye,N),0.,1.),3.));
-   }else if(style<=1.5&&win.x<.338&&win.y<.294){
+   }else if(style<=1.5&&win.x<halfSpan.x+.033&&win.y<halfSpan.y+.027){
     diffuseColor.rgb*=.39;
-    if(win.x<.305&&win.y<.267){
+    if(win.x<halfSpan.x&&win.y<halfSpan.y){
      float across=dot(eye,vec3(N.z,0.,-N.x))/max(.24,dot(eye,N));
      float fabric=abs(u.x-.5-.044*across);
      vec3 glass=vec3(.023,.031,.034)*(.45+u.y);
@@ -172,15 +173,15 @@ function createAvenue(){
       float fold=.69+.19*cos((u.x-.044*across)*114.+u.y*3.);
       glass=mix(glass,mix(vec3(.26,.205,.157),vec3(.28,.29,.26),style)*fold,smoothstep(.02,.04,fabric-.21*variant));
      }
-     float bar=style<.5?abs(win.x-.097):win.x;
+     float bar=style<.5?abs(win.x-halfSpan.x*.32):win.x;
      float mullion=min(bar,variant>.53?abs(u.y-.67):1.);
-     pane=smoothstep(.005,.014,min(mullion,min(.302-win.x,.264-win.y)));
+     pane=smoothstep(.005,.014,min(mullion,min(halfSpan.x-.003-win.x,halfSpan.y-.003-win.y)));
      vec3 trim=variant<.12?vec3(.18,.13,.09):vec3(.59,.56,.49);
      diffuseColor.rgb=mix(trim,glass,pane)*(.49+.51*(1.-smoothstep(.65,.73,u.y)));
      reflectedSky=skyLight*(.12+.48*pow(1.-clamp(dot(eye,N),0.,1.),3.));
     }
    }
-   if(style>=0.&&style<=1.5&&win.x<.345&&abs(u.y-.226)<.019)diffuseColor.rgb=vec3(.55,.53,.49);
+   if(style>=0.&&style<=1.5&&win.x<halfSpan.x+.04&&abs(u.y-(.493-halfSpan.y))<.019)diffuseColor.rgb=vec3(.55,.53,.49);
    `).replace('#include <opaque_fragment>',`
     outgoingLight+=pane*reflectedSky;
     #include <opaque_fragment>`)
@@ -319,7 +320,7 @@ function createAvenue(){
   terrain.computeVertexNormals()
   const land=new T.Mesh(terrain,material);land.receiveShadow=true;group.add(land)
   const district=districtTile(group,neutral)
-  const walls=[],colors=[],uv=[],bayData=[],props=[],tints=[]
+  const walls=[],colors=[],uv=[],bayData=[],openings=[],props=[],tints=[]
   const color=new T.Color()
   function quad(a,b,c,d,col,repeat=0,floors=0){
    const dst=repeat?walls:props,shades=repeat?colors:tints
@@ -334,9 +335,12 @@ function createAvenue(){
    for(let j=0;j<4;j++){const k=(j+1)%4;quad(corners[j],top[j],top[k],corners[k],col)}
    quad(top[0],top[3],top[2],top[1],col)
   }
-  for(const [id,kind,n,h,q] of cell.houses){
+  for(const [id,kind,n,originalHeight,q] of cell.houses){
    const plan=neighbourhoods[id]||['flat',-1,'yes']
-   const [,front,use,material,roofColour,,entries]=plan
+   const [,front,use,,,,entries]=plan
+   // The compact Blender export uses the same OSM identifiers as the map.
+   const [tone,cap,height,roofType,pitch,windowWidth,windowHeight,style,slope]=cityMassing[id]
+   const h=height||originalHeight
    const home=use==='home',garage=use==='garage'||use==='garages'
    const k=home?0:garage?4:kind
    const pts=[];let area=0,base=0
@@ -347,8 +351,7 @@ function createAvenue(){
    base/=pts.length
    const bespoke=district.landmark(id,base)
    if(bespoke===true)continue
-   const roof=base+h,skirt='#736d63',tone=['#d1bfac','#bca589','#d4cfc5','#bcb7aa','#d9c9ae','#bd9280','#aaa99f'][id%7]
-   const cap=roofColour==='red'?'#984336':['#747574','#706157','#835142','#7f8986','#65615c'][id%5]
+   const roof=base+h,skirt='#736d63'
    let longest=0
    for(let j=0;j<pts.length;j++){
     const a=pts[j],b=pts[(j+1)%pts.length],l=a.distanceTo(b)
@@ -371,11 +374,14 @@ function createAvenue(){
     const inset=mapped?Math.min(l,1.22):0
     const end=entries?.includes((j+1)%pts.length)?Math.max(inset,l-1.22):l
     const span=end-inset
-    const count=Math.max(1,Math.round(span/(k===3?6:3.4)))
+    const count=Math.max(1,Math.round(span/pitch))
     const windows=span>2.65&&k!==4
-    if(windows)for(let v=0;v<6;v++)bayData.push(span/count,(h-.29)/n,material==='brick'?.12:home?(id%3===0?.12:.87):(id%97)/97)
+    if(windows)for(let v=0;v<6;v++){
+     bayData.push(span/count,(h-.29)/n,style)
+     openings.push(windowWidth,windowHeight)
+    }
     if(garage){
-     for(let v=0;v<6;v++)bayData.push(l,h-.29,2)
+     for(let v=0;v<6;v++){bayData.push(l,h-.29,2);openings.push(0,0)}
      quad([a,base+.29,b],[u,base+.29,v],[u,roof,v],[a,roof,b],id%3?'#b68b73':'#c3b59b',1,1)
     }else if(windows&&(inset||end<l)){
      const section=(left,right,repeat)=>{
@@ -401,7 +407,8 @@ function createAvenue(){
      for(let q=0;q<count;q++){
       const t=bay*(q+.5),X=a+c*t+s*sign*.09,Z=b+s*t-c*sign*.09
       if(q!==Math.floor(count*.5)){
-       district.put('casing',X,base+.29,Z,facing,bay,h-.29)
+       const frameHeight=(h-.29)*(windowHeight+.054)/.588
+       district.put('casing',X,base+.29+.53*(h-.29-frameHeight),Z,facing,bay*(windowWidth+.03)/.638,frameHeight)
       }else if(id%3!==0&&bay>=2.64&&h>3.1){
        district.put('porch',X,base,Z,facing)
       }
@@ -496,7 +503,7 @@ function createAvenue(){
        local(t,y+1.1,.54,2.7,H,1.02,seed%2?'#576d76':'#465459')
        const glassPoint=(d,r)=>[a+c*(t+d)+s*sign*1.056,base+y+1.1+r,b+s*(t+d)-c*sign*1.056]
        quad(glassPoint(-1.35,0),glassPoint(1.35,0),glassPoint(1.35,H),glassPoint(-1.35,H),'#ffffff',1,1)
-       for(let v=0;v<6;v++)bayData.push(2.7,H,-1)
+       for(let v=0;v<6;v++){bayData.push(2.7,H,-1);openings.push(0,0)}
        for(let j=-2;j<=2;j++)local(t+j*.674,y+1.07,1.061,.06,H+.06,.075,frame)
        local(t,y+1.1+H*.73,1.06,2.76,.05,.07,frame)
        local(t,y+1.1+H, .56,2.92,.1,1.18,'#74736d')
@@ -507,7 +514,7 @@ function createAvenue(){
      }
     }
    }
-   neighbourhoodRoof(plan,pts,roof+.35,cap,tone,quad)
+   neighbourhoodRoof(plan,pts,roof+.35,cap,tone,quad,roofType,slope)
   }
   for(const [,name,u,v,a] of cell.furniture||[]){
    if(name==='shelter')district.put(name,u,terrainHeight(u,v),v,a)
@@ -543,7 +550,7 @@ function createAvenue(){
    const geo=new T.BufferGeometry()
    geo.setAttribute('position',new T.Float32BufferAttribute(buf,3))
    geo.setAttribute('color',new T.Float32BufferAttribute(tint,3))
-   if(buf===walls)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2)).setAttribute('bayData',new T.Float32BufferAttribute(bayData,3))
+   if(buf===walls)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2)).setAttribute('bayData',new T.Float32BufferAttribute(bayData,3)).setAttribute('opening',new T.Float32BufferAttribute(openings,2))
    geo.computeVertexNormals();geo.computeBoundingSphere()
    const mesh=new T.Mesh(geo,mat);mesh.castShadow=mesh.receiveShadow=true;group.add(mesh)
   }

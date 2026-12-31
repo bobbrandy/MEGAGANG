@@ -16,6 +16,7 @@ def pairs(q):
 city=data('avenue-data.js','avenueData')
 plans=data('neighbourhood-data.js','neighbourhoods')
 survey=data('assets/districtSurvey.js','districtSurvey')
+profiles=data('assets/cityMassing.js','cityMassing')
 mapped=[LineString(pairs(p)) for _,_,_,parts in survey['lines'] for p in parts]
 mapped.extend(Point(x,z) for _,x,z in survey['posts'])
 barriers=STRtree(mapped)
@@ -55,7 +56,7 @@ for number,(i,kind,n,h,q) in enumerate(city['homes']):
     c,s=(u-x)/length,(v-z)/length
     sign=1 if Polygon(points).exterior.is_ccw else -1
     nx,nz=s*sign,-c*sign
-    bays=max(1,math.floor(length/3.4+.5))
+    bays=max(1,math.floor(length/profiles[str(i)][4]+.5))
     t=0 if len(plan)>6 and plan[6] else (bays//2+.5)*length/bays
     x+=c*t
     z+=s*t

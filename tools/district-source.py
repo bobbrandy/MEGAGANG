@@ -12,13 +12,13 @@ code = (src / 'avenue.js').read_text()
 # Reuse the game's actual building loop without constructing the terrain, GPU
 # buffers, small box trim or shader windows. Record each building separately.
 setup = code[code.index('const lobby='):code.index('for(const house of homes)')]
-loop = code[code.index('for(const [id,kind,n,h,q] of cell.houses)'):code.index('gardenWalls(cell,district)')]
+loop = code[code.index('for(const [id,kind,n,originalHeight,q] of cell.houses)'):code.index('gardenWalls(cell,district)')]
 loop = loop.replace('const plan=neighbourhoods[id]', 'current=[id,[],[]];result.push(current);const plan=neighbourhoods[id]')
 kit = (src / 'district-models.js').read_text()
 landmarks = kit[kit.index('function landmark('):kit.index('function finish()')]
 capture = '''start=>{
  const cell={houses:avenueData.homes.slice(start,start+350)}
- const result=[],bayData=[]
+ const result=[],bayData=[],openings=[]
  let current
  function quad(a,b,c,d,hex){current[1].push([hex,...a,...b,...c,...d])}
  function put(...args){if(!['porch','casing'].includes(args[0]))current[2].push(args)}
