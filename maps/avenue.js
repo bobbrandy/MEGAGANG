@@ -138,7 +138,7 @@ function createAvenue(){
    float grit=texture2D(plaster,metres*.74).r;
    float masonry=texture2D(bond,metres*.31).r;
    float wallTone=.59+.71*wear+.31*grit;
-   if(style<.34)wallTone*=.4+1.16*masonry;
+   if(style<.34||style>1.5)wallTone*=.4+1.16*masonry;
    else if(style<.75){
     vec2 joint=min(u,1.-u)*wallData.xy;
     wallTone*=.68+.32*smoothstep(.003,.038,min(joint.x,joint.y));
@@ -153,7 +153,7 @@ function createAvenue(){
     float linen=.67+.21*sin(u.x*123.);
     diffuseColor.rgb=mix(vec3(.037,.052,.059),vec3(.21,.19,.15)*linen,(1.-screen)*.7);
     reflectedSky=skyLight*(.17+.38*pow(1.-clamp(dot(eye,N),0.,1.),3.));
-   }else if(win.x<.338&&win.y<.294){
+   }else if(style<=1.5&&win.x<.338&&win.y<.294){
     diffuseColor.rgb*=.39;
     if(win.x<.305&&win.y<.267){
      float across=dot(eye,vec3(N.z,0.,-N.x))/max(.24,dot(eye,N));
@@ -174,12 +174,30 @@ function createAvenue(){
      reflectedSky=skyLight*(.12+.48*pow(1.-clamp(dot(eye,N),0.,1.),3.));
     }
    }
-   if(style>=0.&&win.x<.345&&abs(u.y-.226)<.019)diffuseColor.rgb=vec3(.55,.53,.49);
+   if(style>=0.&&style<=1.5&&win.x<.345&&abs(u.y-.226)<.019)diffuseColor.rgb=vec3(.55,.53,.49);
    `).replace('#include <opaque_fragment>',`
     outgoingLight+=pane*reflectedSky;
     #include <opaque_fragment>`)
  }
  const neutral=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ // World-space grain and rain streaks on painted steel, eaves and stone.
+ neutral.onBeforeCompile=s=>{
+  s.uniforms.grain={value:stucco}
+  const vars='varying vec3 surfacePoint;\n'
+  s.vertexShader=vars+s.vertexShader.replace('#include <project_vertex>',`
+   #include <project_vertex>
+   #ifdef USE_INSTANCING
+    surfacePoint=(instanceMatrix*vec4(transformed,1.)).xyz;
+   #else
+    surfacePoint=transformed;
+   #endif`)
+  s.fragmentShader=vars+'uniform sampler2D grain;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   vec2 wallUV=vec2(surfacePoint.x+.73*surfacePoint.z,surfacePoint.y+.1*surfacePoint.z);
+   float fleck=texture2D(grain,wallUV*.55).r;
+   float stain=texture2D(grain,wallUV*vec2(.31,.063)).r;
+   diffuseColor.rgb*=clamp(.57+.65*fleck+.45*stain,.58,1.23);`)
+ }
  const streetTrees=[0,1,2].map(type=>[timberGeometry(type,false),crownGeometry(type,false)])
  const bark=new T.MeshLambertMaterial({map:photo(barkPhoto),vertexColors:true})
  const leaves=crownMaterials(canopy)
@@ -259,6 +277,7 @@ function createAvenue(){
   for(let i=0;i<pos.count;i++)pos.setY(i,terrainHeight(pos.getX(i),pos.getZ(i)))
   terrain.computeVertexNormals()
   const land=new T.Mesh(terrain,material);land.receiveShadow=true;group.add(land)
+  const district=districtTile(group,neutral)
   const walls=[],colors=[],uv=[],bayData=[],props=[],tints=[]
   const color=new T.Color()
   function quad(a,b,c,d,col,repeat=0,floors=0){
@@ -285,6 +304,8 @@ function createAvenue(){
     area+=q[i]*q[(i+3)%q.length]-q[i+1]*q[(i+2)%q.length]
    }
    base/=pts.length
+   const bespoke=district.landmark(id,base)
+   if(bespoke===true)continue
    const roof=base+h,skirt='#736d63',tone=['#d1bfac','#bca589','#d4cfc5','#bcb7aa','#d9c9ae','#bd9280','#aaa99f'][id%7]
    const cap=roofColour==='red'?'#984336':['#747574','#706157','#835142','#7f8986','#65615c'][id%5]
    let longest=0
@@ -298,6 +319,7 @@ function createAvenue(){
     const c=(u-a)/l,s=(v-b)/l,sign=Math.sign(area),angle=Math.atan2(s,c)
     const panel=(low,high,col,count=0)=>quad([a,low,b],[u,low,v],[u,high,v],[a,high,b],col,count,n)
     panel(Math.min(base-1,terrainHeight(a,b)-.32,terrainHeight(u,v)-.32),base+.29,skirt)
+    if(bespoke?.includes(j)){panel(base+.29,roof+.35,tone);continue}
     // A mapped entrance is a vertex shared by two nearly collinear edges.
     // Leave solid masonry beside the jambs on both edges.
     const mapped=entries?.includes(j)
@@ -307,7 +329,10 @@ function createAvenue(){
     const count=Math.max(1,Math.round(span/(k===3?6:3.4)))
     const windows=span>2.65&&k!==4
     if(windows)for(let v=0;v<6;v++)bayData.push(span/count,(h-.29)/n,material==='brick'?.12:home?(id%3===0?.12:.87):(id%97)/97)
-    if(windows&&(inset||end<l)){
+    if(garage){
+     for(let v=0;v<6;v++)bayData.push(l,h-.29,2)
+     quad([a,base+.29,b],[u,base+.29,v],[u,roof,v],[a,roof,b],id%3?'#b68b73':'#c3b59b',1,1)
+    }else if(windows&&(inset||end<l)){
      const section=(left,right,repeat)=>{
       if(right<=left)return
       const pt=(t,y)=>[a+t*c,y,b+t*s]
@@ -319,15 +344,21 @@ function createAvenue(){
     const local=(t,y,off,w,H,d,col)=>box(a+c*t+s*sign*off,base+y,b+s*t-c*sign*off,w,H,d,angle,col)
     if(l>4)local(l/2,h-.08,0,l+.08,.22,.38,'#d7cfc0')
     const entry=front>=0?front:longest
+    const facing=-angle+(sign<0?Math.PI:0)
+    if((home||k===1)&&l>5&&!mapped&&!bespoke){
+     district.put('drain',a+c*.33+s*sign*.15,base+h/2,b+s*.33-c*sign*.15,facing,1,h)
+     if(home&&j===longest&&id%4!==0){
+      district.put('chimney',a+c*l*.35-s*sign*1.6,roof+.82,b+s*l*.35+c*sign*1.6,facing)
+     }
+    }
     if(garage){
      const bank=use==='garages'
      if(l<2.6||!(bank?l>=pts[longest].distanceTo(pts[(longest+1)%pts.length])*.83:j===entry))continue
      const bays=bank?Math.max(1,Math.round(l/3.65)):1
      for(let g=0;g<bays;g++){
       const t=(g+.5)*l/bays,w=Math.min(3.04,l/bays-.18),H=Math.min(2.62,h-.22)
-      local(t,.03,.046,w,H,.11,'#343536')
-      local(t,.09,.112,w-.14,H-.13,.05,['#586365','#59564b','#58463c','#4f6056'][(g+id)%4])
-      local(t,.1,.152,.04,H-.17,.04,'#343536')
+      const paint=['#76858b','#796d5a','#845240','#537565','#53585a','#796059'][(g+id)%6]
+      district.put('garage',a+c*t+s*sign*.07,base+.03,b+s*t-c*sign*.07,facing,w,H,1,paint)
      }
      continue
     }
@@ -422,6 +453,7 @@ function createAvenue(){
    }
    neighbourhoodRoof(plan,pts,roof+.35,cap,tone,quad)
   }
+  district.finish()
   // Reuse the tile's existing prop buffer and release it with the tile.
   function fixture(name,u,v,angle){
    const [vertices,groups]=cityKit[name],c=Math.cos(angle),s=Math.sin(angle)
@@ -465,6 +497,8 @@ function createAvenue(){
    if(insideWall(X,Z)||X<1030&&X>=1000&&Z>204&&Z<249&&dynCourtHeight(X,Z)!=null)continue
    placement.position.set(X,terrainHeight(X,Z),Z);placement.rotation.set(0,rand()*6.28,0)
    placement.scale.setScalar(.54+rand()*.63);placement.updateMatrix()
+   if(districtSurvey.markers.some(([,u,v,name])=>Math.hypot(u-X,v-Z)<(name==='plane'?17:5)))continue
+   if(Math.hypot(X-4564,Z-1324)<11||Math.hypot(X+2347,Z+1393)<7)continue
    trees.push(placement.matrix.clone())
    // Bake the root shadow into the grass mask before the first GPU upload.
    // Preserve the grass classification and the original placement samples.
@@ -490,7 +524,12 @@ function createAvenue(){
   world.add(group)
   return {group,dispose(){
    world.remove(group);material.dispose();tex.dispose()
-   for(const m of group.children)if(m.isInstancedMesh)m.dispose();else m.geometry.dispose()
+   for(const m of group.children)if(m.isInstancedMesh)m.dispose();else{
+    m.geometry.dispose()
+    if(m.userData.districtSign){
+     m.material.map.dispose();m.material.dispose()
+    }
+   }
   }}
  }
  const loaded=new Map()

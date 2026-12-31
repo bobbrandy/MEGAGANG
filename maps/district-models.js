@@ -1,0 +1,133 @@
+// Mesh data is shared across streamed tiles. Only transforms belong to a tile.
+const districtGeometry=new Map()
+function districtMesh(name,material,count){
+ if(!districtGeometry.has(name)){
+  const [xyz,groups]=districtKit[name],positions=[],colors=[],color=new T.Color()
+  for(const [hex,indices] of Object.entries(groups)){
+   color.set(hex)
+   for(const i of indices){
+    positions.push(xyz[i*3],xyz[i*3+1],xyz[i*3+2])
+    colors.push(color.r,color.g,color.b)
+   }
+  }
+  const geo=new T.BufferGeometry()
+  geo.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  geo.computeVertexNormals()
+  districtGeometry.set(name,geo)
+ }
+ const mesh=new T.InstancedMesh(districtGeometry.get(name),material,count)
+ mesh.receiveShadow=true
+ return mesh
+}
+function installSurvey(){
+ const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
+ const batches=new Map(),m=new T.Matrix4()
+ function add(name){
+  if(!batches.has(name))batches.set(name,[])
+  m.toArray(batches.get(name),batches.get(name).length)
+ }
+ // Shear the section with the slope. Posts stay vertical on both ends.
+ for(const [,name,h,parts] of districtSurvey.lines)for(const p of parts){
+  for(let i=2;i<p.length;i+=2){
+   const x=p[i-2],z=p[i-1],dx=p[i]-x,dz=p[i+1]-z,l=Math.hypot(dx,dz)
+   if(l<.05)continue
+   const n=Math.ceil(l/3.2)
+   let y=terrainHeight(x,z)
+   for(let j=1;j<=n;j++){
+    const u=x+dx*j/n,v=z+dz*j/n,b=terrainHeight(u,v)
+    m.set(dx/(3*n),0,-dz/l,u-dx/(2*n),(b-y)/3,h,0,(y+b)/2,dz/(3*n),0,dx/l,v-dz/(2*n),0,0,0,1)
+    add(name);y=b
+   }
+  }
+ }
+ for(const [,x,z] of districtSurvey.posts){
+  m.makeTranslation(x,terrainHeight(x,z),z);add('gatepost')
+ }
+ for(const [,x,z,name,angle] of districtSurvey.markers){
+  m.makeRotationY(angle).setPosition(x,terrainHeight(x,z),z);add(name)
+ }
+ for(const [name,values] of batches){
+  const mesh=districtMesh(name,material,values.length/16)
+  mesh.instanceMatrix.array.set(values)
+  mesh.frustumCulled=false
+  groundBatch(mesh,48,name==='plane'?22:name==='column'?15:5)()
+  world.add(mesh)
+ }
+}
+function districtTile(group,material){
+ const items=new Map(),m=new T.Matrix4()
+ function put(name,x,y,z,a,w=1,h=1,d=1,tint){
+  if(!items.has(name))items.set(name,[])
+  m.makeRotationY(a).scale(new T.Vector3(w,h,d)).setPosition(x,y,z)
+  items.get(name).push([m.clone(),tint])
+ }
+ function sign(text,x,y,z,a,off,w,h,ink){
+  const canvas=document.createElement('canvas')
+  canvas.width=1024;canvas.height=96
+  const ctx=canvas.getContext('2d')
+  ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold 86px Arial'
+  ctx.fillStyle=ink;ctx.fillText(text,512,50,1000)
+  const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace
+  const panel=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map,alphaTest:.47}))
+  panel.userData.districtSign=true
+  panel.rotation.y=a+Math.PI
+  panel.position.set(x-Math.sin(a)*off,y,z-Math.cos(a)*off)
+  group.add(panel)
+ }
+ function landmark(id,y){
+  if(id===1070814821){put('shukhov',937.12,y,-823.55,0);return true}
+  if(id===660357919){put('ruins',-2347,y,-1397,.428);return true}
+  if(id===95943974){
+   const a=Math.atan2(.468,-.885)
+   put('station',325,y,-1587.2,a)
+   for(const side of [-1,1])for(let i=0;i<8;i++){
+    const t=side*(8.92+i*3.59)
+    put('stationBay',326+.885*t,y,-1589.02+.468*t,a)
+   }
+   put('ridge',330.5,y+7.98,-1598.99,a,75,1.81,22.4)
+   sign('БІЛА ЦЕРКВА',325,y+9.84,-1587.2,a,.55,9,.78,'#48382e')
+   return [1,2,3,4,5,6]
+  }
+  if(id===95842995){
+   const a=Math.atan2(.132,-.991)
+   put('rosava',3487.7,y,1201,a)
+   sign('РОСАВА',3487.7,y+11.85,1201,a,4.6,22,1.37,'#723525')
+   return [1]
+  }
+  if(id===98661541){
+   const a=Math.atan2(.4,-.916)
+   put('market',-1023.5,y,-1590.5,a)
+   sign('КРИТИЙ РИНОК',-1023.5,y+3.99,-1590.5,a,3.23,18,1.14,'#ffffff')
+   return [1,2]
+  }
+  if(id===257353551){
+   const a=Math.atan2(-.998,-.061)
+   put('arena',4559,y,1324,a)
+   sign('ЛЬОДОВА АРЕНА',4559,y+8.32,1324,a,1.33,22,1.4,'#12437c')
+   return [2,3]
+  }
+  if(id===108634077){
+   const a=Math.atan2(.497,-.868)
+   for(const [x,z] of [[-178.6,-1144.3],[-226.6,-1171.7]])for(let i=0;i<10;i++){
+    const t=2.2+i*4.4
+    put('storeBay',x-.868*t-.07,y,z-.497*t+.12,a)
+   }
+   put('ridge',-217.9,y+4.34,-1175,a,100,2.44,15.2)
+   return [6,10]
+  }
+ }
+ function finish(){
+  const color=new T.Color()
+  for(const [name,list] of items){
+   const mesh=districtMesh(name,material,list.length)
+   list.forEach(([matrix,tint],i)=>{
+    mesh.setMatrixAt(i,matrix)
+    if(tint)mesh.setColorAt(i,color.set(tint))
+   })
+   mesh.castShadow=name!=='drain'&&name!=='garage'
+   group.add(mesh)
+  }
+ }
+ return {landmark,put,finish}
+}

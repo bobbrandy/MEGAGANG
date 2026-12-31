@@ -1,7 +1,10 @@
 """Measure the local web build in Chrome. Run after build-web.py and serve on port 18791."""
+import sys
 from playwright.sync_api import sync_playwright
 
 locations = [(794, 106, -.16), (511, 543, 0), (529, 402, 2.45), (3453, 1336, .24), (794, 106, -.16)]
+if '--districts' in sys.argv:
+    locations[-1:-1] = [(308, -1555, -.45), (3152, 662, -.2), (143, -1426, -1), (949, -768, .23)]
 sample = """async ([x,z,a])=>{
  hero.position.set(x,footHeight(x,z),z)
  yaw=a
