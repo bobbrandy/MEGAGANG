@@ -120,9 +120,23 @@ const friendLook=(()=>{
  const body=drapeTorso(skinTorso(torso,pelvis,spine))
  const collar=group(spine,0,-.889,0)
  sections(collar,[[1.452,.117,.103],[1.493,.089,.08],[1.505,.071,.066]],dark)
- // A glossy open raincoat hangs over the same moving waist and shoulders.
- const yellow=fabric(0xffcc00)
- yellow.roughness=.32;yellow.side=T.DoubleSide
+ // Shade the fabric in its rest pose. No moving specular highlights,
+ // shadow-map shimmer or high-frequency bump texture on the yellow panels.
+ function raincoat(color,map=null){
+  const mat=new T.MeshBasicMaterial({color,map,side:T.DoubleSide})
+  mat.onBeforeCompile=shader=>{
+   shader.vertexShader='varying float fabricShade;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    fabricShade=.61+.28*normal.y+.105*normal.x+.17*abs(normal.z);
+   `)
+   shader.fragmentShader='varying float fabricShade;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    diffuseColor.rgb*=fabricShade;
+   `)
+  }
+  return mat
+ }
+ const yellow=raincoat(0xffcc00)
  const print=document.createElement('canvas')
  print.width=print.height=512
  const ink=print.getContext('2d')
@@ -138,11 +152,19 @@ const friendLook=(()=>{
  ink.fillStyle='#ffffff';ink.font='900 36px Arial';ink.fillText('LIVE',229,158,84)
  const printMap=new T.CanvasTexture(print)
  printMap.colorSpace=T.SRGBColorSpace;printMap.anisotropy=4
- const vinyl=cloth(0xffffff,printMap)
- vinyl.roughness=.35;vinyl.side=T.DoubleSide
- const rows=[[.61,.244,.193],[.69,.228,.178],...garmentRows.map(([y,w,d])=>[y,w+.019,d+.023])]
+ const vinyl=raincoat(0xffffff,printMap)
+ const rows=[[.61,.251,.211,.041],[.67,.244,.203,.033],[.73,.233,.192,.022],[.77,.224,.19,.011],
+  ...garmentRows.map(([y,w,d])=>[y,w+.019,d+.023+.018*(1-T.MathUtils.smoothstep(y,.82,1.04))])]
  const shell=sections(hero,rows,vinyl,(y,u,v)=>[.5-Math.atan2(u,-v)/(1.62*Math.PI),(y-.61)/.888],
   (y,u,v,z)=>z+.006*Math.sin(16*u+3*y)*v,.81)
+ // Flare the open front around the thighs, leaving the back continuous.
+ const pos=shell.geometry.attributes.position
+ for(let i=0;i<pos.count;i++){
+  const flare=1-T.MathUtils.smoothstep(pos.getY(i),.61,.94)
+  const front=1-T.MathUtils.smoothstep(pos.getZ(i),-.13,.015)
+  pos.setX(i,pos.getX(i)*(1+.52*flare*front))
+ }
+ shell.geometry.computeVertexNormals()
  shell.position.y=-.889
  const coat=drapeTorso(skinTorso(shell,pelvis,spine))
  const hood=group(spine,0,-.889,0)
