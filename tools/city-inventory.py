@@ -74,6 +74,6 @@ with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
         write([i,*coords,t.get('addr:street',''),t.get('addr:housenumber',''),use,round(p.area,2) if p else '',
                t.get('building:levels',''),t.get('roof:shape',''),t.get('building:material',''),status,
                sources.get(i,{}).get('url',''),'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
-               'partial' if sample or i in ('98869835','293218157') else '', 'tested' if sample else ''])
+               'disputed' if i=='141835185' else 'partial' if sample or i in ('98869835','293218157') else '', 'tested' if sample else ''])
 assert counts['game']==len(ids)
 print(counts)

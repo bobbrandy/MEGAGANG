@@ -42,6 +42,10 @@ function createAvenue(){
    }
  }
  const at=(x,z)=>cells.get(key(Math.floor(x/200),Math.floor(z/200)))
+ for(const [,name,x,z,a] of playSites){
+  const cell=at(x,z)
+  if(cell)(cell.play??=[]).push([name,x,z,a])
+ }
  indexGardens(each,at,path)
  for(const q of prospectWalks){
   const walk=path(q)
@@ -547,6 +551,7 @@ function createAvenue(){
    else fixture(name==='streetLight'?'lamp':name,u,v,a)
   }
   gardenWalls(cell,district)
+  for(const [name,x,z,a] of cell.play||[])district.put(name,x,terrainHeight(x,z),z,a)
   district.finish()
   // Reuse the tile's existing prop buffer and release it with the tile.
   function fixture(name,u,v,angle){

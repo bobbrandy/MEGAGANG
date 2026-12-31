@@ -247,3 +247,13 @@ Blender повторно открыл модель и проверил геом�
 Автор bobbrandy, ветка `bobbrandy/city-blender`. Пересобрал `models/districts.blend` с новыми жилыми фасадами и торговой пристройкой. В `tools/district-layout.py` добавил шесть цветов для 19 759 гаражных ворот и группировку по типу и участку через Geometry Nodes. Размер файла снизился с 17 722 505 до 14 389 372 байт. Редактирование описано в `CITY_PROGRESS.md`. Код игры не менялся.
 
 Для воспроизведения запустить `python3 tools/district-source.py` с Playwright и Chrome, затем `blender -b --factory-startup --python-exit-code 1 --python tools/district-layout.py` и `blender -b models/districts.blend --python-exit-code 1 --python tools/district-verify.py`. Новая проверка после открытия в Blender 5.3.1 подтвердила 14 940 идентификаторов и матрицы 293 095 экземпляров. Проверил check-js и два вида гаражей у (-927, -2770) в Chrome. Сверка относится к выгрузке игры, не подтверждает реальную окраску. Ограды показаны упрощённо. Надписи, часть отделки и шейдерные окна не экспортируются.
+
+## Детские площадки внешних районов
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. По © OpenStreetMap contributors (ODbL) выбраны 149 замкнутых контуров в пределах внешних зон. Для 148 из них добавлены 406 декоративных элементов. Размещение расчётное с отступами от домов, воды, дорог и расчётных подходов. Точное оборудование, наличие деревьев рядом, покрытие и текущее состояние нужно сверять отдельно. У дома № 68 спорная привязка [фото](https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-levanyevskogo-vul-68-85308.html) отмечена через `tools/city-inventory.py` в `survey/buildings.csv` и `CITY_PROGRESS.md`.
+
+Повторить через `python3 tools/play-survey.py ПАПКА_OSM` с Shapely 2 и `blender -b --factory-startup --python-exit-code 1 --python tools/play-kit.py`. Выходные файлы — `survey/playgrounds.csv`, `models/playgrounds.blend`, `maps/assets/playSites.js` и `maps/assets/playKit.js`. Игра подключает их через `maps/center.html` и `maps/avenue.js`. Обновлены `tools/district-source.py`, `tools/district-layout.py` и `models/districts.blend`. При экспорте недопустимые высоты NaN теперь вызывают ошибку.
+
+После повторного открытия Blender сверены 293 501 экземпляр. В Chrome проверены три пары кадров, в том числе из (4486, 1598) на (4474, 1590). На M4 при ширине 1152 px после прогрева около 60 FPS в трёх точках, без кадров длиннее 50 мс. Максимальная разница высот между центром и углами проверочных прямоугольников — 0,208 м.
+
+Прошли check-js, route-check, entrance-check, avenue-check, ground-check.

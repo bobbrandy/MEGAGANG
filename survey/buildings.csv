@@ -1360,7 +1360,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 141687712,3455.21,1149.52,49.7871603,30.1530429,3/1,,,public,410.83,3,,,game,,base,,
 141746088,1692.88,143.79,49.7962026,30.128567,1/0,вулиця Миколи Хрусталенка,1А,transportation,149.91,1,,,game,,base,,
 141794219,1569.35,-1564.22,49.811559,30.1268515,1/-2,вулиця Василя Симоненка,16,yes,834.93,,,,game,,base,,
-141835185,4543.45,1694.43,49.7822611,30.1681567,4/1,проспект Незалежності,68,apartments,1297.05,9,,,game,https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-levanyevskogo-vul-68-85308.html,prospect,,
+141835185,4543.45,1694.43,49.7822611,30.1681567,4/1,проспект Незалежності,68,apartments,1297.05,9,,,game,https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-levanyevskogo-vul-68-85308.html,prospect,disputed,
 141835187,4445.21,1635.82,49.7827881,30.1667923,4/1,проспект Незалежності,66,apartments,1000.59,9,,,game,,prospect,,
 141874348,3632.53,1154.05,49.7871196,30.1555055,3/1,проспект Незалежності,53-А,retail,822.06,1,,,game,,base,,
 141874353,3345.77,1195.43,49.7867475,30.1515229,3/1,,,yes,679.6,1,,,game,,base,,
