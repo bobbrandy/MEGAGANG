@@ -10,11 +10,12 @@ const audit=[]
 const advance=n=>{for(let i=0;i<n&&!runMenu.open;i++)simulateRun(i*50,.05,false,false)}
 const startLesson=()=>document.querySelector('#trainingStart').click()
 const check=ok=>audit.push(!!ok)
-const expected=[['desk'],['voice','camera','paint'],['beer','camera','phone'],['voice','paint','mud'],['crypto'],['beer']]
+const expected=[['desk'],['voice','camera','paint'],['beer','camera','phone'],['voice','paint','mud'],['crypto'],['beer'],['guitar']]
 check(picker.length===expected.length)
 for(const [index,weapons] of expected.entries())for(const [slot,weapon] of weapons.entries()){
  picker.selectedIndex=index;picker.onchange()
  check(document.querySelectorAll('#choices button').length===weapons.length)
+ check(!document.querySelector('#choices path[d="undefined"]'))
  choose(slot)
  startLesson()
  check(tutorial.active&&!mobs.some(m=>m.body.visible))

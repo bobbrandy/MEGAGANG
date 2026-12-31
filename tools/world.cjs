@@ -3,7 +3,7 @@
 const {randomBytes}=require('node:crypto')
 const players=new Map()
 const range=new Map(Object.entries({
- desk:5,iqos:14,cheburek:3.5,revo:10,shawarma:5,jug:6,mud:16,spit:9,
+ guitar:18,desk:5,iqos:14,cheburek:3.5,revo:10,shawarma:5,jug:6,mud:16,spit:9,
  beer:18,voice:21,camera:5,paint:23
 }))
 let serial=0
@@ -12,7 +12,7 @@ const bounded=(n,max)=>Number.isFinite(n)&&Math.abs(n)<=max
 const pose=p=>p&&bounded(p.x,20000)&&bounded(p.z,20000)&&bounded(p.y,2000)&&bounded(p.angle,1000000)
 const index=(n,count)=>Number.isInteger(n)&&n>=0&&n<count
 const actions=new Set([...range.keys(),'phone','coffee','crypto'])
-const shots=new Set(['beer','paint','voice','mud','spit','cheburek'])
+const shots=new Set(['guitar','beer','paint','voice','mud','spit','cheburek'])
 function point(v,p,r){
  return Array.isArray(v)&&v.length===3&&v.every(n=>bounded(n,20000))&&Math.hypot(v[0]-p.x,v[1]-p.y,v[2]-p.z)<=r
 }
@@ -53,7 +53,7 @@ module.exports=function exchange(input,send){
   return send(200,{online:players.size})
  }
  if(!runner)return send(200,{online:players.size})
- if(!pose(runner)||!index(runner.hero,6)||!index(runner.style,3)||!bounded(runner.life,1)||runner.life<=0||
+ if(!pose(runner)||!index(runner.hero,7)||!index(runner.style,3)||!bounded(runner.life,1)||runner.life<=0||
     !Array.isArray(mobs)||mobs.length>11||!Array.isArray(hits)||hits.length>32)return send(400)
  const wave=[]
  for(const m of mobs){

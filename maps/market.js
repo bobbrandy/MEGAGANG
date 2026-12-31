@@ -168,7 +168,8 @@ const market=(()=>{
     list.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color)})
     row.add(mesh)
    }
-   ids.forEach((id,index)=>{
+   // The musician and the coder use the same shelf for their personal item.
+   ids.flatMap((id,index)=>id==='desk'?[{id,index},{id:'guitar',index}]:[{id,index}]).forEach(({id,index})=>{
     const x=(index-(ids.length-1)/2)*2.35
     const filler=group(row,x,0,0)
     if(id==='crypto'||id==='desk'){
@@ -186,7 +187,7 @@ const market=(()=>{
     })
     const item=new T.Group()
     // Keep the lens and printed can, leaving their hand rigs on the character.
-    const source={camera:handCamera,revo:revo.can,crypto:trading.tablet,desk:deskMode.furniture}[id]
+    const source={camera:handCamera,revo:revo.can,crypto:trading.tablet,desk:deskMode.furniture,guitar:guitar.instrument}[id]
     if(source){
      for(const child of source.children){
       if(!child.children.some(part=>part.material===flesh))item.add(child.clone())
@@ -260,8 +261,8 @@ const market=(()=>{
  open.onclick=()=>{
   if(!stands.length)build()
   for(const s of stands){
-   s.base.visible=(s.id!=='crypto'||startingWeapons()===arsenal.yoda)&&(s.id!=='desk'||startingWeapons()===arsenal.evgeniy)
-   s.filler.visible=!s.base.visible
+   s.base.visible=(s.id!=='crypto'||startingWeapons()===arsenal.yoda)&&personalWeaponAllowed(s.id,heroIds[picker.selectedIndex])
+   s.filler.visible=!s.base.visible&&!(s.id==='desk'&&startingWeapons()===arsenal.maksim)
   }
   trading.preview()
   home.copy(hero.position);hall.add(hero)

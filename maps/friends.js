@@ -10,9 +10,10 @@ const friendLook=(()=>{
   [.52,.485,.391,.391,.976,.015],
   [.508,.38,.32,.32,.908,.01],
   [.505,.435,.301,.301,.978,.015],
-  [.509,.464,.32,.32,.963,.014]
+  [.509,.464,.32,.32,.963,.014],
+  [.509,.47,.304,.304,.965,.018]
  ]
- const faces=[...bogdanchikFaces,yodaFace,evgeniyFace,yarikFace].map((src,i)=>{
+ const faces=[...bogdanchikFaces,yodaFace,evgeniyFace,yarikFace,maksimFace].map((src,i)=>{
   const [x,eye,left,right,chin,top]=landmarks[i]
   const mat=portraitSurface(photo(src),i===5,i===5?'yarik':i>=3?'friend':'blond')
   mat.customProgramCacheKey=()=> i===5?'yarikFace':i>=3?'friendFace':'blondFace'
@@ -71,7 +72,7 @@ const friendLook=(()=>{
  function shirt(i){
   const c=document.createElement('canvas');c.width=c.height=512
   const ctx=c.getContext('2d')
-  ctx.fillStyle=['#121528','#303943','#101522','#16151b','#e6e2d9','#c18a6c'][i];ctx.fillRect(0,0,512,512)
+  ctx.fillStyle=['#121528','#303943','#101522','#16151b','#e6e2d9','#c18a6c','#e3d3b9'][i];ctx.fillRect(0,0,512,512)
   if(i===0){
    ctx.fillStyle='#459ed6'
    for(let y=0;y<512;y+=24)ctx.fillRect(0,y,512,10)
@@ -83,6 +84,8 @@ const friendLook=(()=>{
     ctx.beginPath();ctx.ellipse(256,153,w,76,0,0,2*Math.PI);ctx.stroke()
    }
    ctx.fillStyle='#c5242f';ctx.fillRect(180,149,152,8)
+  }else if(i===6){
+   ctx.fillStyle='#252636';ctx.font='bold 34px serif';ctx.fillText('♫',321,144)
   }else if(i===5){
    // Small branching tattoo on the right ribs, above the black waistband.
    ctx.fillStyle='#18191c';ctx.fillRect(0,438,512,74)
@@ -144,17 +147,21 @@ const friendLook=(()=>{
  const coat=drapeTorso(skinTorso(shell,pelvis,spine))
  const hood=group(spine,0,-.889,0)
  sections(hood,[[1.287,.078,.042,.127],[1.395,.16,.09,.095],[1.482,.146,.119,.047],[1.532,.111,.095,.03],[1.51,.092,.087,.021]],yellow,null,null,.73)
- const portraits={yoda:3,evgeniy:4,yarik:5}
+ const curls=guitar.mesh(model,musicianModel.curls)
+ make(curls,new T.TorusGeometry(.014,.003,6,20),dark,.1,-.047,-.019)
+ const portraits={yoda:3,evgeniy:4,yarik:5,maksim:6}
  const lookFor=(id,i)=>id==='bogdanchik'?i:portraits[id]??-1
  runnerFaces.friend=(id,i)=>{
   const look=lookFor(id,i)
   const parts=[faces[look]]
+  if(look===6)parts.push(curls)
   if(look<3)parts.push(blond,look===1?cap:bandana)
   return parts
  }
  return function(id,i){
   const look=lookFor(id,i)
   model.visible=body.visible=look>=0
+  curls.visible=look===6
   coat.visible=hood.visible=look===5
   collar.visible=model.visible&&!coat.visible
   if(!model.visible)return
@@ -166,7 +173,7 @@ const friendLook=(()=>{
   body.material=shirts[look]
   for(const sleeve of sleeves){
    if(look===5){sleeve.material=[yellow,yellow];continue}
-   sleeve.material=[shirts[look],look===0||look===2?flesh:shirts[look]]
+   sleeve.material=[shirts[look],look===0||look===2||look===6?flesh:shirts[look]]
    const {position,uv}=sleeve.geometry.attributes
    for(let j=0;j<uv.count;j++)uv.setXY(j,.01,.9+position.getY(j)/.7)
    uv.needsUpdate=true

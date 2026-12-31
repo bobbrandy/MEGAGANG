@@ -1,4 +1,7 @@
-// Each character's three entries also define the starting weapon by subclass.
+function personalWeaponAllowed(id,heroId){
+ return (id!=='desk'||heroId==='evgeniy')&&(id!=='guitar'||heroId==='maksim')
+}
+// The order of starting weapons matches the subclass slots.
 const arsenal={
  evgeniy:['desk'],
  nikita:['voice','camera','paint'],
@@ -6,7 +9,9 @@ const arsenal={
  bogdanchik:['voice','paint','mud'],
  yoda:['crypto'],
  yarik:['beer'],
+ maksim:['guitar'],
  weapons:{
+  guitar:['Електрогітара','Максім бере акорд і спрямовує звукову хвилю у ворога до 18 м.',4,1.45,18,'#57e5ff'],
   desk:['Робоче місце','Зупинись, щоб сісти за стіл. Аура лікує на 3 од. і завдає 4 шкоди ворогам у секторі 126° перед тобою до 5 м щосекунди. Рух вимикає ауру.',4,1,5,'#55ffd1'],
   crypto:['Крипта','Лише ЙОДА. Ставить 1 од. сміття з поточного етапу. Шанси 50/50, виграш +1 або втрата −1.',0,20,0,'#ffd457'],
   coffee:['NESCAFÉ 3 в 1','П’є каву й біжить удвічі швидше. Наприкінці на 0,5 с паморочиться голова й швидкість падає до 40%.',0,14,0,'#ffb466'],
@@ -38,6 +43,7 @@ const battle=(()=>{
  }
  function preview(i){
   personal=startingWeapons()
+  guitar.instrument.visible=personal[i]==='guitar'
   bottle.visible=personal[i]==='beer'
   phone.visible=personal[i]==='phone'
   document.querySelector('#caption small').textContent=name(personal[i]).toUpperCase()
@@ -63,6 +69,7 @@ const battle=(()=>{
   draw()
  }
  const icons={
+  guitar:'<path fill="#3097da" stroke="#fff" stroke-width="2" d="M25 19Q10 10 12 23C-10 34 15 56 24 38Q39 38 29 24L44 9L40 5Z"/><circle cx="18" cy="31" r="5" fill="#192749"/><path d="M18 31L43 6" stroke="#ffd984" stroke-width="3"/>',
   desk:'<rect x="3" y="6" width="42" height="29" rx="4" fill="#163445"/><path d="M17 14l-7 6 7 6m14-12 7 6-7 6M26 12l-4 16" stroke="#55ffd1" fill="none"/><path d="M24 35v7m-11 0h22" stroke="#fff" stroke-width="4"/>',
   crypto:'<rect x="2" y="7" width="44" height="34" rx="5" fill="#435169"/><rect x="5" y="10" width="38" height="27" rx="3" fill="#0c1525"/><path d="M8 31l9-10 7 6 13-12" fill="none" stroke="#43efae" stroke-width="4"/><circle cx="37" cy="15" r="4" fill="#ffd457"/>',
   revo:'<g transform="rotate(15 24 24)"><rect x="13" y="4" width="22" height="40" rx="5" fill="#ed2339"/><path stroke="#eee" stroke-width="3" d="M15 5h18M15 43h18"/><path fill="#241324" d="M13 17l22-6v17l-22 8z"/><path fill="#ffefcb" d="M26 10L16 26h7l-2 12 11-18h-8z"/></g>',
@@ -205,7 +212,7 @@ const battle=(()=>{
   pause('Вибери поліпшення','РІВЕНЬ '+state.level+'　 /　 ЗБРОЯ '+state.items.length+'/3　 /　 НАВИЧКИ '+Object.keys(state.traits).length+'/'+state.slots,automatic)
   const weaponLimit=12+4*state.stage
   const available=(state.items.length<3?Object.keys(arsenal.weapons):state.items.map(w=>w.id))
-   .filter(id=>id!=='crypto'&&(id!=='desk'||state.heroId==='evgeniy'))
+   .filter(id=>id!=='crypto'&&personalWeaponAllowed(id,state.heroId))
    .filter(id=>(state.items.find(w=>w.id===id)?.rank||0)<(id==='phone'?9:id==='coffee'?9:weaponLimit))
   const traits=Object.keys(D.skills).filter(id=>(state.traits[id]||Object.keys(state.traits).length<state.slots)&&
    D.stat(id)<D.limit(id))

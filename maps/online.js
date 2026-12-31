@@ -35,7 +35,7 @@ const onlineCity=(()=>{
   if(launches.length>8)launches.shift()
  }
  function props(){
-  return {paint:brush,camera:handCamera,beer:bottle,phone,crypto:trading.tablet,revo:revo.can,
+  return {guitar:guitar.instrument,paint:brush,camera:handCamera,beer:bottle,phone,crypto:trading.tablet,revo:revo.can,
    coffee:coffeeCup,iqos:heatStick,cheburek:pastry,shawarma:wrapMeal,jug,mud:handMud}
  }
  function attack(){
@@ -88,7 +88,11 @@ const onlineCity=(()=>{
      const source=props()[id]
      if(source){
       const copy=source.clone()
-      wrist.add(copy);gear.set(id,copy)
+      if(id==='guitar'){
+       const mount=group(rig.chest,0,0,0)
+       mount.rotation.y=Math.PI;mount.add(copy)
+      }else wrist.add(copy)
+      gear.set(id,copy)
      }
     }
     held=gear.get(id)
@@ -104,11 +108,11 @@ const onlineCity=(()=>{
     const {id,color}=event
     let f=flights.get(id)
     if(!f){
-     const obj=({paint:shot,beer:thrown,voice:combatFX.voice,mud:mudBall,spit:spitBall,cheburek:pastryTrap.pile})[id].clone()
+     const obj=({guitar:guitar.wave,paint:shot,beer:thrown,voice:combatFX.voice,mud:mudBall,spit:spitBall,cheburek:pastryTrap.pile})[id].clone()
      if(id==='paint')obj.material=obj.material.clone()
      if(id==='voice')obj.children[0].material=obj.children[0].material.clone()
      f={obj,from:new V(),to:new V(),tail:new V()}
-     if(id!=='cheburek'&&id!=='voice'){
+     if(id!=='cheburek'&&id!=='voice'&&id!=='guitar'){
       const mat=new T.MeshBasicMaterial({transparent:true,opacity:.7,depthWrite:false})
       f.trail=new T.Mesh(new T.SphereGeometry(1,10,6),mat)
       f.trail.name='trail/'+id
@@ -123,7 +127,7 @@ const onlineCity=(()=>{
      f.trail.material.color.set(id==='paint'?color:arsenal.weapons[id][5])
      f.trail.visible=false;world.add(f.trail)
     }
-    f.duration=id==='cheburek'?2:Math.max(id==='beer'?.32:.27,from.distanceTo(to)/({paint:29,beer:16,voice:16,mud:17,spit:24})[id])
+    f.duration=id==='cheburek'?2:Math.max(id==='beer'?.32:.27,from.distanceTo(to)/({guitar:14,paint:29,beer:16,voice:16,mud:17,spit:24})[id])
     obj.position.copy(from);obj.visible=true;obj.scale.setScalar(1)
     if(id==='paint'){obj.material.color.setHex(color);obj.material.emissive.setHex(color);obj.material.emissiveIntensity=.65;obj.scale.set(.94,.94,2.1)}
     if(id==='voice')obj.children[0].material.map=combatFX.words[color]
@@ -185,6 +189,7 @@ const onlineCity=(()=>{
     const height=id==='beer'?4*Math.min(2,duration*1.6):id==='mud'?4*duration:id==='spit'?.35*duration:0
     obj.position.lerpVectors(from,to,t)
     obj.position.y+=height*t*(1-t)
+    if(id==='guitar')obj.lookAt(to)
     if(id==='voice')obj.quaternion.copy(camera.quaternion)
     if(id==='beer'||id==='mud')obj.rotateX(dt*14)
     if(f.trail){
@@ -245,7 +250,7 @@ const onlineCity=(()=>{
     part.visible=true;part.rotation.y+=Math.PI
     rig.head.add(part)
    }
-   rig.jacket.color.setHex([0xe5ddd4,0x356479,0x793537,0x41465e,0x26282a,0xffcf08][p.hero])
+   rig.jacket.color.setHex([0xe5ddd4,0x356479,0x793537,0x41465e,0x26282a,0xffcf08,0xe3d3b9][p.hero])
    lightActor(rig.body)
   }
   return rig

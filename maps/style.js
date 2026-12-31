@@ -50,10 +50,7 @@ head.position.y=1.65
 neck(hero,flesh,1.524,0,-1)
 const faceMap=photo(portraitPhoto)
 const portrait=portraitSurface(faceMap,false)
-const profile=[[-.125,.009,.025,-.054,20],[-.116,.038,.049,-.037,107],[-.099,.059,.069,-.021,169],[-.078,.074,.084,-.01,211],[-.055,.084,.093,-.005,250],[-.03,.095,.102,0,283],[0,.099,.107,0,309],[.04,.102,.111,.002,312],[.078,.093,.1,.002,276],[.106,.074,.081,.003,201],[.123,.047,.051,0,120],[.135,.001,.002,0,2]]
-const rings=[]
-for(let j=1;j<profile.length;j++)for(let k=0;k<8;k++)rings.push(profile[j].map((x,i)=>profile[j-1][i]+(x-profile[j-1][i])*k/8))
-rings.push(profile.at(-1))
+const {rings,garmentRows,torsoRows}=musicianModel
 function faceUV(y,u,v,j){
  let x=rings[j][4]*u,b=-y*2820
  if(v<0){x*=1+v*.45;b=Math.min(b,248)}
@@ -116,13 +113,6 @@ const outfits=[
  [coatPhoto,932,1490,549,114,256,477,0x343542,0x344c6b,0x504d43],
  [shirtPhoto,564,1130,350,78,267,652,0x8e99b2,0x70182e,0x99968c]
 ]
-const torsoRows=[[.805,.197,.151],[.82,.197,.15],[.92,.17,.128],[1.02,.16,.118],[1.08,.157,.114],[1.14,.161,.12],[1.26,.178,.13],[1.35,.195,.133],[1.414,.217,.117],[1.45,.218,.108],[1.498,.075,.069]]
-const garmentRows=[]
-for(let i=1;i<torsoRows.length;i++){
- const a=torsoRows[i-1],b=torsoRows[i],n=Math.ceil((b[0]-a[0])/.012)
- for(let j=0;j<n;j++)garmentRows.push(a.map((x,k)=>T.MathUtils.lerp(x,b[k],j/n)))
-}
-garmentRows.push(torsoRows.at(-1))
 // Fabric folds forward over the shirt band. The tips follow the upper spine.
 function shirtCollar(parent,index){
  const mat=fabric([0x222836,0x293342,0x8192a5][index])
@@ -543,6 +533,7 @@ function animateStyle(t,moving,dt=0,speed=0,shopping=false){
   combatFX.alignFlash()
  }
  if(posing)actionPose()
+ if(guitar.instrument.visible)guitar.pose()
  if(posing&&deskMode.active)deskMode.pose()
  const tension=.69*weight*Math.sin(a-.84)+.29*lead
  for(const {mesh,scale} of draped){

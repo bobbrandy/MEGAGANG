@@ -1,7 +1,7 @@
 // Wind-up and total occupation of the character, in simulation seconds.
 // Projectile flight is independent once the projectile leaves the hand.
 const actionTimes={
- revo:[.85,4.85],
+ guitar:[.27,.68],revo:[.85,4.85],
  voice:[.13,.46],paint:[0,.59],camera:[.31,.65],beer:[.43,.94],
  crypto:[1.4,2.25],phone:[0,0],coffee:[.68,.94],iqos:[.96,2.16],cheburek:[1.2,1.52],shawarma:[1.02,2.52],mud:[.86,1.22],spit:[.19,.47],jug:[1.1,4.1]
 }

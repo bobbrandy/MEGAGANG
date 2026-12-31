@@ -17,7 +17,9 @@ const roster=[
  {weapons:arsenal.yoda,colors:['#FFD342'],classes:['Криптовалютник'],
   skills:['Фотоапарат і плювок. Крипта ставить 1 од. сміття з етапу, шанси 50/50. Бонус до шкоди змінюється кожні 5 с між +10% і +40%.']},
  {weapons:arsenal.yarik,colors:['#FFDE23'],classes:['Стрімер'],
-  skills:['Пляшка «1715». Кожні 2 секунди ефіру без втрати здоров’я дають +5% до шкоди, до +40%. Втрачаєш здоров’я — бонус зникає.']}
+  skills:['Пляшка «1715». Кожні 2 секунди ефіру без втрати здоров’я дають +5% до шкоди, до +40%. Втрачаєш здоров’я — бонус зникає.']},
+ {weapons:arsenal.maksim,colors:['#57E5FF'],classes:['Музикант'],
+  skills:['Б’є по струнах електрогітари. Звукова хвиля летить у ворога на відстані до 18 м.']}
 ]
 function startingWeapons(){return roster[picker.selectedIndex].weapons}
 function highlightClass(i){
@@ -34,6 +36,7 @@ function choose(i){
  document.querySelector('header small').textContent=classes[i].toUpperCase()+' · ЦЕНТР'
 }
 const classIcons={
+ 'Музикант':'M9 17V5l12-3v12M9 9l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
  'Стрімер':'M3 5h12v14H3z M15 10l6-4v12l-6-4Z M7 9l4 3-4 3z',
  'Вайбкодер':'M2 4h20v13H2z M8 21h8m-4-4v4M9 8l-3 3 3 3m6-6 3 3-3 3',
  'Класний хлопець':'M2 8h20M3 8l1 7q4 4 7-1l1-5 1 5q3 5 7 1l1-7',

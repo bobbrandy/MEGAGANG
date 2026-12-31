@@ -111,7 +111,7 @@ with sync_playwright() as pw:
     }""")
     print('Movement, desk aura and PvP passed')
     b.evaluate("""()=>{
-      battle.items[0].id='paint';battle.items[0].time=0
+      casting.reset();battle.items[0].id='paint';battle.items[0].time=0
       for(let i=0;i<6;i++)simulateRun(500+i*50,.05,false,true)
     }""")
     a.wait_for_function("onlineCity.peers[0].attack?.id==='paint'&&onlineCity.peers[0].launches.length>0")
@@ -170,6 +170,20 @@ with sync_playwright() as pw:
     a.evaluate('menu(false,true)')
     a.wait_for_timeout(500)
     assert b.evaluate('onlineCity.peers.length===0')
+    a.evaluate("""()=>{
+      menu(true);picker.value='Максім';selectHero();menu(false)
+      combat(.05)
+      const origin=guitar.instrument.localToWorld(new V(0,0,-.05))
+      onlineCity.launch('guitar',origin,origin.clone().add(new V(0,0,-7)),0)
+    }""")
+    b.wait_for_function("onlineCity.peers[0]?.hero===6 && onlineCity.peers[0].attack?.id==='guitar'")
+    b.wait_for_function("world.getObjectByName('remote/guitar')?.visible")
+    b.wait_for_function("onlineCity.targets.some(t=>t.slot===-1)")
+    assert b.evaluate("""()=>{
+      const rig=onlineCity.targets.find(t=>t.slot===-1).rig
+      return !!rig.chest.getObjectByProperty('geometry',guitar.instrument.children[0].geometry)
+    }""")
+    print('Musician, guitar and wave passed')
     browser.close()
     assert not errors,errors
     print('Map, leave and tutorial passed')
