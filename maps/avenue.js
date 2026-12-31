@@ -410,7 +410,7 @@ function createAvenue(){
    const [tone,cap,height,roofType,pitch,windowWidth,windowHeight,style,slope]=cityMassing[id]
    const h=height||originalHeight
    const home=use==='home',garage=use==='garage'||use==='garages'
-   const k=home?0:garage?4:kind
+   const k=home?0:garage?4:kind,trim=banderyStyles[id]
    const pts=[];let area=0,base=0
    for(let i=0;i<q.length;i+=2){
     pts.push(new T.Vector2(q[i],q[i+1]));base+=terrainHeight(q[i],q[i+1])
@@ -527,8 +527,8 @@ function createAvenue(){
       const t=bay*(q+.5),X=a+c*t+s*sign*.09,Z=b+s*t-c*sign*.09
       if(q!==Math.floor(count*.5)){
        const frameHeight=(h-.29)*(windowHeight+.054)/.588
-       district.put('casing',X,base+.29+.53*(h-.29-frameHeight),Z,facing,bay*(windowWidth+.03)/.638,frameHeight)
-      }else if(id%3!==0&&bay>=2.64&&h>3.1){
+       district.put(trim?['stepTrim','blueTrim','oakTrim'][trim[1]]:'casing',X,base+.29+.53*(h-.29-frameHeight),Z,facing,bay*(windowWidth+.03)/.638,frameHeight)
+      }else if(!trim&&id%3!==0&&bay>=2.64&&h>3.1){
        district.put('porch',X,base,Z,facing)
       }
      }
@@ -548,6 +548,10 @@ function createAvenue(){
        local(t,y+.1,.16,.06,1.3,.045,'#ece8db')
        local(t,y,.16,1.56,.075,.29,'#827e77')
       }
+     }
+     if(trim&&home&&!mapped){
+      district.put('sbDoor'+trim[0],a+c*t,base,b+s*t,facing,Math.min(1,bay/2.61))
+      continue
      }
      door(t,0,.13,1.85,2.53,.28,'#393e40')
      door(t,2.54,.59,2.65,.18,1.48,'#676661')

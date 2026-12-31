@@ -533,3 +533,15 @@ Chrome на M4 при ширине 1152 пикселя по пяти точка�
 Автор bobbrandy, ветка `bobbrandy/city-blender`. Изменены maps/center.html, district-models.js, gardens.js и avenue.js. Добавлены tools/bandery207.py, models/bandery207.blend и maps/assets/bandery207.js. Пересобран models/districts.blend через tools/district-source.py и tools/district-layout.py. Обновлены tools/city-inventory.py, четыре таблицы survey и CITY_PROGRESS.md. Для сравнения с фотографией направить камеру из (−1480, −41) на (−1490, −41) с высоты 2 м.
 
 Пройдены sh tools/check-js.sh, tools/bandery-check.py с CITY_CHECK_URL, tools/district-verify.py в Blender для 337 547 экземпляров и 14 940 объектов. При сравнении экспорта с 53b22d9 за вычетом ранее пропускавшихся обрамлений и крылец изменилась только модель 281028373. Проверка FPS повторяется с tools/city-check.py --facades --osm 281028373. Персонажи и механика не менялись.
+
+## Степана Бандеры за пределами центра
+
+Обновлены 275 частных домов. Добавлены четыре варианта входа и три типа оконной отделки в models/bandery-kit.blend. В models/districts.blend установлены 275 входных групп и 527 обрамлений с привязкой к существующим проёмам. Ступенчатый декор и узкие окна рядом с дверью используют мотивы [фасада № 207](https://dom.ria.com/uk/realty-prodaja-dom-belaya-tserkov-zareche-stepana-bandery-chapaeva-ulitsa-35135019.html). Назначение вариантов, цвет, детали и размеры остаются оценочными. Нужны фото конкретных домов. № 207 остался отдельной моделью, № 28 входит в центральную сцену и пока требует проверки.
+
+На участке от № 199 до № 215 просмотрены десять пар кадров, включая № 207 и общий вид для контроля. После сверки № 28 продолжить проверку адресов на улице и поиск фотографий домов на Івана Кожедуба.
+
+Chrome на M4 при ширине 1152 пикселя по восьми точкам показал 59,98–60,01 FPS, p95 до 18,7 мс. Кадров дольше 50 мс не было.
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. Изменены maps/avenue.js, maps/center.html и tools/district-layout.py. Новый tools/bandery-kit.py генерирует библиотеку Blender и maps/assets/banderyKit.js из адресного реестра. Обновлены tools/city-inventory.py, три таблицы survey и CITY_PROGRESS.md. Для вида № 205 направить камеру из (−1461, −41) на (−1474, −29) с высоты двух метров.
+
+Пройдены sh tools/check-js.sh, tools/bandery-check.py, tools/garage-check.py, tools/district-verify.py для 337 652 экземпляров и 14 940 объектов. Сравнение экспорта с 9b6ed54 выявило изменения модулей только на 275 выбранных домах. Оболочки совпадают. Для повторного замера запустить tools/city-check.py --facades --osm 281028365,281028364,281028375,281028371,281028372,281028370,281028369,281045420. Персонажи и механика не менялись.
