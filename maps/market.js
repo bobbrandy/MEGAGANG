@@ -27,7 +27,7 @@ const market=(()=>{
  function sign(parent,text,x,y,z,w,h,bg,ink){
   const map=instrumentMap(512,96,g=>{
    g.fillStyle=bg;g.fillRect(0,0,512,96)
-   g.fillStyle=ink;g.font='900 62px Arial';g.fillText(text,256,51,476)
+   g.fillStyle=ink;g.font='900 62px StreetOswald, Arial';g.fillText(text,256,51,476)
   })
   return make(parent,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}),x,y,z)
  }
@@ -105,7 +105,7 @@ const market=(()=>{
      g.beginPath();g.ellipse(70+n*25,145+12*(n%2),14,23,.55,0,Math.PI*2);g.fill()
     }
     g.fillStyle='#17293a';g.fillRect(0,31,192,52)
-    g.fillStyle='#fff';g.font='900 36px Arial';g.fillText(label,96,59,176)
+    g.fillStyle='#fff';g.font='900 36px StreetOswald, Arial';g.fillText(label,96,59,176)
    })
    return new T.MeshStandardMaterial({map})
   })

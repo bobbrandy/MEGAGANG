@@ -235,7 +235,7 @@ const onlineCity=(()=>{
    const ctx=canvas.getContext('2d')
    ctx.clearRect(0,0,384,72)
    ctx.fillStyle='#160f17df';ctx.fillRect(0,0,384,72)
-   ctx.fillStyle='#fff';ctx.font='bold 30px system-ui';ctx.textAlign='center'
+   ctx.fillStyle='#fff';ctx.font='bold 30px StreetOswald, system-ui';ctx.textAlign='center'
    ctx.fillText(label,192,42,368)
    ctx.fillStyle=p.paused||p.safe?'#aabbd1':'#ff503b';ctx.fillRect(0,62,3.84*life,10)
    map.needsUpdate=true

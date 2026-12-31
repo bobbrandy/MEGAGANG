@@ -1,8 +1,9 @@
 @font-face{font-family:StreetAnton;src:url(fonts/anton-latin-400-normal.woff2)}
 @font-face{font-family:StreetOswald;src:url(fonts/oswald-latin-700-normal.woff2);font-weight:700}
 @font-face{font-family:StreetOswald;src:url(fonts/oswald-cyrillic-700-normal.woff2);font-weight:700;unicode-range:U+400-45F,U+490-491,U+2116}
+:root{--lime:#d2ff2a;--milk:#fffbed;--black:#121119;--purple:#9861e3;--display:StreetOswald,system-ui,sans-serif}
 #lobby{
- --lime:#d2ff2a;--milk:#fffbed;--black:#121119;--unit:min(.15625vw,.27778vh);
+ --unit:min(.15625vw,.27778vh);
  --rip:polygon(0 0,100% 0,97.3% 4.5%,97.8% 4.3%,95.3% 10.6%,96% 10%,90% 20.5%,91% 20%,86% 32.5%,87.2% 32%,83.6% 43.1%,84% 44%,81% 49.5%,82.1% 49%,79.4% 58%,80% 57.4%,78.3% 68%,77% 69%,75% 82%,76% 81%,72.5% 100%,0 100%);
  position:fixed;inset:0;overflow:hidden;color:var(--milk);font:calc(var(--unit)*6.8) system-ui;
  background:linear-gradient(transparent 90%,#121119 99%);
