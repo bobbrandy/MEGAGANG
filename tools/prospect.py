@@ -86,6 +86,10 @@ for code in 'PV':
             plane(0,.11,z,.41,.035,'93877a')
     save('pr'+code)
 
+# Vasylia Stusa 23 is listed as brick. Colour and window frames estimated.
+plane(0,.028,.017,3.396,2.994,'cebf9e')
+window(.064,.8,1.79,1.56,3,1)
+save('prK')
 low='--low' in sys.argv
 if low:
     import lowrise
@@ -94,7 +98,7 @@ city=json.loads((root/'maps/avenue-data.js').read_text().split('const avenueData
 plans=json.loads((root/'maps/neighbourhood-data.js').read_text().split('const neighbourhoods=')[1])
 with (root/'survey/buildings.csv').open() as f:
     ids={int(r['osm']):r['street']+' '+r['number'] for r in csv.DictReader(f)
-         if r['osm'] in plans and len(plans[r['osm']])<=(4 if low else 3) and r['osm']!='128911417'
+         if r['osm'] in plans and (len(plans[r['osm']])<=(4 if low else 3) or r['osm'] in {'107540258','107790003','110676348','292767736'}) and r['osm']!='128911417'
          and (r['levels'] in {'2','3','4','5','6','7','8','10','11','14','16'} if low else r['levels']=='9') and r['type']=='apartments' and r['status']=='game'}
 # Rank long edges by access from three points. Only consider roads on
 # the exterior side, favouring courtyard drives over traffic arterials.
@@ -130,6 +134,9 @@ for i,kind,n,h,q in city['homes']:
     sign=1 if sum(x*v-z*u for (x,z),(u,v) in edges)>0 else -1
     lengths=[math.dist(*e) for e in edges]
     minimum=9.4 if n>=10 else 12 if low else 18
+    plan=plans[str(i)]
+    doors=set(plan[6]) if len(plan)>6 and plan[6] else set()
+    if doors or max(lengths)<minimum:minimum=8.8
     if max(lengths)<minimum:
         print('Short edges, keeping original',i)
         continue
@@ -151,6 +158,8 @@ for i,kind,n,h,q in city['homes']:
     layout[i]={}
     for j,((x,z),(u,v)) in enumerate(edges):
         length=lengths[j]
+        # Both adjoining spans retain the mapped door, landing and stair windows.
+        if j in doors or (j+1)%len(edges) in doors:continue
         if length<minimum:continue
         if n==5 and length<18 and max(lengths)>=18:continue
         count=round(length/(3.38 if original else (3.18,3.38,3.54)[i%3]))
@@ -160,6 +169,7 @@ for i,kind,n,h,q in city['homes']:
         if i==141835185 and j==0:stairs={5,15}
         angle=-math.atan2(v-z,u-x)+(math.pi if sign<0 else 0)
         entrance=j==primary or (j!=longest and length>35 and lengths[longest]>length*1.6 and access(edges[j])<14)
+        if doors:entrance=False
         grouping=rng.choice([(2,4,5),(1,3,4),(2,3),(1,4,5)])
         if i==141835185:grouping=(2,4,5)
         if not original and i%4==0:grouping=(1,2,5)
@@ -196,6 +206,7 @@ for i,kind,n,h,q in city['homes']:
                     code=str(6+(col+level)%2)
                 if not original and code in '012345' and (col+2*i)%7 in (0,1):
                     code='3541'[i%4]
+                if i==110676348 and code in '012345':code='K'
                 pattern+=code
                 obj=bpy.data.objects.new('pr'+code,bpy.data.meshes['pr'+code])
                 collection.objects.link(obj)
@@ -206,7 +217,7 @@ for i,kind,n,h,q in city['homes']:
             cols.append(pattern)
         layout[i][j]=cols
     assert layout[i]
-assert set(layout)<=set(ids) and (low or len(ids)-len(layout)==4)
+assert set(layout)==set(ids)
 for name in kit:
     bpy.data.objects.remove(bpy.data.objects[name],do_unlink=True)
 if low:

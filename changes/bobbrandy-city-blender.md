@@ -277,3 +277,13 @@ Blender повторно открыл модель и проверил геом�
 Проверено 12 мешей в Blender, 20 606 треугольников, 3 552 вершины стёкол и дверей находятся снаружи контуров. После сборки сверены 293 638 экземпляров в общей сцене. Прошли check-js, route-check, entrance-check, avenue-check, ground-check. В Chrome проверены три пары кадров.
 
 На Apple M4 в Chrome при ширине 1152 px после прогрева в трёх точках 59,96–60,04 FPS, без кадров длиннее 50 мс.
+
+## Василя Стуса, Курсова и другие короткие фасады
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. Добавил 7 девятиэтажек и 2 дома меньшей высоты. Сохранил раскладки прежних 667 зданий и стены вокруг семи отмеченных входов четырёх домов. На Василя Стуса для [№ 3](https://dom.ria.com/uk/realty-dolgosrochnaya-arenda-kvartira-belaya-tserkov-dns-vasiliya-stusa-slavina-ulitsa-34091218.html) указан панельный материал, для [№ 23](https://dom.ria.com/uk/realty-dolgosrochnaya-arenda-kvartira-belaya-tserkov-dns-vasiliya-stusa-slavina-ulitsa-34840367.html) кирпич. Оба дома девятиэтажные. Оттенки и расположение балконов предварительные.
+
+Для полной сборки запустить Blender с `-b --factory-startup --python-exit-code 1 --python tools/prospect.py` и второй раз с добавлением `-- --low`. Сцены `models/prospect.blend`, `models/lowrise.blend` дополнены новыми коллекциями. Экспортированы `maps/assets/prospect.js` и `maps/assets/lowrise.js`. Отображение через `maps/avenue.js` и `maps/district-models.js`. Пересобраны `maps/assets/prospectWalks.js` и `models/districts.blend`. Два источника добавлены через `tools/city-inventory.py` в `survey/buildings.csv`. Охват в `CITY_PROGRESS.md`.
+
+В Chrome `tools/prospect-check.py` проверил 210 430 размещений, переключение детализации и отсутствие новых модулей на стенах у отмеченных подъездов. В Blender district-verify подтвердил 295 441 экземпляр. Пять пар кадров, включая подъезд от (-1207, -1478) к (-1230, -1487). На Apple M4 в Chrome при ширине 1152 px после прогрева около 60 FPS у фасадов, без кадров дольше 50 мс.
+
+Прошли check-js, route-check, entrance-check, avenue-check, ground-check.

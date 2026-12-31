@@ -31,6 +31,8 @@ assert ids <= ways.keys()
 ways = {i:v for i,v in ways.items() if i in ids or 'building' in v[0]}
 sources = json.loads((root/'tools/district-sources.json').read_text())
 sources['128911417'] = dict(url='https://setam.net.ua/auction/444414')
+sources['110676348']=dict(url='https://dom.ria.com/uk/realty-dolgosrochnaya-arenda-kvartira-belaya-tserkov-dns-vasiliya-stusa-slavina-ulitsa-34840367.html')
+sources['107790003']=dict(url='https://dom.ria.com/uk/realty-dolgosrochnaya-arenda-kvartira-belaya-tserkov-dns-vasiliya-stusa-slavina-ulitsa-34091218.html')
 sources['141835185'] = dict(url='https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-levanyevskogo-vul-68-85308.html')
 def shape(i):
     refs = ways[i][1]

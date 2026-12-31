@@ -18,13 +18,15 @@ with sync_playwright() as pw:
       const small=lowrise[id],layout=small||prospect[id]
       if(!layout)continue
       if(small)low++
-      if((small?(n<2||n>16||n===9):n!==9)||neighbourhoods[id][6]||id===128911417)throw Error('Incorrect selection '+id)
+      if((small?(n<2||n>16||n===9):n!==9)||id===128911417)throw Error('Incorrect selection '+id)
       buildings++
       checked.push([String(id),n])
       let area=0
       for(let j=0;j<q.length;j+=2)area+=q[j]*q[(j+3)%q.length]-q[j+1]*q[(j+2)%q.length]
       for(const [edge,cols] of Object.entries(layout)){
        const j=Number(edge),a=q[j*2],b=q[j*2+1]
+       const entries=neighbourhoods[id][6]
+       if(entries&&(entries.includes(j)||entries.includes((j+1)%(q.length/2))||cols.some(col=>small?col[1]==='5':col[0]==='E')))throw Error('Mapped entrance conflict '+id)
        const dx=q[(j*2+2)%q.length]-a,dz=q[(j*2+3)%q.length]-b,l=Math.hypot(dx,dz)
        if(!tile.frontage(id,'apartments',n,h,0,j,-1,a,b,dx/l,dz/l,l,Math.sign(area)))throw Error('Skipped '+id)
        if(!cols.every(col=>small?col.length===2*(n+1)&&/P[01]$/.test(col):col.length===10&&/[PV]$/.test(col)))throw Error('Incomplete '+id)
@@ -62,5 +64,5 @@ with sync_playwright() as pw:
     assert checked=={r['osm']:int(r['levels']) for r in rows if r['model'] in ('lowrise','prospect')}
     low=sum(r['model']=='lowrise' for r in rows)
     assert low>=187 and result['low']==low
-    assert result['buildings']==260+low
+    assert result['buildings']==sum(r['model']=='prospect' for r in rows)+low
     assert result['count']==result['expected']>=165910

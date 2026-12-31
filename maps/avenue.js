@@ -398,7 +398,8 @@ function createAvenue(){
     const panel=(low,high,col,count=0)=>quad([a,low,b],[u,low,v],[u,high,v],[a,high,b],col,count,n)
     panel(Math.min(base-1,terrainHeight(a,b)-.32,terrainHeight(u,v)-.32),base+.29,skirt)
     if(bespoke?.includes(j)){panel(base+.29,roof+.35,tone);continue}
-    if(!bespoke&&!entries&&district.frontage(id,use,n,h,base,j,front>=0?front:longest,a,b,c,s,l,sign)){
+    const clearSpan=!entries||((lowrise[id]?.[j]||prospect[id]?.[j])&&!entries.includes(j)&&!entries.includes((j+1)%pts.length))
+    if(!bespoke&&clearSpan&&district.frontage(id,use,n,h,base,j,front>=0?front:longest,a,b,c,s,l,sign)){
      panel(base+.29,roof+.35,tone)
      continue
     }
