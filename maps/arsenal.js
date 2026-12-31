@@ -26,7 +26,7 @@ const battle=(()=>{
  const hud=document.createElement('div'),dialog=document.createElement('div')
  hud.id='combatHud';dialog.id='reward';dialog.hidden=true
  document.body.append(hud,dialog)
- const state={paused:false,cooldown,preview,key,reset,update,kill,contact}
+ const state={paused:false,icon,cooldown,preview,key,reset,update,kill,contact}
  let personal=arsenal.nikita
  const name=id=>arsenal.weapons[id][0]
  function cooldown(id){

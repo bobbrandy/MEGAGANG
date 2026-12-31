@@ -6,13 +6,21 @@ const market=(()=>{
  panel.innerHTML=`
   <div class="marketTitle">МЕГА<span>МАРКЕТ</span><output></output></div>
   <button id="leaveMarket">← До меню</button>
-  <div id="offer" aria-live="polite"><strong></strong><div></div><button></button></div>
+  <button id="inspect" hidden></button>
+  <div id="offer" hidden>
+   <div class="dial"><div id="wheel"></div><div aria-live="polite"><strong></strong><small></small></div></div>
+   <p></p><label for="upgradeLevel"></label><progress id="upgradeLevel" value="0"></progress>
+   <button id="buyUpgrade"></button>
+  </div>
   <div id="walkHint"></div><i hidden></i>`
  document.body.append(panel)
  const balance=panel.querySelector('output'),leave=panel.querySelector('#leaveMarket')
- const offer=panel.querySelector('#offer'),buy=offer.querySelector('button')
+ const offer=panel.querySelector('#offer'),buy=offer.querySelector('#buyUpgrade')
+ const inspect=panel.querySelector('#inspect'),wheel=panel.querySelector('#wheel')
+ const rows=[],backs=[]
+ let selected=null,options=[],lastScroll=0
  const hint=panel.querySelector('#walkHint'),stick=panel.querySelector('i')
- hint.textContent=touchMode?'Веди пальцем, щоб підійти до зброї':'WASD або стрілки  ·  Підійди до зброї'
+ hint.textContent=touchMode?'Веди пальцем, щоб підійти до полиці':'WASD або стрілки  ·  Підійди до полиці'
  const hall=new T.Scene(),eye=new T.PerspectiveCamera(54,1,.1,65)
  const stands=[],home=new V(),stickMove=new T.Vector2()
  let near=null,pointer=null,ox,oy,shadow
@@ -64,7 +72,7 @@ const market=(()=>{
     for(let j=-3;j<=3;j++)box(i*2+j*.25,.55+k*.57,-21,.19,.38,.2,packs[(k+i+6)%6])
    }
   }
-  for(const x of [-2,2]){
+  for(const x of [-5,5]){
    for(let z=4;z>=-16;z-=4.6){
     sign(hall,'▲    ▲    ▲',x,.012,z,1.05,.34,'#223745','#d2ff2a').rotation.x=-Math.PI/2
    }
@@ -83,67 +91,178 @@ const market=(()=>{
    return plane
   }
   shadow=footprint(hall,1.65,1.2)
-  const layout=['camera','voice','paint','beer','phone','mud','shawarma','revo','coffee','jug','cheburek','iqos','spit','crypto']
-  const lit=new T.MeshBasicMaterial({color:0xd2ff2a}),unlit=new T.MeshBasicMaterial({color:0x52667b})
-  layout.forEach((id,i)=>{
-   const x=(i%3-1)*4,z=-Math.floor(i/3)*4.6
-   const base=group(hall,x,0,z),[name,,,,,accent]=arsenal.weapons[id]
-   footprint(base,3.95,2.65)
-   const trim=new T.MeshBasicMaterial({color:accent})
-   function counter(y,w,h,d,material){
-    make(base,cube,material,0,y,0).scale.set(w,h,d)
-   }
-   const dark=new T.MeshStandardMaterial({color:0x202c40})
-   counter(.39,1.95,.78,1.18,dark)
-   counter(.16,1.97,.055,1.2,trim)
-   counter(.79,2.13,.09,1.36,trim)
-   counter(.85,2.08,.04,1.32,dark)
-   sign(base,name,0,.54,.603,1.93,.38,'#141623','#fff9df').rotation.x=-.26
-   const display=group(base,0,1.48,0)
-   const levels=career.prices.map((_,j)=>{
-    const pip=make(base,cube,unlit,(j-2)*.34,.88,.53)
-    pip.scale.set(.29,.012,.09)
-    return pip
-   })
-   const item=new T.Group()
-   // Keep the lens and printed can, leaving their hand rigs on the character.
-   const source={camera:handCamera,revo:revo.can,crypto:trading.tablet}[id]
-   if(source){
-    for(const child of source.children){
-     if(!child.children.some(part=>part.material===flesh))item.add(child.clone())
+  // Each aisle has its own instanced groceries so the camera can cut away
+  // a shelf between the player and the camera without hiding other rows.
+  const labels=['МОЛОКО','СІК','КАВА','ПЛАСТІВЦІ','ЧАЙ','СОДА']
+  const packaging=labels.map((label,j)=>{
+   const map=instrumentMap(192,256,g=>{
+    g.fillStyle='#'+packs[j].toString(16).padStart(6,'0')
+    g.fillRect(0,0,192,256)
+    g.fillStyle='#fff4cc';g.fillRect(0,12,192,6);g.fillRect(0,225,192,15)
+    g.beginPath();g.arc(96,148,55,0,Math.PI*2);g.fill()
+    g.fillStyle=['#a43526','#ed8014','#613529','#ce8722','#418752','#4b3577'][j]
+    for(let n=0;n<3;n++){
+     g.beginPath();g.ellipse(70+n*25,145+12*(n%2),14,23,.55,0,Math.PI*2);g.fill()
     }
-   }else mountWeapon(item,id)
-   if(id==='voice')sign(display,'ААА!',0,0,0,.49,.28,'#171423','#ffd155')
-   if(id==='camera')item.rotation.y=Math.PI
-   const bounds=new T.Box3().setFromObject(item),size=bounds.getSize(new V())
-   item.position.copy(bounds.getCenter(new V())).negate()
-   display.scale.setScalar(.96/Math.max(size.x,size.y,size.z))
-   display.add(item)
-   function refreshLevel(){
-    levels.forEach((pip,j)=>pip.material=j<career.data.upgrades[id]?lit:unlit)
+    g.fillStyle='#17293a';g.fillRect(0,31,192,52)
+    g.fillStyle='#fff';g.font='900 36px Arial';g.fillText(label,96,59,176)
+   })
+   return new T.MeshStandardMaterial({map})
+  })
+  const cylinder=new T.CylinderGeometry(.5,.5,1,16)
+  const lit=new T.MeshBasicMaterial({color:0xd2ff2a}),unlit=new T.MeshBasicMaterial({color:0x52667b})
+  const layout=[['camera','voice','paint'],['beer','phone','mud'],['shawarma','revo','coffee','jug'],
+   ['cheburek','iqos','spit','crypto']]
+  layout.forEach((ids,rowIndex)=>{
+   const z=-rowIndex*5.7,row=group(hall,0,0,z)
+   rows.push(row)
+   const batches=new Map()
+   function stock(x,y,z,w,h,d,color,geometry=cube){
+    const material=typeof color==='number'?plain:color
+    const key=geometry.id+'/'+material.id
+    if(!batches.has(key))batches.set(key,{geometry,material,list:[]})
+    batches.get(key).list.push([new T.Matrix4().makeScale(w,h,d).setPosition(x,y,z),
+     new T.Color(material===plain?color:0xffffff)])
    }
-   stands.push({id,x,z,base,display,trim,accent,refreshLevel})
+   const plain=new T.MeshStandardMaterial()
+   const width=ids.length*2.35
+   footprint(row,width*1.35,2.1)
+   const back=make(hall,cube,new T.MeshStandardMaterial({color:0x233d49}),0,.11,z)
+   back.scale.set(width,.22,.85)
+   backs.push(back)
+   stock(0,1.08,-.32,width,2.16,.14,0x243546)
+   stock(0,.1,0,width,.2,.9,0x182338)
+   stock(0,2.23,0,width,.24,.87,0x125260)
+   stock(0,2.115,.43,width,.025,.02,0xffeeaf)
+   const departments=['СНІДАНКИ','НАПОЇ','ПЕРЕКУСИ','БАКАЛІЯ']
+   sign(row,'0'+(rowIndex+1)+'   /   '+departments[rowIndex],0,2.23,.444,1.82,.22,'#125260','#fffbea')
+   for(let j=0;j<=ids.length;j++)stock(j*2.35-width/2,1.14,.02,.046,2.06,.77,0x536273)
+   const shelves=[.21,.6,.99,1.73,2.1]
+   shelves.forEach((y,k)=>{
+    stock(0,y,.06,width,.05,.79,0xc0cacf)
+    stock(0,y,.464,width,.085,.025,0x1e3649)
+    if(k===4)return
+    for(let i=0;i<ids.length*12;i++){
+     const x=(i+.5)*2.35/12-width/2
+     const slot=i%12
+     if(k===2&&slot>=3&&slot<=8)continue
+     const type=(Math.floor(i/3)+rowIndex+k*2)%6
+     const h=k===2?.41:.26+.026*(type%3)
+     if(type===2||type===5){
+      stock(x,y+h/2+.03,.29,.16,h,.16,packs[type],cylinder)
+      stock(x,y+h+.031,.29,.162,.018,.162,0xe3c68b,cylinder)
+      stock(x,y+h*.52,.29,.163,h*.36,.163,0xffe6be,cylinder)
+      stock(x,y+h*.52,.29,.164,h*.19,.164,0x573636,cylinder)
+     }else{
+      stock(x,y+h/2+.03,.25,.173,h,.29,packaging[type])
+      stock(x,y+h/2+.03,-.065,.173,h,.29,packaging[type])
+     }
+     if(i%3===1&&(k!==3||slot<3||slot>=9)){
+      stock(x,y,.486,.19,.072,.012,0xffdb55)
+      stock(x,y,.495,.12,.02,.01,0x342444)
+     }
+    }
+   })
+   for(const {geometry,material,list} of batches.values()){
+    const mesh=new T.InstancedMesh(geometry,material,list.length)
+    list.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color)})
+    row.add(mesh)
+   }
+   ids.forEach((id,index)=>{
+    const x=(index-(ids.length-1)/2)*2.35
+    const filler=group(row,x,0,0)
+    if(id==='crypto'){
+     for(let j=0;j<6;j++)make(filler,cube,packaging[1],(j-2.5)*.19,1.22,.25).scale.set(.174,.41,.29)
+    }
+    const base=group(row,x,0,0),name=arsenal.weapons[id][0]
+    const trim=new T.MeshBasicMaterial({color:0xffcb38})
+    make(base,cube,trim,0,.99,.5).scale.set(1.17,.155,.03)
+    sign(base,name,0,.99,.52,1.1,.135,'#101929','#fffbea')
+    const display=group(base,0,1.38,.22)
+    const levels=career.prices.map((_,j)=>{
+     const pip=make(base,cube,unlit,(j-2)*.19,1.73,.49)
+     pip.scale.set(.16,.045,.02)
+     return pip
+    })
+    const item=new T.Group()
+    // Keep the lens and printed can, leaving their hand rigs on the character.
+    const source={camera:handCamera,revo:revo.can,crypto:trading.tablet}[id]
+    if(source){
+     for(const child of source.children){
+      if(!child.children.some(part=>part.material===flesh))item.add(child.clone())
+     }
+    }else mountWeapon(item,id)
+    if(id==='voice')sign(display,'ААА!',0,0,0,.49,.28,'#171423','#ffd155')
+    if(id==='camera')item.rotation.y=Math.PI
+    const bounds=new T.Box3().setFromObject(item),size=bounds.getSize(new V())
+    item.position.copy(bounds.getCenter(new V())).negate()
+    display.scale.setScalar(Math.min(.83/size.x,.57/size.y,.68/size.z))
+    display.add(item)
+    function refreshLevel(){
+     levels.forEach((pip,j)=>pip.material=j<career.data.upgrades[id]?lit:unlit)
+    }
+    stands.push({id,x,z,row,base,filler,display,trim,refreshLevel})
+   })
   })
  }
  function show(){
-  for(const s of stands)s.refreshLevel()
+  for(const s of stands){
+   s.refreshLevel()
+   s.trim.color.set(s===(selected||near)?0xd2ff2a:0xffcb38)
+  }
   balance.textContent='Сміття  '+career.data.silver
-  hint.hidden=!!near;offer.hidden=!near
+  hint.hidden=!!near;inspect.hidden=!near||!!selected;offer.hidden=!selected
+  leave.textContent=selected?'← До полиць':'← До меню'
   if(!near)return
-  const {id}=near,n=career.data.upgrades[id],price=career.prices[n]
-  offer.querySelector('strong').textContent=arsenal.weapons[id][0]+'  ·  Рівень '+n+'/'+career.prices.length
-  offer.querySelector('div').textContent='Перезаряджання  '+(n?'−':'')+career.discount(n)+'%'+
+  inspect.textContent=(touchMode?'':'[E]  ')+'Оглянути  ·  '+arsenal.weapons[near.id][0]
+  if(!selected)return
+  const {id}=selected,n=career.data.upgrades[id],price=career.prices[n]
+  const [name,desc]=arsenal.weapons[id]
+  offer.querySelector('strong').textContent=name
+  offer.querySelector('small').textContent='РІВЕНЬ '+n+' / '+career.prices.length+(touchMode?'':'  ·  ← →')
+  offer.querySelector('p').textContent=desc
+  offer.querySelector('label').textContent='Перезаряджання  '+(n?'−':'')+career.discount(n)+'%'+
    (price?' → −'+career.discount(n+1)+'%':'')+(!career.saved?' · Збереження недоступне':'')
+  offer.querySelector('progress').value=n/career.prices.length
   buy.disabled=!price||career.data.silver<price
   buy.textContent=!price?'Максимальний рівень':buy.disabled?'Бракує '+(price-career.data.silver)+' од. сміття':
    (touchMode?'':'[E]  ')+'Покращити за '+price+' од. сміття'
+  for(const button of wheel.children)button.setAttribute('aria-pressed',button.dataset.id===id)
+ }
+ function choose(s){
+  selected=s
+  show()
+ }
+ inspect.onclick=()=>{
+  if(!near||selected)return
+  release();keys={}
+  options=stands.filter(s=>s.row===near.row&&s.base.visible)
+  wheel.replaceChildren()
+  options.forEach((s,i)=>{
+   const btn=document.createElement('button')
+   const angle=2*Math.PI*(i-(options.length-1)/2)/options.length
+   btn.style.left=50+38*Math.sin(angle)+'%'
+   btn.style.top=50-38*Math.cos(angle)+'%'
+   btn.dataset.id=s.id
+   btn.setAttribute('aria-label',arsenal.weapons[s.id][0])
+   btn.innerHTML=battle.icon(s.id)
+   btn.onclick=()=>choose(s)
+   wheel.append(btn)
+  })
+  choose(near)
+ }
+ function cycle(dir){
+  choose(options[(options.indexOf(selected)+dir+options.length)%options.length])
  }
  buy.onclick=()=>{
-  if(near&&!buy.disabled){career.upgrade(near.id);show()}
+  if(selected&&!buy.disabled){career.upgrade(selected.id);show()}
  }
  open.onclick=()=>{
   if(!stands.length)build()
-  for(const s of stands)s.base.visible=s.id!=='crypto'||startingWeapons()===arsenal.yoda
+  for(const s of stands){
+   s.base.visible=s.id!=='crypto'||startingWeapons()===arsenal.yoda
+   s.filler.visible=!s.base.visible
+  }
   trading.preview()
   home.copy(hero.position);hall.add(hero)
   hero.visible=true;hero.position.set(0,0,3.65);hero.rotation.set(0,0,0)
@@ -151,21 +270,28 @@ const market=(()=>{
   lobby.hidden=true;panel.hidden=false;show();open.blur()
  }
  leave.onclick=()=>{
-  if(near)near.trim.color.set(near.accent)
+  if(selected){choose(null);return}
   panel.hidden=true;lobby.hidden=false
   world.add(hero);hero.position.copy(home);resetFacing()
   keys={};release();open.focus()
  }
  window.addEventListener('keydown',e=>{
   if(panel.hidden||e.ctrlKey||e.altKey||e.metaKey)return
-  if(e.code==='Escape')leave.click()
-  else if(e.code==='KeyE'){if(!e.repeat)buy.click()}
+  if(e.code==='Escape'){if(!e.repeat)leave.click()}
+  else if(e.code==='KeyE'){if(!e.repeat)(selected?buy:inspect).click()}
+  else if(selected&&['ArrowLeft','ArrowUp','KeyA','KeyW'].includes(e.code))cycle(-1)
+  else if(selected&&['ArrowRight','ArrowDown','KeyD','KeyS'].includes(e.code))cycle(1)
   else if(['KeyW','KeyS','KeyA','KeyD','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))keys[e.code]=1
   else return
   e.preventDefault()
  })
+ panel.onwheel=e=>{
+  if(selected&&e.deltaY&&performance.now()-lastScroll>160){
+   cycle(Math.sign(e.deltaY));lastScroll=performance.now()
+  }
+ }
  panel.onpointerdown=e=>{
-  if(pointer!==null||e.target.closest('button'))return
+  if(selected||pointer!==null||e.target.closest('button'))return
   panel.setPointerCapture(pointer=e.pointerId)
   ox=e.clientX;oy=e.clientY
   stick.hidden=false;stick.style.left=ox+'px';stick.style.top=oy+'px'
@@ -178,11 +304,44 @@ const market=(()=>{
  window.addEventListener('blur',release)
  function step(t,dt){
   const p=hero.position
+  eye.aspect=innerWidth/innerHeight
+  const narrow=eye.aspect<=1
+  hero.visible=shadow.visible=!selected
+  if(selected){
+   for(const row of rows)row.visible=row===selected.row
+   for(const back of backs)back.visible=false
+   const target=selected.x-(narrow?0:.51)
+   eye.position.x+= (target-eye.position.x)*(1-Math.exp(-dt*13))
+   eye.position.y=narrow?.64:1.55
+   eye.position.z=selected.z+(narrow?2.45:Math.max(2.42,3.54/eye.aspect))
+   eye.fov=narrow?60:39
+   eye.lookAt(eye.position.x,narrow?.64:1.32,selected.z)
+  }else{
+   walk(t,dt)
+   rows.forEach((row,i)=>{
+    row.visible=row.position.z<p.z||Math.abs(p.x)>backs[i].scale.x/2+.24
+    backs[i].visible=!row.visible
+   })
+   const cx=p.x*Math.max(.78,1-eye.aspect*.19)
+   eye.position.set(cx,2.95,p.z+3.15)
+   eye.fov=narrow?71:57
+   eye.lookAt(cx,1.05,p.z-1.6)
+  }
+  for(const s of stands){
+   if(!s.row.visible)continue
+   s.display.rotation.y=.27*Math.sin(t*.001+s.x)+(s.id==='phone'?1.5:0)
+   s.display.position.y=1.36+.023*Math.sin(t*.002+s.z)
+  }
+  eye.updateProjectionMatrix()
+  renderer.render(hall,eye)
+ }
+ function walk(t,dt){
+  const p=hero.position
   const input=(key,arrow)=>Number(!!(keys[key]||keys[arrow]))
   const dx=input('KeyD','ArrowRight')-input('KeyA','ArrowLeft')+stickMove.x
   const dz=input('KeyS','ArrowDown')-input('KeyW','ArrowUp')+stickMove.y
   const distance=Math.hypot(dx,dz),v=4*dt/Math.max(distance,1)
-  const blocked=(x,z)=>stands.some(s=>s.base.visible&&Math.abs(x-s.x)<1.36&&Math.abs(z-s.z)<1)
+  const blocked=(x,z)=>stands.some(s=>Math.abs(x-s.x)<1.49&&Math.abs(z-s.z)<.83)
   const x=T.MathUtils.clamp(p.x+dx*v,-6,6),z=T.MathUtils.clamp(p.z+dz*v,-20.4,5)
   const before=p.clone()
   if(!blocked(x,p.z))p.x=x
@@ -191,27 +350,13 @@ const market=(()=>{
   if(distance>.05)hero.rotation.y=Math.atan2(-dx,-dz)
   animateStyle(t,speed>.05,dt,speed,true)
   shadow.position.set(p.x,.01,p.z)
-  let closest=null,min=1.98
+  let closest=null,min=2.15
   for(const s of stands){
-   if(!s.base.visible)continue
+   if(!s.base.visible||s.z>=p.z)continue
    const d=Math.hypot(p.x-s.x,p.z-s.z)
    if(d<min){closest=s;min=d}
-   s.display.rotation.y=.32*Math.sin(t*.001+s.x)+(s.id==='phone'?1.5:0)
-   s.display.position.y=1.48+.055*Math.sin(t*.002+s.z)
-   s.display.visible=s.z-p.z<.9||Math.abs(s.x-p.x)>1
   }
-  if(near!==closest){
-   if(near)near.trim.color.set(near.accent)
-   near=closest
-   if(near)near.trim.color.set(0xd2ff2a)
-   show()
-  }
-  eye.aspect=innerWidth/innerHeight
-  eye.fov=eye.aspect<1?68:54;eye.updateProjectionMatrix()
-  const cx=p.x*Math.max(.35,1-eye.aspect*.33)
-  eye.position.set(cx,5.6,p.z+4.8)
-  eye.lookAt(cx,.65,p.z-1.55)
-  renderer.render(hall,eye)
+  if(near!==closest){near=closest;show()}
  }
  return {get active(){return !panel.hidden},step}
 })()
