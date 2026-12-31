@@ -27,7 +27,7 @@ function mudrohoBlock(id,edges,levels){
   const b=e.boxAt
   for(let k=1;k<levels.length-1;k++){
    const y=levels[k],dy=levels[k+1]-y
-   const pair=id===284255048||id===132151666||id===132151672||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===108639481||id===98616297
+   const pair=millFlats.has(id)||id===284255048||id===132151666||id===132151672||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===108639481||id===98616297
    const variant=(Math.round(t*2)+k*5+id)%11
    const frame=id===96712815&&k===1?light:pair?(variant===1||variant===4?'#775945':variant===6?'#9ca5a3':light):style===3&&k%3?"#8099ab":style===1||k%3===0?light:style===2?'#736054':'#a4a295'
    const glazed=id===96712815&&k===1||(pair?variant%4!==0:style===1||style===2||((k+style)%3===0))
@@ -166,32 +166,55 @@ function mudrohoBlock(id,edges,levels){
    for(let i=0;i<6;i++)e.boxAt((i+.5)*e.l/6,.14,h/2,.41,h,.37,light)
    if(e.dz>.6)for(const u of [.22,.71])entry(e,e.l*u,true)
   }
- }else if([98616297,131542629,284909388].includes(id)){
-  const corner=id===284909388
-  for(const e of edges){
-   const {l,boxAt:b}=e
-   if(l<5)continue
-   b(l/2,.24,levels[1],l,.21,.52,light)
-   for(const t of [.43,l-.43])b(t,.12,h/2,.76,h,.31,corner?'#c69879':light)
-   if(id===98616297){
-    const {n,step}=e.bays
-    const edge=edges.indexOf(e)+1
-    for(let j=0;j<n;j++)if(mlynovaBalcony(id,edge,n,j))
-     stack(e,(j+.5)*step,j%4,Math.min(3.16,step-.24))
-    b(l/2,.17,h-.34,l+.1,.19,.4,light)
-    b(l/2,.16,.28,l,.56,.36,stone)
-   }else if(l>14){
-    const n=l>24?3:2
-    for(let i=0;i<n;i++)stack(e,(i+.5)*l/n,(id+i)%4,corner?3.89:3.16)
-   }else if(corner&&l>7){
+ }else if(millFlats.has(id)){
+  const chamfer=id===288048004,corner=id===284909388,low=id===154283268||id===154283273
+  for(const [index,e] of edges.entries()){
+   const {l,boxAt:b,bays}=e
+   if(chamfer&&l<6){
+    b(l/2,.27,levels[1]/2,l+.04,levels[1],.54,'#534f49')
+    for(let k=1;k<levels.length;k++)b(l/2,.29,levels[k],l+.32,.23,.62,light)
+    for(let k=1;k<levels.length-1;k++){
+     b(l/2,.14,levels[k]+1.56,l-.36,1.81,.19,'#485865')
+     for(const j of [1,2])b(l*j/3,.27,levels[k]+1.56,.075,1.84,.09,light)
+    }
+    continue
+   }
+   if(!bays||l<4)continue
+   const {step,n}=bays
+   b(l/2,.19,levels[1],l,.21,.46,light)
+   b(l/2,.16,h-.34,l+.1,.19,.4,low?'#ba9873':light)
+   if(!chamfer)for(const t of [.43,l-.43]){
+    if(low){
+     for(let k=0;k<Math.floor((h-.7)/.42);k++)b(t,.16,.74+k*.42,k%2?.68:.92,.37,.31,light)
+    }else b(t,.12,h/2,.67,h,.31,corner?'#c69879':id===96712877?'#e7d6bc':light)
+   }
+   if(corner&&[2,3,6].includes(index+1)){
     for(let k=1;k<levels.length-1;k++){
      b(l/2,.28,levels[k]+1.5,l-.84,2.42,.59,'#475761')
      for(let j=1;j<=4;j++)b(l*j/5,.62,levels[k]+1.5,.094,2.53,.1,light)
     }
    }
+   for(let j=0;j<n;j++){
+    const t=(j+.5)*step
+    if(millOpening(id,index+1,n,j,true))stack(e,t,j%4,Math.min(step-.3,corner?3.54:chamfer?2.7:3.18))
+    if(millOpening(id,index+1,n,j,false))entry(e,t,corner||id===131542629||id===96712877)
+   }
   }
-  const front=edges[corner?6:id===131542629?2:4]
-  entry(front,front.l*.5,true)
+  if(id===96712812)squareFour(main,h)
+ }else if(id===98616297){
+  for(const e of edges){
+   const {l,boxAt:b}=e
+   if(l<5)continue
+   b(l/2,.24,levels[1],l,.21,.52,light)
+   for(const t of [.43,l-.43])b(t,.12,h/2,.76,h,.31,light)
+   const {n,step}=e.bays
+   const edge=edges.indexOf(e)+1
+   for(let j=0;j<n;j++)if(mlynovaBalcony(id,edge,n,j))
+    stack(e,(j+.5)*step,j%4,Math.min(3.16,step-.24))
+   b(l/2,.17,h-.34,l+.1,.19,.4,light)
+   b(l/2,.16,.28,l,.56,.36,stone)
+  }
+  entry(edges[4],edges[4].l*.5,true)
  }else if(id===132151667||id===132151672){
   const angled=id===132151667
   for(const e of edges){
@@ -300,37 +323,7 @@ function mudrohoBlock(id,edges,levels){
     for(let t=2;t<side.l-1;t+=4.2)side.boxAt(t,.23,h/2,.29,h,.54,stone)
    }
   }else entry(e,e.l*.52)
- }else if(id===288048004){
-  // The mapped chamfer is a chain of short edges around the north corner.
-  for(const e of edges){
-   if(e.l<6){
-    e.boxAt(e.l/2,.27,levels[1]/2,e.l+.04,levels[1],.54,'#534f49')
-    for(let k=1;k<levels.length;k++)e.boxAt(e.l/2,.29,levels[k],e.l+.32,.23,.62,light)
-    for(let k=1;k<levels.length-1;k++){
-     e.boxAt(e.l/2,.14,levels[k]+1.56,e.l-.36,1.81,.19,'#485865')
-     for(const j of [1,2])e.boxAt(e.l*j/3,.27,levels[k]+1.56,.075,1.84,.09,light)
-    }
-   }else{
-    e.boxAt(e.l/2,.19,levels[1],e.l,.23,.46,light)
-    if(e.l>11)for(const u of [.22,.78])stack(e,e.l*u,e.dz>0?1:3,2.7)
-   }
-  }
-  entry(edges[2],5)
- }else if(id===96712877){
-  for(const e of edges){
-   for(const u of [.18,.82])stack(e,e.l*u,e.dx<0?1:0,3.8)
-   for(const t of [.44,e.l-.44])e.boxAt(t,.16,h/2,.82,h,.36,'#e7d6bc')
-   e.boxAt(e.l/2,.24,levels[1],e.l,.21,.54,light)
-   if(e.dx<0&&e.dz>0)entry(e,e.l/2,true)
-  }
- }else if(id===154283268||id===154283273){
-  const front=edges.find(e=>e.dz<-.65&&e.l>11)||main
-  entry(front,front.l*.5)
-  for(const t of [.51,front.l-.51])for(let i=0;i<15;i++)
-   front.boxAt(t,.16,.74+i*.42,.96,.37,.31,light)
-  front.boxAt(front.l/2,.22,levels[1],front.l,.22,.52,light)
-  stack(front,front.l*.5,0,3.24)
- }else if([96712812,96712815,96712880,287358256].includes(id)){
+ }else if([96712815,96712880,287358256].includes(id)){
   const corner=id===96712815,small=id===287358256
   if(corner){
    for(const [i,e] of edges.entries()){
@@ -377,11 +370,6 @@ function mudrohoBlock(id,edges,levels){
    }
   }
   if(id===96712880)squareBakery(edges[3],h)
-  if(id===96712812){
-   squareFour(main,h)
-   entry(edges[2],edges[2].l*.5)
-   return
-  }
   const yard=sides.find(e=>small?e.dx>0:id===96712880?e.l<25:e.dz>0)||main
   entry(yard,yard.l*.5)
  }else if(clinic){
@@ -431,11 +419,6 @@ function mudrohoBlock(id,edges,levels){
     for(const y of levels.slice(1,-1))e.boxAt(t,.19,y,.19,.093,.21,iron)
    }
   }
- }else if(id===96712811){
-  const street=edges.find(e=>e.dz>.9)
-  entry(street,street.l*.5)
-  stack(street,3.33,1)
-  stack(street,street.l-3.33,0)
  }else if(id===96713005||id===108639479){
   for(const e of edges.filter(q=>q.l>20)){
    for(let i=0;i<e.l;i+=4.2)e.boxAt(i+.21,.16,h-.54,.35,.36,.33,light)

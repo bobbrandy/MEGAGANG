@@ -248,6 +248,11 @@ function millQuarter(id,edges,h,roof){
   b(l/2,.18,h-.23,l,.21,.4,cement)
   const front=shop?e.dx<-.8:e.dz>.8
   if(l<6)continue
+  if(!shop){
+   b(l/2,.15,3.54,l,.13,.34,'#e0cba6')
+   for(const t of [.39,l-.39])for(let k=0;k<15;k++)
+    b(t,.1,.79+.41*k,k%2?.52:.83,.36,.25,'#cba582')
+  }
   const n=Math.round(l/(shop?4.4:3.37))
   for(let j=0;j<n;j++){
    const t=l*(j+.5)/n,door=front&&j===Math.floor(n/2)

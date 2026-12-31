@@ -560,7 +560,7 @@ function details(id,kind,points,h,roof,heights){
   }
   const bays=facadeSpans.get(id)?.get(i)
   edges.push({x,z,dx,dz,l,A,at,boxAt,bays})
-  if(id!==284493416&&(id!==107843246||i<3)&&!mudrohoBlocks.has(id)&&![95929665,96712817,95928823,146485666,223250924,223250925].includes(id)&&id!==1058017112&&(kind==='apartments'||id===108639471||id===95928821)&&l>14){
+  if(id!==284493416&&(id!==107843246||i<3)&&!mudrohoBlocks.has(id)&&![284909389,95929665,96712817,95928823,146485666,223250924,223250925].includes(id)&&id!==1058017112&&(kind==='apartments'||id===108639471||id===95928821)&&l>14){
    for(let along=5.1;along<l-2;along+=10.5)for(const y of heights.slice(1,-1)){
     const j=bays?(Math.floor(along/bays.step)+.5)*bays.step:along
     if(j<1.84||j>l-1.84)continue
@@ -1104,6 +1104,15 @@ function mudrohoTen(edges,heights){
 // door surrounds are reconstruction details pending contemporary street photos.
 const precinctRoofs=new Set([132151223,95928819,95928944,95929665,95929867,96712810,96712813,96712817,141950580])
 function precinctFacade(id,edges,ys){
+ if(id===96712817){
+  const front=edges[4],{boxAt:b,bays:{n,step}}=front
+  for(let j=0;j<n;j++){
+   const t=(j+.5)*step
+   b(t,.19,ys[2]-.73,2.46,.17,.42,'#e5dac4')
+   b(t,.22,ys[2]-.59,.29,.21,.45,'#f1e7d5')
+   for(const d of [-1,1])b(t+d*.86,.18,ys[2]-.91,.19,.25,.35,'#c6b8a3')
+  }
+ }
  if(id===95929665)mlynovaEight(edges[0],ys[1])
  const h=ys.at(-1),bank=id===95928819,shop=id===141950580||id===95929867
  const trim=bank?'#fff4dc':shop?'#d8d0bc':'#eee5cd'

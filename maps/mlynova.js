@@ -183,3 +183,21 @@ function mlynovaEight(e,level){
   }
  }
 }
+
+// Estimated openings by footprint edge (one-based). Share the window grid
+// with cityWall so a balcony never straddles two unrelated casements.
+const millFlats=new Set([96712812,96712811,96712877,154283273,288048004,154283268,131542629,284909388])
+function millOpening(id,i,n,j,upper){
+ const mid=Math.floor(n/2),pair=j===1||j===n-2
+ switch(id){
+  case 96712812:return upper?(i===3&&pair||i===5&&[1,4,7,n-2].includes(j)):i===3&&j===mid
+  case 96712811:return i===3&&(upper?pair:j===mid)
+  case 96712877:return upper?pair:i===3&&j===mid
+  case 154283273:return i===1&&j===mid
+  case 154283268:return i===1&&j===mid
+  case 288048004:return upper?[1,3,4,6].includes(i)&&(n===3?j===mid:pair):i===3&&j===mid
+  case 131542629:return upper?pair||n===7&&j===mid:i===3&&j===mid
+  case 284909388:return upper?[1,4,5,7,8].includes(i)&&pair:i===7&&j===mid
+ }
+ return false
+}
