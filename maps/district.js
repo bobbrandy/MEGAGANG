@@ -1099,6 +1099,7 @@ function mudrohoTen(edges,heights){
 // door surrounds are reconstruction details pending contemporary street photos.
 const precinctRoofs=new Set([132151223,95928819,95928944,95929665,95929867,96712810,96712813,96712817,141950580])
 function precinctFacade(id,edges,ys){
+ if(id===95929665)mlynovaEight(edges[0],ys[1])
  const h=ys.at(-1),bank=id===95928819,shop=id===141950580||id===95929867
  const trim=bank?'#fff4dc':shop?'#d8d0bc':'#eee5cd'
  const long=edges.reduce((a,b)=>a.l>b.l?a:b)

@@ -224,6 +224,11 @@ function cityWall(points,h,id,heights,kind){
     const spanY=retail?span:Math.min(span,factory?3.54:institution?3.46:house?2.51:family?2.64:span)
     const bottom=floor+(retail?0:Math.min(.54,(span-spanY)*.63))
     const mid=(j+.5)*step,off=retail?.125:.04
+    if((index>0&&mlynovaBalcony(id,i,n,j))||
+       (id===98616297&&i===5&&!index&&Math.abs(mid-length/2)<w*.36+1.72)){
+     if(!retail)randomTown()
+     continue
+    }
     // Ground floor cafe bays have their own frames and interior.
     if(id===108643514&&i===4&&!index&&Math.abs((j+.5)*step-length/2)<2.06){randomTown();continue}
     if(id===129649728&&i===1&&!index&&j===Math.floor(n/2)){randomTown();continue}

@@ -27,7 +27,7 @@ function mudrohoBlock(id,edges,levels){
   const b=e.boxAt
   for(let k=1;k<levels.length-1;k++){
    const y=levels[k],dy=levels[k+1]-y
-   const pair=id===98662985||id===98663061||id===108639481
+   const pair=id===98662985||id===98663061||id===108639481||id===98616297
    const variant=(Math.round(t*2)+k*5+id)%11
    const frame=pair?(variant===1||variant===4?'#775945':variant===6?'#9ca5a3':light):style===3&&k%3?"#8099ab":style===1||k%3===0?light:style===2?'#736054':'#a4a295'
    const glazed=pair?variant%4!==0:style===1||style===2||((k+style)%3===0)
@@ -173,7 +173,14 @@ function mudrohoBlock(id,edges,levels){
    if(l<5)continue
    b(l/2,.24,levels[1],l,.21,.52,light)
    for(const t of [.43,l-.43])b(t,.12,h/2,.76,h,.31,corner?'#c69879':light)
-   if(l>14){
+   if(id===98616297){
+    const {n,step}=e.bays
+    const edge=edges.indexOf(e)+1
+    for(let j=0;j<n;j++)if(mlynovaBalcony(id,edge,n,j))
+     stack(e,(j+.5)*step,j%4,Math.min(3.16,step-.24))
+    b(l/2,.17,h-.34,l+.1,.19,.4,light)
+    b(l/2,.16,.28,l,.56,.36,stone)
+   }else if(l>14){
     const n=l>24?3:2
     for(let i=0;i<n;i++)stack(e,(i+.5)*l/n,(id+i)%4,corner?3.89:3.16)
    }else if(corner&&l>7){

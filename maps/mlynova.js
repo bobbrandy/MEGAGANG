@@ -152,3 +152,34 @@ function avenueFront(id,edges,h,roof){
   batch(new T.BoxGeometry(.97,.11,.12),'#65543c',x,h+1.55,z,front.A)
  }
 }
+
+// Mlynova 8 and 19. Share bay indices with cityWall to avoid frames behind doors.
+// The listing for 8 describes two balconies. Their positions are estimates.
+function mlynovaBalcony(id,edge,n,j){
+ if(id===95929665)return edge===1&&(j===1||j===n-2)
+ if(id!==98616297)return false
+ if(edge===1)return j===1||j===n-2
+ if(edge===4||edge===5)return j===1||j===n-2||n%2===1&&j===Math.floor(n/2)
+ return false
+}
+function mlynovaEight(e,level){
+ const {boxAt:b,bays:{n,step}}=e,trim='#eee5cd',frame='#e2ded1',iron='#4d4a47'
+ for(let j=0;j<n;j++){
+  if(!mlynovaBalcony(95929665,1,n,j))continue
+  const t=(j+.5)*step,w=Math.min(3.43,step-.25)
+  b(t,.12,level+1.23,w-.23,2.4,.28,frame)
+  for(const k of [-1,0,1]){
+   const u=t+k*(w-.24)/3
+   b(u,.29,level+1.23,(w-.24)/3-.086,2.21,.08,k?'#526776':'#415765')
+  }
+  b(t,.35,level+1.94,w-.26,.071,.06,frame)
+  b(t,.79,level+.02,w+.18,.17,1.66,trim)
+  b(t,1.56,level+.61,w,1.03,.07,iron)
+  for(let k=0;k<12;k++)b(t+w*((k+.5)/12-.5),1.61,level+.6,w/12-.025,.86,.06,'#92877c')
+  b(t,1.59,level+1.14,w+.1,.071,.14,iron)
+  for(const d of [-1,1]){
+   b(t+d*w/2,.93,level+.61,.063,1.04,1.31,iron)
+   b(t+d*w/2,.93,level+1.14,.11,.07,1.4,iron)
+  }
+ }
+}
