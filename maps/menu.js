@@ -17,7 +17,7 @@ const roster=[
  {weapons:arsenal.yoda,colors:['#FFD342'],classes:['Криптовалютник'],
   skills:['Фотоапарат і плювок. Крипта ставить 1 од. сміття з етапу, шанси 50/50. Бонус до шкоди змінюється кожні 5 с між +10% і +40%.']},
  {weapons:arsenal.yarik,colors:['#FFDE23'],classes:['Стрімер'],
-  skills:['Фотоапарат. Кожні 2 секунди ефіру без втрати здоров’я дають +5% до шкоди, до +40%. Втрачаєш здоров’я — бонус зникає.']}
+  skills:['Пляшка «1715». Кожні 2 секунди ефіру без втрати здоров’я дають +5% до шкоди, до +40%. Втрачаєш здоров’я — бонус зникає.']}
 ]
 function startingWeapons(){return roster[picker.selectedIndex].weapons}
 function highlightClass(i){
