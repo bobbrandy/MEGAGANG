@@ -1,11 +1,12 @@
 """Measure the local web build in Chrome. Run after build-web.py and serve on port 18791."""
-import sys
+import os,sys
 from playwright.sync_api import sync_playwright
 
 locations = [(794, 106, -.16), (511, 543, 0), (529, 402, 2.45), (3453, 1336, .24), (794, 106, -.16)]
 if '--districts' in sys.argv:
     locations[-1:-1] = [(308, -1555, -.45), (3152, 662, -.2), (143, -1426, -1), (949, -768, .23),
-                        (-740, 1142, -.8), (-790, 1090, -.8)]
+                        (-740, 1142, -.8), (-790, 1090, -.8), (672, 1360, -.46),
+                        (6308, 1572, 2.88), (3149, 322, -1.62)]
 sample = """async ([x,z,a])=>{
  hero.position.set(x,footHeight(x,z),z)
  yaw=a
@@ -37,7 +38,7 @@ with sync_playwright() as pw:
     errors = []
     tab.on('pageerror', lambda e: errors.append(str(e)))
     tab.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
-    tab.goto('http://127.0.0.1:18791/', timeout=90000)
+    tab.goto(os.environ.get('CITY_CHECK_URL', 'http://127.0.0.1:18791/'), timeout=90000)
     tab.wait_for_selector('#waitWeb', state='detached', timeout=90000)
     print(tab.evaluate("""()=>{
      const gl=renderer.getContext()

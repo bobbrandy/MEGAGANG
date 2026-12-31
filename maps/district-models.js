@@ -1,18 +1,24 @@
 // Mesh data is shared across streamed tiles. Only transforms belong to a tile.
 const districtGeometry=new Map()
+// Glass swatches in the Blender palettes. The mask is constant on a triangle.
+const districtGlass=new Set(['#426076','#57707c','#294962','#354c55','#3e515e',
+ '#32495a','#475d6b','#3e515b','#406778','#415d6b','#416478','#375363','#526b7a','#495d62','#698796'])
 function districtMesh(name,material,count){
  if(!districtGeometry.has(name)){
-  const [xyz,groups]=districtKit[name],positions=[],colors=[],color=new T.Color()
+  const [xyz,groups]=districtKit[name],positions=[],colors=[],panes=[],color=new T.Color()
   for(const [hex,indices] of Object.entries(groups)){
    color.set(hex)
+   const glass=districtGlass.has(hex)?1:0
    for(const i of indices){
     positions.push(xyz[i*3],xyz[i*3+1],xyz[i*3+2])
     colors.push(color.r,color.g,color.b)
+    panes.push(glass)
    }
   }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(positions,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
+  geo.setAttribute('paneMask',new T.Uint8BufferAttribute(panes,1))
   geo.computeVertexNormals()
   districtGeometry.set(name,geo)
  }
@@ -77,6 +83,12 @@ function districtTile(group,material){
   group.add(panel)
  }
  function landmark(id,y){
+  if(id===223327715){put('magdalene',695.9,y,1308.82,2.7);return true}
+  if(id===294722469){put('panteleimon',1243.21,y,-2261.34,1.88);return true}
+  if(id===97245652){
+   put('board',6300,y+15.41,1608.63,-.342)
+   sign('ROSAVA',6300,y+16.58,1608.63,-.342,.284,23,2.24,'#1d558c')
+  }
   if(id===1070814821){put('shukhov',937.12,y,-823.55,0);return true}
   if(id===660357919){put('ruins',-2347,y,-1397,.428);return true}
   if(id===95943974){
@@ -118,6 +130,59 @@ function districtTile(group,material){
    return [6,10]
   }
  }
+ function frontage(id,use,n,h,base,j,entry,a,b,c,s,l,signum){
+  const turn=-Math.atan2(s,c)+(signum<0?Math.PI:0)
+  const X=t=>a+c*t+s*signum*.09,Z=t=>b+s*t-c*signum*.09
+  const centre=l/2,x=X(centre),z=Z(centre)
+  const shop=[95828208,108729262,132078179,132220659,135188689,813465591,900354517,1070725846].includes(id)
+  const vel=id===87370654
+  if(j===entry&&l>=8.25&&(vel||shop||use==='retail'||use==='commercial')){
+   const count=Math.ceil(l/4.15),bay=l/count
+   const scale=Math.min(1,h/4)
+   for(let k=0;k<count;k++){
+    const t=(k+.5)*bay
+    put(vel?'blueShop':'storefront',X(t),base,Z(t),turn,bay/4,scale)
+   }
+   if(h>6.2&&!vel){
+    const layers=Math.max(1,n-1)
+    for(let i=0;i<count;i++){
+     const t=(i+.5)*bay
+     for(let k=0;k<layers;k++){
+      put('office',X(t),base+4.08+k*(h-4.08)/layers,Z(t),turn,bay/3.6,(h-4.08)/layers/3.56)
+     }
+    }
+   }
+   put(vel?'velmart':'sliding',x,base,z,turn,1,scale)
+   if(vel){
+    put('board',x,base+4.41,z,turn,1.26,1.32)
+    sign('ВЕЛМАРТ',x,base+5.88,z,turn,.28,27,2.66,'#cc292b')
+    sign('ГІПЕРМАРКЕТ',x,base+3.51,z,turn,2.32,7,.64,'#ffffff')
+   }else if(shop)sign('АТБ  МАРКЕТ',x,base+3.53*scale,z,turn,2.32,7.44,.81*scale,'#ffffff')
+   return true
+  }
+  if(id===97245652&&l>1.8){
+   const count=Math.max(1,Math.round(l/3.5))
+   for(let i=0;i<count;i++){
+    const t=l*(i+.5)/count
+    for(let k=0;k<n;k++)put('office',X(t),base+k*h/n,Z(t),turn,l/count/3.6,h/n/3.56)
+   }
+   if(j===entry)put('velmart',x,base,z,turn,.68)
+   return true
+  }
+  if(!['industrial','warehouse','hangar'].includes(use)||n>1||h<5||l<6)return false
+  const count=Math.max(1,Math.round(l/6.1)),bay=l/count
+  for(let i=0;i<count;i++){
+   const t=bay*(i+.5)
+   put('industrial',X(t),base,Z(t),turn,bay/6,h/8)
+   if(j===entry&&(i===Math.floor(count*.5)||i%8===1&&count>5)){
+    put('shutter',X(t)+s*signum*.44,base,Z(t)-c*signum*.44,turn,bay/6,Math.min(1,h/6))
+   }
+   if(j===entry&&i%4===0){
+    put('extractor',X(t)-s*signum*2,base+h+.34,Z(t)+c*signum*2,turn)
+   }
+  }
+  return true
+ }
  function finish(){
   const color=new T.Color()
   for(const [name,list] of items){
@@ -130,5 +195,5 @@ function districtTile(group,material){
    group.add(mesh)
   }
  }
- return {landmark,put,finish}
+ return {landmark,put,finish,frontage}
 }

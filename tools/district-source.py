@@ -1,5 +1,6 @@
 """Export the game's outer shells, roofs and module transforms for Blender."""
 import json
+from tempfile import NamedTemporaryFile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -23,7 +24,7 @@ capture = '''start=>{
  function put(...args){if(!['porch','casing'].includes(args[0]))current[2].push(args)}
  function sign(){}
  function box(){}
- const district={put,landmark}
+ const district={put,landmark,frontage}
  ''' + setup + landmarks + loop + '''
  return JSON.stringify(result,(k,v)=>typeof v==='number'?Math.round(v*10000)/10000:v)
 }'''
@@ -33,9 +34,11 @@ with sync_playwright() as pw:
     page.goto((src/'center.html').as_uri(),timeout=120000)
     page.wait_for_selector('#waitWeb',state='detached',timeout=90000)
     total = page.evaluate('avenueData.homes.length')
-    with (out/'shells.jsonl').open('w') as stream:
+    # Publish a complete snapshot. A running Blender import can finish reading its old file.
+    with NamedTemporaryFile(mode='w',dir=out,delete=False) as stream:
         for i in range(0,total,350):
             print(page.evaluate(capture,i),file=stream)
+    Path(stream.name).replace(out/'shells.jsonl')
     survey = page.evaluate('''()=>({
       fences:districtSurvey.lines.map(([id,name,h,parts])=>[id,name,h,parts.map(p=>{
        const points=[]

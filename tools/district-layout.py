@@ -8,9 +8,11 @@ root=Path(__file__).resolve().parents[1]
 src=root/'build/survey'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.context.preferences.filepaths.save_version=0
-with bpy.data.libraries.load(str(root/'models/district-kit.blend')) as (data,local):
-    local.meshes=list(data.meshes)
-kit={mesh.name:mesh for mesh in local.meshes}
+kit={}
+for filename in ('district-kit.blend','landmarks.blend'):
+    with bpy.data.libraries.load(str(root/'models'/filename)) as (data,local):
+        local.meshes=list(data.meshes)
+    kit.update({mesh.name:mesh for mesh in local.meshes})
 collections={}
 palette={}
 
@@ -21,7 +23,7 @@ def collection(name):
     return collections[name]
 
 def place(i,name,x,y,z,a,w=1,h=1,d=1,tint=None):
-    obj=bpy.data.objects.new(f'{name} {i}',kit[name])
+    obj=bpy.data.objects.new(f'{name} {i} {len(bpy.data.objects)}',kit[name])
     obj.location=(x,-z,y)
     obj.rotation_euler.z=a
     obj.scale=(w,d,h)
