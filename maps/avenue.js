@@ -42,13 +42,13 @@ function createAvenue(){
    }
  }
  const at=(x,z)=>cells.get(key(Math.floor(x/200),Math.floor(z/200)))
- for(const [,name,x,z,a] of playSites){
+ for(const [,name,x,z,a,d=1] of playSites){
   const cell=at(x,z)
-  if(cell)(cell.play??=[]).push([name,x,z,a])
+  if(cell)(cell.play??=[]).push([name,x,z,a,d])
  }
  indexPitches(each,at)
  indexGardens(each,at,path)
- for(const q of prospectWalks){
+ for(const q of [...prospectWalks,...playPaths]){
   const walk=path(q)
   each(q,cell=>(cell.courtWalks??=[]).push(walk),1)
  }
@@ -64,6 +64,10 @@ function createAvenue(){
   const m=path(q,true)
   each(q,c=>{c.plots.push([k,m]);if(!k)c.water.push(m)})
   p.fillStyle=['#86cce9','#acdba8','#dededa','#bbd5a5'][k];p.fill(m)
+ }
+ for(const q of sandPlots){
+  const m=path(q,true)
+  each(q,c=>c.plots.push([5,m]))
  }
  for(const [w,foot,bridge,q] of roads){
   const m=path(q)
@@ -273,7 +277,7 @@ function createAvenue(){
   ctx.setTransform(2.56,0,0,2.56,-x*2.56,-z*2.56)
   ctx.lineCap=ctx.lineJoin='round'
   for(const [k,m] of cell.plots){
-   ctx.fillStyle=['#497e90','#687f47','#99958c','#a88361','#797460'][k]
+   ctx.fillStyle=['#497e90','#687f47','#99958c','#a88361','#797460','#e3c697'][k]
    if(k===4){ctx.strokeStyle='#ada798';ctx.lineWidth=4;ctx.stroke(m)}
    ctx.fill(m)
   }
@@ -342,6 +346,7 @@ function createAvenue(){
      diffuseColor.rgb=vec3(.054,.146,.169)*(.84+.86*ripple+.13*sin(metres.y*5.+ripple*8.));
     }else if(col.g>col.r&&col.b<col.g)diffuseColor.rgb=texture2D(turf,repeatUV).rgb*mix(.36,1.,smoothstep(.046,.18,col.g))*mix(vec3(.73,1.21,.97),vec3(1.16,1.41,.84),smoothstep(.06,.22,patches));
     else if(col.r<.18&&col.b<.19)diffuseColor.rgb=bitumen*mix(.48,1.,smoothstep(.068,.095,col.r));
+    else if(col.r>.71&&col.g>.47&&col.b<.39)diffuseColor.rgb=vec3(.62,.46,.28)*(.78+.46*grit+.29*patches);
     else if(col.r>.27&&col.r<.67)diffuseColor.rgb=texture2D(pavers,metres*vec2(.4,.345)).rgb*vec3(1.28,1.21,1.12)*(.76+grit+patches);
     diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.82,.69),clamp((1.-diffuseColor.a)*1.12,0.,1.));
     diffuseColor.a=1.;`)
@@ -557,7 +562,7 @@ function createAvenue(){
   }
   gardenWalls(cell,district)
   for(const [name,x,z,a,d] of cell.sports||[])district.put(name,x,terrainHeight(x,z),z,a,1,1,d)
-  for(const [name,x,z,a] of cell.play||[])district.put(name,x,terrainHeight(x,z),z,a)
+  for(const [name,x,z,a,d] of cell.play||[])district.put(name,x,terrainHeight(x,z),z,a,1,1,d)
   district.finish()
   // Reuse the tile's existing prop buffer and release it with the tile.
   function fixture(name,u,v,angle){

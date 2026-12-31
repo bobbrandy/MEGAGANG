@@ -1,5 +1,6 @@
 """Estimate playground equipment inside OSM leisure=playground polygons only."""
 import json,sys,math,csv
+from io import StringIO
 from pathlib import Path
 import xml.etree.ElementTree as ET
 from shapely import Polygon,LineString,Point,STRtree,box,union_all
@@ -25,7 +26,9 @@ for f in sorted(Path(sys.argv[1]).glob('*.osm')):
 assert sites
 tree=STRtree(obstacles)
 result=[]
-with (root/'survey/playgrounds.csv').open('w',newline='') as stream:
+sandPlots=[]
+playPaths=[]
+with StringIO(newline='') as stream:
     writer=csv.writer(stream,lineterminator='\n')
     writer.writerow(['osm','x','z','area_m2','estimated_modules'])
     for i,refs in sorted(sites.items()):
@@ -45,6 +48,35 @@ with (root/'survey/playgrounds.csv').open('w',newline='') as stream:
             result.append([i,name,x,z,angle])
             names.append(name)
             free=free.difference(disk)
+        if i==1082525838:
+            # LUN 53290. The two gaps face the courtyard drives, positions estimated.
+            outline=list(site.exterior.coords)
+            assert len(outline)==5
+            sandPlots.append([round(v,2) for pt in outline for v in pt])
+            drives=[LineString(pairs(q)) for _,foot,bridge,q in game['roads'] if not foot and not bridge]
+            for (x,z),(u,v) in zip(outline,outline[1:]):
+                dx,dz=u-x,v-z
+                length=math.hypot(dx,dz)
+                angle=math.atan2(-dx,-dz)
+                n=round(length/2)
+                for k in range(n):
+                    f=(k+.5)/n
+                    if k==n//2 and ((x+u)/2>-980 or (z+v)/2<-1160):
+                        gap=Point(x+f*dx,z+f*dz)
+                        road=min(drives,key=gap.distance)
+                        end=road.interpolate(road.project(gap))
+                        assert gap.distance(end)<8 and LineString([gap,end]).intersection(site).length<.001
+                        playPaths.append([round(v,2) for v in (gap.x,gap.y,end.x,end.y)])
+                        continue
+                    result.append([i,'yardRail',round(x+f*dx,3),round(z+f*dz,3),round(angle,6),round(length/(2*n),5)])
+            names.append('yardRail')
+            p=polylabel(max(getattr(free,'geoms',[free]),key=lambda poly:poly.area),tolerance=.04)
+            assert free.contains(p.buffer(1.7))
+            result.append([i,'yardArch',round(p.x,3),round(p.y,3),-1.16])
+            names.append('yardArch')
         writer.writerow([i,round(site.centroid.x,2),round(site.centroid.y,2),round(site.area,1),' '.join(names)])
+    assert len(playPaths)==2
+    (root/'survey/playgrounds.csv').write_text(stream.getvalue())
 print(len(result),len(set(r[0] for r in result)))
-(maps/'assets/playSites.js').write_text('// OpenStreetMap contributors, ODbL. Estimated equipment by tools/play-survey.py\nconst playSites='+json.dumps(result,separators=(',',':'))+'\n')
+assets=[('sandPlots',sandPlots),('playPaths',playPaths),('playSites',result)]
+(maps/'assets/playSites.js').write_text('// OpenStreetMap contributors, ODbL. Estimated equipment by tools/play-survey.py\n'+''.join('const '+key+'='+json.dumps(data,separators=(',',':'))+'\n' for key,data in assets))

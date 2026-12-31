@@ -138,7 +138,7 @@ osm,x,z,area_m2,estimated_modules
 1078858388,3865.14,1218.18,187.0,yardSlide yardSand
 1078858394,4186.49,1104.04,691.6,yardSlide yardSwing yardSand
 1082078741,-1399.58,-1255.46,21.2,yardSand
-1082525838,-987.4,-1155.58,373.4,yardSlide yardSwing yardSand
+1082525838,-987.4,-1155.58,373.4,yardSlide yardSwing yardSand yardRail yardArch
 1085140927,-1818.72,-2315.65,186.5,yardSlide yardSwing yardSand
 1087310614,-892.18,-1885.9,216.0,yardSlide yardSwing yardSand
 1087872805,-1809.51,-1775.0,166.6,yardSlide yardSand

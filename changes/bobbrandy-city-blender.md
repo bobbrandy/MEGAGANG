@@ -297,3 +297,13 @@ Blender повторно открыл модель и проверил геом�
 Сравнил четыре пары кадров в Chrome, в том числе из (-891, -1125) в сторону (-947, -1131). После прогрева на M4 при ширине 1152 px около 60 FPS в трёх точках без кадров длиннее 50 мс. prospect-check проверил 211 260 деталей и уровни детализации, district-verify подтвердил 296 263 экземпляра в Blender.
 
 Прошли check-js, route-check, entrance-check, avenue-check, ground-check.
+
+## Зелена, 25 · двор
+
+Автор bobbrandy, ветка `bobbrandy/city-blender`. По [снимку ЛУН](https://lun-images.lunstatic.net/bd-ua-01/t.3.1.3/1014/570/building-origin-image/53290.jpg) и контуру OSM 1082525838 добавлены ограда, лестница и покрытие. Два прохода ориентированы на проезды, их положение и расстановка оборудования приблизительны. Ограда декоративная. Дорожки и песок рисуются на текстуре земли в игре.
+
+Запустить `python3 tools/play-survey.py ПАПКА_OSM` и `blender -b --factory-startup --python-exit-code 1 --python tools/play-kit.py`. Обновлены `survey/playgrounds.csv`, `maps/assets/playSites.js`, `maps/assets/playKit.js`, `models/playgrounds.blend`, `maps/avenue.js` и `CITY_PROGRESS.md`. Общая сцена `models/districts.blend` пересобрана через district-source и district-layout.
+
+Повторная генерация реестра и координат дала идентичные файлы. Проверены пять мешей в Blender и 296 300 экземпляров в общей сцене. Ширина проходов около 2 м, расстояние от осей секций до края дороги от 1,76 м. Проверил в Chrome три пары кадров, включая вид из (-968, -1149) на (-989, -1157). На M4 при ширине 1152 px после прогрева около 60 FPS в трёх точках, без кадров дольше 50 мс.
+
+Прошли check-js, route-check, entrance-check, avenue-check, ground-check.
