@@ -57,9 +57,10 @@ function installSurvey(){
 }
 function districtTile(group,material){
  const items=new Map(),m=new T.Matrix4()
- function put(name,x,y,z,a,w=1,h=1,d=1,tint){
+ function put(name,x,y,z,a,w=1,h=1,d=1,tint,slope=0){
   if(!items.has(name))items.set(name,[])
   m.makeRotationY(a).scale(new T.Vector3(w,h,d)).setPosition(x,y,z)
+  m.elements[1]=slope
   items.get(name).push([m.clone(),tint])
  }
  function sign(text,x,y,z,a,off,w,h,ink){
@@ -125,7 +126,7 @@ function districtTile(group,material){
     mesh.setMatrixAt(i,matrix)
     if(tint)mesh.setColorAt(i,color.set(tint))
    })
-   mesh.castShadow=name!=='drain'&&name!=='garage'
+   mesh.castShadow=!['drain','garage','casing','privet','pier','stake'].includes(name)
    group.add(mesh)
   }
  }

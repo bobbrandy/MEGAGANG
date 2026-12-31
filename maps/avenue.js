@@ -42,6 +42,7 @@ function createAvenue(){
    }
  }
  const at=(x,z)=>cells.get(key(Math.floor(x/200),Math.floor(z/200)))
+ indexGardens(each,at,path)
  const atlas=document.createElement('canvas'),p=atlas.getContext('2d')
  atlas.width=(east-west)/4;atlas.height=(south-north)/4;p.setTransform(.25,0,0,.25,-west/4,-north/4)
  p.fillStyle='#efece5'
@@ -196,7 +197,21 @@ function createAvenue(){
    vec2 wallUV=vec2(surfacePoint.x+.73*surfacePoint.z,surfacePoint.y+.1*surfacePoint.z);
    float fleck=texture2D(grain,wallUV*.55).r;
    float stain=texture2D(grain,wallUV*vec2(.31,.063)).r;
-   diffuseColor.rgb*=clamp(.57+.65*fleck+.45*stain,.58,1.23);`)
+   diffuseColor.rgb*=clamp(.57+.65*fleck+.45*stain,.58,1.23);
+   #ifndef USE_INSTANCING
+    // Resolve the roof ridges along the eaves and fade them below a pixel.
+    vec3 planeNormal=normalize(cross(dFdx(surfacePoint),dFdy(surfacePoint)));
+    vec2 tangent=vec2(planeNormal.z,-planeNormal.x);
+    float pitch=length(tangent);
+    float stripe=dot(tangent/max(.001,pitch),surfacePoint.xz)*4.85;
+    float course=surfacePoint.y*5.2;
+    float closeUp=1.-smoothstep(.19,.62,max(fwidth(stripe),fwidth(course)));
+    if(pitch>.09&&pitch<.75){
+     float rib=sin(stripe*6.283185);
+     float lap=smoothstep(.83,1.,fract(course));
+     diffuseColor.rgb*=1.+closeUp*(.158*rib-.31*lap);
+    }
+   #endif`)
  }
  const streetTrees=[0,1,2].map(type=>[timberGeometry(type,false),crownGeometry(type,false)])
  const bark=new T.MeshLambertMaterial({map:photo(barkPhoto),vertexColors:true})
@@ -212,6 +227,10 @@ function createAvenue(){
    ctx.fillStyle=['#497e90','#687f47','#99958c','#a88361','#797460'][k]
    if(k===4){ctx.strokeStyle='#ada798';ctx.lineWidth=4;ctx.stroke(m)}
    ctx.fill(m)
+  }
+  if(cell.gardenPaths){
+   ctx.lineWidth=1.38;ctx.strokeStyle='#b8aa96'
+   for(const walk of cell.gardenPaths)ctx.stroke(walk)
   }
   if(x>=800&&x<=1000&&z>=-200&&z<=0)theatreWalk(ctx)
   // Continue walks clipped by the 1 km canvas on adjoining terrain tiles.
@@ -351,6 +370,17 @@ function createAvenue(){
       district.put('chimney',a+c*l*.35-s*sign*1.6,roof+.82,b+s*l*.35+c*sign*1.6,facing)
      }
     }
+    if(home&&windows&&j===entry&&!entries&&n===1&&!bespoke){
+     const bay=l/count
+     for(let q=0;q<count;q++){
+      const t=bay*(q+.5),X=a+c*t+s*sign*.09,Z=b+s*t-c*sign*.09
+      if(q!==Math.floor(count*.5)){
+       district.put('casing',X,base+.29,Z,facing,bay,h-.29)
+      }else if(id%3!==0&&bay>=2.64&&h>3.1){
+       district.put('porch',X,base,Z,facing)
+      }
+     }
+    }
     if(garage){
      const bank=use==='garages'
      if(l<2.6||!(bank?l>=pts[longest].distanceTo(pts[(longest+1)%pts.length])*.83:j===entry))continue
@@ -453,6 +483,7 @@ function createAvenue(){
    }
    neighbourhoodRoof(plan,pts,roof+.35,cap,tone,quad)
   }
+  gardenWalls(cell,district)
   district.finish()
   // Reuse the tile's existing prop buffer and release it with the tile.
   function fixture(name,u,v,angle){
