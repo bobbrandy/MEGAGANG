@@ -27,7 +27,7 @@ function mudrohoBlock(id,edges,levels){
   const b=e.boxAt
   for(let k=1;k<levels.length-1;k++){
    const y=levels[k],dy=levels[k+1]-y
-   const pair=id===98662985||id===98663061
+   const pair=id===98662985||id===98663061||id===108639481
    const variant=(Math.round(t*2)+k*5+id)%11
    const frame=pair?(variant===1||variant===4?'#775945':variant===6?'#9ca5a3':light):style===3&&k%3?"#8099ab":style===1||k%3===0?light:style===2?'#736054':'#a4a295'
    const glazed=pair?variant%4!==0:style===1||style===2||((k+style)%3===0)
@@ -386,6 +386,13 @@ function mudrohoBlock(id,edges,levels){
    for(const j of new Set(bays))stack(e,w*(j+.5),(j+id)%4,Math.min(w-.25,3.03))
    const yard=id===98662830?e.dx>0:e.dx<0
    if(yard)for(const j of [2,n-3])entry(e,w*(j+.5))
+   if(id===108639481){
+    e.boxAt(e.l/2,.19,h-.29,e.l+.26,.25,.5,light)
+    for(const t of [.32,e.l-.32]){
+     e.boxAt(t,.19,h/2,.13,h,.15,'#747679')
+     for(const y of levels.slice(1,-1))e.boxAt(t,.19,y,.19,.093,.21,iron)
+    }
+   }
   }
  }else if(id===96712811){
   const street=edges.find(e=>e.dz>.9)
@@ -396,6 +403,16 @@ function mudrohoBlock(id,edges,levels){
   for(const e of edges.filter(q=>q.l>20)){
    for(let i=0;i<e.l;i+=4.2)e.boxAt(i+.21,.16,h-.54,.35,.36,.33,light)
    if(e.dx<0)entry(e,e.l*.51)
+   if(id===108639479){
+    const b=e.boxAt
+    b(e.l/2,.21,h-.18,e.l+.33,.26,.56,light)
+    b(e.l/2,.13,h-.88,e.l+.13,.1,.32,stone)
+    for(const side of [-1,1]){
+     const t=e.l/2+side*(e.l/2-.4)
+     for(let k=0;k<Math.floor(h/.54);k++)b(t,.13,k*.54+.26,k%2?.62:.87,.48,.28,light)
+     if(e.dx<0)b(e.l*.51+side*1.26,.42,1.43,.31,2.86,.79,light)
+    }
+   }
   }
  }else if(id===223289437){
   const front=edges.find(e=>e.dx<0&&e.dz>0&&e.l>10)
