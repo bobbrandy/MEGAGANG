@@ -111,7 +111,7 @@ const market=(()=>{
   })
   const cylinder=new T.CylinderGeometry(.5,.5,1,16)
   const lit=new T.MeshBasicMaterial({color:0xd2ff2a}),unlit=new T.MeshBasicMaterial({color:0x52667b})
-  const layout=[['camera','voice','paint'],['beer','phone','mud'],['shawarma','revo','coffee','jug'],
+  const layout=[['camera','voice','paint'],['beer','phone','mud','desk'],['shawarma','revo','coffee','jug'],
    ['cheburek','iqos','spit','crypto']]
   layout.forEach((ids,rowIndex)=>{
    const z=-rowIndex*5.7,row=group(hall,0,0,z)
@@ -171,7 +171,7 @@ const market=(()=>{
    ids.forEach((id,index)=>{
     const x=(index-(ids.length-1)/2)*2.35
     const filler=group(row,x,0,0)
-    if(id==='crypto'){
+    if(id==='crypto'||id==='desk'){
      for(let j=0;j<6;j++)make(filler,cube,packaging[1],(j-2.5)*.19,1.22,.25).scale.set(.174,.41,.29)
     }
     const base=group(row,x,0,0),name=arsenal.weapons[id][0]
@@ -186,7 +186,7 @@ const market=(()=>{
     })
     const item=new T.Group()
     // Keep the lens and printed can, leaving their hand rigs on the character.
-    const source={camera:handCamera,revo:revo.can,crypto:trading.tablet}[id]
+    const source={camera:handCamera,revo:revo.can,crypto:trading.tablet,desk:deskMode.furniture}[id]
     if(source){
      for(const child of source.children){
       if(!child.children.some(part=>part.material===flesh))item.add(child.clone())
@@ -260,7 +260,7 @@ const market=(()=>{
  open.onclick=()=>{
   if(!stands.length)build()
   for(const s of stands){
-   s.base.visible=s.id!=='crypto'||startingWeapons()===arsenal.yoda
+   s.base.visible=(s.id!=='crypto'||startingWeapons()===arsenal.yoda)&&(s.id!=='desk'||startingWeapons()===arsenal.evgeniy)
    s.filler.visible=!s.base.visible
   }
   trading.preview()

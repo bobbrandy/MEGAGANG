@@ -42,7 +42,7 @@ with sync_playwright() as pw:
         assert not page.is_visible('#entry')
         page.evaluate("""()=>{
           scene.requestPointerLock=()=>{}
-          menu(false)
+          picker.selectedIndex=heroIds.indexOf('nikita');selectHero();menu(false)
           keys={KeyW:1}
           const start=hero.position.clone()
           for(let i=0;i<10;i++)simulateRun(i*50,.05,false,true)
@@ -68,9 +68,9 @@ with sync_playwright() as pw:
         page.wait_for_selector('#character')
         page.wait_for_function('career.data.kills===80')
         assert page.evaluate("""()=>{
-          menu(false)
+          picker.selectedIndex=heroIds.indexOf('nikita');selectHero();menu(false)
           if(battle.maxHp!==115||Math.abs(battle.cooldown("voice")-1.034)>.0001||battle.rerolls!==3)return false
-          menu(true);picker.selectedIndex=1;selectHero();menu(false)
+          menu(true);picker.selectedIndex=heroIds.indexOf('bogdan');selectHero();menu(false)
           return battle.maxHp===100&&battle.mastery.voice===0
         }""")
         page.close()

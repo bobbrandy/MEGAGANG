@@ -543,6 +543,7 @@ function animateStyle(t,moving,dt=0,speed=0,shopping=false){
   combatFX.alignFlash()
  }
  if(posing)actionPose()
+ if(posing&&deskMode.active)deskMode.pose()
  const tension=.69*weight*Math.sin(a-.84)+.29*lead
  for(const {mesh,scale} of draped){
   mesh.morphTargetInfluences[0]=scale*weight*(.58+.22*sprint-.18*Math.cos(2*a-2.36))

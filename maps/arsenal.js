@@ -1,10 +1,12 @@
 // Each character's three entries also define the starting weapon by subclass.
 const arsenal={
+ evgeniy:['desk'],
  nikita:['voice','camera','paint'],
  bogdan:['beer','camera','phone'],
  bogdanchik:['voice','paint','mud'],
  yoda:['crypto'],
  weapons:{
+  desk:['Робоче місце','Зупинись, щоб сісти за стіл. Аура лікує на 3 од. і завдає 4 шкоди ворогам у секторі 126° перед тобою до 5 м щосекунди. Рух вимикає ауру.',4,1,5,'#55ffd1'],
   crypto:['Крипта','Лише ЙОДА. Ставить 1 од. сміття з поточного етапу. Шанси 50/50, виграш +1 або втрата −1.',0,20,0,'#ffd457'],
   coffee:['NESCAFÉ 3 в 1','П’є каву й біжить удвічі швидше. Наприкінці на 0,5 с паморочиться голова й швидкість падає до 40%.',0,14,0,'#ffb466'],
   iqos:['IQOS ILUMA ONE','Після затяжки спрямовує тонкий струмінь пари в одного ворога попереду до 14 м. Шість ударів.',1.2,4.6,14,'#bbe3f5'],
@@ -61,6 +63,7 @@ const battle=(()=>{
   draw()
  }
  const icons={
+  desk:'<rect x="3" y="6" width="42" height="29" rx="4" fill="#163445"/><path d="M17 14l-7 6 7 6m14-12 7 6-7 6M26 12l-4 16" stroke="#55ffd1" fill="none"/><path d="M24 35v7m-11 0h22" stroke="#fff" stroke-width="4"/>',
   crypto:'<rect x="2" y="7" width="44" height="34" rx="5" fill="#435169"/><rect x="5" y="10" width="38" height="27" rx="3" fill="#0c1525"/><path d="M8 31l9-10 7 6 13-12" fill="none" stroke="#43efae" stroke-width="4"/><circle cx="37" cy="15" r="4" fill="#ffd457"/>',
   revo:'<g transform="rotate(15 24 24)"><rect x="13" y="4" width="22" height="40" rx="5" fill="#ed2339"/><path stroke="#eee" stroke-width="3" d="M15 5h18M15 43h18"/><path fill="#241324" d="M13 17l22-6v17l-22 8z"/><path fill="#ffefcb" d="M26 10L16 26h7l-2 12 11-18h-8z"/></g>',
   coffee:'<path fill="#cb3929" d="M8 13h32l-5 31H13Z"/><path fill="#fff3d3" d="M6 9h36v7H6Z"/><path stroke="#fff1cb" d="M17 23h6l-4 5q7 6-2 7m13-12v12"/><path stroke="#ffdda6" d="M15 5l-2-3m11 3-2-3m11 3-2-3"/>',
@@ -160,7 +163,7 @@ const battle=(()=>{
   status.classList.toggle('boss',boss)
   if(boss)status.style.setProperty('--life',Math.max(0,leader.hp??leader.maxHp)/leader.maxHp*100+'%')
   const action=casting.current
-  const label=revo.active?'REVO · −50% шкоди · '+(action.duration-action.time).toFixed(1)+' с':state.coffee>.5?'Кава ×2 · '+(state.coffee-.5).toFixed(1)+' с':state.coffee>0?'Запаморочення':action?.id==='iqos'?(action.time<action.wind?'Затяжка':'Струмінь пари'):action?.id==='shawarma'?(action.time<action.wind?'Їсть шаурму':'Гази позаду'):action?.id==='jug'?(action.time<action.wind?'П’є пиво':'Відрижка '+(action.duration-action.time).toFixed(1)+' с'):state.call>0?'Захист '+state.call.toFixed(1)+' с':action?name(action.id):classes[subclass]==='Синій'?'Швидкість '+Math.round(stagger(state.abilityTime).speed*100)+'%':'Шкода +'+boost+'%'
+  const label=deskMode.seated?'Аура · +3 ЗД':revo.active?'REVO · −50% шкоди · '+(action.duration-action.time).toFixed(1)+' с':state.coffee>.5?'Кава ×2 · '+(state.coffee-.5).toFixed(1)+' с':state.coffee>0?'Запаморочення':action?.id==='iqos'?(action.time<action.wind?'Затяжка':'Струмінь пари'):action?.id==='shawarma'?(action.time<action.wind?'Їсть шаурму':'Гази позаду'):action?.id==='jug'?(action.time<action.wind?'П’є пиво':'Відрижка '+(action.duration-action.time).toFixed(1)+' с'):state.call>0?'Захист '+state.call.toFixed(1)+' с':action?name(action.id):classes[subclass]==='Синій'?'Швидкість '+Math.round(stagger(state.abilityTime).speed*100)+'%':'Шкода +'+boost+'%'
   if(ui('.passive strong').textContent!==label)ui('.passive strong').textContent=label
   for(const w of state.items)w.bar.style.transform='scaleX('+(1-Math.max(0,w.time)/cooldown(w.id))+')'
  }
@@ -199,7 +202,7 @@ const battle=(()=>{
   pause('Вибери поліпшення','РІВЕНЬ '+state.level+'　 /　 ЗБРОЯ '+state.items.length+'/3　 /　 НАВИЧКИ '+Object.keys(state.traits).length+'/'+state.slots,automatic)
   const weaponLimit=12+4*state.stage
   const available=(state.items.length<3?Object.keys(arsenal.weapons):state.items.map(w=>w.id))
-   .filter(id=>id!=='crypto')
+   .filter(id=>id!=='crypto'&&(id!=='desk'||state.heroId==='evgeniy'))
    .filter(id=>(state.items.find(w=>w.id===id)?.rank||0)<(id==='phone'?9:id==='coffee'?9:weaponLimit))
   const traits=Object.keys(D.skills).filter(id=>(state.traits[id]||Object.keys(state.traits).length<state.slots)&&
    D.stat(id)<D.limit(id))
