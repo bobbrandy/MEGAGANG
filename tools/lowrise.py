@@ -167,6 +167,12 @@ def modules(plane,window):
         save('lrG'+str(k))
 
 def pattern(i,n,j,col,dist,entrance,rng,series):
+    if i==98468963:
+        # Eight floors in both Meget listings. Approximate panel layout.
+        if entrance and not dist:return 'G5'+'G4'*(n-1)+'V0'
+        if dist in (2,3) and j in (1,3):
+            return 'G0'+''.join(('G2','G6','G3','G2')[(level+col+j)%4] for level in range(1,n))+'V0'
+        return ('G1' if col%4==1 else 'G0')*n+'P0'
     if i==108644888:
         if entrance and not dist:return 'G5'+'G4'*(n-1)+'V0'
         if j in (0,2) and dist in (2,3,5):

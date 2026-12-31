@@ -50,7 +50,7 @@ for i,_,_,_,q in city['homes']:
         length=math.hypot(u-x,v-z)
         nx,nz=sign*(v-z)/length,sign*(x-u)/length
         for col,pattern in enumerate(cols):
-            if not (pattern[1]=='5' if str(i) in lowrise else pattern[0] in 'EyzZ'):continue
+            if not (pattern[1]=='5' if str(i) in lowrise else pattern[0] in 'EyzZHq'):continue
             doors+=1
             f=(col+.5)/len(cols)
             start=Point(x+f*(u-x)+1.55*nx,z+f*(v-z)+1.55*nz)

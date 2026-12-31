@@ -1,5 +1,6 @@
 """Measure the local web build in Chrome. Run after build-web.py and serve on port 18791."""
-import os,sys
+import csv,math,os,sys
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 locations = [(794, 106, -.16), (511, 543, 0), (529, 402, 2.45), (3453, 1336, .24), (794, 106, -.16)]
@@ -7,6 +8,16 @@ if '--districts' in sys.argv:
     locations[-1:-1] = [(308, -1555, -.45), (3152, 662, -.2), (143, -1426, -1), (949, -768, .23),
                         (-740, 1142, -.8), (-790, 1090, -.8), (672, 1360, -.46),
                         (3576, 1363, 2.2), (-916, -1312, -2.35), (-3216, -3812, 2.56), (-1179, -1707, .67), (-2460, -2819, -2.85), (-2636, -2400, -1.9), (-1425, -1414, 2.1), (-1400, -1730, -.9), (2887, 377, -2.3), (1607, 2788, -2.8), (4508, 1707, -1.6), (4492, 1686, -1.57), (4488, 1730, .8), (4524, 1685, 1.6), (3809, 1456, .7), (4406, 1589, 1.0), (4421, 1584, 1.38), (6308, 1572, 2.88), (3149, 322, -1.62)]
+views=[]
+if '--facades' in sys.argv:
+    with (Path(__file__).resolve().parents[1]/'survey/facade-views.csv').open() as f:
+        views=list(csv.DictReader(f))
+    assert views
+    locations=[]
+    for view in views:
+        x,z,u,v=(float(view[key]) for key in ('x','z','target_x','target_z'))
+        # The chase camera sits behind the player at (-sin(yaw), cos(yaw)).
+        locations.append((x,z,math.atan2(u-x,z-v)))
 sample = """async ([x,z,a])=>{
  hero.position.set(x,footHeight(x,z),z)
  yaw=a
@@ -54,8 +65,10 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
-    for site in locations:
+    for index,site in enumerate(locations):
         result = tab.evaluate(sample, site)
+        if views:
+            result.update(osm=views[index]['osm'],z=site[1])
         print(result, flush=True)
         assert result['tri'] > 10000 and result['calls'] > 0
     browser.close()

@@ -190,6 +190,59 @@ for code in 'UWXYZ':
         window(.105,.78,1.56 if code=='U' else 1.94,1.56,2 if code=='U' else 3,1)
     save('pr'+code)
 
+# Konovaltsia 5 and Shevchenka 118. SETAM 514168, 571565 and 411380.
+for code in 'ABCDFGHIOlmnopq':
+    ochre=code in 'ABCDFGH'
+    wall='c8bda2' if ochre else 'b2b0a7'
+    plane(0,.045,0,3.4,3,'858176')
+    plane(0,.062,.032,3.348,2.935,{'B':'ded6c2','l':'dad6c7','m':'6d9678'}.get(code,wall))
+    if code in 'Hq':
+        # Recessed brown doors, broad concrete slab, painted entrance reveals.
+        paint='b5b2a7' if ochre else '699676'
+        plane(0,.075,0,3.39,2.5,paint)
+        bar(0,.15,1.15,1.58,.26,2.3,'4d3933' if ochre else '56332c')
+        bar(.25,.292,1.15,.043,.039,2.3,'302521')
+        bar(.095,.34,1.12,.044,.069,.33,'b3ab95')
+        bar(0,.96,2.5,3.4,2.04,.21,'989489')
+        bar(0,1.97,2.61,3.4,.07,.07,'57534b')
+        for side in (-1,1):
+            bar(1.46*side,.71,1.22,.25,1.42,2.44,paint)
+            bar(1.46*side,.73,.19,.26,1.46,.38,'76776b')
+        for k in range(3):
+            bar(0,.8+k*.45,-.69-.09*k,2.64,1.16,1.46-.18*k,'8d887e')
+        if ochre:
+            bar(-1.04,.21,1.33,.16,.12,.27,'333a3e')
+            bar(0,.19,2.83,3.4,.08,.08,'cda751')
+    elif code in 'CDFnop':
+        # Open railings, corrugated light skirts and darker timber glazing.
+        opened=code in 'Fp'
+        bar(0,.6,.08,3.4,1.24,.16,'908a7c')
+        for side in (-1,1):
+            bar(side*1.61,.58,1.51,.18,1.17,2.91,wall)
+        if opened:
+            window(.13,.74,2.17,1.64,3,2)
+            for k in range(15):
+                bar((k-7)*.213,1.12,.65,.025,.04,1.01,'5a5148')
+            bar(0,1.12,1.17,3.34,.067,.067,'51483f')
+            bar(0,1.12,.35,3.34,.067,.33,'ada693')
+        else:
+            wood=code in 'Do'
+            bar(0,1.09,.655,3.37,.16,1.02,'948575' if wood else 'e6e3d8')
+            for k in range(10):
+                plane((k-4.5)*.321,1.18,.19,.024,.95,'81766b' if wood else 'c5c2b9')
+            window(1.03,1.16,3.04,1.76,5 if wood else 4,2 if wood else 0)
+        bar(0,.6,2.945,3.4,1.26,.11,'78786e')
+    elif code=='G':
+        window(.117,.44,1.68,1.47,2,1)
+        for side in (-1,1):
+            bar(1.44*side,.15,1.5,.18,.24,3,'b9ad90')
+    else:
+        wide=code in 'Bl'
+        window(.117,.78,2.05 if wide else 1.53,1.59,3 if wide else 2,1)
+        if code=='m':
+            bar(0,.11,.14,3.4,.16,.28,'526a55')
+    save('pr'+code)
+
 low='--low' in sys.argv
 if low:
     import lowrise
@@ -338,8 +391,21 @@ for i,kind,n,h,q in city['homes']:
                     elif dist in (2,3) and (level or not entrance):
                         code='Y' if (level+col*3+j)%5==0 else 'X'
                     else:code='W' if (level//2+col*3+j)%7==1 else 'U'
+                if i==132666127:
+                    if level==9:code='R' if col%2==0 else 'P'
+                    elif entrance and not dist:code='G' if level else 'H'
+                    elif dist in (2,3) and (level or not entrance):
+                        code='F' if (level+col*2+j)%8==2 else 'D' if (level+col)%3==0 else 'C'
+                    else:code='B' if (level+3*col)%7==1 else 'A'
+                if i==122454867:
+                    if level==9:code='R' if col%3==0 else 'P'
+                    elif entrance and not dist:code='x' if level else 'q'
+                    elif entrance and not level and dist<=1:code='m'
+                    elif dist in (1,2,4) and col not in (0,count-1):
+                        code='p' if (col+2*level+j)%13==2 else 'o' if (level+col+j)%4==1 else 'n'
+                    else:code='l' if (level//2+col+j)%6==0 else 'O'
                 pattern+=code
-                obj=bpy.data.objects.new('pr'+code,bpy.data.meshes['pr'+code])
+                obj=bpy.data.objects.new(f'{i}-{j}-{col}-{level}',bpy.data.meshes['pr'+code])
                 collection.objects.link(obj)
                 t=(col+.5)/count
                 obj.location=(x+(u-x)*t,-z-(v-z)*t,.54+level*(h-1.36)/9)

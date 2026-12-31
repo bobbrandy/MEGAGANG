@@ -26,7 +26,7 @@ with sync_playwright() as pw:
       for(const [edge,cols] of Object.entries(layout)){
        const j=Number(edge),a=q[j*2],b=q[j*2+1]
        const entries=neighbourhoods[id][6]
-       if(entries&&(entries.includes(j)||entries.includes((j+1)%(q.length/2))||cols.some(col=>small?col[1]==='5':'EyzZ'.includes(col[0]))))throw Error('Mapped entrance conflict '+id)
+       if(entries&&(entries.includes(j)||entries.includes((j+1)%(q.length/2))||cols.some(col=>small?col[1]==='5':'EyzZHq'.includes(col[0]))))throw Error('Mapped entrance conflict '+id)
        const dx=q[(j*2+2)%q.length]-a,dz=q[(j*2+3)%q.length]-b,l=Math.hypot(dx,dz)
        if(!tile.frontage(id,'apartments',n,h,0,j,-1,a,b,dx/l,dz/l,l,Math.sign(area)))throw Error('Skipped '+id)
        if(!cols.every(col=>small?col.length===2*(n+1)&&/[PV][01]$/.test(col):col.length===10&&/[PVR]$/.test(col)))throw Error('Incomplete '+id)

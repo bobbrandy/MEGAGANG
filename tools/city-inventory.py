@@ -45,6 +45,9 @@ sources['283851621']=dict(url='https://lun.ua/sale/kyiv/vulicya-gayok-104')
 sources['98644326']=dict(url='https://flagma.ua/uk/prodam-odnokimnatnu-kvartyru-v-tsentri-na-hrushevskoho-o6252333.html')
 sources['192912485']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-haiok-st-224b')
 sources['91230497']=dict(url='https://ua.m2bomber.com/obj/1408831626/view/flat-rent/bilocerkivskii-raion-11-11913383/dovgotrivala-orenda-1k-kvartiri-na-bul-mihaila-grusevskogo-12a-id-35074914')
+sources['122454867']=dict(url='https://setam.net.ua/auction/411380')
+sources['98468963']=dict(url='https://meget.kiev.ua/prodazha-kvartir/details/2431703/')
+sources['132666127']=dict(url='https://setam.net.ua/auction/571565')
 sources['282974923']=dict(url='https://setam.net.ua/auction/271377')
 sources['108644888']=dict(url='https://setam.net.ua/auction/285697')
 sources['1232635863']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-zelenyi')
@@ -70,6 +73,9 @@ for osm,kind,levels,height,ring in game['homes']:
             assert cols and all(len(col)==2*(levels+1) for col in cols), (osm,levels)
 assert set(cottages)<=ids-set(prospect)-set(lowrise)
 assert set(prospect) <= ids and set(lowrise) <= ids and not set(lowrise).intersection(prospect)
+with (out/'facade-performance.csv').open() as f:
+    measured={r['osm'] for r in csv.DictReader(f)}
+assert measured <= ids
 counts = Counter()
 with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
     write = csv.writer(f,lineterminator='\n').writerow
@@ -99,8 +105,8 @@ with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
         counts[status]+=1
         sample = i=='128911417'
         write([i,*coords,t.get('addr:street',''),t.get('addr:housenumber',''),use,round(p.area,2) if p else '',
-               t.get('building:levels','9' if i in {'282974923','91230497','98644326'} else '4' if i=='192912485' else '10' if i=='258199368' else ''),t.get('roof:shape',''),t.get('building:material',''),status,
+               t.get('building:levels','9' if i in {'282974923','91230497','98644326'} else '4' if i=='192912485' else '10' if i=='258199368' else '8' if i=='98468963' else ''),t.get('roof:shape',''),t.get('building:material',''),status,
                sources.get(i,{}).get('url',''),'haiok' if i=='192912485' else 'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
-               'disputed' if i in ('141835185','283851621','258199827') else 'partial' if sample or i in ('282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else '', 'tested' if sample else ''])
+               'disputed' if i in ('141835185','283851621','258199827','122454867') else 'partial' if sample or i in ('132666127','282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else '', 'tested' if sample or i in measured else ''])
 assert counts['game']==len(ids)
 print(counts)
