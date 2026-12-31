@@ -13,19 +13,23 @@ with (root/'survey/buildings.csv').open() as f:
         if row['status']!='game':continue
         counts['source']+=bool(row['source'])
         counts['verified']+=row['photo_check']=='complete'
+        if row['type']=='apartments':
+            counts['apartments']+=1
+            counts['detailed']+=row['model'] in ('house64','prospect','lowrise')
         if row['levels']=='5' and row['type']=='apartments':
             counts['five']+=1
             counts['low']+=row['model']=='lowrise'
         if row['levels']=='9' and row['type']=='apartments':
             counts['nine']+=1
             counts['model']+=row['model'] in ('house64','prospect')
-table=['| Сектор X/Z | В игре | Кандидаты | Есть источник | Фасады девятиэтажек | Фасады пятиэтажек | Проверено полностью |',
-       '|---|---:|---:|---:|---:|---:|---:|']
+table=['| Сектор X/Z | В игре | Кандидаты | Есть источник | Фасады девятиэтажек | Фасады пятиэтажек | Все многоквартирные дома | Проверено полностью |',
+       '|---|---:|---:|---:|---:|---:|---:|---:|']
 for name,c in sorted(sectors.items()):
     models=f"{c['model']} / {c['nine']}" if c['nine'] else '—'
     low=f"{c['low']} / {c['five']}" if c['five'] else '—'
+    total=f"{c['detailed']} / {c['apartments']}" if c['apartments'] else '—'
     ratio=c['verified']*100/max(1,c['game'])
-    table.append(f"| {name} | {c['game']} | {c['candidate']} | {c['source']} | {models} | {low} | {ratio:g}% |")
+    table.append(f"| {name} | {c['game']} | {c['candidate']} | {c['source']} | {models} | {low} | {total} | {ratio:g}% |")
 doc=progress.read_text()
 a=doc.index('| Сектор X/Z')
 b=doc.find('\n\n',a)

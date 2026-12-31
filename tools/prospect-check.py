@@ -1,6 +1,7 @@
 """Audit each exported façade using the actual game tile instancer in Chrome."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+import csv
 
 root = Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
@@ -12,12 +13,14 @@ with sync_playwright() as pw:
      const group=new T.Group(),material=new T.MeshLambertMaterial()
      const tile=districtTile(group,material)
      let buildings=0,bays=0,sections=0,low=0,expected=0
+     const checked=[]
      for(const [id,,n,h,q] of avenueData.homes){
       const small=lowrise[id],layout=small||prospect[id]
       if(!layout)continue
       if(small)low++
-      if((small?![3,5].includes(n):n!==9)||neighbourhoods[id][6]||id===128911417)throw Error('Incorrect selection '+id)
+      if((small?(n<2||n>16||n===9):n!==9)||neighbourhoods[id][6]||id===128911417)throw Error('Incorrect selection '+id)
       buildings++
+      checked.push([String(id),n])
       let area=0
       for(let j=0;j<q.length;j+=2)area+=q[j]*q[(j+3)%q.length]-q[j+1]*q[(j+2)%q.length]
       for(const [edge,cols] of Object.entries(layout)){
@@ -49,9 +52,15 @@ with sync_playwright() as pw:
       asset.detail(d)
       if(mesh.geometry!==mesh.userData.facades[idx]||mesh.castShadow===Boolean(idx))throw Error('LOD switch')
      }
-     return {buildings,low,bays,sections,count,expected,near,far}
+     return {buildings,low,bays,sections,count,expected,near,far,checked}
     }""")
     browser.close()
+    checked=dict(result.pop('checked'))
     print(result)
-    assert result['buildings']==447 and result['low']==187
-    assert result['count']==result['expected']==165910
+    with (root/'survey/buildings.csv').open() as f:
+        rows=list(csv.DictReader(f))
+    assert checked=={r['osm']:int(r['levels']) for r in rows if r['model'] in ('lowrise','prospect')}
+    low=sum(r['model']=='lowrise' for r in rows)
+    assert low>=187 and result['low']==low
+    assert result['buildings']==260+low
+    assert result['count']==result['expected']>=165910

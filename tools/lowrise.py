@@ -42,6 +42,21 @@ def modules(plane,window):
                             bar(1.4*s,.73,2.02,.06,1.18,1.79,'698796')
                         bar(0,.66,2.949,2.98,1.45,.094,'67635c')
             save('lr'+str(series)+str(k))
+    # Narrow returns and continuous vertical strips on taller blocks.
+    for k,finish in enumerate(('cdbb9e','c6bdb0','d9cebb')):
+        for style in ('W','B'):
+            plane(0,.04,0,3.4,3,finish)
+            if style=='W':
+                window(.115,.79,1.97,1.59,3,k)
+                bar(-1.53,.1,1.5,.23,.17,3,'b59480' if k!=1 else 'a0aaa7')
+            else:
+                bar(0,.48,.08,3.36,1.02,.16,'777371')
+                bar(0,.93,.62,3.25,.13,.98,('b98b78','8da5a9','b6aba0')[k])
+                for sign in (-1,1):
+                    bar(sign*1.59,.48,1.56,.16,1.01,2.88,finish)
+                window(.878,1.13,3.01,1.76,4,k)
+                bar(0,.46,2.945,3.37,1.05,.11,'8a847a')
+            save('lr'+style+str(k))
     for k in range(2):
         plane(0,.045,0,3.4,.52,'a45740' if not k else 'beb6a8')
         bar(0,.13,.48,3.4,.36,.13,'554e45')
@@ -56,11 +71,22 @@ def pattern(i,n,j,col,dist,entrance,rng,series):
         if entrance and not dist:return '050100P0'
         if dist==1:return '000303P0'
         if dist==2:return '000202P0'
+    if n>=6:
+        parts=[]
+        for level in range(n):
+            if entrance and not dist:
+                code=str(series)+('4' if level else '5')
+            elif level and dist in ((1,3) if i%2 else (1,2)):
+                code='B'+str((series-1+(level%7==0))%3)
+            else:
+                code='W'+str(series-1)
+            parts.append(code)
+        return ''.join(parts)+'P1'
     parts=[]
     balcony=dist in ((1,2) if i%2 else (2,3))
     for floor in range(n):
         if entrance and not dist:k=4 if floor else 5
-        elif floor and balcony:k=rng.choice([2,3,3])
+        elif floor and balcony and (n>2 or (i+col)%3==0):k=rng.choice([2,3,3])
         else:k=rng.choice([0,1,1])
         parts.append(str(series)+str(k))
     return ''.join(parts)+('P0' if not series else 'P1')

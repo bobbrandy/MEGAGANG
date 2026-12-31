@@ -1,4 +1,4 @@
-"""Linked façades for nine-storey blocks. Pass -- --low for five-storey blocks and Oleksandriiskyi 64.
+"""Linked façades for nine-storey blocks. Pass -- --low for other residential heights.
 The scene contains cladding only. Existing game shells and roofs stay in place.
 """
 import csv,json,math,random,sys
@@ -95,7 +95,7 @@ plans=json.loads((root/'maps/neighbourhood-data.js').read_text().split('const ne
 with (root/'survey/buildings.csv').open() as f:
     ids={int(r['osm']):r['street']+' '+r['number'] for r in csv.DictReader(f)
          if r['osm'] in plans and len(plans[r['osm']])<=(4 if low else 3) and r['osm']!='128911417'
-         and (r['levels']=='5' or r['osm']=='98869835' if low else r['levels']=='9') and r['type']=='apartments' and r['status']=='game'}
+         and (r['levels'] in {'2','3','4','5','6','7','8','10','11','14','16'} if low else r['levels']=='9') and r['type']=='apartments' and r['status']=='game'}
 # Rank long edges by access from three points. Only consider roads on
 # the exterior side, favouring courtyard drives over traffic arterials.
 segments=[]
@@ -124,19 +124,22 @@ def access(edge):
 layout={}
 for i,kind,n,h,q in city['homes']:
     if i not in ids:continue
-    assert n in ((3,5) if low else (9,))
+    assert (2<=n<=16 and n!=9) if low else n==9
     pts=list(zip(q[::2],q[1::2]))
     edges=list(zip(pts,pts[1:]+pts[:1]))
     sign=1 if sum(x*v-z*u for (x,z),(u,v) in edges)>0 else -1
     lengths=[math.dist(*e) for e in edges]
-    if max(lengths)<18:
+    minimum=9.4 if n>=10 else 12 if low else 18
+    if max(lengths)<minimum:
         print('Short edges, keeping original',i)
         continue
     longest=lengths.index(max(lengths))
     nearby=[r for r in segments if math.dist(pts[0],r[:2])<max(lengths)*2+60+math.hypot(r[2],r[3])]
-    candidates=[j for j,l in enumerate(lengths) if l>=max(18,max(lengths)*.65)]
+    candidates=[j for j,l in enumerate(lengths) if l>=max(minimum,max(lengths)*.65)]
     primary=min(candidates,key=lambda j:access(edges[j])+.18*(max(lengths)-lengths[j]))
     if i==98869835:primary=1  # Unobstructed frontage facing the service drive.
+    if n==5 and max(lengths)>=18:
+        primary=min((j for j in candidates if lengths[j]>=18),key=lambda j:access(edges[j])+.18*(max(lengths)-lengths[j]))
     original=ids[i].startswith(('Східна','проспект Незалежності'))
     east=ids[i].startswith('Східна') or (not original and i%3!=0)
     rng=random.Random(i)
@@ -148,9 +151,11 @@ for i,kind,n,h,q in city['homes']:
     layout[i]={}
     for j,((x,z),(u,v)) in enumerate(edges):
         length=lengths[j]
-        if length<18 and i!=98869835:continue
+        if length<minimum:continue
+        if n==5 and length<18 and max(lengths)>=18:continue
         count=round(length/(3.38 if original else (3.18,3.38,3.54)[i%3]))
-        section=max(1,round(count/(6 if low else 11)))
+        section=max(1,round(count/(6 if low and n<=5 else 11)))
+        if n>=10 and length<16:count=max(3,round(length/3.15))
         stairs={int((t+.5)*count/section) for t in range(section)}
         if i==141835185 and j==0:stairs={5,15}
         angle=-math.atan2(v-z,u-x)+(math.pi if sign<0 else 0)
