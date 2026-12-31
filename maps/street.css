@@ -122,7 +122,7 @@ body:has(#waitWeb) #lobby{display:none}
 .marketTitle span,#market strong{color:#d2ff2a}
 .marketTitle output{margin-left:1.2em;font-family:system-ui}
 #market :enabled:hover{background:#fffbed;color:#121119}
-#market #inspect,#walkHint{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;text-align:center}
+#market #inspect,#walkHint{position:absolute;top:auto;bottom:5%;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;text-align:center}
 #market #offer{position:absolute;top:15%;left:3%;width:min(34vw,370px);text-align:center;background:none;box-shadow:none;padding:0}
 #offer .dial{width:min(34vw,42vh,350px);aspect-ratio:1;position:relative;margin:0 auto 1em;display:grid;place-items:center;background:radial-gradient(circle,#111520f5 51%,#111520cc 52%);border:2px solid #fff9;border-radius:50%}
 #offer strong{font:700 1.4em StreetOswald,system-ui}
