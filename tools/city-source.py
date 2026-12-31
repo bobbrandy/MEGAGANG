@@ -1,9 +1,15 @@
 """Extract the existing central district in metres for Blender. Requires Playwright + Chrome."""
+import argparse
 import base64
 import json
 import tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--refresh-fences', action='store_true',
+                    help='Recompute all estimated garden fences after land cover edits.')
+args = parser.parse_args()
 
 root = Path(__file__).resolve().parents[1]
 src = root / 'maps'
@@ -44,6 +50,8 @@ with tempfile.NamedTemporaryFile('w', dir=src, prefix='tmp', suffix='.html') as 
     f.flush()
     browser = pw.chromium.launch(channel='chrome', args=['--enable-gpu'])
     tab = browser.new_page()
+    if args.refresh_fences:
+        tab.add_init_script('globalThis.refreshEastFences=true')
     errors = []
     tab.on('pageerror', lambda e: errors.append(str(e)))
     tab.goto(Path(f.name).as_uri(), timeout=90000)

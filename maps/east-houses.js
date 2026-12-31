@@ -477,7 +477,7 @@ function eastGarden(id,front){
   // The baked vertex order must survive variation in canvas rasterisation.
   const key=id+':'+s
   const capture=globalThis.collectEastFences
-  const preset=capture||typeof eastFenceCounts==='undefined'?undefined:eastFenceCounts[key]
+  const preset=globalThis.refreshEastFences||typeof eastFenceCounts==='undefined'?undefined:eastFenceCounts[key]
   let n=0
   if(Number.isInteger(preset))n=preset
   else while(n<count&&[0,.5,1].every(k=>clear(t,-(n+k)*length)))n++

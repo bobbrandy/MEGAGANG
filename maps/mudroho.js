@@ -27,10 +27,10 @@ function mudrohoBlock(id,edges,levels){
   const b=e.boxAt
   for(let k=1;k<levels.length-1;k++){
    const y=levels[k],dy=levels[k+1]-y
-   const pair=id===98662985||id===98663061||id===108639481||id===98616297
+   const pair=id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===108639481||id===98616297
    const variant=(Math.round(t*2)+k*5+id)%11
-   const frame=pair?(variant===1||variant===4?'#775945':variant===6?'#9ca5a3':light):style===3&&k%3?"#8099ab":style===1||k%3===0?light:style===2?'#736054':'#a4a295'
-   const glazed=pair?variant%4!==0:style===1||style===2||((k+style)%3===0)
+   const frame=id===96712815&&k===1?light:pair?(variant===1||variant===4?'#775945':variant===6?'#9ca5a3':light):style===3&&k%3?"#8099ab":style===1||k%3===0?light:style===2?'#736054':'#a4a295'
+   const glazed=id===96712815&&k===1||(pair?variant%4!==0:style===1||style===2||((k+style)%3===0))
    b(t,.62,y+.05,width+.18,.145,1.32,stone)
    for(const s of [-1,1])b(t+s*(width/2-.04),.62,y+.57,.09,1,1.17,frame)
    if(pair){
@@ -316,29 +316,20 @@ function mudrohoBlock(id,edges,levels){
   stack(front,front.l*.5,0,3.24)
  }else if([96712812,96712815,96712880,287358256].includes(id)){
   const corner=id===96712815,small=id===287358256
-  const sides=edges.filter(e=>e.l>(small?11:20))
-  for(const e of sides){
-   if(small&&e.dx>0)continue
-   const bays=small?1:Math.floor(e.l/(corner?9:10))
-   for(let j=0;j<bays;j++){
-    const t=e.l*(j+.5)/bays
-    stack(e,t,(j+id)%4,corner?3.45:2.72)
-   }
-   if(corner||id===96712880){
-    e.boxAt(e.l/2,.21,levels[1]+.09,e.l,.25,.5,light)
-    for(const t of [.6,e.l-.6])e.boxAt(t,.1,(h+levels[1])/2,.82,h-levels[1],.26,light)
-   }
-  }
-  if(id===96712880)squareBakery(edges[3],h)
-  if(id===96712812){
-   squareFour(main,h)
-   entry(edges[2],edges[2].l*.5)
-   return
-  }
-  const yard=sides.find(e=>small?e.dx>0:corner?e.l>40&&e.dz<0:id===96712880?e.l<25:e.dz>0)||main
-  entry(yard,yard.l*.5)
   if(corner){
-   entry(yard,yard.l*.2)
+   for(const [i,e] of edges.entries()){
+    const {n,step}=e.bays
+    for(let j=0;j<n;j++){
+     const t=(j+.5)*step
+     if(mudryiOpening(id,i+1,n,j,true))stack(e,t,(j+id)%4,Math.min(step-.4,3.32))
+     if(mudryiOpening(id,i+1,n,j,false))entry(e,t)
+    }
+    const b=e.boxAt
+    b(e.l/2,.21,levels[1]+.09,e.l,.25,.5,light)
+    b(e.l/2,.21,h-.37,e.l+.16,.17,.51,light)
+    for(const t of [.6,e.l-.6])b(t,.1,(h+levels[1])/2,.82,h-levels[1],.26,light)
+   }
+   mudryiGarden(edges[2])
    // Bank terminal by the south branch. Recessed display, keypad and cash slot.
    const b=main.boxAt,t=47.83
    b(t,.24,1.15,1.14,2.3,.51,'#15564e')
@@ -354,7 +345,29 @@ function mudrohoBlock(id,edges,levels){
     b(u,-2.36,h+1.32,1.31,2.49,.86,'#8f8276')
     b(u,-2.36,h+2.6,1.52,.13,1.1,'#535257')
    }
+   return
   }
+  const sides=edges.filter(e=>e.l>(small?11:20))
+  for(const e of sides){
+   if(small&&e.dx>0)continue
+   const bays=small?1:Math.floor(e.l/10)
+   for(let j=0;j<bays;j++){
+    const t=e.l*(j+.5)/bays
+    stack(e,t,(j+id)%4,2.72)
+   }
+   if(id===96712880){
+    e.boxAt(e.l/2,.21,levels[1]+.09,e.l,.25,.5,light)
+    for(const t of [.6,e.l-.6])e.boxAt(t,.1,(h+levels[1])/2,.82,h-levels[1],.26,light)
+   }
+  }
+  if(id===96712880)squareBakery(edges[3],h)
+  if(id===96712812){
+   squareFour(main,h)
+   entry(edges[2],edges[2].l*.5)
+   return
+  }
+  const yard=sides.find(e=>small?e.dx>0:id===96712880?e.l<25:e.dz>0)||main
+  entry(yard,yard.l*.5)
  }else if(clinic){
   const face=edges[4],side=edges[5],yard=edges[1]
   for(const [t,k] of [[3,1],[9.2,0],[12.25,2],[19.42,3]])stack(face,t,k,2.58)
@@ -388,17 +401,18 @@ function mudrohoBlock(id,edges,levels){
   }
  }else if(id===98662830||id===108639469||id===108639481){
   for(const e of edges.filter(q=>q.l>30)){
-   const n=Math.round(e.l/(3.2+(id%7)*.18)),w=e.l/n
-   const bays=id===108639469?[1,5,8,12,n-2]:[1,4,n-5,n-2]
-   for(const j of new Set(bays))stack(e,w*(j+.5),(j+id)%4,Math.min(w-.25,3.03))
-   const yard=id===98662830?e.dx>0:e.dx<0
-   if(yard)for(const j of [2,n-3])entry(e,w*(j+.5))
-   if(id===108639481){
-    e.boxAt(e.l/2,.19,h-.29,e.l+.26,.25,.5,light)
-    for(const t of [.32,e.l-.32]){
-     e.boxAt(t,.19,h/2,.13,h,.15,'#747679')
-     for(const y of levels.slice(1,-1))e.boxAt(t,.19,y,.19,.093,.21,iron)
-    }
+   const {n,step}=e.bays,edge=edges.indexOf(e)+1
+   for(let j=0;j<n;j++){
+    const t=step*(j+.5)
+    if(id===108639481?[1,4,n-5,n-2].includes(j):mudryiOpening(id,edge,n,j,true))
+     stack(e,t,(j+id)%4,Math.min(step-.25,3.03))
+    if(id===108639481?e.dx<0&&(j===2||j===n-3):mudryiOpening(id,edge,n,j,false))
+     entry(e,t)
+   }
+   e.boxAt(e.l/2,.19,h-.29,e.l+.26,.25,.5,light)
+   for(const t of [.32,e.l-.32]){
+    e.boxAt(t,.19,h/2,.13,h,.15,'#747679')
+    for(const y of levels.slice(1,-1))e.boxAt(t,.19,y,.19,.093,.21,iron)
    }
   }
  }else if(id===96712811){
@@ -629,4 +643,32 @@ function hotelLink(levels,roof){
   box(t,d,deck+.54,.028,.98,.028,metal)
  }
  for(const y of [.23,.93,1.04])batch(new T.TorusGeometry(.69,.023,5,24,Math.PI).rotateX(Math.PI/2),metal,327.35,deck+y,232.88,Math.PI/2)
+}
+
+// Share exact window axes with the wall generator. Positive values are balcony
+// bays and negative values reserve the ground-floor opening for a stair door.
+function mudryiOpening(id,edge,n,j,upper){
+ if(id===96712815){
+  if(!upper)return edge===3&&(j===2||j===6)?-1:0
+  if(edge===3)return [1,4,7,10,12].includes(j)?1:0
+  if(edge===5)return [1,3,6,9,11,14,16].includes(j)?1:0
+  return edge===6&&(j===1||j===4)?1:0
+ }
+ if((id!==98662830&&id!==108639469)||(edge!==1&&edge!==3))return 0
+ if(!upper)return edge===1&&(j===2||j===n-3)?-1:0
+ const bays=id===98662830?[1,4,n-5,n-2]:[1,5,8,12,n-2]
+ return bays.includes(j)?1:0
+}
+
+// Low garden rails and pale balcony lining, based on the 16/2 yard view.
+// The runs leave both entrance paths open.
+function mudryiGarden(e){
+ const b=e.boxAt,green='#405955'
+ for(const [a,c] of [[.9,6.8],[11.8,21.4],[26.5,45.9]]){
+  const n=Math.ceil((c-a)/2.4)
+  for(let i=0;i<=n;i++)b(a+(c-a)*i/n,2.4,.4,.072,.98,.072,green)
+  for(const y of [.23,.76])b((a+c)/2,2.4,y,c-a,.052,.054,green)
+  for(let j=0;j<4*n;j++)b(a+(c-a)*(j+.5)/(4*n),2.4,.49,.032,.54,.032,green)
+  b((a+c)/2,2.4,.029,c-a,.134,.18,'#92877c')
+ }
 }

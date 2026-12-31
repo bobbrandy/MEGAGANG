@@ -52,7 +52,10 @@ sources['95929665']=dict(url='https://dom.ria.com/uk/realty-prodaja-kvartira-bel
 kurbasa={'1058017112','108639479','108639481'}
 sources['1058017112']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-central-park-construction')
 sources['108639479']=dict(url='https://maps.visicom.ua/c/30.11373%2C49.79549%2C17/f/ADR3K0MY2UMHVCDP8N?lang=uk')
-mudryi={'95928823','95928944','98662985','98663061'}
+sources['98662830']=dict(url='https://ua.m2bomber.com/building/48951725-7/view/bilocerkivskii-raion-aroslava-mudrogo-vulica-7')
+sources['108639469']=dict(url='https://list.in.ua/527002/%D0%9A%D0%B0%D0%B1%D1%96%D0%BD%D0%B5%D1%82%20%D0%B7%D0%B4%D0%BE%D1%80%D0%BE%D0%B2%27%D1%8F%20%D0%9F%D0%BE%D0%BB%D0%BE%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D1%85')
+sources['96712815']=dict(url='https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-tsentr-yaroslava-mudrogo-ulitsa-35165909.html')
+mudryi={'98662830','108639469','96712815','95928823','95928944','98662985','98663061'}
 sources['98662985']=dict(url='https://ua.m2bomber.com/obj/1398086998/view/flat-sell/bilocerkivskii-raion-11-11913383/prodaz-1k-kvartiri-29-kv-m-na-vul-aroslava-mudrogo-26-id-34757059')
 sources['98663061']=dict(url='https://procedure.prozorro.sale/api/documents/public/af415123fd1e4159afd523e68c6f09dc')
 sources['95928823']=dict(url='https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-yaroslava-mudrogo-vul-10-87724.html')
@@ -134,6 +137,6 @@ with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
         write([i,*coords,t.get('addr:street',''),t.get('addr:housenumber',''),use,round(p.area,2) if p else '',
                t.get('building:levels','9' if i in {'282974923','91230497','98644326'} else '4' if i=='192912485' else '10' if i=='258199368' else '8' if i=='98468963' else ''),t.get('roof:shape',''),t.get('building:material',''),status,
                sources.get(i,{}).get('url',''),'mlynova' if i in mlynova else 'kurbasa' if i in kurbasa else 'mudryi' if i in mudryi else 'tradeSquare' if i in square or i in square_fronts else 'haiok' if i=='192912485' else 'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
-               'disputed' if i in ('141835185','283851621','258199827','122454867','223250924') else 'partial' if sample or i in ('95928823','98663061','1058017112','107843246') or i in square or i in ('132666127','282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else 'estimated' if i in provisional or i in square_fronts or i in mlynova or i in kurbasa or i in ('95928944','98662985') else '', 'tested' if sample or i in measured else ''])
+               'disputed' if i in ('141835185','283851621','258199827','122454867','223250924') else 'partial' if sample or i in ('95928823','98663061','1058017112','107843246','96712815') or i in square or i in ('132666127','282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else 'estimated' if i in provisional or i in square_fronts or i in mlynova or i in kurbasa or i in ('95928944','98662985','98662830','108639469') else '', 'tested' if sample or i in measured else ''])
 assert counts['game']==len(ids)
 print(counts)
