@@ -40,10 +40,11 @@ def collection(name):
         collections[name]=c
     return collections[name]
 
-def place(i,name,x,y,z,a,w=1,h=1,d=1,tint=None):
+def place(i,name,x,y,z,a,w=1,h=1,d=1,tint=None,slope=0,tilt=0):
+    assert not slope, "Unsupported shear in district placement"
     mesh=painted_mesh(name,tint)
     key=(mesh.name,int(x//500),int(z//500))
-    batches.setdefault(key,[]).append((i,(x,-z,y),(0,0,a),(w,d,h)))
+    batches.setdefault(key,[]).append((i,(x,-z,y),(0,-tilt,a),(w,d,h)))
 
 def instancer(mesh):
     # Source objects stay outside the scene. The node references keep them in the file.

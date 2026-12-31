@@ -26,12 +26,14 @@ for obj in bpy.context.scene.objects:
 paints=Counter()
 transforms={}
 
-def check(index,i,name,x,y,z,a,w=1,h=1,d=1,tint=None):
+def check(index,i,name,x,y,z,a,w=1,h=1,d=1,tint=None,slope=0,tilt=0):
+    assert not slope, "Unsupported shear in district placement"
     key=(name+(tint or ''),int(x//500),int(z//500))
     osm,actual=next(objects[key])
-    expected=(x,-z,y,0,0,a,w,d,h)
+    expected=(x,-z,y,0,-tilt,a,w,d,h)
     assert osm==i and max(abs(b-c) for b,c in zip(actual,expected))<.001,(i,actual,expected)
-    transforms.setdefault((key,actual[:3]),[]).append((w*cos(a),-d*sin(a),0,x,w*sin(a),d*cos(a),0,-z,0,0,h,y))
+    transforms.setdefault((key,actual[:3]),[]).append((w*cos(a)*cos(tilt),-d*sin(a),-h*cos(a)*sin(tilt),x,
+        w*sin(a)*cos(tilt),d*cos(a),-h*sin(a)*sin(tilt),-z,w*sin(tilt),0,h*cos(tilt),y))
     if tint:
         paints[tint]+=1
 

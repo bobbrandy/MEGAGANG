@@ -82,10 +82,11 @@ function installSurvey(){
 }
 function districtTile(group,material){
  const items=new Map(),m=new T.Matrix4()
- function put(name,x,y,z,a,w=1,h=1,d=1,tint,slope=0){
+ function put(name,x,y,z,a,w=1,h=1,d=1,tint,slope=0,tilt=0){
   if(!items.has(name))items.set(name,[])
   m.makeRotationY(a).scale(new T.Vector3(w,h,d)).setPosition(x,y,z)
   m.elements[1]=slope
+  if(tilt)m.multiply(new T.Matrix4().makeRotationZ(tilt))
   items.get(name).push([m.clone(),tint])
  }
  function sign(text,x,y,z,a,off,w,h,ink){
@@ -108,7 +109,20 @@ function districtTile(group,material){
    return true
   }
   if(id===192912485){
-   put('haiok224',-4385.38,y,-891.02,Math.atan2(-.75,.66))
+   const angle=Math.atan2(-.75,.66),c=Math.cos(angle),s=Math.sin(angle)
+   put('haiok224',-4385.38,y,-891.02,angle)
+   function garden(name,u,v){
+    const x=-4385.38+u*c-v*s,z=-891.02-u*s-v*c
+    const rise=(terrainHeight(x+c,z-s)-terrainHeight(x-c,z+s))*.5
+    put(name,x,terrainHeight(x,z),z,angle,1,1,1,null,0,Math.atan(rise))
+   }
+   for(const u of [-38,-20,1,18,34])garden('haiokBed',u,13)
+   // Leave three breaks for access and keep the path next to the wall clear.
+   for(let u=-40;u<=38;u+=2){
+    if(u===-26||u===0||u===26)continue
+    garden('haiokRail',u,18)
+    if(u%8!==0)garden('haiokHedge',u,17.1)
+   }
    return true
   }
   if(id===293218157){
