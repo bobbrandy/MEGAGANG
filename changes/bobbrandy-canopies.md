@@ -572,3 +572,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Устранено смещение крыши №68/8 из-за повторного использования переменной угла для лепнины. Проверка check_eaves сравнивает углы стен и кровли с допуском 5 см. Семь экспортов улицы Героев Небесной Сотни пересобраны в отдельном каталоге и сверены побайтно.
 
 Запустить tools/brigade-eight.py с bpy по отдельности с аргументами 8 и 8a. При слиянии сохранить подключение в maps/center.html и регистрацию двух лестниц в maps/boulevard.js. Проверки через check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 288204930,287906999,108637079.
+
+## Перекрёсток Героев Небесной Сотни и Героев 72-й Бригады
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+На [№70/25](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109862%2C49.796835&panorama%5Bdirection%5D=270%2C4&panorama%5Bfull%5D=true) магазин занимает два пролёта. Восстановлены жилые окна, карниз, трубы, [южный тамбур](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109387%2C49.796469&panorama%5Bdirection%5D=50.72%2C4&panorama%5Bfull%5D=true) и полосы кустарника. У [№27](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109840%2C49.797171&panorama%5Bdirection%5D=270%2C4&panorama%5Bfull%5D=true) два портика и тёмная ограда. У [№27-А](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109828%2C49.797348&panorama%5Bdirection%5D=270%2C4&panorama%5Bfull%5D=true) синяя крыша и белая ограда с разрывом перед крыльцом. Деревья используют общие модели игры.
+
+Панорамы архивные, год отдельных кадров не подтверждён. Независимые фотографии именно этих фасадов пока не найдены. Задние стены, дворы, высоты, кровли и посадки оценочные. Геометрия крылец адаптирована к игровому рельефу. Все три объекта остаются на проверке.
+
+Для пересборки запустить tools/brigade-row.py через Python с bpy по очереди с аргументами 70, 27 и 27a. Сцены models/brigade-*.blend и экспорты maps/assets/row*Kit.js связаны через maps/center.html, district.js и boulevard.js. При слиянии сохранить обход прежней генерации в city.js и mudroho.js, высоты в scale.js и адреса в tools/city-inventory.py. Проверки через sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py и tools/city-check.py --facades --osm 284135121,284139288,284139289. Координаты и результаты хранятся в survey/facade-views.csv и survey/facade-performance.csv.

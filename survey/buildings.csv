@@ -5885,9 +5885,9 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284135118,283.48,23.05,49.7972882,30.1089929,0/0,,,yes,146.52,,,,game,,base,,
 284135119,284.8,43.13,49.7971076,30.1090112,0/0,,,yes,83.5,,,,game,,base,,
 284135120,287.11,78.22,49.7967922,30.1090433,0/0,,,yes,94.63,,,,game,,base,,
-284135121,319.72,74.58,49.7968249,30.1094962,0/0,вулиця Героїв Небесної Сотні,70/25,apartments,929.82,2,,,game,,sotni,estimated,tested
-284139288,321.02,43.38,49.7971054,30.1095142,0/0,вулиця Героїв 72-ї Бригади,27,yes,163.48,2,,,game,,base,,
-284139289,311.0,21.85,49.7972989,30.1093752,0/0,вулиця Героїв 72-ї Бригади,27-А,yes,155.99,,,,game,,base,,
+284135121,319.72,74.58,49.7968249,30.1094962,0/0,вулиця Героїв Небесної Сотні,70/25,apartments,929.82,2,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109862%2C49.796835&panorama%5Bdirection%5D=270%2C4&panorama%5Bfull%5D=true,row70,estimated,tested
+284139288,321.02,43.38,49.7971054,30.1095142,0/0,вулиця Героїв 72-ї Бригади,27,yes,163.48,2,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109840%2C49.797171&panorama%5Bdirection%5D=270%2C4&panorama%5Bfull%5D=true,row27,estimated,tested
+284139289,311.0,21.85,49.7972989,30.1093752,0/0,вулиця Героїв 72-ї Бригади,27-А,yes,155.99,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109828%2C49.797348&panorama%5Bdirection%5D=270%2C4&panorama%5Bfull%5D=true,row27a,estimated,tested
 284139290,322.57,-6.26,49.7975516,30.1095358,0/-1,вулиця Героїв 72-ї Бригади,31,yes,151.69,,,,game,,base,,
 284139291,311.15,-100.75,49.7984012,30.1093772,0/-1,вулиця Героїв 72-ї Бригади,37,retail,488.57,,,,game,,base,,
 284139292,308.97,-142.51,49.7987767,30.109347,0/-1,вулиця Героїв 72-ї Бригади,37-А,apartments,269.03,,,,game,,lowrise,estimated,tested

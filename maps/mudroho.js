@@ -293,8 +293,7 @@ function mudrohoBlock(id,edges,levels){
    for(const t of [.45,e.l-.45])for(let j=0;j<13;j++)
     e.boxAt(t,.12,.89+j*.46,.82,.31,.26,light)
   }
- }else if([97171417,108729261,284135121,284139288,284139289,284139290].includes(id)){
-  const corner=id===284135121
+ }else if([97171417,108729261,284139290].includes(id)){
   const west=id===97171417
   const e=edges.find(q=>q.l>7&&(west?q.dz<-.91:q.dz>.91))||main
   for(const side of edges){
@@ -303,22 +302,8 @@ function mudrohoBlock(id,edges,levels){
    if(levels.length>2)b(l/2,.17,levels[1],l,.24,.41,light)
    b(l/2,.22,h-.13,l+.21,.16,.49,light)
    for(const t of [.46,l-.46])b(t,.13,h*.5,.68,h-.12,.31,light)
-   if(corner&&(side.dz>.9||side.dx<-.9)){
-    const bays=side.bays.n
-    for(let i=0;i<bays;i++){
-     const t=l*(i+.5)/bays
-     b(t,.26,h-.83,2.29,.21,.56,light)
-     b(t,.31,h-.69,.37,.31,.54,'#dbc2a4')
-     for(const k of [-1,1])b(t+k*.81,.24,h-1.04,.24,.28,.48,light)
-     b(t,.25,levels[1]+.58,2.08,.14,.48,light)
-     for(const s of [-1,1])b(t+s*.98,.21,levels[1]+1.49,.14,1.77,.41,light)
-     if(side.dx<-.9||Math.abs(side.z+side.dz*t-78)>4)
-      boulevardPane(b,t,.12,1.81,l/bays-.44,2.74,'#645447',3)
-    }
-   }
   }
-  if(corner)entry(edges[5],edges[5].l*.42,true)
-  else if(id===108729261||id===97171417){
+  if(id===108729261||id===97171417){
    for(const side of edges.filter(q=>q.l>14)){
     for(let t=2;t<side.l-1;t+=4.2)side.boxAt(t,.23,h/2,.29,h,.54,stone)
    }

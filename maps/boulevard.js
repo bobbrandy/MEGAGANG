@@ -254,3 +254,27 @@ function brigadeEight(id,e){
  for(const k of [-1.5,-.5,.5,1.5])stop.solid(k*3.16,0,.77,1.06)
  for(const k of [-1,0,1])stop.solid(k*3.16,.34,2.57,.66)
 }
+
+function brigadeRow(id,edges){
+ const corner=id===284135121,bank=id===284139288
+ const e=edges[corner?3:2],w=e.l,f=parkFrame(e.x,e.z,e.A)
+ for(const [t,h] of corner?[[8,7.7],[27,9.3]]:bank?[]:[[3,8.7],[15,7.9]])plantTree(...e.at(t,3.98),0,h,t)
+ const kit=corner?row70Kit:bank?row27Kit:row27aKit
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,e.x,0,e.z,e.A)
+ for(const centre of corner?[12.94]:bank?[2.65,w-2.65]:[w/2]){
+  const n=bank&&centre>w/2?5:2
+  squareStairs.push({e,centre,width:3.48,d:corner?1.34:2.67,n,rise:.3/n,base:pad})
+  if(!corner)for(const s of [-1,1])f.solid(centre+s*1.55,-1.84,.26,.26)
+ }
+ if(corner){
+  const [x,z]=e.at(15.1,.46)
+  letters('СВІТ ВЗУТТЯ     ОБУFF',8.5,.57,'#392b2c',x,3.54,z,e.A+Math.PI)
+  displayedBusinesses.push(['Світ взуття ОБУFF',x,z])
+  const side=edges[4]
+  parkFrame(side.x,side.z,side.A).solid(side.l-2.07,-1.1,3.94,2.2)
+  f.solid(5,-2.47,8,.73)
+  f.solid(31,-2.47,20,.73)
+ }else if(bank)f.solid(6.3,-2.94,3.4,.21)
+ else for(const [a,b] of [[0,7],[11,w]])f.solid((a+b)/2,-2.94,b-a,.21)
+}
