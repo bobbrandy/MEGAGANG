@@ -39,3 +39,9 @@ bobbrandy · `bobbrandy/centre-houses`
 [Обзор с Гродзинских](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=339%2C3&panorama%5Bfull%5D=true) перекрыт деревьями. Номер 2А с соседнего участка не перенесён. Контур по карте, фасад и ограда предварительные.
 
 Для сборки запустить tools/halchusa-north.py 284275902 с bpy. Подключены models/halCourt-284275902.blend и maps/assets/halCourtKit.js через center.html, boulevard.js и scale.js. Обновлены tools/city-inventory.py, survey и CITY_PROGRESS.md. Пройдены tools/hrodzynsky-verify.py для 35 домов, sh tools/check-js.sh, tools/route-check.py и tools/centre-walks.py. В Chrome на M4 при ширине 1152 в трёх ракурсах 60–60,04 FPS, без кадров дольше 50 мс.
+
+## Гермес и Сільпо · обследование двух участков
+
+bobbrandy · `bobbrandy/centre-houses`
+
+В CITY_PROGRESS.md закреплены оба адреса и требования к окружению. Запустить `python3 tools/retail-survey.py review/osm-tiles` с Shapely 2. Сверены две точки супермаркетов внутри соответствующих контуров. В survey/retail-surroundings.csv 84 и 34 записи соответственно, включая сами здания. Это кандидаты для проверки по снимкам, не готовые игровые объекты. Выборка не учитывает отношения OSM, объекты без тегов и неполные линии. Базовые корпуса остаются в maps/avenue-data.js до моделирования.
