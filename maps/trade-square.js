@@ -1,38 +1,33 @@
-// Confirmed footprints, POI uses and floor counts are tracked separately in review/buildings.csv.
-// Colours, joinery and roof pitches here are visual estimates.
-function squareWest(id,main,h){
- const {l,boxAt:box,at,A}=main
- const ivory='#f3ead4',graphite='#3c464a',metal='#5a615b'
- if(id===107843310){
-  const center=l/2
-  for(const s of [-1,1]){
-   const t=center+s*4.05
-   box(t,.25,h/2,.67,h,.47,ivory)
-   box(t,.32,h-.5,.9,.42,.59,ivory)
-   box(t,.33,.51,.95,1.02,.64,'#98897c')
-   box(center+s*2.7,.6,1.48,.37,2.96,1.22,ivory)
-   const [X,Z]=at(center+s*2.65,2.37)
-   batch(new T.CylinderGeometry(.115,.145,3.05,12),graphite,X,1.55,Z)
-  }
-  for(const y of [3.16,9,9.34])box(center,.24,y,l,.19,.56,ivory)
-  box(center,1.35,3.12,6.34,.24,2.99,graphite)
-  box(center,.27,1.55,5.2,3.1,.42,'#26313a')
-  for(let i=-2;i<=2;i++){
-   box(center+i,.51,1.71,.935,2.52,.08,'#506676')
-   box(center+i,.57,2.47,.96,.055,.06,'#cbbc94')
-  }
-  for(let i=0;i<3;i++)box(center,1.4-i*.22,.07+i*.13,6.4-i*.2,.14,3.6-i*.5,'#ada699')
-  const [X,Z]=at(center,.68)
-  letters('ГОТЕЛЬ   КИЇВ',7.4,.91,'#694033',X,8.94,Z,A+Math.PI)
-  displayedBusinesses.push(['Київ',X,Z])
-  for(let i=0;i<2;i++){
-   const j=i?l-5:5
-   box(j,.78,6.35,4.35,.17,1.5,ivory)
-   box(j,1.5,7.23,4.35,.078,.073,graphite)
-   for(let b=-2;b<=2;b+=.23)box(j+b,1.5,6.79,.035,.87,.035,graphite)
-  }
+// Torhova Square 3. Local positive depth faces the square.
+const kyivAngle=-Math.atan2(37.11,36)
+let kyivDatum
+function kyivSteps(x,z){
+ const c=Math.cos(kyivAngle),s=Math.sin(kyivAngle)
+ const t=(x-670.61)*c-(z-106.565)*s,d=-(x-670.61)*s-(z-106.565)*c
+ if(d<0||d>2.865||Math.abs(t)>6.475)return null
+ for(let j=2;j>=0;j--)if(d<=2.865-.31*j&&Math.abs(t)<=6.475-.09*j)return kyivDatum+.13*(j+1)
+ return null
+}
+function kyivFront(){
+ kyivDatum=pad
+ const f=parkFrame(670.61,106.565,kyivAngle)
+ Object.assign(cityKit,kyivHotelSite)
+ for(const name of Object.keys(kyivHotelSite))facadePart(name,670.61,0,106.565,kyivAngle)
+ for(const s of [-1,1]){
+  for(const t of [2.04,5.78])f.solid(s*t,-1.43,.88,.95)
+  for(const t of [8.5,21.5])f.solid(s*t,-1.31,.76,.76)
  }
-
+ for(const s of [-1,0,1]){
+  const [x,z]=f.at(s*4.22,s?-2.33:-2.42)
+  letters(s?'ГОТЕЛЬ':'КИЇВ',s?3.72:4.22,s?.76:1.04,'#398754',x,s?8.29:8.48,z,kyivAngle+Math.PI)
+ }
+ const along=parkFrame(688.61,125.12,-Math.atan2(19,-19.7))
+ along.solid(14.5,-2.22,21,.4)
+ for(const t of [4,25])along.solid(t,-1.24,.38,2.18)
+ const [sx,sz]=f.at(22.36,-.4)
+ letters('ТЕАТР ПАЛАС',5.73,.63,'#4d7337',sx,3.96,sz,kyivAngle+Math.PI)
+ displayedBusinesses.push(['Театр Палас',sx,sz])
+ displayedBusinesses.push(['Київ',...f.at(0,-2.5)])
 }
 
 // Kurbasa 4. Roof silhouette follows the long street wing. Window and

@@ -194,6 +194,15 @@ function cityWall(points,h,id,heights,kind){
    for(let k=0;k<n*(heights.length-1);k++)randomTown()
    continue
   }
+  if(id===107843310){
+   // Advance the original shop and window sequence, excluding retail glass.
+   randomTown()
+   for(let j=0;j<n;j++){
+    const retail=store&&length>3.1&&businesses.some(b=>b[0]===id&&Math.hypot(x+dx*(j+.5)*step-b[2],z+dz*(j+.5)*step-b[3])<10)
+    for(let k=retail?1:0;k<heights.length-1;k++)randomTown()
+   }
+   continue
+  }
   function trim(y,w,d,c){batch(new T.BoxGeometry(length+.06,w,d),c,(x+u)/2,y,(z+v)/2,A)}
   trim(.19,.38,.22,'#706762');trim(h-.12,.23,.55,'#e2d6c1')
   if(heights.length>2)trim(heights[1]+.03,.14,.34,'#e2d6c1')

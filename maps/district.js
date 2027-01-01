@@ -236,7 +236,9 @@ function letters(title,w,h,bg,x,y,z,angle){
   g.fillStyle=col;g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill()
  }
  const C=W/2
- if(title.length===1&&'ГОТЕЛЬ'.includes(title)){
+ if(bg==='#398754'&&['ГОТЕЛЬ','КИЇВ'].includes(title)){
+  line(title,C,96,162,W*.94,'bold @ Georgia')
+ }else if(title.length===1&&'ГОТЕЛЬ'.includes(title)){
   g.fillStyle='#eeeae3';g.fillRect(0,0,W,192)
   line(title,C,96,164,W*.82,'bold @ Arial','#a81f19')
  }else if(title==='ЦЕНТРАЛЬНИЙ'||title==='ГОТЕЛЬ'){
@@ -692,7 +694,6 @@ function details(id,kind,points,h,roof,heights){
  if([96712878,96712879,288011649].includes(id))squareShops(id,edges,h)
  if(id===108642983)tradeCafe(edges[5])
  if(id===96713005||id===108642983)squareShop(id,edges[id===96713005?1:5])
- squareWest(id,main,h)
  // Recessed eaves, rainwater pipes and entry details on the street elevation.
  if(![108643516,96712957,95850098,284503441,95928875,98649661,371484184,95929666].includes(id)){
   for(const e of edges){

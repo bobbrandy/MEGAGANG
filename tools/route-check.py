@@ -152,6 +152,19 @@ for(let side=0;side<4;side++){
  }))
  test.galleryTurns.push({clear,piers,passage,rails})
 }
+const kyivTest=parkFrame(670.61,106.565,kyivAngle)
+const kurbasaSide=parkFrame(688.61,125.12,-Math.atan2(19,-19.7))
+test.kyivHotel={
+ approach:[-.55,0,.55].every(t=>Array.from({length:60},(_,j)=>{
+  const d=3.62-j*.05,p=kyivTest.at(t,-d)
+  const rise=d>2.865?null:d>2.555?.13:d>2.245?.26:.39
+  return free(...p)&&(rise===null||Math.abs(footHeight(...p)-kyivDatum-rise)<.001)
+ }).every(Boolean)),
+ columns:[-5.78,-2.04,2.04,5.78].every(t=>!free(...kyivTest.at(t,-1.43))),
+ side:Array.from({length:101},(_,j)=>4.5+j*.2).every(t=>
+  !free(...kurbasaSide.at(t,-2.22))&&free(...kurbasaSide.at(t,-3.65))),
+ walk:Array.from({length:201},(_,j)=>free(...kyivTest.at(-24+j*.24,-3.83))).every(Boolean)
+}
 test.marketGrade=[0,1,2].map(side=>{
  const f=parkFrame(776,56,Math.PI/4+side*Math.PI/2)
  const samples=Array.from({length:471},(_,i)=>footHeight(...f.at(0,14+i*.1)))
@@ -725,6 +738,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert up[0]>9 and down[0]>9 and abs(up[1]-4.498)<.01 and abs(down[1])<.1 and max(up[2],down[2])<.35
  assert all(d>32 and abs(h-2.21)<.01 for d,h in results["marketRuns"])
  assert all(results["stairTreads"]) and len(results["stairTreads"])==13
+ assert all(results["kyivHotel"].values()),results["kyivHotel"]
  assert results["marketGarden"]=={"hedge":70,"trees":3,"paths":[True,True]}
  assert results["stairRoutes"] and results["annex"] and results["beds"]
  assert all(abs(w["rise"]-2.12)<.02 and w["maxSlope"]<.26 for w in results["marketGrade"])

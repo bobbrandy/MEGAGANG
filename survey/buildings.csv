@@ -612,7 +612,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 107832221,43.43,-739.81,49.8041469,30.1056589,0/-1,Олександрійський бульвар,77,apartments,934.1,9,,,game,,prospect,,
 107841604,87.19,-655.14,49.8033856,30.1062668,0/-1,Олександрійський бульвар,75,apartments,1206.15,9,,,game,,prospect,,
 107843246,610.04,54.79,49.7970027,30.1135282,0/0,Торгова площа,4/27,apartments,944.84,2,,,game,https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-torgovaya-ploschad-35069968.html,tradeSquare,partial,tested
-107843310,663.05,115.02,49.7964613,30.1142645,0/0,Торгова площа,3,yes,1007.43,,,,game,,base,,
+107843310,663.05,115.02,49.7964613,30.1142645,0/0,Торгова площа,3,yes,1007.43,,,,game,https://snap.com.ua/rests/kiyiv-bila-tserkva,tradeSquare,partial,tested
 107844301,1203.87,-561.18,49.8025408,30.1217755,1/-1,,,hospital,631.37,,,,game,,base,,
 107844303,1195.43,-605.51,49.8029394,30.1216584,1/-1,,,hospital,817.56,,,,game,,base,,
 107844307,1173.53,-574.48,49.8026604,30.1213541,1/-1,,,hospital,566.19,,,,game,,base,,

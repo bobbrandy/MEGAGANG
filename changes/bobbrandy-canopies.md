@@ -350,3 +350,11 @@ bobbrandy · bobbrandy/city-audit. Запуск tools/brum-gallery.py с bpy с�
 В Chrome на M4 при ширине 1152 пикселя по 180 кадрам с дорожки среднее число треугольников всей сцены уменьшилось с 2 152 201 до 2 073 351 (3,7 %). На четырёх ракурсах около 60 FPS. Прирост FPS на более слабых устройствах не проверен. Контроль покрытия на 32 м пути проверяет 65 положений игрока без отсечения камерой. В пределах 17,5 м пропусков среди наблюдавшихся пучков не найдено.
 
 bobbrandy · bobbrandy/city-audit. В maps/environment.js граница отсечения связана с шейдером короткой травы. Остальные группы используют прежнюю проверку видимости. В tools/city-check.py добавлен режим --grass. Проверены sh tools/check-js.sh, сборка и tools/city-check.py --grass --facades --osm 95850098. Замеры в survey/facade-performance.csv. При изменении размера ячеек пересмотреть запас в тесте.
+
+## Гостиница «Київ» на Торговой площади, 3
+
+bobbrandy · bobbrandy/city-audit · центр 0/0 · 107843310
+
+В Blender собраны вход с четырьмя колоннами, галерея, фронтон, окна, ступени, боковые козырьки и стенка. Основа — [вид с площади](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.114515%2C49.796694&panorama%5Bdirection%5D=226%2C4&panorama%5Bfull%5D=true), [улица Леся Курбаса](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.114764%2C49.796355&panorama%5Bdirection%5D=293%2C4&panorama%5Bfull%5D=true) и [фото входа](https://snap.com.ua/rests/kiyiv-bila-tserkva). Панорамы 2011 года. Задний фасад, размеры, вазоны и оттенки приблизительны. Проверить двор и актуальные вывески до полной приёмки.
+
+Исходник models/kyiv-hotel-107843310.blend и экспорт maps/assets/kyivHotelSite.js пересобираются через tools/kyiv-hotel.py с bpy. В maps/trade-square.js заменена прежняя модель, поправлены проходы и высоты. При слиянии сохранить порядок генерации в maps/city.js. Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 107843310. В Chrome при ширине 1152 px на трёх точках около 60 FPS, p95 17,9–18,2 мс. Проходы у колонн и вдоль стенки свободны.
