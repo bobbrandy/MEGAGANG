@@ -334,6 +334,12 @@ test.bakeryFront=Array.from({length:136},(_,i)=>free(...bakeryWalk.at(1+i*.25,-2
 test.minNorth=(()=>{
  const sites=yardApproaches.filter(({id})=>minNorth[id])
  return sites.length===6&&sites.every(({front:e,id,uDoor,walk})=>{
+  if(id===284303715){
+   for(const t of [-10.3,-7.4,-4.5])for(const y of [-.9,.8,2.55])if(free(...e.at(t,y)))return false
+   for(const t of [-4.2,-2.31,-.4])if(free(...e.at(t,3.51)))return false
+   for(let t=-11.6;t<1;t+=.16)if(!free(...e.at(t,4.84)))return false
+   for(let y=-2;y<2.5;y+=.16)if(!free(...e.at(-2,y)))return false
+  }
   const d=minNorth[id][2]
   for(let t=.5;t<e.l;t+=.2){
    const fenced=uDoor<3?t>uDoor+1.42:t<uDoor-1.42

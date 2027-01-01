@@ -125,5 +125,47 @@ for j in range(4):
 for t in [a+1,b-1]:
     bar(t,1.64,-.075,1.46,1.04,.22,'554b3b')
     for s in [-1,1]:bar(t,1.64+s*.52,.012,1.55,.085,.23,stone)
+if num==7:
+    # Oblique panorama, 2011. Ridge parallel to street, dimensions estimated.
+    left,right=-10.56,-4.24
+    center=(left+right)/2
+    length=right-left
+    bar(center,.8,-.13,length+.16,3.8,.56,'767269')
+    bar(center,.8,1.22,length,3.66,2.2,'395b40')
+    for j in range(24):
+        bar(left+.13+j*.263,2.645,1.24,.028,.04,2.16,'334f38')
+    for x,sign in [(left,-1),(right,1)]:
+        triangle=[(x,-1.03,2.32),(x,2.63,2.32),(x,.8,3.29)]
+        face(triangle[::sign],'476642')
+        bar(x,.8,2.31,.087,3.7,.105,'395538')
+        for y in [-1.03,2.63]:bar(x,y,1.23,.093,.092,2.34,'304e38')
+    for s in [-1,1]:
+        y=.8+2*s
+        panel=[(left-.17,.8,3.29),(right+.17,.8,3.29),(right+.17,y,2.23),(left-.17,y,2.23)]
+        face(panel[::s],'838586')
+        bar(center,y,2.21,length+.38,.083,.11,'555958')
+        for j in range(13):
+            x=left-.17+j*(length+.34)/12
+            rod((x,.8,3.3),(x,y,2.24),.029,'62696b',n=5)
+    rod((left-.2,.8,3.31),(right+.2,.8,3.31),.075,'525b59')
+    # Estimated yard access. The panorama does not show the back.
+    bar(-5.64,-1.08,1.14,1.41,.12,2.25,'2c4136')
+    bar(-5.64,-1.156,1.14,1.21,.05,2.05,'53735a')
+    for z in [.31,1.91]:
+        bar(-5.64,-1.2,z,1.21,.055,.091,'374d3c')
+        bar(-6.07,-1.24,z,.34,.033,.061,iron)
+    bar(-5.17,-1.24,1.06,.07,.092,.23,iron)
+    bar(-5.64,-1.26,.014,1.68,.54,.24,stone)
+    # Gate next to the green gable. Leave the existing walk to the porch open.
+    for t in [-4.24,-.38]:
+        bar(t,depth,.82,.16,.17,2.26,'cccac2')
+        bar(t,depth,1.97,.2,.2,.09,stone)
+    for t in [-3.26,-1.36]:
+        bar(t,depth,.69,1.87,.095,1.94,'3e7464')
+        bar(t,depth+.057,1.59,1.87,.041,.45,'395949')
+        for z in [.14,1.36,1.82]:bar(t,depth+.087,z,1.9,.05,.052,green)
+        for k in range(9):bar(t+(k-4)*.205,depth+.054,.74,.018,.02,1.18,'346854')
+    bar(-2.31,depth+.11,.86,.21,.057,.086,iron)
+    bar(-4.24,3.07,.75,.084,.88,1.98,'3f6344')
 finish(name+'Site','site')
 export(f'{name}-{osm}.blend',name+'Kit')

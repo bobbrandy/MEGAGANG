@@ -547,5 +547,11 @@ function minNorthSite(id,front){
  squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42,n:1,rise:.115,base:pad})
  const [a,b]=uDoor<3?[uDoor+1.42,l]:[0,uDoor-1.42]
  parkFrame(x,z,A).solid((a+b)/2,-d,b-a+.35,.36)
+ if(number===7){
+  const frame=parkFrame(x,z,A)
+  frame.solid(-7.4,-.8,6.48,3.8)
+  frame.solid(-2.31,-d,4.02,.18)
+  frame.solid(-4.24,-3.07,.1,.88)
+ }
  for(const t of [a+1,b-1])bush(...front.at(t,1.64),number===6?.64:1.27,1.22)
 }

@@ -1143,3 +1143,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Для воспроизведения запустить tools/miniaila-north.py с bpy по ID 284291888–284291890 и 284303714–284303716. Хранить таблицу minNorth в maps/boulevard.js вместе с генератором, моделями models/min4–9, экспортами maps/assets/min4Kit–min9Kit и подключением в maps/center.html, district.js и scale.js. При слиянии сохранить реестры survey и tools/city-inventory.py.
 
 Пройдены sh tools/check-js.sh, tools/route-check.py (включая калитки, проходы вдоль оград и 53 лестницы), tools/centre-walks.py (94 806 точек на 284 путях без изменений). tools/hrodzynsky-verify.py открыл 24 сцены двух улиц и сверил 117 055 треугольников. В Chrome на M4 при ширине 1152 в 18 ракурсах tools/city-check.py --facades получено 59,97–60,04 FPS без кадров дольше 50 мс. Все восемь домов Миняйла в секторе 0/0 экспортированы, итоговая сверка ещё открыта.
+
+## Миняйла · зелёная постройка между № 7 и 9
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+С [панорамы 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=203.087121%2C4&panorama%5Bfull%5D=true) видна зелёная хозяйственная постройка с серой двухскатной крышей вдоль улицы. Добавлены профилированная обшивка, конёк, зелёные ворота на светлых столбах и вход со двора. Габариты, дверь, границы участка и принадлежность к № 7 оценочные. Отдельный адрес и современное состояние не подтверждены. Объект входит в окружение дома, счётчик зданий сохранён.
+
+Для сборки запустить tools/miniaila-north.py 284303715 с bpy. Сохранить вместе models/min7-284303715.blend, maps/assets/min7Kit.js, коллизии в maps/boulevard.js и проверки в tools/route-check.py. Проверить вид с улицы и задний фасад из двора, проход вдоль тротуара, перекрытие ворот и подход к дому. В Chrome осмотрено пять ракурсов. tools/hrodzynsky-verify.py проверил 24 сцены и 118 417 треугольников.
+
+Пройдены sh tools/check-js.sh и tools/route-check.py. Проверка tools/centre-walks.py не выявила изменений на 94 806 точках 284 путей. В survey/facade-performance.csv обновлены шесть замеров для № 7 и 9, Chrome на M4 при ширине 1152 показал 59,98–60,03 FPS.
