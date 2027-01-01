@@ -318,3 +318,27 @@ function hetmanNorth(id,edges){
  }
  squareStairs.push({e:ten?edges[3]:e,centre:ten?11.67:10.39,width:ten?2.35:2.44,d:ten?1.36:1.44,n:1,rise:.125,base:pad})
 }
+
+function hetmanOdd(id,edges){
+ const [edge,setback]=eastHomes[id],front=edges[edge]
+ const [kit,uDoor,d]=id===284275894?[hetman7Kit,25.02,4.2]:id===284275892?[hetman9Kit,8.64,2.13]:[hetman11Kit,1.6,3.54]
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,front.x,0,front.z,front.A)
+ const f=parkFrame(front.x,front.z,front.A),w=front.l
+ yardApproaches.push({id,front,uDoor,setback,walk:setback-3.55})
+ squareStairs.push({e:front,centre:uDoor,width:2.24,d:1.52,n:1,rise:.122,base:pad})
+ function fence(lo,hi){f.solid((lo+hi)/2,-d,hi-lo+.22,.31)}
+ if(id===284275893){
+  fence(3.21,w)
+  f.solid(w+.42,1.76,.39,10.6)
+  for(const s of [-1,1])f.solid(1.6+s*1.41,-1.44,.15,.17)
+  for(const t of [4,7.8,11.6])plantTree(...front.at(t,4.58),1,4.12+.31*Math.sin(t),t)
+ }else{
+  fence(0,uDoor-1.56)
+  if(id===284275892)fence(uDoor+1.56,11.44)
+  else{
+   f.solid(w+.41,1.76,.39,11.92)
+   for(let j=0;j<7;j++)bush(...front.at(8+j*1.37,3.77),2.02+.26*Math.cos(j))
+  }
+ }
+}

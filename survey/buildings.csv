@@ -5956,9 +5956,9 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284275889,92.76,-36.59,49.7978243,30.1063441,0/-1,Гетьманська вулиця,17,detached,73.18,,,,game,,base,,
 284275890,103.27,-20.94,49.7976837,30.10649,0/-1,Гетьманська вулиця,15,detached,173.92,,,,game,,base,,
 284275891,121.58,3.98,49.7974596,30.1067444,0/0,Гетьманська вулиця,13,detached,151.5,,,,game,,base,,
-284275892,149.24,37.09,49.7971619,30.1071286,0/0,Гетьманська вулиця,9,detached,190.76,,,,game,,base,,
-284275893,133.29,17.84,49.797335,30.106907,0/0,Гетьманська вулиця,11,detached,126.31,,,,game,,base,,
-284275894,165.58,63.24,49.7969268,30.1073555,0/0,Гетьманська вулиця,7,detached,337.08,,,,game,,base,,
+284275892,149.24,37.09,49.7971619,30.1071286,0/0,Гетьманська вулиця,9,detached,190.76,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=233%2C4&panorama%5Bfull%5D=true,hetman9,estimated,tested
+284275893,133.29,17.84,49.797335,30.106907,0/0,Гетьманська вулиця,11,detached,126.31,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=293.809309%2C4&panorama%5Bfull%5D=true,hetman11,estimated,tested
+284275894,165.58,63.24,49.7969268,30.1073555,0/0,Гетьманська вулиця,7,detached,337.08,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107787%2C49.796871&panorama%5Bdirection%5D=277.595814%2C4&panorama%5Bfull%5D=true,hetman7,estimated,tested
 284275895,205.18,110.19,49.7965047,30.1079054,0/0,вулиця Героїв Небесної Сотні,47,residential,652.03,,,,game,,base,,
 284275897,143.59,85.57,49.796726,30.10705,0/0,вулиця Академіків Гродзинських,8,detached,183.81,,,,game,,base,,
 284275898,116.46,98.32,49.7966115,30.1066732,0/0,вулиця Академіків Гродзинських,10/2,detached,219.65,,,,game,,base,,
