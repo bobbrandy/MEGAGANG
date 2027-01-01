@@ -19,42 +19,19 @@ function squareSteps(e,centre,width,d,n,rise){
  }
 }
 function cultureHall(edges,h){
- const e=edges.reduce((a,b)=>a.l>b.l?a:b),b=e.boxAt
- const pale='#e6e5df',metal='#a6adb0',dark='#343641',glass='#354c5a'
- const start=8.55,w=e.l-start-8.06,m=start+w/2
- for(const q of edges){
-  q.boxAt(q.l/2,.12,.43,q.l,.86,.27,'#696866')
-  q.boxAt(q.l/2,.08,h+.37,q.l+.16,.39,.35,metal)
-  if(q!==e&&q.l>14){
-   for(let j=2;j<q.l;j+=4.2)q.boxAt(j,.09,h/2,.34,h,.24,'#c4c1b6')
-  }
+ const e=edges.reduce((a,b)=>a.l>b.l?a:b)
+ Object.assign(cityKit,cultureSite)
+ for(const name of Object.keys(cultureSite))facadePart(name,e.x,0,e.z,e.A)
+ squareStairs.push({e,centre:15.15,width:12,d:4.14,n:5,rise:.175,base:pad})
+ const arc=new Path2D(),corners=[]
+ for(let j=0;j<=7;j++){
+  const angle=Math.PI*j/7
+  const p=e.at(e.l/2-5.62*Math.cos(angle),-29.25-5.62*Math.sin(angle))
+  arc.lineTo(...p);corners.push(p)
  }
- b(e.l-4,.3,h/2,8,h+1,.82,'#565764')
- b(m,.34,6.14,w,10.6,.76,glass)
- for(let i=0;i<9;i++){
-  const t=start+w*(i+.5)/9
-  for(let j=0;j<3;j++){
-   b(t,.76,2.52+j*3.48,w/9-.12,3.35,.1,(i+j)%3?'#415765':'#526776')
-   b(t,.84,3.32+j*3.48,w/9,.06,.09,metal)
-  }
-  b(t-w/18,.89,6.15,.135,10.7,.22,metal)
- }
- for(const y of [.84,4.24,7.74,11.38])b(m,.87,y,w,.16,.28,metal)
- b(m,.18,13.23,w-1.42,1.37,.43,dark)
- for(let i=0;i<31;i++){
-  const t=m+(i-15)*(w-1.6)/31
-  b(t,.44,13.22,.76,1.21,.17,i%3?'#526776':dark)
- }
- const door=start+6.6
- b(door,1.05,2.45,8.48,3.22,.63,'#453938')
- for(let j=-2;j<=2;j++){
-  const t=door+j*1.48
-  b(t,1.41,2.29,1.31,2.74,.16,'#695246')
-  b(t,1.52,2.58,1.08,1.68,.08,glass)
-  b(t+.48,1.63,2.16,.045,.36,.076,metal)
- }
- b(door,1.69,4.22,9.3,.22,2.26,dark)
- squareSteps(e,door,12,4.14,5,.175)
+ arc.closePath();indexWall(arc,corners)
+ const [sx,sz]=e.at(15.15,3.68)
+ letters('БІЛОЦЕРКІВМАЗ',9.76,.49,'#24533c',sx,4.45,sz,e.A+Math.PI)
  // Original abstract colour study of the painted end wall.
  const canvas=document.createElement('canvas');canvas.width=384;canvas.height=720
  const ctx=canvas.getContext('2d')
@@ -70,8 +47,7 @@ function cultureHall(edges,h){
  const mural=new T.Mesh(new T.PlaneGeometry(8.42,h-.91),new T.MeshStandardMaterial({map,roughness:.93}))
  const [x,z]=e.at(4.21,.25)
  mural.position.set(x,pad+h/2+.46,z);mural.rotation.y=e.A+Math.PI;mural.receiveShadow=true;world.add(mural)
- b(m,-10,h+1.23,16,2.1,11,'#666664')
- for(const t of [5,e.l-5])b(t,-17,h+.84,3.4,1.04,2.04,'#878681')
+
 }
 function lepsza(edges,h){
  const e=edges.find(q=>q.l>20&&q.dz<0),m=e.l/2

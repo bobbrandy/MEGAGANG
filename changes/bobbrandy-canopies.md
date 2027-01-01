@@ -111,3 +111,9 @@ tools/council.py создаёт models/council-96712957.blend и maps/assets/cou
 Обновлены tools/council.py, models/council-96712957.blend, maps/assets/councilSite.js и maps/east-square.js. По двум дополнительным панорамам и снимкам уточнены торцы и задняя стена. Добавлены газон, тумбы и ели с общей геометрией. Атрибуции и ограничения в CITY_PROGRESS.md и survey. tools/city-inventory.py ссылается на подборку фотографий.
 
 Проверки — запуск tools/council.py с bpy, sh tools/check-js.sh, tools/city-check.py --facades --osm 96712957 в Chrome и пересчёт реестра. Проверяются площадка, проходы между тумбами, количество елей, ступени и пандус.
+
+## Ярослава Мудрого, 20 · bobbrandy · bobbrandy/city-audit
+
+tools/culture-hall.py создаёт models/culture-98645515.blend и maps/assets/cultureSite.js. В maps/center.html и maps/shevchenko.js подключены фасады и ступени, добавлен контур выступа и уточнён проезд. Год и ограничения источников в CITY_PROGRESS.md и survey. Инвентаризация обновлена в tools/city-inventory.py.
+
+Проверки — запуск генератора с bpy, sh tools/check-js.sh, tools/city-check.py --facades --osm 98645515 в Chrome, пересчёт центра и районов. Проверяются пять ступеней, проезд и задняя стена.

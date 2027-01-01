@@ -70,6 +70,17 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='98645515' for row in views):
+        assert tab.evaluate('''()=>{
+          const stair=squareStairs.find(s=>Math.abs(s.e.x-901.72)<.01&&Math.abs(s.e.z-225.54)<.01)
+          if(!stair)return false
+          const {e,base}=stair
+          for(let i=0;i<5;i++){
+            const [x,z]=e.at(15.15,4.14-(i+.5)*.32)
+            if(!free(x,z)||Math.abs(footHeight(x,z)-base-.175*(i+1))>.002)return false
+          }
+          return !free(...e.at(e.l/2,-33))&&free(...e.at(e.l/2,-37))&&free(946.65,241.65)
+        }'''),'Culture hall staircase, rear wall or access road'
     if views and any(row['osm']=='96712957' for row in views):
         # Cast down onto the exported treads at the same world positions as the player.
         assert tab.evaluate("""()=>{
