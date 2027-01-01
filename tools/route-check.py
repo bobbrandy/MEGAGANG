@@ -724,6 +724,21 @@ test.tradePaths=[.5,12.5/15].map(t=>Array.from({length:64},(_,i)=>{
 }).every(Boolean))
 test.tradeRing=!free(708.6,181.5)&&Array.from({length:72},(_,i)=>
  free(708.6+4.15*Math.cos(i*Math.PI/36),181.5+4.15*Math.sin(i*Math.PI/36))).every(Boolean)
+test.kurbasaThreeSite={
+ stairs:[-1.37,0,1.37].every(t=>[1,-1].every(dir=>{
+  let prev=null
+  for(let i=0;i<=72;i++){
+   const d=.94+.05*(dir>0?i:72-i),p=k3Frame.at(t,-d),y=footHeight(...p)
+   if(!free(...p)||prev!==null&&Math.abs(y-prev)>.17)return false
+   if(d<1.77&&Math.abs(y-k3Base-.888)>.002)return false
+   prev=y
+  }
+  return true
+ })),
+ rails:[-4.34,4.34].every(t=>!free(...k3Frame.at(t,-2))),
+ walk:Array.from({length:251},(_,i)=>free(...k3Frame.at(-12.5+.1*i,-4.55))).every(Boolean),
+ service:Array.from({length:51},(_,i)=>free(682.346+.725*(.85+i*.1),182.687-.689*(.85+i*.1))).every(Boolean)
+}
 test.kurbasaThree=[[667.06,185.03,-.684,-.73,12],[683.35,183.75,.725,-.689,8]].map(([x,z,dx,dz,length])=>
  Array.from({length:10*length-7},(_,i)=>free(x+dx*(i+8)/10,z+dz*(i+8)/10)).every(Boolean))
 test.printDoors=[4.5,14.5].map(bay=>{
@@ -855,6 +870,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["dachaSite"].values()),results["dachaSite"]
  assert len(results["hotelDoors"])==6 and all(ok for _,ok in results["hotelDoors"]) and all(results["dacha"])
  assert all(results["tradePaths"]) and results["tradeRing"]
+ assert all(results["kurbasaThreeSite"].values()),results["kurbasaThreeSite"]
  assert all(results["kurbasaThree"])
  assert all(results["printDoors"])
  assert all(results["holubynaWalks"])

@@ -612,7 +612,6 @@ function details(id,kind,points,h,roof,heights){
  if(id===108643514)return theatreAnnex(edges,h,roof)
  if(id===681590079)return choralCollege(edges,heights,roof)
  if(id===223250925)return squareCornerSeven(edges,heights,roof)
- if(id===108639482)return kurbasaThree(edges,heights)
  if(id===108639477)return printFront(edges,heights,roof)
  if(id===132154153)return clinicFront(edges,h)
  if(id===676054240)return busOffice(edges,h)

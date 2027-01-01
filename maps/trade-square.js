@@ -73,56 +73,38 @@ function printFront(edges,levels,roof){
  }
 }
 
-// Commercial building on Kurbasa. The flat roof and forecourt follow
-// aerial imagery. Floor count and fenestration remain estimates.
-function kurbasaThree(edges,levels){
- const h=levels.at(-1),stone='#7c766c',cap='#565854',frame='#e3ded0',metal='#435357'
- for(const [index,e] of edges.entries()){
-  const {boxAt:b,l}=e,street=index===3,side=index===2
-  const n=street?7:side?6:5,w=l/n
-  b(l/2,.095,.35,l,.7,.21,stone)
-  b(l/2,.14,levels[1]-.14,l,.29,.39,stone)
-  b(l/2,-.08,h+.36,l+.07,.75,.32,'#a19484')
-  b(l/2,-.08,h+.78,l+.18,.12,.43,cap)
-  for(const t of [.29,l-.29]){
-   b(t,.105,h/2,.58,h,.24,frame)
-   const [x,z]=e.at(t,.3)
-   batch(new T.CylinderGeometry(.065,.085,h,8),cap,x,h/2,z)
+// Lesia Kurbasa 3. Four occupied floors below the technical level.
+const k3Angle=-Math.atan2(-17.4,18.5)
+const k3Frame=parkFrame(667.06,185.03,k3Angle)
+let k3Base
+function kurbasaThreeSteps(x,z){
+ const c=Math.cos(k3Angle),s=Math.sin(k3Angle)
+ const t=(x-667.06)*c-(z-185.03)*s
+ const d=-(x-667.06)*s-(z-185.03)*c
+ if(d<0||d>3.48||Math.abs(t)>4.71)return null
+ for(let j=5;j>=0;j--)if(d<=3.48-.34*j&&Math.abs(t)<=4.71-.04*j)return k3Base+.148*(j+1)
+ return null
+}
+function kurbasaThree(){
+ k3Base=pad
+ Object.assign(cityKit,kurbasaThreeKit)
+ for(const name of Object.keys(kurbasaThreeKit))facadePart(name,667.06,0,185.03,k3Angle)
+ for(const s of [-1,1]){
+  k3Frame.solid(4.34*s,-2,.09,2.7)
+  for(let j=0;j<6;j++){
+   const t=s*(5.68+j*1.16)
+   k3Frame.solid(t,-1.17,1.02,1.21)
+   bush(...k3Frame.at(t,-1.17),1.31+.075*Math.cos(j),.98)
   }
-  for(let i=0;i<n;i++){
-   const t=(i+.5)*w
-   if((street&&i===3)||(side&&i===2)){
-    b(t,.11,1.52,2.77,3.04,.26,metal)
-    for(const s of [-1,1]){
-     b(t+s*.61,.26,1.48,1.18,2.8,.12,metal)
-     boulevardPane(b,t+s*.61,.28,1.74,.94,1.81,metal,1)
-     b(t+s*.61,.35,.48,.94,.46,.085,stone)
-     b(t+s*.137,.56,1.19,.058,.64,.097,frame)
-    }
-    b(t,.88,3.11,street?6.6:3.55,.18,1.93,metal)
-    b(t,.71,.055,w,.15,1.55,stone)
-    if(street){
-     const [x,z]=e.at(t+1.62,.39)
-     letters('3',.42,.39,'#244761',x,2.34,z,e.A+Math.PI)
-    }
-   }else if(street){
-    b(t,.06,1.84,w*.86,2.52,.14,metal)
-    boulevardPane(b,t,.13,1.59,w*.69,1.77,metal,3)
-    b(t,.18,2.74,w*.79,.35,.13,'#536562')
-   }else boulevardPane(b,t,.05,2,w*.61,1.75,metal,3)
-   for(let j=1;j<levels.length-1;j++){
-    const y=levels[j]+1.56
-    boulevardPane(b,t,.06,y,w*(street?.73:.58),1.74,frame,3)
-    b(t,.22,y-.98,w*.8,.103,.38,stone)
-   }
-  }
-  if(street||side)for(let i=1;i<n;i++)b(i*w,.14,h/2,.24,h,.31,frame)
  }
- const {boxAt:b}=edges[3]
- for(const [t,d,w,l] of [[5,5,1.1,2.7],[18,8,1.6,2.3],[13,16,3.2,3.8],[7,19,1.3,2.2]]){
-  b(t,-d,h+.78,w,.9,l,stone)
-  b(t,-d,h+1.26,w+.21,.13,l+.21,cap)
+ const [x,z]=k3Frame.at(3.21,-.53)
+ letters('3',.51,.44,'#244761',x,4.87,z,k3Angle+Math.PI)
+ for(const [t,name,bg] of [[-9.48,'ФОТО','#864443'],[-6.12,'ДВЕРІ','#823a36'],[3.44,'ЖАЛЮЗІ','#935152'],[7.34,'ВХІДНІ ДВЕРІ','#325879']]){
+  const [u,v]=k3Frame.at(t,-.63)
+  letters(name,2.14,.49,bg,u,5.04,v,k3Angle+Math.PI)
  }
+ const [u,v]=k3Frame.at(-11.39,-.72)
+ letters('БРОНЕДВЕРІ',2.11,.61,'#954b48',u,1.72,v,k3Angle+Math.PI)
  for(const [x,z] of [[679,174],[685,178],[694,189],[691,203],[697,197],[702,186]]){
   if(free(x,z))plantTree(x,z,1,6.6+1.7*Math.sin(x),z)
  }

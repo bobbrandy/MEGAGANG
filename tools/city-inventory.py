@@ -68,7 +68,8 @@ sources['122454867']=dict(url='https://setam.net.ua/auction/411380')
 sources['98468963']=dict(url='https://meget.kiev.ua/prodazha-kvartir/details/2431703/')
 mlynova={'96712812','96712811','96712877','96712817','154283273','288048004','154283268','131542629','284909388','284909389','95929665','98616297'}
 sources['95929665']=dict(url='https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-tsentr-melnichnaya-gagarina-ulitsa-33449105.html')
-kurbasa={'1058017112','108639479','108639481'}
+sources['108639482']=dict(url='https://prozorro.sale/auction/LLP001-UA-20220203-57449/')
+kurbasa={'108639482','1058017112','108639479','108639481'}
 sources['1058017112']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-central-park-construction')
 sources['108639479']=dict(url='https://maps.visicom.ua/c/30.11373%2C49.79549%2C17/f/ADR3K0MY2UMHVCDP8N?lang=uk')
 sources['98662830']=dict(url='https://ua.m2bomber.com/building/48951725-7/view/bilocerkivskii-raion-aroslava-mudrogo-vulica-7')

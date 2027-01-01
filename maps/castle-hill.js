@@ -2,6 +2,7 @@
 // All vertical dimensions and the rhythms of the openings are reconstructions.
 let organSteps=(x,z,y)=>y
 function footHeight(x,z){
+ if(x>661&&x<671&&z>179&&z<189){const h=kurbasaThreeSteps(x,z);if(h!==null)return h}
  if(x>641&&x<655&&z>75&&z<89){const y=dachaHeight(x,z);if(y!==null)return y}
  if(x>666&&x<670&&z>15&&z<19){const y=squareSixFloor(x,z);if(y!==null)return y}
  if(x>665&&x<679&&z>99&&z<112){const y=kyivSteps(x,z);if(y!==null)return y}
