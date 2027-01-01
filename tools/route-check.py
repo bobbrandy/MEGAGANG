@@ -776,6 +776,28 @@ test.kurbasaSeven=k7Entries.map(([u,v,a,doors,n,h,l,b,w])=>{
   return {stairs,rails,glass,walk}
  })
 })
+test.saksahansky=(()=>{
+ const f=hallFrame
+ function traverse(a,b,d,limit){
+  const n=Math.ceil(Math.abs(b-a)/.05)
+  let prev=null
+  for(let i=0;i<=n;i++){
+   const p=f.at(a+(b-a)*i/n,-d),y=footHeight(...p)
+   if(!free(...p)||prev!==null&&Math.abs(y-prev)>limit)return false
+   prev=y
+  }
+  return true
+ }
+ const top=footHeight(...f.at(38,-1))
+ return {
+  ramp:[.86,1,1.15].every(d=>traverse(25,38,d,.06)&&traverse(38,25,d,.06)),
+  rise:Math.abs(top-footHeight(...f.at(26,-1))-1.09)<.05,
+  stairs:[-1,1].every(s=>[2.81,3.15,3.48].every(d=>traverse(42+s*3.65,42+s*7.61,d,.17)&&traverse(42+s*7.61,42+s*3.65,d,.17))),
+  entry:[38,46].every(t=>Array.from({length:51},(_,j)=>{const p=f.at(t,-.91-j*.05);return free(...p)&&Math.abs(footHeight(...p)-top)<.01}).every(Boolean)),
+  barriers:[31,33,35].every(t=>!free(...f.at(t,-1.88)))&&!free(...f.at(42,-4)),
+  walk:traverse(31,56,4.99,.17)
+ }
+})()
 test.clubThreeSite={
  stairs:[-.88,0,.88].every(t=>[1,-1].every(dir=>{
   let prev=null
@@ -968,6 +990,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(all(side.values()) for side in results["kurbasaSixSite"]),results["kurbasaSixSite"]
  assert all(results["kurbasaAnnex"].values()),results["kurbasaAnnex"]
  assert all(all(entry.values()) for side in results["kurbasaSeven"] for entry in side),results["kurbasaSeven"]
+ assert all(results["saksahansky"].values()),results["saksahansky"]
  assert all(results["clubThreeSite"].values()),results["clubThreeSite"]
  assert all(results["kurbasaFiveSite"].values()),results["kurbasaFiveSite"]
  assert all(results["kurbasaFourSite"].values()),results["kurbasaFourSite"]

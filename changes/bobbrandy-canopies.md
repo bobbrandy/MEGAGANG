@@ -478,3 +478,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Пересборка через tools/club-three.py с bpy создаёт models/club-three-288092137.blend и maps/assets/clubThreeKit.js. При объединении сохранить вызов clubThree в maps/center.html и привязку семи ступеней и площадки в maps/castle-hill.js.
 
 Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 288092137. Подъём и спуск по трём линиям, ограждения, граница веранды и 24 м тротуара прошли тесты. Обход 94 806 точек дал прежние результаты. Chrome на Apple M4 при ширине 1152 px на трёх точках показал около 60 FPS, p95 17,9–18,4 мс.
+
+## Театр имени Саксаганского · Клубный переулок, 1 · 108637774
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+[Вид со стороны площади](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.111962%2C49.796273&panorama%5Bdirection%5D=94%2C4&panorama%5Bfull%5D=true), [окна и служебная дверь](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112456%2C49.795932&panorama%5Bdirection%5D=32%2C4&panorama%5Bfull%5D=true) и [фото SkyBooking](https://skybooking.ua/storage/files/Cities/Europe/Bila-Tserkva/teatr-belaya-tserkov.jpg) подтверждают положение стеклянного вестибюля на длинном фасаде, цвет рам и боковой подход. В Blender собраны зал, сценическая часть, вестибюль, две лестницы, пандус, афиши, скамьи, фонари и кашпо. Надпись оставлена для узнаваемости в игре. Двор, высоты и размеры подходов оценочные. Для свободного прохода перед лестницами скорректирована ось переулка при сохранении узлов перекрёстков.
+
+Для пересборки models/saksahansky-108637774.blend и maps/assets/saksahanskyKit.js запустить tools/saksahansky.py с bpy. При объединении веток сохранить привязку theatreGround в maps/castle-hill.js, участок Клубного переулка в maps/center.html и вызов theatre из maps/theatre.js.
+
+Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 108637774. Обе лестницы и пандус пройдены в двух направлениях, проверены площадки у дверей и 25 м вдоль вестибюля. На 94 806 точках пешеходных маршрутов центра результаты прежние. Chrome на Apple M4 при ширине 1152 px на трёх точках показал около 60 FPS, p95 17,5–17,8 мс.
