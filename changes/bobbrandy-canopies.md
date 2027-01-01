@@ -105,3 +105,9 @@ tools/mudroho-seventeen.py создаёт models/mudroho-108642984.blend и maps
 tools/council.py создаёт models/council-96712957.blend и maps/assets/councilSite.js. В maps/center.html, city.js, east-square.js, environment.js и castle-hill.js заменён старый фасад, добавлены светильники и озеленение, согласованы высоты подхода и пандуса. Атрибуция Frank Treak и CC BY-SA 3.0, ограничения и замеры в CITY_PROGRESS.md и survey. Второй торец оценочный.
 
 Проверки — запуск генератора с bpy, sh tools/check-js.sh, tools/city-check.py --facades --osm 96712957 в Chrome, пересчёт tools/city-inventory.py, tools/centre-audit.py и tools/sector-progress.py.
+
+## Горсовет · вид с площади · bobbrandy · bobbrandy/city-audit
+
+Обновлены tools/council.py, models/council-96712957.blend, maps/assets/councilSite.js и maps/east-square.js. По двум дополнительным панорамам и снимкам уточнены торцы и задняя стена. Добавлены газон, тумбы и ели с общей геометрией. Атрибуции и ограничения в CITY_PROGRESS.md и survey. tools/city-inventory.py ссылается на подборку фотографий.
+
+Проверки — запуск tools/council.py с bpy, sh tools/check-js.sh, tools/city-check.py --facades --osm 96712957 в Chrome и пересчёт реестра. Проверяются площадка, проходы между тумбами, количество елей, ступени и пандус.

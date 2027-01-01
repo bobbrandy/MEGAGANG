@@ -97,7 +97,9 @@ sources['129649728']=dict(url='https://misto.biz.ua/bila-tserkva/company/nadross
 square={'146485666','223250924','223250925'}
 with (out/'photo-references.csv').open() as f:
     for r in csv.DictReader(f):
-        if r['osm'] in square or r['osm'] in ('95850098','96712880','108643516','96712957'):sources[r['osm']]=dict(url=r['source'])
+        if r['osm']=='96712957':
+            sources[r['osm']]=dict(url='https://commons.wikimedia.org/wiki/Category:Bila_Tserkva_City_Council')
+        elif r['osm'] in square or r['osm'] in ('95850098','96712880','108643516'):sources[r['osm']]=dict(url=r['source'])
 sources['132373552']=dict(url='https://new.bc-rada.gov.ua/miska_rada/protokoly/obie_dnannia_spivvla_snykiv_bahatokvarty_rnoho_budy_nku/m_bila_tserkva__vulytsia_melnyka__45.html')
 sources['98453330']=dict(url='https://new.bc-rada.gov.ua/zhyteliam/bezpeka/tsyvilnyi_zakhyst_ta_bezpeka_zhyttiediialnosti/perelik_skhovyshch_ta_naiprostishykh_ukryttiv_na_terytorii_bilotserkivskoi_miskoi_terytorialnoi_hromady/perelik_naiprostishykh_ukryttiv_bahatopoverkhovykh_zhytlovykh_budynkiv_na_terytorii_bilotserkivskoi_miskoi_terytorialnoi_hromady_Text.html')
 sources['108635147']=dict(url='https://new.bc-rada.gov.ua/miska_rada/protokoly/obie_dnannia_spivvla_snykiv_bahatokvarty_rnoho_budy_nku/m_bila_tserkva__vulytsia_vodopiina__9a.html')

@@ -94,6 +94,13 @@ with sync_playwright() as pw:
           }
           geo.dispose()
           stairs.material.dispose()
+          if(councilSpruces.length!==8)throw Error('Council planting count')
+          for(const [x,z] of [[-18.91,-5.24],[-24.51,-13.98],[-27.66,-13.98],[-30.81,-13.98]]){
+            if(free(...frame.at(x,z)))throw Error('Missing council obstacle '+x)
+          }
+          for(const x of [-26.085,-29.235]){
+            if(!free(...frame.at(x,-13.98)))throw Error('Blocked path between stops')
+          }
           if(misses.length)throw Error('Council steps or ramp mismatch '+JSON.stringify(misses))
           return true
         }""")

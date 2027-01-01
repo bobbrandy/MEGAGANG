@@ -51,8 +51,18 @@ function eastSquare(id,edges){
  }
  if(id===96712957){
   councilBase=pad
+  const site=parkFrame(862.72,149.92,Math.atan2(20.4,22))
+  site.solid(-18.91,-5.24,7.76,19.61)
+  for(const x of [-24.51,-27.66,-30.81])site.solid(x,-13.98,1.19,.71)
   Object.assign(cityKit,councilSite)
-  for(const name of Object.keys(councilSite))facadePart(name,862.72,0,149.92,Math.atan2(20.4,22))
+  const yaw=Math.atan2(20.4,22)
+  for(const name of Object.keys(councilSite)){
+   if(name!=='councilSpruce')facadePart(name,862.72,0,149.92,yaw)
+  }
+  for(const [t,d,h,turn,scale] of councilSpruces){
+   const [x,z]=site.at(t,d)
+   facadePart('councilSpruce',x,h,z,yaw+turn,scale,scale)
+  }
   return
  }
  if(id===287358269)calypso(edges)

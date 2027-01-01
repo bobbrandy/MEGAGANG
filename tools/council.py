@@ -2,7 +2,7 @@
 from mesh_kit import bar,rod,bm,slot_for,paint
 from site_export import scene,finish,export
 import math,bmesh
-from mathutils import Matrix
+from mathutils import Matrix,Vector
 scene['osm']='96712957'
 scene['reference']='Frank Treak, Wikimedia Commons, CC BY-SA 3.0'
 stone='bc9e85'
@@ -28,14 +28,23 @@ for s in (-1,1):
     b(s*15.05,-6.84,12.57,.58,1.08,14.26,'235994')
     for j in range(34):
         b(s*(4.4+.32*j),.32,12.57,.027,1.02,.049,'3470a7')
-    # Side stairwell, roof vent and service door.
-    for y in (2.18,5.87,9.52,11.45):
-        h=1.89 if y<11 else .72
-        b(s*15.05,-7.85,y,.17,h+.21,1.66,cream)
-        b(s*15.17,-7.85,y,.11,h,1.48,'485867')
-        b(s*15.24,-7.85,y,.07,h,.07,cream)
-    b(s*15.11,-11.65,1.26,.24,2.52,1.6,brown)
-    b(s*15.21,-11.65,2.67,.88,.15,2.2,'686364')
+    # Matching vertical bays on both returns, with attic vents above.
+    for d in (-4.2,-8.65):
+        b(s*15.05,d,5.64,.18,10.19,2.13,brown)
+        for y in (2.18,5.55,9.12,11.39):
+            h=2.19 if y<11 else .73
+            w=1.84 if y<11 else .84
+            b(s*15.14,d,y,.17,h+.14,w+.16,cream)
+            b(s*15.24,d,y,.09,h,w,'485867')
+            b(s*15.31,d,y,.065,h,.075,cream)
+            if y<11:b(s*15.32,d,y+.58,.068,.071,w,cream)
+    # Slim outside bays alongside the tall rear glazing.
+    for y in (2.32,5.88,9.55):
+        b(s*13.39,-13.84,y,1.31,1.91,.16,cream)
+        b(s*13.39,-13.96,y,1.14,1.75,.11,'43566d')
+        b(s*13.39,-14.05,y,.061,1.75,.065,cream)
+        b(s*13.39,-14.06,y+.41,1.13,.052,.065,cream)
+    line(s*14.86,-14.08,.04,s*14.86,-14.08,12.57,.087,'594f46')
 # Reverse elevation, three distinct storeys with brown spandrels.
 b(0,-13.79,6.38,23.96,11.58,.22,'674d47')
 for i in range(9):
@@ -129,18 +138,90 @@ for x,d in ((-6.3,6.8),(6.3,6.8),(-10,10.4),(10,10.4)):
     for j in (-1,0,1):
         line(x,d,3.14,x+.44*j,d,3.78-.15*abs(j),.039,navy)
         globe(x+.44*j,d,3.92-.15*abs(j))
-# Irregular branch tiers in the lawn on the north-east return.
-for x,d,h in ((19.65,-4.2,9.3),(20.1,-9.6,7.7),(-12.2,-17.1,8.5)):
-    rod((x,-d,-.34),(x,-d,h),.17,'655343',r2=.03,n=7)
-    for j in range(12):
-        r=h*(.225-.014*j)
-        z=h*(.146+.067*j)
-        vertices=[]
-        for k in range(16):
-            angle=k*math.pi/8+j*.67
-            length=r*(.71 if k%2 else 1+.08*math.sin(4*j+k))
-            vertices.append((x+length*math.cos(angle),d+length*math.sin(angle),z+.14*math.cos(k*3+j)))
-        for k,v in enumerate(vertices):
-            face([vertices[(k+1)%16],v,(x,d,min(h,z+h*.22))],('324f45','49634e','3a5549')[(k+j)%3])
+# Raised lawn along the square. Jointed stone facing and three concrete stops.
+b(-18.91,-5.24,.17,7.53,.68,19.28,'616d44')
+for x in (-22.68,-15.19):
+    for j in range(16):
+        b(x,-14.29+j*1.21,.17,.24,.89,1.195,('aba49b','b8aea5')[j%2])
+    b(x,-5.21,.63,.29,.084,19.42,'cebfad')
+for d in (-14.89,4.43):
+    for j in range(6):
+        b(-22.05+j*1.25,d,.17,1.23,.89,.24,'b4a99e')
+    b(-18.91,d,.63,7.64,.084,.29,'cebfad')
+for x in (-24.51,-27.66,-30.81):
+    b(x,-13.98,.16,1.16,.52,.65,'bab6aa')
+    b(x,-13.98,.429,1.19,.069,.71,'d4cfc5')
+    b(x,-13.98,.473,1.02,.024,.52,'655846')
 finish('councilGround','site')
+# Rear eaves, ridge and shallow hipped metal roof.
+for x in (-14.9,14.9):
+    line(x,-.1,13.18,x,-13.74,13.18,.065,navy)
+for points in [
+    [(-15,.05,13.16),(15,.05,13.16),(12,-6.9,14.09),(-12,-6.9,14.09)],
+    [(15,-13.8,13.16),(-15,-13.8,13.16),(-12,-6.9,14.09),(12,-6.9,14.09)],
+    [(15,.05,13.16),(15,-13.8,13.16),(12,-6.9,14.09)],
+    [(-15,-13.8,13.16),(-15,.05,13.16),(-12,-6.9,14.09)]]:
+    face(points,'345b7a')
+for x in range(-11,12):
+    line(x,0,13.17,x,-6.9,14.1,.022,'446882')
+    line(x,-6.9,14.1,x,-13.8,13.17,.022,'446882')
+finish('councilRoof','building')
+# One ten-metre mesh, with linked copies in Blender and one web geometry payload.
+import bpy,random,json
+from site_export import root
+rng=random.Random(96712957)
+rod((0,0,-.55),(0,0,10),.19,'594637',r2=.018,n=8)
+tones=['385647','3d5a50','496557','29483d','52705f']
+def spray(base,angle,radius,width,drop):
+    axis=Vector((math.cos(angle),math.sin(angle),0))
+    cross=Vector((-axis.y,axis.x,0))
+    def point(t,s,z):
+        return bm.verts.new(base+axis*(t*radius)+cross*(width*s)+Vector((0,0,z*width-t*drop)))
+    # Tapered ridge with hanging side shoots, rolled tips, and shaded underside.
+    verts=[point(0,0,0),point(.44,0,.32),point(1,0,.09),
+           point(.28,-.85,-.26),point(.75,-.63,-.44),
+           point(.28,.92,-.31),point(.78,.52,-.37),point(.48,0,-.65)]
+    color=rng.choice(tones)
+    for n,indices in enumerate(((0,3,1),(3,4,1),(1,4,2),(0,1,5),(1,6,5),(1,2,6),
+                               (0,7,3),(3,7,4),(4,7,2),(0,5,7),(5,6,7),(6,2,7))):
+        f=bm.faces.new([verts[j] for j in indices])
+        f.material_index=slot_for(color if n<6 else '264239')
+for j in range(19):
+    z=2.15+j*.414
+    n=10-j//4
+    for k in range(n):
+        angle=2*math.pi*k/n+j*2.39+rng.uniform(-.17,.17)
+        length=(.105+1.91*(1-j/19)**.79)*rng.uniform(.76,1.18)
+        origin=Vector((0,0,z+rng.uniform(-.15,.15)))
+        drop=length*(.45-.038*j+rng.uniform(-.14,.11))
+        spray(origin,angle,length,length*.31,drop)
+        if j<16:
+            for sign in (-1,1):
+                t=rng.uniform(.31,.6)
+                base=origin+Vector((math.cos(angle)*length*t,math.sin(angle)*length*t,-drop*t))
+                spray(base,angle+sign*.56,length*.52,length*.15,drop*.53+.08)
+spray(Vector((0,0,9.43)),.35,.03,.19,-.57)
+finish('councilSpruce','template')
+template=bpy.data.objects['councilSpruce']
+template.hide_render=True
+template.hide_set(True)
+site=bpy.data.collections['96712957 site']
+for i,(x,d,h) in enumerate(((19.65,-4.2,9.3),(20.1,-9.6,7.7),(-12.2,-17.1,8.5),
+                            (-18.2,-11.2,8.2),(-20.2,-7.3,10.3),(-17.8,-4.8,9.4),
+                            (-19.1,-.8,11.6),(-16.9,2,7.9))):
+    tree=bpy.data.objects.new('Spruce',template.data)
+    site.objects.link(tree)
+    tree.location=(x,-d,.48 if x<-15 else 0)
+    tree.rotation_euler.z=i*2.39996
+    tree.scale=(h/10,)*3
+    tree['osm']=scene['osm']
 export('council-96712957.blend','councilSite')
+# Read transforms from the reopened scene, including the raised bed height.
+trees=[]
+for ob in bpy.data.collections['96712957 site'].objects:
+    if ob.data.name=='councilSpruce':
+        assert ob.scale.x==ob.scale.y==ob.scale.z
+        trees.append([round(v,5) for v in (ob.location.x,-ob.location.y,ob.location.z,ob.rotation_euler.z,ob.scale.z)])
+assert len(trees)==8
+with (root/'maps/assets/councilSite.js').open('a') as f:
+    f.write('const councilSpruces='+json.dumps(trees,separators=(',',':'))+'\n')
