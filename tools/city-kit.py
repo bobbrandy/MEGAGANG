@@ -205,6 +205,40 @@ for z,c in [(2.055,'762927'),(1.83,'785633'),(1.605,'40c883')]:
     rod((0,.121,z),(0,.13,z),.083,c,n=10)
     bar(0,.158,z+.101,.224,.164,.019,iron)
 save('signal')
+# Covered market galleries. Local -Y is the open side of the arcade.
+dark='303935'
+bronze='9f835b'
+navy='283653'
+rod((0,0,0),(0,0,-.071),.086,dark,.061,8)
+rod((0,0,-.05),(0,0,-.315),.016,dark,n=5)
+rod((0,0,-.31),(0,0,-.401),.038,dark,.158,8)
+rod((0,0,-.402),(0,0,-.637),.124,'dfd6b7',.085,8)
+for i in range(4):
+    a=pi*.5*i
+    rod((.126*cos(a),.126*sin(a),-.395),(.09*cos(a),.09*sin(a),-.64),.013,dark,n=4)
+rod((0,0,-.642),(0,0,-.704),.114,dark,.027,8)
+save('brLamp')
+
+# Rectangular tabletop, paired pedestal feet and four upholstered seats.
+bar(0,0,.758,1.31,.731,.058,'4d3932')
+bar(0,0,.794,1.296,.725,.018,'735044')
+for s in (-1,1):
+    rod((.45*s,0,.03),(.45*s,0,.74),.047,dark,n=6)
+    bar(.45*s,0,.039,.096,.61,.077,dark)
+    for t in (-1,1):
+        x,y=s*.86,t*.244
+        bar(x,y,.467,.431,.423,.075,navy)
+        bar(x,y,.417,.44,.429,.026,bronze)
+        for k in (-1,1):
+            v=y+.184*k
+            rod((x-.205*s,v,0),(x-.158*s,v,.429),.016,bronze,n=4)
+            rod((x+.227*s,v,0),(x+.194*s,v,.451),.016,bronze,n=4)
+            rod((x+.194*s,v,.451),(x+.239*s,v,.888),.016,bronze,n=4)
+        bar(x+.225*s,y,.792,.064,.39,.255,navy)
+        rod((x+.196*s,y,.902),(x+.258*s,y,.902),.195,bronze,n=12)
+        rod((x+.187*s,y,.902),(x+.268*s,y,.902),.175,navy,n=12)
+save('brCafe')
+
 bm.free()
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'models/city-kit.blend'),compress=True)
 (root/'maps/assets/cityKit.js').write_text('const cityKit='+json.dumps(kit,separators=(',',':'))+'\n')

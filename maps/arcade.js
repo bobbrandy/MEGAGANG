@@ -10,7 +10,7 @@ function marketFloor(x,z){
  return marketBase+(d<=36?(d-16)*.1105:Math.min(13,1+Math.floor((42.1-d)/.34))*.17)
 }
 function marketHall(outline){
- const plaster='#efd3ac',trim='#fff4dc',tin='#647479',seam='#586568',pine='#305b43',iron='#414840'
+ const plaster='#f3efe4',trim='#fffaf1',tin='#9ba6ac',seam='#748087',pine='#305b43',iron='#414840'
  // Circular stone basin and turned pedestal visible in BRUM_inside_3.
  marketBase=pad
  const pool=new Path2D()
@@ -265,6 +265,8 @@ function marketHall(outline){
      box(x+dir*(r+.18),base,33.74,.47,.16,.85,trim)
      box(x+dir*(r+.18),2.37,33.74,.44,.28,.8,'#dcd3bd')
     }
+    if(j<5&&!downhill)ornament('brLamp',x,6.26,32.18)
+    if(side===0&&sign===1&&j<4)ornament('brCafe',x,2.222,33.21)
     if(downhill)for(let k=0;k<2;k++)box(x,2.33+k*.79,33.92,r*2,.04,.04,iron)
     if(downhill)for(let k=-r+.1;k<r;k+=.2)box(x+k,2.72,33.92,.023,.8,.025,iron)
     if(j<5){
