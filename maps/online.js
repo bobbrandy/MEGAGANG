@@ -346,7 +346,7 @@ const onlineCity=(()=>{
     }else districtRun.say(event.winner?name+' · Гравець #'+event.winner:'Боса здолано')
     continue
    }
-   if(event.stomp){vegaRaid.stomp();battle.contact(event.stomp);continue}
+   if(event.stomp){battle.contact(event.stomp);continue}
    if(event.defeated){
     districtRun.say('PvP · '+(++score)+' · Здолано гравця #'+event.defeated)
     continue
