@@ -325,6 +325,17 @@ function createAvenue(){
   }
   if(cell.parking){
    drawParking(ctx,cell)
+   // Keep the forecourt in front of the main doors clear of parking stripes.
+   if(x<1206&&x+200>1192&&z<-71&&z+200>-86){
+    ctx.save()
+    ctx.translate(1199.2,-78.38)
+    ctx.rotate(-Math.atan2(37.4,39.9))
+    ctx.fillStyle='#bab4aa'
+    ctx.fillRect(-4.3,-4.75,8.6,9.5)
+    ctx.fillStyle='#8c837e'
+    for(const t of [-4,3.7])ctx.fillRect(t,-4.75,.3,9.5)
+    ctx.restore()
+   }
    for(const [m,w,foot] of cell.roads)if(foot){
     ctx.strokeStyle='#bfb49e';ctx.lineWidth=w;ctx.stroke(m)
    }

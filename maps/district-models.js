@@ -10,7 +10,7 @@ const districtGlass=new Set(['#426076','#57707c','#294962','#354c55','#3e515e',
  '#32495a','#475d6b','#3e515b','#406778','#415d6b','#416478','#375363','#526b7a','#495d62','#698796'])
 function districtMesh(name,material,count){
  if(!districtGeometry.has(name)){
-  const [xyz,groups]=districtKit[name]||brumGallerySite[name],positions=[],colors=[],panes=[],color=new T.Color()
+  const [xyz,groups]=districtKit[name]||brumGallerySite[name]||germesKit[name],positions=[],colors=[],panes=[],color=new T.Color()
   for(const [hex,indices] of Object.entries(groups)){
    color.set(hex)
    const tile=(name.startsWith('bc64_')||name.startsWith('pr')&&name.length===3)&&['#c6b8a7','#baaf98','#89705e','#d0c3ad'].includes(hex)
@@ -142,6 +142,15 @@ function districtTile(group,material){
   group.add(panel)
  }
  function landmark(id,y){
+  if(id===91230519){
+   put('germesHouse',1227,y,-45,0)
+   put('germesSite',1227,y,-45,0)
+   const a=Math.atan2(48.1,51.2)
+   sign('Гермес',1191.54,y+19.81,-63.7,a,.49,29,3.54,'#b32641')
+   sign('ТОРГОВО-РОЗВАЖАЛЬНИЙ ЦЕНТР',1191.54,y+16.9,-63.7,a,.42,26,1.14,'#932640')
+   sign('Сільпо',1207.6,y+5.88,-78.86,a,.47,15,2.1,'#ff9944')
+   return true
+  }
   if(id===281028373){
    const {x,z,a}=bandery207Site
    put('bandery207',x,y,z,a)

@@ -95,6 +95,8 @@ for i,(refs,tags) in sorted(sites.items()):
                 back=Polygon([point(a,b) for a,b in [(-1.22,5.25),(-1.22,9.75),(1.22,9.75),(1.22,5.25)]])
                 if not apron.contains(back) or solid.query(back,predicate="intersects").size:continue
                 if any(bay.intersects(space) or back.intersects(other) for other,space in taken):continue
+                # Preserve the aisle from the main Germes doors to the parking lane.
+                if i==287137744 and math.dist(point(0,.84),(1199.2,-78.38))<3.8:continue
                 taken.append((bay,bay.union(back)))
                 bays.append([*point(0,.84),round(-math.atan2(s,c),6)])
                 if typ not in ('street_side','lane'):
