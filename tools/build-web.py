@@ -68,5 +68,6 @@ page+='<!--\n'+(src/'LICENSE-three.txt').read_text()+'\n-->'
 (out/'index.html').write_text(page)
 print(len(images),'textures',game)
 admin=admin_art((src/'admin.html').read_text()).replace('/*shared*/',sources['support.css'].decode())
-admin=admin.replace('/*code*/',(src/'support.js').read_text()+'\n'+(src/'admin.js').read_text())
+admin_js=asset((src/'support.js').read_bytes()+b'\n'+(src/'admin.js').read_bytes(),'js')
+admin=admin.replace('<script>/*code*/</script>',f'<script src="/{admin_js}"></script>')
 (out/'admin.html').write_text(admin)

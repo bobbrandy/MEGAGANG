@@ -4,7 +4,7 @@ const {DatabaseSync}=require('node:sqlite')
 const {randomBytes,createHash,scrypt,timingSafeEqual}=require('node:crypto')
 const derive=require('node:util').promisify(scrypt)
 const {join}=require('node:path')
-const {readFileSync,mkdirSync,createReadStream}=require('node:fs')
+const {lstatSync,unlinkSync,writeFileSync,existsSync,readFileSync,mkdirSync,createReadStream}=require('node:fs')
 const exchange=require('./world.cjs')
 const {validHome,accountInventory}=require('../maps/homes.js')
 const port=Number(process.env.PORT||18792)
@@ -25,6 +25,14 @@ CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, player TEXT, expire
 const support=require('./support.cjs')(db,exchange)
 const adminPage=readFileSync(join(web,'admin.html'))
 const token=()=>randomBytes(32).toString('hex')
+// Reserve the owner name before accepting any public registrations.
+const invitePath=join(dir,'owner-code.txt')
+let invite
+if(support.admin&&!db.prepare('SELECT 1 FROM players WHERE id=?').get(support.admin)){
+ if(!existsSync(invitePath))writeFileSync(invitePath,token()+'\n',{flag:'wx',mode:0o600})
+ invite=readFileSync(invitePath,'utf8').trim()
+ if(!/^[a-f0-9]{64}$/.test(invite))throw Error('Invalid owner code file')
+}
 const digest=s=>createHash('sha256').update(s).digest('hex')
 const ttl=30*86400
 const attempts=new Map()
@@ -92,14 +100,19 @@ async function handle(req,res){
   attempts.set(ip,tries+1)
   const find=db.prepare('SELECT * FROM players WHERE id=?')
   const player=find.get(id)
+  if(register&&!player&&id===support.admin&&(!invite||typeof input.invite!=='string'||
+   !timingSafeEqual(Buffer.from(digest(input.invite)),Buffer.from(digest(invite)))))return send(412)
   const salt=player?.salt||token()
   let hash
   busy++
   try{hash=await derive(password,salt,64,{N:32768,r:8,p:3,maxmem:64*1024*1024})}
   finally{busy--}
   if(register){
-   if(support.closed())return send(423)
-   if(!db.prepare('INSERT OR IGNORE INTO players(id,name,salt,hash,progress) VALUES(?,?,?,?,?)').run(id,name,salt,hash,JSON.stringify({home:input.home})).changes)return send(409)
+   if(support.closed()&&id!==support.admin)return send(423)
+   const progress=input.progress??{}
+   if(typeof progress!=='object'||Array.isArray(progress)||(progress.home&&progress.home!==input.home))return send(400)
+   if(!db.prepare('INSERT OR IGNORE INTO players(id,name,salt,hash,progress) VALUES(?,?,?,?,?)').run(id,name,salt,hash,JSON.stringify({...progress,home:input.home})).changes)return send(409)
+   if(id===support.admin){invite=null;unlinkSync(invitePath)}
   }else if(!player||!timingSafeEqual(hash,player.hash))return send(401)
   if(support.banned(id)||input.admin&&support.admin!==id)return send(403)
   const value=token()
@@ -128,7 +141,17 @@ async function handle(req,res){
   .run(JSON.stringify(input.progress),player.id,input.version)
  return result.changes?send(200,{version:input.version+1}):send(409)
 }
-createServer((req,res)=>handle(req,res).catch(()=>{
+const server=createServer((req,res)=>handle(req,res).catch(()=>{
  if(!res.headersSent)res.writeHead(500)
  res.end()
-})).listen(port,'127.0.0.1',()=>console.log(origin))
+}))
+if(process.env.MEGAGANG_SOCKET==='1'){
+ const info=lstatSync(dir)
+ if(!info.isDirectory()||info.uid!==process.getuid()||(info.mode&0o077))throw Error('Expected private data directory')
+ const socket=join(dir,'world.sock')
+ if(existsSync(socket)){
+  if(!lstatSync(socket).isSocket())throw Error('Invalid socket path')
+  unlinkSync(socket)
+ }
+ server.listen(socket)
+}else server.listen(port,'127.0.0.1',()=>console.log(origin))

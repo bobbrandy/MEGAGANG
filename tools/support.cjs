@@ -5,7 +5,7 @@ module.exports=(db,world)=>{
  CREATE INDEX IF NOT EXISTS conversation ON messages(player,id);
  CREATE INDEX IF NOT EXISTS unread ON messages(player,staff,seen);`)
  const admin=process.env.MEGAGANG_ADMIN?.toLowerCase()
- if(admin&&!db.prepare('SELECT id FROM players WHERE id=?').get(admin))throw Error('MEGAGANG_ADMIN must be an existing account')
+ if(admin&&!/^[-_\p{L}\p{N}]{3,24}$/u.test(admin))throw Error('Invalid MEGAGANG_ADMIN')
  const closed=()=>!!db.prepare("SELECT 1 FROM settings WHERE key='closed'").get()
  const present=new Map()
  const banned=id=>!!db.prepare('SELECT 1 FROM bans WHERE player=?').get(id)
