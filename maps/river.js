@@ -179,7 +179,7 @@ function buildRiver(){
   ctx.restore()
  }
  const bankMap=new T.CanvasTexture(mask);bankMap.flipY=false;surfaces.bankMask=bankMap
- const material=new T.MeshStandardMaterial({color:0x345753,roughness:.25,side:T.DoubleSide})
+ const material=new T.MeshStandardMaterial({color:0x315e61,roughness:.25,side:T.DoubleSide})
  material.onBeforeCompile=shader=>{
   shader.uniforms.seconds=clock
   shader.uniforms.clouds={value:sky.material.map}
@@ -211,7 +211,7 @@ function buildRiver(){
    reflection=mix(vec3(.304,.372,.393),reflection,smoothstep(.011,.23,r.y));
    float shallows=smoothstep(.15,.91,nearBank+.49*swirl);
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.119,.062),shallows)*(.85+.6*swirl);
-   diffuseColor.rgb=mix(diffuseColor.rgb,reflection,.083+.32*rim)*(1.-.41*nearBank);
+   diffuseColor.rgb=mix(diffuseColor.rgb,reflection,.12+.38*rim)*(1.-.41*nearBank);
    float froth=smoothstep(.94,1.22,nearBank+chop+.42*swell.x);
    float whitecaps=smoothstep(.75,1.24,wake+chop+capillary*.86)*wake;
    diffuseColor.rgb+=vec3(.135,.153,.127)*froth+vec3(.29,.335,.329)*whitecaps;

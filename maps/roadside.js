@@ -10,7 +10,7 @@ function roadside(roads,crossings){
   return buckets.get(color)
  }
  const kerbs=['#928d80','#999489','#89867f','#a29e94'].map(bucket)
- const iron=bucket('#494a46'),slot=bucket('#232625'),white=bucket('#d1cdbc')
+ const white=bucket('#d1cdbc')
  const covers=[]
  const nearCrossing=(x,z)=>crossings.some(([u,v])=>(x-u)**2+(z-v)**2<4.4**2)
  for(const {x,z,dx,dz,l,travel} of roads){
@@ -33,21 +33,14 @@ function roadside(roads,crossings){
     const sample=b=>red(X-dz*b*side,Z+dx*b*side)
     if(sample(2.94)>131||sample(4.05)<147)continue
     const base=3.56*side,out=kerbs[(i+Math.floor(x+z)+side+4)&3]
-    const profile=[[-.113,-.03],[-.113,.069],[-.088,.094],[.066,.094],[.102,.058],[.102,-.03]]
-    for(let k=1;k<profile.length;k++){
-     const [a,ha]=profile[k-1],[b,hb]=profile[k]
-     quad(out,point(-limit,base+a,ha),point(-limit,base+b,hb),point(limit,base+b,hb),point(limit,base+a,ha))
-    }
-    for(const dir of [-1,1]){
-     const t=dir*limit,A=point(t,base-.11,-.03),B=point(t,base+.1,-.03)
-     const C=point(t,base+.066,.091),D=point(t,base-.088,.091)
-     if(dir>0)quad(out,A,D,C,B)
-     else quad(out,A,B,C,D)
+    const [vertices,faces]=cityKit.kerb
+    for(const index of Object.values(faces)[0]){
+     const j=index*3
+     out.push(...point(vertices[j]*2*limit,base+vertices[j+2],vertices[j+1]))
     }
     if((i+Math.floor(x)+side)%19===0&&length>.8){
      const drain=side*3.21
-     slab(iron,-.33,.33,drain-.204,drain+.204,.019)
-     for(let q=-5;q<=5;q++)slab(slot,q*.055-.017,q*.055+.017,drain-.168,drain+.168,.023)
+     cityPart('grate',X-dz*drain,.008,Z+dx*drain,-Math.atan2(dz,dx),1,1,true)
     }
    }
    // Worn longitudinal paint, with breaks at junctions.
@@ -69,9 +62,8 @@ function roadside(roads,crossings){
  }
  for(const [color,points] of buckets){
   if(!points.length)continue
-  const target=batches.get(color)||[]
-  for(const p of points)target.push(p)
-  batches.set(color,target)
+  const target=cityBuffer(color,points.length)
+  target.array.set(points,target.length-points.length)
  }
 }
 
@@ -83,10 +75,15 @@ function laneWear(){
  ctx.scale(3.072,3.072);ctx.lineJoin='round';ctx.lineCap='round'
  const main=new Path2D()
  main.addPath(dynLanePath)
- for(const [kind,d,,bridge] of data)if(kind===5&&!bridge)main.addPath(new Path2D(d))
+ for(const [kind,d,,bridge] of data)if(kind===5&&!bridge&&d!==miniailaPath)main.addPath(new Path2D(d))
  for(const [width,tone] of [[7.35,134],[6.68,223],[5.62,186],[4.61,228],[3.1,194],[1.97,230]]){
   ctx.strokeStyle='rgb('+[tone,0,0].join(',')+')'
   ctx.lineWidth=width;ctx.stroke(main)
+ }
+ const lane=new Path2D(miniailaPath)
+ for(const [width,tone] of [[4.83,155],[3.82,225],[2.5,184],[1.41,220]]){
+  ctx.strokeStyle='rgb('+[tone,0,0].join(',')+')'
+  ctx.lineWidth=width;ctx.stroke(lane)
  }
  // Red stores the wheel tracks. Add green resurfacing masks and a blue
  // gutter strip without changing the existing stripe wear calculation.
@@ -250,6 +247,8 @@ function avenuePlanting(roads,crossings,posts){
   for(let t=10+Math.ceil((travel-10)/22)*22-travel;t<l;t+=22){
    const side=Math.floor((travel+t)/22)%2?1:-1
    const u=x+t*dx+side*dz*4.86,v=z+t*dz-side*dx*4.86
+   // Keep the 2011 square entrance clear of procedural tree grates.
+   if(Math.hypot(u-830,v-223)<10)continue
    if(u<9||v<9||u>991||v>991||!free(u,v))continue
    if(posts.some(p=>(p.x-u)**2+(p.z-v)**2<6**2))continue
    if(crossings.some(([a,b])=>(a-u)**2+(b-v)**2<10**2))continue
@@ -644,5 +643,38 @@ function kerbParking(roads,crossings){
    windows.count=m.count=count;m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true
   })
   m.castShadow=m.receiveShadow=true;world.add(m)
+ }
+}
+// OSM 284266510. Local distances along the straight part, starting at its northern bend.
+function miniailaPoint(t,side){
+ const l=Math.hypot(59.2,81.42)
+ return [15.08+(59.2*t+81.42*side)/l,71.1+(81.42*t-59.2*side)/l]
+}
+const miniailaPoles=[]
+const miniailaTrees=[[9,-1,7.3],[17,-1,6.1],[33,-1,8.2],[50,-1,7.1],[56,-1,5.3],
+ [72,-1,8.4],[83,-1,6.6],[18,1,5.7],[42,1,6.3],[76,1,5.75],[87,1,5.98]]
+function miniailaLighting(sites){
+ const angle=-Math.atan2(81.42,59.2)
+ Object.assign(cityKit,minLightingKit)
+ for(const [t,s,h] of miniailaTrees){
+  const [x,z]=miniailaPoint(t,s*2.99)
+  if(free(x,z))plantTree(x,z,t%2,h,t*.67)
+ }
+ let previous
+ for(const t of [4,34,65,91]){
+  const [x,z]=miniailaPoint(t,2.99),y=elevation(x,z)
+  miniailaPoles.push([x,z])
+  sites.push({x,y,z,dx:Math.cos(angle),dz:-Math.sin(angle)})
+  cityPart('miniailaPole',x,y,z,angle+Math.PI)
+  if(previous)for(const side of [-.67,.67]){
+   const path=[]
+   for(let j=0;j<=12;j++){
+    const f=j/12,[u,v]=miniailaPoint(previous.t+(t-previous.t)*f,2.99+side)
+    const h=(previous.y-y)*(1-f)+8.08-.003*(t-previous.t)**2*f*(1-f)
+    path.push(new T.Vector3(u-x,h,v-z))
+   }
+   batch(new T.TubeGeometry(new T.CatmullRomCurve3(path),12,.018,4),'#282a29',x,0,z)
+  }
+  previous={t,y}
  }
 }

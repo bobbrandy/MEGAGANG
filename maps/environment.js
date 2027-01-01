@@ -163,16 +163,36 @@ function vegetationPlane(left,right,bottom=0,capacity=6000){
  return m
 }
 const shrubs=vegetationPlane(0,1536,0,18000)
-const treeSites=[],bushSites=[]
+const treeSites=[],bushSites=[],extraShrubs=[]
 const placement=new T.Object3D()
 function plantCard(m,x,y,z,w,h,angle,tint){
+ if(m===shrubs&&m.count>=m.instanceMatrix.count){
+  // Extra cards receive light but do not add another shadow pass.
+  m=extraShrubs[extraShrubs.length-1]
+  if(!m||m.count===m.instanceMatrix.count){
+   m=new T.InstancedMesh(shrubs.geometry,shrubs.material,16384)
+   m.count=0;m.receiveShadow=true
+   world.add(m);extraShrubs.push(m)
+  }
+ }
  if(m.count>=m.instanceMatrix.count)return
  placement.position.set(x,y+h/2,z);placement.scale.set(w,h,1)
  placement.rotation.y=angle;placement.updateMatrix()
  m.setMatrixAt(m.count,placement.matrix);m.setColorAt(m.count++,tint)
 }
 function plantTree(x,z,type,h,turn){
+ if(z>930&&z<995&&southPaths.some(path=>g.isPointInPath(path,x,z)))return
  if(railClearance(x,z))return
+ // Keep the museum street balustrade and its footway clear of tree trunks.
+ if(x>=356&&x<=390&&z>=635&&z<=664&&Math.abs((x-389.22)*26.62+(z-636.05)*32.92)<48)return
+ // Soborna 11. Keep the two shop approaches and the east wall clear.
+ if(x>640&&x<687&&z>560&&z<595){
+  const c=Math.cos(soborna11Angle),s=Math.sin(soborna11Angle)
+  const t=(x-682.51)*c-(z-581.32)*s,d=(x-682.51)*s+(z-581.32)*c
+  if(d>0&&d<12&&(Math.abs(t-20.3)<3||Math.abs(t-34.1)<2))
+   [x,z]=parkFrame(682.51,581.32,soborna11Angle).at(t<27?14:29,d>7.5?d:4.1)
+  if(t<0&&t>-2&&d<0&&d>-13)[x,z]=parkFrame(682.51,581.32,soborna11Angle).at(-3.3,d)
+ }
  treeSites.push([x,z,h,turn,type])
 }
 function addTree(x,z){
@@ -196,6 +216,84 @@ for(let i=0;i<95000;i++){
 const grain=new T.CanvasTexture(noiseCanvas)
 grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.anisotropy=8
 
+// Map evidence controls positions. Species and mature height remain estimates.
+// Keep the original random stream and favour individual nodes over sampled rows.
+const centrePlantings=[]
+function fitCentreGreen(lawn){
+ const locked=new Set()
+ function clear(x,z){
+  return x>=3&&x<=997&&z>=3&&z<=997&&lawn(x,z)&&free(x,z)&&!railClearance(x,z)
+ }
+ for(const [id,kind,u,v] of centreGreen){
+  const hedge=kind==='hedge'
+  let placed=false
+  for(const distance of (hedge?[0,.32]:[0,.45,.9,1.35,1.8])){
+   for(let j=0;j<(distance?12:1);j++){
+    const x=u+Math.sin(j*Math.PI/6)*distance,z=v+Math.cos(j*Math.PI/6)*distance
+    if(!clear(x,z))continue
+    if(hedge){
+     if(!bushSites.some(([a,b])=>(x-a)**2+(z-b)**2<.09))bush(x,z,.85+.05*Math.sin(u),1.22)
+     centrePlantings.push([id,kind,x,z,.85])
+    }else{
+     let best=null,near=3.45**2
+     for(const site of treeSites){
+      const d=(x-site[0])**2+(z-site[1])**2
+      if(d<near){best=site;near=d}
+     }
+     if(best&&locked.has(best))continue
+     if(best){
+      best[0]=x;best[1]=z
+     }else{
+      const k=Math.round(u*100+v*250)
+      plantTree(x,z,k%2,7.4+(k%38)*.1,k%628*.01)
+      best=treeSites[treeSites.length-1]
+     }
+     locked.add(best)
+     centrePlantings.push([id,kind,...best])
+    }
+    placed=true
+    break
+   }
+   if(placed)break
+  }
+ }
+}
+
+// Estimated trees only. Keep the centre footway axes clear without rerolling species.
+const walkTreeMoves=[
+ [618.2,197.48,617.87,197.11,true], // existing tree pit in paving
+ [364.48,178.45,359.98,178.45],
+ [364.08,168.86,359.58,168.86],
+ [363.11,145.08,358.94,144.25],
+ [362.74,135.98,358.57,135.15],
+ [750,147,752.29,145.47],
+ [571,489,570.17,487.75],
+ [500,464,501.85,464.77],
+ [528,442,525.7,439.7],
+ [519,424,516.5,424],
+ [274,442,271.92,442.86],
+ [225,465,223.95,462.46],
+ [241,459,240.46,456.3],
+ [306,433,306.34,431.28],
+ [333,450,335.54,448.95],
+ [947.23,384.82,948.11,380.41],
+ [916.5,353.33,918.03,349.63],
+ [345.74,117.67,343.93,114.97],
+ [430.5,692.48,427.49,693.73],
+ [463.46,303.04,464.32,300.96],
+ [419.6,306.05,419.89,304.58],
+ [812.48,471.18,813.72,474.18]
+]
+function clearWalkTrees(lawn){
+ for(const [x,z,u,v,paved] of walkTreeMoves){
+  const tree=treeSites.find(([a,b])=>(x-a)**2+(z-b)**2<.001)
+  if(!tree||centrePlantings.some(([,k,a,b])=>(x-a)**2+(z-b)**2<.001))continue
+  if((!paved&&!lawn(u,v))||!free(u,v)||railClearance(u,v))continue
+  tree[0]=u
+  tree[1]=v
+ }
+}
+
 // Scatter on the grass mask only. Keep the simulation's random stream independent.
 function groundCover(){
  const pixels=g.getImageData(0,0,map.width,map.height).data
@@ -217,6 +315,20 @@ function groundCover(){
  }
  for(const [x,z] of [[785,102],[802,101],[780,105],[806,106],[786,112],[800,111]]){
   if(lawn(x,z)&&free(x,z)){plantTree(x,z,0,9+random()*4,x);bush(x,z,1.2)}
+ }
+ fitCentreGreen(lawn)
+ // Keep the forecourt lamps and the council rear facade clear of scattered trees.
+ for(let i=treeSites.length-1;i>=0;i--){
+  const [x,z]=treeSites[i]
+  if(Math.hypot(x-875.42,z-151.73)<.6||Math.hypot(x-861.61,z-131.64)<.6)treeSites.splice(i,1)
+ }
+ for(const [x,z,type,h,turn] of cinemaSite.trees){
+  if(lawn(x,z)&&free(x,z)&&!treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<2.5))plantTree(x,z,type,h,turn)
+ }
+ clearWalkTrees(lawn)
+ for(const mesh of extraShrubs){
+  mesh.userData.total=mesh.count
+  groundBatch(mesh,18,4)()
  }
  const ctx=surfaces.contactMap.image.getContext('2d')
  for(const [x,z,h] of treeSites){
@@ -279,7 +391,7 @@ function groundCover(){
  // A short understory covers the spaces between taller tufts. The same
  // world cell produces the same blades on every visit, even after teleporting.
  function shortGrass(){
-  const points=[],tones=[]
+  const points=[],tones=[],roots=[],fadeEnd=17.5
   for(let i=0;i<52;i++){
    const a=i*2.399963,reach=.234*Math.sqrt((i+.5)/52)
    const x=reach*Math.cos(a),z=reach*Math.sin(a)
@@ -288,11 +400,13 @@ function groundCover(){
    const dry=random()>.79,light=.68+.48*random()
    points.push(x-w*c,0,z-w*s,x+w*c,0,z+w*s,x-lean*s,h,z+lean*c)
    for(const k of [.47,.55,1.14]){
+    roots.push(x,z)
     tones.push((dry?.366:.164)*k*light,(dry?.317:.248)*k*light,(dry?.137:.068)*k*light)
    }
   }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
+  geo.setAttribute('bladeRoot',new T.Float32BufferAttribute(roots,2))
   geo.setAttribute('color',new T.Float32BufferAttribute(tones,3))
   geo.computeVertexNormals()
   const mat=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true})
@@ -300,17 +414,19 @@ function groundCover(){
   m.receiveShadow=true;m.count=0;m.setColorAt(0,new T.Color())
   mat.onBeforeCompile=s=>{
    s.uniforms.grassCentre=playerFocus
-   s.vertexShader='uniform vec3 grassCentre;\n'+s.vertexShader.replace('#include <project_vertex>',`
+   s.vertexShader='attribute vec2 bladeRoot; uniform vec3 grassCentre;\n'+s.vertexShader.replace('#include <project_vertex>',`
     float distanceGrass=distance(grassCentre.xz,instanceMatrix[3].xz);
-    float taper=1.-smoothstep(10.,17.5,distanceGrass);
+    float taper=1.-smoothstep(10.,${fadeEnd},distanceGrass);
     transformed.y*=taper;
     transformed.xz=mix(position.xz,transformed.xz,taper);
+    // Collapse the flat triangle too, so no sliver remains when the CPU drops it.
+    transformed.xz=mix(transformed.xz,bladeRoot,smoothstep(${fadeEnd-1},${fadeEnd},distanceGrass));
     #include <project_vertex>`)
    }
   breeze(m,true)
   m.material.customProgramCacheKey=()=>'shortSward'
   world.add(m)
-  const rebuild=groundBatch(m,3,.51),tint=new T.Color()
+  const rebuild=groundBatch(m,2,.51,fadeEnd),tint=new T.Color()
   const patches=patchCache(m)
   function generate(i,j){
     state=1+Math.abs(739391*i+27823*j)%2147483646
@@ -364,8 +480,9 @@ function groundCover(){
   const patch=Math.floor(p.x/2)+Math.floor(p.z/2)*1024
   if(patch!==shrubCell){updateSward(p);updateBushes(p);shrubCell=patch}
   const cx=Math.floor(p.x/8),cz=Math.floor(p.z/8),key=cx+cz*256
+  updateTrunks(p)
   if(key===lastCell)return
-  updateTrunks(p);scatter(p)
+  scatter(p)
   lastCell=key;grass.count=0
   for(let i=cx-3;i<=cx+3;i++)for(let j=cz-3;j<=cz+3;j++){
    tallPatches.append(i,j,generateTall)
@@ -462,7 +579,7 @@ function leafLitter(lawn){
 // Preserve every instance, but pack only visible groups into the draw buffer.
 // Never filter casters this way: an offscreen object can cast a visible shadow.
 const groundBatches=[]
-function groundBatch(mesh,cellSize,padding){
+function groundBatch(mesh,cellSize,padding,focusRadius=0){
  if(mesh.castShadow)throw Error('Ground batch must not cast shadows')
  const matrices=mesh.instanceMatrix.array.slice()
  const colors=mesh.instanceColor?.array.slice()
@@ -500,7 +617,14 @@ function groundBatch(mesh,cellSize,padding){
  groundBatches.push((view,eye,limit)=>{
   let changed=false
   for(const cell of cells){
-   const visible=view.intersectsBox(cell.box)&&cell.box.distanceToPoint(eye)<limit
+   let visible=view.intersectsBox(cell.box)&&cell.box.distanceToPoint(eye)<limit
+   if(visible&&focusRadius){
+    // Use the same horizontal player distance as the shader. The eye trails
+    // the player and the terrain can slope, so a 3D camera bound clips too soon.
+    const {x,z}=playerFocus.value,{min,max}=cell.box
+    const dx=Math.max(0,min.x-x,x-max.x),dz=Math.max(0,min.z-z,z-max.z)
+    visible=dx*dx+dz*dz<=focusRadius*focusRadius
+   }
    if(visible!==cell.visible){cell.visible=visible;changed=true}
   }
   if(!changed)return

@@ -63,24 +63,30 @@ function oldMill(edges,h,roof){
   }
  }
 }
-// A raised walk at the mill and the visible end of the weir footbridge.
+// A raised walk at the mill and the full weir footbridge.
 const millDecks=[]
 function millHeight(x,z){
  for(const d of millDecks){
   const t=(x-d.x)*d.dx+(z-d.z)*d.dz
   const r=(x-d.x)*d.dz-(z-d.z)*d.dx
   if(t>=-.12&&t<=d.l+.12&&Math.abs(r)<d.width/2+.12)
-   return d.y
+   return d.y+(d.crossing ? .68*Math.max(0,t-48)/(d.l-48):0)
  }
  return null
 }
 function millWalks(){
  const saved=pad
- function deck(x,z,u,v,width,y,rails){
+ function deck(x,z,u,v,width,y,rails,crossing=false){
   const l=Math.hypot(u-x,v-z),dx=(u-x)/l,dz=(v-z)/l
   const f=parkFrame(x,z,-Math.atan2(dz,dx))
-  millDecks.push({x,z,dx,dz,width,y,l})
+  millDecks.push({x,z,dx,dz,width,y,l,crossing})
   const path=new Path2D();path.moveTo(x,z);path.lineTo(u,v);bridges.push([path,width])
+  if(crossing){
+   Object.assign(cityKit,millCrossingSite)
+   for(const name of ['millCrossing','millHandrails'])cityPart(name,x,y,z,-Math.atan2(dz,dx))
+   for(const sign of rails)f.solid(l/2,sign*(width/2-.075),l,.12)
+   return
+  }
   pad=y
   f.box(l/2,-.18,0,l+.22,.36,width,'#847e73')
   const n=Math.ceil(l/2.48)
@@ -103,7 +109,7 @@ function millWalks(){
    f.solid(l/2,r,l,.12)
   }
  }
- deck(704.1,952.1,711.1,1002,2.66,-11.14,[-1,1])
+ deck(704.1,952.1,718.49,1080.43,2.66,-11.14,[-1,1],true)
  deck(709.3,950.25,730.35,947.1,2.92,-11.06,[1])
  deck(730.1,947.14,727.74,924.25,3.16,-11.06,[1])
  pad=saved
@@ -248,6 +254,11 @@ function millQuarter(id,edges,h,roof){
   b(l/2,.18,h-.23,l,.21,.4,cement)
   const front=shop?e.dx<-.8:e.dz>.8
   if(l<6)continue
+  if(!shop){
+   b(l/2,.15,3.54,l,.13,.34,'#e0cba6')
+   for(const t of [.39,l-.39])for(let k=0;k<15;k++)
+    b(t,.1,.79+.41*k,k%2?.52:.83,.36,.25,'#cba582')
+  }
   const n=Math.round(l/(shop?4.4:3.37))
   for(let j=0;j<n;j++){
    const t=l*(j+.5)/n,door=front&&j===Math.floor(n/2)

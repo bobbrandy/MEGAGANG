@@ -392,14 +392,12 @@ function theatreShell(edges,levels,roof){
 
 // No. 3: flat roof with stair cores, a paved entrance and a green strip.
 const theatreTrees=[]
-function theatreThree(edges,h){
- const street=edges[3],b=street.boxAt,m=street.l/2
- for(const e of edges)e.boxAt(e.l/2,-.08,h+.37,e.l+.22,.47,.34,'#797974')
- for(const t of [6.5,m,street.l-6.5]){
-  b(t,-6.8,h+.87,2.64,1.29,1.72,'#938c80')
-  b(t,-6.8,h+1.54,2.83,.16,1.94,'#666765')
- }
- b(m,.07,1.31,2.61,2.64,.18,'#8c8981')
+function theatreThree(edges){
+ const street=edges[3]
+ const [signX,signZ]=street.at(3.5,2.09)
+ letters('СЕНАТОР',3.55,.47,'#982e24',signX,3.98,signZ,street.A+Math.PI)
+ Object.assign(cityKit,teatralnaThree)
+ for(const name of Object.keys(teatralnaThree))facadePart(name,street.x,0,street.z,street.A)
  const saved=pad
  pad=null
  for(const t of [4,11.3,street.l-10.9,street.l-4]){

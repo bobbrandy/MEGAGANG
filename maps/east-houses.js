@@ -82,7 +82,6 @@ const eastHomes={
  288154273:[1,6.7,'716e68','c69879','eee5cd',1],
  288156454:[1,6,'938f83','d6c6b7','555f5d',0],
  288156455:[1,5,'67625c','d4ad8e','f4e3ce',0],
- 288204931:[1,14.4,'776961','c69879','eaded0',1],
  288204936:[1,8.1,'847972','d9c9ae','554d47',2],
  431283796:[2,9.4,'765e54','d4ad8e','e6e1d7',0],
  288092141:[3,9.7,'806b62','edcfab','635747',2],
@@ -157,9 +156,8 @@ const eastHomes={
  284913882:[3,4.9,'685554','c69879','e4ded2'],
 // Western streets. Last field selects an estimated porch and fence treatment.
  284255053:[1,12.1,'8b8780','e7e5df','6d4f42',0],
- 284255054:[2,8.0,'694842','d4ad8e','f1e7d4',1],
  284255056:[1,5.6,'605b56','d6c6b7','50565b',2],
- 284275891:[1,9.3,'746e66','b4b1a3','e5e3d8',1],
+ 284275891:[5,9.3,'746e66','b4b1a3','e5e3d8',1],
  284275892:[5,9.1,'605b56','d9c9ae','f1e7d4',0],
  284275893:[3,10.7,'8b8780','d6c6b7','e5e3d8',1],
  284275894:[3,11.7,'746e66','c69879','f1e7d4',3],
@@ -223,7 +221,6 @@ const eastHomes={
  431573712:[0,25.7,'66594b','d6c6b7','4b635e'],
  284255046:[1,9.3,'938d86','c69879','ece6d6'],
  284135116:[0,7.2,'78685f','e4d7b8','60746a'],
- 288204928:[1,14.8,'817d75','ccb194','f1e5d6'],
  288015057:[1,9.3,'777472','c49679','674d3d'],
  288048002:[3,7.4,'a8a6a0','bfb8aa','674d3d'],
  288048003:[3,7.0,'686464','cfb3a5','f2ebdc'],
@@ -474,8 +471,14 @@ function eastGarden(id,front){
   const [x,z]=front.at(t,0)
   const f=parkFrame(x,z,front.A)
   const count=3+(id%4),length=1.84
+  // The baked vertex order must survive variation in canvas rasterisation.
+  const key=id+':'+s
+  const capture=globalThis.collectEastFences
+  const preset=globalThis.refreshEastFences||typeof eastFenceCounts==='undefined'?undefined:eastFenceCounts[key]
   let n=0
-  while(n<count&&[0,.5,1].every(k=>clear(t,-(n+k)*length)))n++
+  if(Number.isInteger(preset))n=preset
+  else while(n<count&&[0,.5,1].every(k=>clear(t,-(n+k)*length)))n++
+  if(capture)capture[key]=n
   if(n<2)continue
   const hedge=(id+s)%3===0
   const color=['#746b5d','#57685f','#7d7061','#686d70'][id%4]

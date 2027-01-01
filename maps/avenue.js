@@ -2,27 +2,17 @@
 // Spatial lookup is permanent. Only nearby 200 m tiles own GPU resources.
 function createAvenue(){
  const {zones,homes,roads,areas,rail,stops}=avenueData
- const dem=new Int16Array(Uint8Array.from(atob(avenueData.dem),c=>c.charCodeAt(0)).buffer)
  const starts={churchBridge:[268,727,-2.29],vokzalna:[-172.4,-1025,.5],stationSquare:[283.4,-1587.2,-.6],dns:[-1042,-1550.8,.46],levan:[3453.2,1336.6,.24],rotok:[5935.2,1887,-1.56],terminal:[6370,1601.2,-1.28]}
  const labels=[[-1016,-1610,'Критий ринок'],[158,-1600,'Вокзальна'],[780,65,'БРУМ'],[1620,315,'Центральний ринок'],[3280,1110,'Леван'],[3490,1192,'БК «Росава»'],[4538,1330,'Льодова арена'],[5350,1480,'Завод ГТВ'],[5870,1889,'Станція Роток'],[6388,1608,'Шинний завод']]
  const [west,north,east,south]=avenueData.bounds
- const stride=(east-west)/10+1,rows=(south-north)/10+1
  const covered=(x,z)=>!!at(x,z)
  Object.assign(starts,{"alex": [-2405.25, -2347.55, 0.822], "selection": [-3395.55, -2369.8, 1.466], "sand": [-872.3, 1283.55, -0.886], "river": [-1376.4, 45.85, -0.54], "grove": [-4088.2, -1360.7, -2.306], "farm": [-5891.9, -1271.65, 1.74], "yarm": [3514.35, 1963.5, 0.02], "tar": [1675.8, 2629.6, -2.003], "letra": [2332.8, 3129.95, -2.403], "royal": [1121.75, 2819.9, -0.448], "train": [845.85, -1912.95, -1.06], "four": [3033.8, 617.9, 1.642], "fish": [3107.2, -555.15, 1.211]})
  const districts=[[-2464, -2430, "Олександрійський"], [-3385, -2407, "Селекція"], [-923, 1316, "Піщаний"], [-1425, 68, "Заріччя"], [-4083, -1343, "Гайок"], [-5907, -1244, "Хуторок"], [3550, 1959, "Ярмоли"], [1717, 2772, "Таращанський"], [2350, 3148, "Летра"], [1162, 2791, "Царське Село"], [823, -1877, "Залізничний"], [2942, 383, "4-й мікрорайон"], [3087, -632, "Рибгосп"]]
  const inside=(x,z)=>x>=0&&x<=1000&&z>=0&&z<=1000
- function height(x,z){
-  const u=Math.max(0,Math.min(stride-1.001,(x-west)/10)),v=Math.max(0,Math.min(rows-1.001,(z-north)/10))
-  const j=Math.floor(u)+stride*Math.floor(v),a=u%1,b=v%1
-  const h=((1-b)*((1-a)*dem[j]+a*dem[j+1])+b*((1-a)*dem[j+stride]+a*dem[j+stride+1]))*.01
-  const cx=Math.max(0,Math.min(1000,x)),cz=Math.max(0,Math.min(1000,z))
-  const dist=Math.hypot(cx-x,cz-z)
-  if(dist>=70)return h
-  return T.MathUtils.lerp(terrainHeight(cx,cz),h,T.MathUtils.smoothstep(dist,10,70))
- }
+ const height=avenueHeight
  const cells=new Map(),key=(i,j)=>i+j*256
  for(const [x0,z0,x1,z1] of zones)for(let x=x0;x<x1;x+=200)for(let z=z0;z<z1;z+=200){
-  cells.set(key(x/200,z/200),{x,z,plots:[],roads:[],houses:[],rails:[],stops:[],water:[],bridges:[]})
+  cells.set(key(x/200,z/200),{x,z,plots:[],roads:[],houses:[],rails:[],stops:[],lamps:[],water:[],bridges:[]})
  }
  function path(q,closed=false){
   const p=new Path2D()
@@ -42,6 +32,22 @@ function createAvenue(){
    }
  }
  const at=(x,z)=>cells.get(key(Math.floor(x/200),Math.floor(z/200)))
+ for(const [,name,x,z,a,d=1] of playSites){
+  const cell=at(x,z)
+  if(cell)(cell.play??=[]).push([name,x,z,a,d])
+ }
+ for(const [,closed,q] of platformSites){
+  const strip=path(q,closed)
+  each(q,cell=>(cell.platforms??=[]).push([strip,closed]),3)
+ }
+ indexParking(each,at,path)
+ indexPitches(each,at)
+ indexGardens(each,at,path)
+ for(const q of [...prospectWalks,...playPaths]){
+  const walk=path(q)
+  each(q,cell=>(cell.courtWalks??=[]).push(walk),1)
+ }
+ indexStreets(each,at)
  const atlas=document.createElement('canvas'),p=atlas.getContext('2d')
  atlas.width=(east-west)/4;atlas.height=(south-north)/4;p.setTransform(.25,0,0,.25,-west/4,-north/4)
  p.fillStyle='#efece5'
@@ -54,15 +60,36 @@ function createAvenue(){
   each(q,c=>{c.plots.push([k,m]);if(!k)c.water.push(m)})
   p.fillStyle=['#86cce9','#acdba8','#dededa','#bbd5a5'][k];p.fill(m)
  }
+ for(const q of sandPlots){
+  const m=path(q,true)
+  each(q,c=>c.plots.push([5,m]))
+ }
  for(const [w,foot,bridge,q] of roads){
   const m=path(q)
   each(q,c=>{c.roads.push([m,w,foot]);if(bridge)c.bridges.push([m,w])})
+  if(w>=7&&!foot&&!bridge){
+   // Continuous spacing across bends. Each lamp belongs to just one tile.
+   let gap=17,side=1
+   for(let j=2;j<q.length;j+=2){
+    const x=q[j-2],z=q[j-1],dx=q[j]-x,dz=q[j+1]-z,len=Math.hypot(dx,dz)
+    if(len<.1)continue
+    for(;gap<len;gap+=34){
+     const d=(w*.5+.97)*side
+     const u=x+(dx*gap-dz*d)/len,v=z+(dz*gap+dx*d)/len
+     at(u,v)?.lamps.push([u,v,Math.atan2(-dz*side,dx*side)])
+     side*=-1
+    }
+    gap-=len
+   }
+  }
   p.strokeStyle=w>=7?'#f2bd61':'white';p.lineWidth=w+1.6;p.stroke(m)
  }
  for(const q of rail){
   const m=path(q);each(q,c=>c.rails.push(m));p.strokeStyle='#a89e91';p.lineWidth=2;p.stroke(m)
  }
- for(const s of stops)at(...s)?.stops.push(s)
+ for(const [x,z,angle,,name] of streetSurvey.stops){
+  at(x,z)?.stops.push([x,z,angle,name])
+ }
  const lobby=(kind,plan)=>kind===2||plan?.[2]==='train_station'
  const supportOffset=1.4,supportDepth=1.64
  for(const house of homes){
@@ -73,7 +100,12 @@ function createAvenue(){
   const c=at(x,z)||points.map(a=>at(...a)).find(Boolean)
   if(!c)continue
   c.houses.push(house)
-  indexWall(m,points)
+  if(house[0]===281028373){
+   // The porch is recessed 2.51 metres behind the gable wall.
+   const outline=[[-4.92,-3.63],[4.88,-3.63],[4.88,1.12],[2.44,1.12],[2.44,3.63],[-4.92,3.63]]
+    .map(([u,v])=>bandery207Point(u,v))
+   indexWall(path(outline.flat(),true),outline)
+  }else indexWall(m,points)
   // Register canopy supports once, independently of streaming mesh lifetime.
   const plan=neighbourhoods[house[0]]
   if(plan?.[6]&&lobby(house[1],plan)){
@@ -105,14 +137,15 @@ function createAvenue(){
  const facade=new T.MeshStandardMaterial({vertexColors:true,roughness:.79,side:T.DoubleSide})
  const brick=photo(painted_brickDiffuse)
  facade.onBeforeCompile=s=>{
-  const vars='varying vec2 blockUV; varying vec3 wallData,outerPos;\n'
+  const vars='varying vec2 blockUV,windowSize; varying vec3 wallData,outerPos;\n'
   s.uniforms.plaster={value:stucco};s.uniforms.bond={value:brick};s.uniforms.skyGlass={value:sky.material.map}
-  s.vertexShader=vars+'attribute vec3 bayData;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n blockUV=uv;wallData=bayData;outerPos=position;')
+  s.vertexShader=vars+'attribute vec3 bayData; attribute vec2 opening;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n blockUV=uv;windowSize=opening;wallData=bayData;outerPos=position;')
   s.fragmentShader=vars+'uniform sampler2D plaster,bond,skyGlass;\n'+s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    vec2 cell=floor(blockUV),u=fract(blockUV);
    vec2 metres=blockUV*wallData.xy;
    float style=wallData.z;
    float variant=fract(sin(dot(cell+style,vec2(23.05,16.53)))*167.7);
+   vec2 halfSpan=windowSize*.5;
    vec2 win=abs(u-vec2(.5,.53));
    vec3 N=normalize(cross(dFdx(outerPos),dFdy(outerPos)));
    vec3 eye=normalize(cameraPosition-outerPos);
@@ -123,7 +156,7 @@ function createAvenue(){
    float grit=texture2D(plaster,metres*.74).r;
    float masonry=texture2D(bond,metres*.31).r;
    float wallTone=.59+.71*wear+.31*grit;
-   if(style<.34)wallTone*=.4+1.16*masonry;
+   if(style<.34||style>1.5)wallTone*=.4+1.16*masonry;
    else if(style<.75){
     vec2 joint=min(u,1.-u)*wallData.xy;
     wallTone*=.68+.32*smoothstep(.003,.038,min(joint.x,joint.y));
@@ -138,9 +171,9 @@ function createAvenue(){
     float linen=.67+.21*sin(u.x*123.);
     diffuseColor.rgb=mix(vec3(.037,.052,.059),vec3(.21,.19,.15)*linen,(1.-screen)*.7);
     reflectedSky=skyLight*(.17+.38*pow(1.-clamp(dot(eye,N),0.,1.),3.));
-   }else if(win.x<.338&&win.y<.294){
+   }else if(style<=1.5&&win.x<halfSpan.x+.033&&win.y<halfSpan.y+.027){
     diffuseColor.rgb*=.39;
-    if(win.x<.305&&win.y<.267){
+    if(win.x<halfSpan.x&&win.y<halfSpan.y){
      float across=dot(eye,vec3(N.z,0.,-N.x))/max(.24,dot(eye,N));
      float fabric=abs(u.x-.5-.044*across);
      vec3 glass=vec3(.023,.031,.034)*(.45+u.y);
@@ -151,21 +184,87 @@ function createAvenue(){
       float fold=.69+.19*cos((u.x-.044*across)*114.+u.y*3.);
       glass=mix(glass,mix(vec3(.26,.205,.157),vec3(.28,.29,.26),style)*fold,smoothstep(.02,.04,fabric-.21*variant));
      }
-     float bar=style<.5?abs(win.x-.097):win.x;
+     float bar=style<.5?abs(win.x-halfSpan.x*.32):win.x;
      float mullion=min(bar,variant>.53?abs(u.y-.67):1.);
-     pane=smoothstep(.005,.014,min(mullion,min(.302-win.x,.264-win.y)));
+     pane=smoothstep(.005,.014,min(mullion,min(halfSpan.x-.003-win.x,halfSpan.y-.003-win.y)));
      vec3 trim=variant<.12?vec3(.18,.13,.09):vec3(.59,.56,.49);
      diffuseColor.rgb=mix(trim,glass,pane)*(.49+.51*(1.-smoothstep(.65,.73,u.y)));
      reflectedSky=skyLight*(.12+.48*pow(1.-clamp(dot(eye,N),0.,1.),3.));
     }
    }
-   if(style>=0.&&win.x<.345&&abs(u.y-.226)<.019)diffuseColor.rgb=vec3(.55,.53,.49);
+   if(style>=0.&&style<=1.5&&win.x<halfSpan.x+.04&&abs(u.y-(.493-halfSpan.y))<.019)diffuseColor.rgb=vec3(.55,.53,.49);
    `).replace('#include <opaque_fragment>',`
     outgoingLight+=pane*reflectedSky;
     #include <opaque_fragment>`)
  }
  const neutral=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
- const treeBark=timberGeometry(0,false),treeLeaves=crownGeometry(0,false)
+ // World-space grain and rain streaks on painted steel, eaves and stone.
+ neutral.onBeforeCompile=s=>{
+  s.uniforms.grain={value:stucco}
+  s.uniforms.reflectionSky={value:sky.material.map}
+  const vars='varying vec3 surfacePoint,paneDirection; varying float glazing;\n'
+  s.vertexShader=vars+'attribute float paneMask;\n'+s.vertexShader.replace('#include <project_vertex>',`
+   #include <project_vertex>
+   #ifdef USE_INSTANCING
+    glazing=paneMask;
+    paneDirection=mat3(instanceMatrix)*normal;
+    surfacePoint=(instanceMatrix*vec4(transformed,1.)).xyz;
+   #else
+    glazing=0.;
+    paneDirection=normal;
+    surfacePoint=transformed;
+   #endif`)
+  s.fragmentShader=vars+'uniform sampler2D grain,reflectionSky;\n'+s.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   vec2 wallUV=vec2(surfacePoint.x+.73*surfacePoint.z,surfacePoint.y+.1*surfacePoint.z);
+   float fleck=texture2D(grain,wallUV*.55).r;
+   float stain=texture2D(grain,wallUV*vec2(.31,.063)).r;
+   diffuseColor.rgb*=clamp(.57+.65*fleck+.45*stain,.58,1.23);
+   #ifndef USE_INSTANCING
+    // Resolve the roof ridges along the eaves and fade them below a pixel.
+    vec3 planeNormal=normalize(cross(dFdx(surfacePoint),dFdy(surfacePoint)));
+    vec2 tangent=vec2(planeNormal.z,-planeNormal.x);
+    float pitch=length(tangent);
+    float stripe=dot(tangent/max(.001,pitch),surfacePoint.xz)*4.85;
+    float course=surfacePoint.y*5.2;
+    float closeUp=1.-smoothstep(.19,.62,max(fwidth(stripe),fwidth(course)));
+    if(pitch>.09&&pitch<.75){
+     float rib=sin(stripe*6.283185);
+     float lap=smoothstep(.83,1.,fract(course));
+     diffuseColor.rgb*=1.+closeUp*(.158*rib-.31*lap);
+    }
+   #endif`).replace('#include <opaque_fragment>',`
+   if(glazing>2.5){
+    vec2 along=normalize(vec2(paneDirection.z,-paneDirection.x));
+    vec2 uv=vec2(dot(surfacePoint.xz,along)/.26,surfacePoint.y/.079);
+    vec2 pixel=fwidth(uv);
+    uv.x+=.5*mod(floor(uv.y),2.);
+    vec2 edge=min(fract(uv),1.-fract(uv));
+    vec2 mortar=1.-smoothstep(vec2(.012,.036),vec2(.03,.085)+pixel*.5,edge);
+    float fade=1.-smoothstep(.2,1.1,max(pixel.x,pixel.y));
+    float brickVariation=fract(sin(dot(mod(floor(uv),128.),vec2(12.13,78.56)))*4375.5);
+    outgoingLight*=1.+fade*.24*(brickVariation-.5);
+    outgoingLight=mix(outgoingLight,vec3(.24,.205,.17),fade*.46*max(mortar.x,mortar.y));
+   }else if(glazing>1.5){
+    // Ceramic panel cladding fades before mortar lines become subpixel.
+    vec2 grid=vec2(dot(surfacePoint.xz,vec2(.05917,-.99825)),surfacePoint.y)*9.;
+    if(abs(paneDirection.x)<.5)grid.x=dot(surfacePoint.xz,vec2(.99825,.05917))*9.;
+    vec2 pixel=fwidth(grid);
+    vec2 seam=1.-smoothstep(vec2(.018),.035+pixel,abs(fract(grid)-.5));
+    outgoingLight*=1.-.24*max(seam.x,seam.y)*(1.-smoothstep(.2,.82,max(pixel.x,pixel.y)));
+   }else if(glazing>.5){
+    vec3 paneNormal=normalize(paneDirection);
+    vec3 eyeRay=normalize(cameraPosition-surfacePoint);
+    vec3 ray=reflect(-eyeRay,paneNormal);
+    vec2 sampleUV=vec2(atan(ray.z,ray.x)/6.283185+.245,asin(clamp(ray.y,-1.,1.))/3.141593+.5);
+    float fresnel=pow(1.-abs(dot(eyeRay,paneNormal)),3.);
+    vec3 mirror=texture2D(reflectionSky,sampleUV,1.3).rgb;
+    float horizon=smoothstep(-.09,.17,ray.y);
+    outgoingLight=outgoingLight*.61+mix(vec3(.026,.037,.025),mirror,horizon)*(.27+.5*fresnel);
+   }
+   #include <opaque_fragment>`)
+ }
+ const streetTrees=[0,1,2].map(type=>[timberGeometry(type,false),crownGeometry(type,false)])
  const bark=new T.MeshLambertMaterial({map:photo(barkPhoto),vertexColors:true})
  const leaves=crownMaterials(canopy)
  function make(cell){
@@ -176,9 +275,39 @@ function createAvenue(){
   ctx.setTransform(2.56,0,0,2.56,-x*2.56,-z*2.56)
   ctx.lineCap=ctx.lineJoin='round'
   for(const [k,m] of cell.plots){
-   ctx.fillStyle=['#497e90','#687f47','#99958c','#a88361','#797460'][k]
+   ctx.fillStyle=['#497e90','#687f47','#99958c','#a88361','#797460','#e3c697'][k]
    if(k===4){ctx.strokeStyle='#ada798';ctx.lineWidth=4;ctx.stroke(m)}
    ctx.fill(m)
+  }
+  drawPitches(ctx,cell)
+  if(cell.platforms){
+   ctx.save()
+   ctx.strokeStyle=ctx.fillStyle='#bfb49e'
+   ctx.lineWidth=4.2
+   for(const [strip,closed] of cell.platforms)closed?ctx.fill(strip):ctx.stroke(strip)
+   // Estimated paved apron between the six mapped benches and the hall.
+   ctx.translate(330.9,-1598.35)
+   ctx.rotate(Math.atan2(.468,.885))
+   ctx.fillRect(-41,-25.1,81,14.4)
+   ctx.restore()
+  }
+  if(x===1000&&z===0){
+   // Paving along the commercial frontage and links to the parallel sidewalk.
+   ctx.save()
+   ctx.translate(998.52,155.82)
+   ctx.rotate(Math.atan2(-47.21,49.6))
+   ctx.fillStyle='#ada798'
+   ctx.fillRect(0,-3.6,68.48,3.6)
+   for(const t of [11.41,34.24,57.07])ctx.fillRect(t-1.7,-8.4,3.4,5)
+   ctx.restore()
+  }
+  if(cell.courtWalks){
+   ctx.lineWidth=1.86;ctx.strokeStyle='#bfb49e'
+   for(const walk of cell.courtWalks)ctx.stroke(walk)
+  }
+  if(cell.gardenPaths){
+   ctx.lineWidth=1.38;ctx.strokeStyle='#b8aa96'
+   for(const walk of cell.gardenPaths)ctx.stroke(walk)
   }
   if(x>=800&&x<=1000&&z>=-200&&z<=0)theatreWalk(ctx)
   // Continue walks clipped by the 1 km canvas on adjoining terrain tiles.
@@ -194,6 +323,17 @@ function createAvenue(){
   for(const [m,w,foot] of cell.roads){
    ctx.strokeStyle=foot?'#bfb49e':'#b0a996';ctx.lineWidth=w+(foot?0:w>5?5:1.55);ctx.stroke(m)
   }
+  if(cell.parking){
+   drawParking(ctx,cell)
+   for(const [m,w,foot] of cell.roads)if(foot){
+    ctx.strokeStyle='#bfb49e';ctx.lineWidth=w;ctx.stroke(m)
+   }
+  }
+  // Paint a granite gutter and two tar seams before filling the carriageway.
+  for(const [m,w,foot] of cell.roads)if(!foot&&w>=5){
+   ctx.strokeStyle='#837c70';ctx.lineWidth=w+1.12;ctx.stroke(m)
+   ctx.strokeStyle='#484644';ctx.lineWidth=w+.54;ctx.stroke(m)
+  }
   for(const [m,w,foot] of cell.roads)if(!foot){
    ctx.strokeStyle='#595959';ctx.lineWidth=w;ctx.stroke(m)
   }
@@ -206,6 +346,7 @@ function createAvenue(){
    ctx.strokeStyle='#605b53';ctx.lineWidth=2.6;ctx.stroke(m)
    ctx.strokeStyle='#9e998f';ctx.lineWidth=1.5;ctx.stroke(m)
   }
+  streetPaint(cell,ctx)
   const pixels=ctx.getImageData(0,0,512,512).data
   const tex=new T.CanvasTexture(canvas);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4
   const material=new T.MeshLambertMaterial({map:tex})
@@ -217,17 +358,23 @@ function createAvenue(){
     vec2 metres=tileOrigin+vMapUv*200.;
     vec2 repeatUV=metres*.24;
     vec3 col=diffuseColor.rgb;
+    float grit=texture2D(asphalt,repeatUV*1.9).g;
+    float patches=texture2D(asphalt,repeatUV*.113).r;
+    vec3 bitumen=texture2D(asphalt,repeatUV*.68).rgb*vec3(.84,.91,1.)*(.74+.85*grit+1.13*patches);
     // Encode lane coverage in red only. Filtered dashes stay asphalt at the edges.
     if(col.r-col.g>.025 && abs(col.g-col.b)<.008){
-     vec3 pavement=texture2D(asphalt,repeatUV*.68).rgb*.83;
+     vec3 pavement=bitumen;
      float paint=smoothstep(.03,.54,col.r-col.g)*smoothstep(.015,.14,pavement.r);
      diffuseColor.rgb=mix(pavement,vec3(.69,.64,.49),paint*.83);
     }else if(col.b>col.g&&col.g>col.r){
      float ripple=texture2D(turf,repeatUV*vec2(.56,2.1)).g;
-     diffuseColor.rgb=vec3(.065,.165,.19)*(.84+.86*ripple);
-    }else if(col.g>col.r&&col.b<col.g)diffuseColor.rgb=texture2D(turf,repeatUV).rgb*vec3(.96,1.08,.83);
-    else if(col.r<.18&&col.b<.19)diffuseColor.rgb=texture2D(asphalt,repeatUV*.68).rgb*.83;
-    else if(col.r>.27&&col.r<.67)diffuseColor.rgb=texture2D(pavers,metres*vec2(.4,.345)).rgb*vec3(1.16,1.18,1.17);`)
+     diffuseColor.rgb=vec3(.054,.146,.169)*(.84+.86*ripple+.13*sin(metres.y*5.+ripple*8.));
+    }else if(col.g>col.r&&col.b<col.g)diffuseColor.rgb=texture2D(turf,repeatUV).rgb*mix(.36,1.,smoothstep(.046,.18,col.g))*mix(vec3(.73,1.21,.97),vec3(1.16,1.41,.84),smoothstep(.06,.22,patches));
+    else if(col.r<.18&&col.b<.19)diffuseColor.rgb=bitumen*mix(.48,1.,smoothstep(.068,.095,col.r));
+    else if(col.r>.71&&col.g>.47&&col.b<.39)diffuseColor.rgb=vec3(.62,.46,.28)*(.78+.46*grit+.29*patches);
+    else if(col.r>.27&&col.r<.67)diffuseColor.rgb=texture2D(pavers,metres*vec2(.4,.345)).rgb*vec3(1.28,1.21,1.12)*(.76+grit+patches);
+    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.82,.69),clamp((1.-diffuseColor.a)*1.12,0.,1.));
+    diffuseColor.a=1.;`)
   }
   const near=x>=-200&&x<=1000&&z>=-200&&z<=1000
   const grid=near?100:40
@@ -236,7 +383,8 @@ function createAvenue(){
   for(let i=0;i<pos.count;i++)pos.setY(i,terrainHeight(pos.getX(i),pos.getZ(i)))
   terrain.computeVertexNormals()
   const land=new T.Mesh(terrain,material);land.receiveShadow=true;group.add(land)
-  const walls=[],colors=[],uv=[],bayData=[],props=[],tints=[]
+  const district=districtTile(group,neutral)
+  const walls=[],colors=[],uv=[],bayData=[],openings=[],props=[],tints=[]
   const color=new T.Color()
   function quad(a,b,c,d,col,repeat=0,floors=0){
    const dst=repeat?walls:props,shades=repeat?colors:tints
@@ -251,20 +399,77 @@ function createAvenue(){
    for(let j=0;j<4;j++){const k=(j+1)%4;quad(corners[j],top[j],top[k],corners[k],col)}
    quad(top[0],top[3],top[2],top[1],col)
   }
-  for(const [id,kind,n,h,q] of cell.houses){
+  for(const [id,kind,n,originalHeight,q] of cell.houses){
    const plan=neighbourhoods[id]||['flat',-1,'yes']
-   const [,front,use,material,roofColour,,entries]=plan
+   const [,front,use,,,,entries]=plan
+   // The compact Blender export uses the same OSM identifiers as the map.
+   const [tone,cap,height,roofType,pitch,windowWidth,windowHeight,style,slope]=cityMassing[id]
+   const h=height||originalHeight
    const home=use==='home',garage=use==='garage'||use==='garages'
-   const k=home?0:garage?4:kind
+   const k=home?0:garage?4:kind,trim=banderyStyles[id]
    const pts=[];let area=0,base=0
    for(let i=0;i<q.length;i+=2){
     pts.push(new T.Vector2(q[i],q[i+1]));base+=terrainHeight(q[i],q[i+1])
     area+=q[i]*q[(i+3)%q.length]-q[i+1]*q[(i+2)%q.length]
    }
    base/=pts.length
-   const roof=base+h,skirt='#736d63',tone=['#d1bfac','#bca589','#d4cfc5','#bcb7aa','#d9c9ae','#bd9280','#aaa99f'][id%7]
-   const cap=roofColour==='red'?'#984336':['#747574','#706157','#835142','#7f8986','#65615c'][id%5]
-   let longest=0
+   const bespoke=district.landmark(id,base)
+   if(bespoke===true)continue
+   const roof=base+h,skirt='#736d63'
+   if(garage){
+    // Split both wall and roof edges at identical positions. A single level
+    // can bury the uphill end of a 200 m garage row in the terrain.
+    const point=(x,z)=>[x,terrainHeight(x,z)+h,z]
+    function split(a,b){
+     const length=Math.hypot(a[0]-b[0],a[2]-b[2])
+     if(length<7)return null
+     const m=point((a[0]+b[0])/2,(a[2]+b[2])/2)
+     return length>24||Math.abs(m[1]-(a[1]+b[1])/2)>.12?m:null
+    }
+    const rim=pts.map(p=>point(p.x,p.y))
+    const lift=([x,y,z],d)=>[x,y+d,z]
+    function cover(a,b,c){
+     const ab=split(a,b),bc=split(b,c),ca=split(c,a)
+     if(!ab&&!bc&&!ca){const top=lift(c,.35);quad(lift(a,.35),lift(b,.35),top,top,cap);return}
+     // Bisect the longest eligible edge first to avoid needle triangles.
+     const size=(p,q,m)=>m?Math.hypot(p[0]-q[0],p[2]-q[2]):-1
+     const u=size(a,b,ab),v=size(b,c,bc),w=size(c,a,ca)
+     if(u>=v&&u>=w){cover(a,ab,c);cover(ab,b,c)}
+     else if(v>=w){cover(b,bc,a);cover(bc,c,a)}
+     else{cover(c,ca,b);cover(ca,a,b)}
+    }
+    for(const [a,b,c] of T.ShapeUtils.triangulateShape(pts,[]))
+     cover(rim[a],rim[b],rim[c])
+    function wall(p,q){
+     const mid=split(p,q)
+     if(mid){wall(p,mid);wall(mid,q);return}
+     quad(lift(p,-h-.55),lift(q,-h-.55),lift(q,.29-h),lift(p,.29-h),skirt)
+     const span=Math.hypot(p[0]-q[0],p[2]-q[2])
+     for(let v=0;v<6;v++){bayData.push(span,h-.29,2);openings.push(0,0)}
+     quad(lift(p,.29-h),lift(q,.29-h),q,p,id%3?'#b68b73':'#c3b59b',1,1)
+     quad(p,q,lift(q,.35),lift(p,.35),cap)
+    }
+    for(let j=0;j<pts.length;j++){
+     const next=(j+1)%pts.length
+     wall(rim[j],rim[next])
+     const {x:a,y:b}=pts[j],{x:u,y:v}=pts[next],l=Math.hypot(u-a,v-b)
+     const c=(u-a)/l,s=(v-b)/l,sign=Math.sign(area),angle=Math.atan2(s,c)
+     const row=garageFronts[id]?.[j]
+     if(!row)continue
+     const [bays,active]=row
+     for(const g of active){
+      const t=(g+.5)*l/bays,w=Math.min(3.04,l/bays-.18),H=Math.min(2.62,h-.22)
+      // Independent, repeatable paint and hardware without advancing randomTown.
+      const key=Math.imul(id^(j*517+g+1),0x45d9f3b)>>>0
+      const paint=['#467471','#954b41','#607d96','#59756a','#636964','#88665a','#456780','#805044'][(key>>>17)%8]
+      const door=key%5<2?'garageHood':key%5===2?'garage':'garagePlain'
+      const x=a+c*t+s*sign*.07,z=b+s*t-c*sign*.07
+      district.put(door,x,terrainHeight(x,z)+.03,z,-angle+(sign<0?Math.PI:0),w,H,1,paint)
+     }
+    }
+    continue
+   }
+   let stack=null,longest=0
    for(let j=0;j<pts.length;j++){
     const a=pts[j],b=pts[(j+1)%pts.length],l=a.distanceTo(b)
     if(l>pts[longest].distanceTo(pts[(longest+1)%pts.length]))longest=j
@@ -275,15 +480,24 @@ function createAvenue(){
     const c=(u-a)/l,s=(v-b)/l,sign=Math.sign(area),angle=Math.atan2(s,c)
     const panel=(low,high,col,count=0)=>quad([a,low,b],[u,low,v],[u,high,v],[a,high,b],col,count,n)
     panel(Math.min(base-1,terrainHeight(a,b)-.32,terrainHeight(u,v)-.32),base+.29,skirt)
+    if(bespoke?.includes(j)){panel(base+.29,roof+.35,tone);continue}
+    const clearSpan=!entries||((lowrise[id]?.[j]||prospect[id]?.[j])&&!entries.includes(j)&&!entries.includes((j+1)%pts.length))
+    if(!bespoke&&clearSpan&&district.frontage(id,use,n,h,base,j,front>=0?front:longest,a,b,c,s,l,sign)){
+     panel(base+.29,roof+.35,id===283851620?'#cebf9e':tone)
+     continue
+    }
     // A mapped entrance is a vertex shared by two nearly collinear edges.
     // Leave solid masonry beside the jambs on both edges.
     const mapped=entries?.includes(j)
     const inset=mapped?Math.min(l,1.22):0
     const end=entries?.includes((j+1)%pts.length)?Math.max(inset,l-1.22):l
     const span=end-inset
-    const count=Math.max(1,Math.round(span/(k===3?6:3.4)))
+    const count=Math.max(1,Math.round(span/pitch))
     const windows=span>2.65&&k!==4
-    if(windows)for(let v=0;v<6;v++)bayData.push(span/count,(h-.29)/n,material==='brick'?.12:home?(id%3===0?.12:.87):(id%97)/97)
+    if(windows)for(let v=0;v<6;v++){
+     bayData.push(span/count,(h-.29)/n,style)
+     openings.push(windowWidth,windowHeight)
+    }
     if(windows&&(inset||end<l)){
      const section=(left,right,repeat)=>{
       if(right<=left)return
@@ -296,17 +510,24 @@ function createAvenue(){
     const local=(t,y,off,w,H,d,col)=>box(a+c*t+s*sign*off,base+y,b+s*t-c*sign*off,w,H,d,angle,col)
     if(l>4)local(l/2,h-.08,0,l+.08,.22,.38,'#d7cfc0')
     const entry=front>=0?front:longest
-    if(garage){
-     const bank=use==='garages'
-     if(l<2.6||!(bank?l>=pts[longest].distanceTo(pts[(longest+1)%pts.length])*.83:j===entry))continue
-     const bays=bank?Math.max(1,Math.round(l/3.65)):1
-     for(let g=0;g<bays;g++){
-      const t=(g+.5)*l/bays,w=Math.min(3.04,l/bays-.18),H=Math.min(2.62,h-.22)
-      local(t,.03,.046,w,H,.11,'#343536')
-      local(t,.09,.112,w-.14,H-.13,.05,['#586365','#59564b','#58463c','#4f6056'][(g+id)%4])
-      local(t,.1,.152,.04,H-.17,.04,'#343536')
+    const facing=-angle+(sign<0?Math.PI:0)
+    if((home||k===1)&&l>5&&!mapped&&!bespoke){
+     district.put('drain',a+c*.33+s*sign*.15,base+h/2,b+s*.33-c*sign*.15,facing,1,h)
+     if(home&&j===longest&&id%4!==0){
+      stack=[a+c*l*.35-s*sign*1.6,b+s*l*.35+c*sign*1.6,facing]
      }
-     continue
+    }
+    if(home&&windows&&j===entry&&!entries&&n===1&&!bespoke){
+     const bay=l/count
+     for(let q=0;q<count;q++){
+      const t=bay*(q+.5),X=a+c*t+s*sign*.09,Z=b+s*t-c*sign*.09
+      if(q!==Math.floor(count*.5)){
+       const frameHeight=(h-.29)*(windowHeight+.054)/.588
+       district.put(trim?['stepTrim','blueTrim','oakTrim'][trim[1]]:'casing',X,base+.29+.53*(h-.29-frameHeight),Z,facing,bay*(windowWidth+.03)/.638,frameHeight)
+      }else if(!trim&&id%3!==0&&bay>=2.64&&h>3.1){
+       district.put('porch',X,base,Z,facing)
+      }
+     }
     }
     if(mapped||(!entries&&l>2.9&&(j===entry||k===1&&l>20))){
      const bay=l/count,t=mapped?0:(Math.floor(count*.5)+.5)*bay
@@ -323,6 +544,10 @@ function createAvenue(){
        local(t,y+.1,.16,.06,1.3,.045,'#ece8db')
        local(t,y,.16,1.56,.075,.29,'#827e77')
       }
+     }
+     if(trim&&home&&!mapped){
+      district.put('sbDoor'+trim[0],a+c*t,base,b+s*t,facing,Math.min(1,bay/2.61))
+      continue
      }
      door(t,0,.13,1.85,2.53,.28,'#393e40')
      door(t,2.54,.59,2.65,.18,1.48,'#676661')
@@ -386,7 +611,7 @@ function createAvenue(){
        local(t,y+1.1,.54,2.7,H,1.02,seed%2?'#576d76':'#465459')
        const glassPoint=(d,r)=>[a+c*(t+d)+s*sign*1.056,base+y+1.1+r,b+s*(t+d)-c*sign*1.056]
        quad(glassPoint(-1.35,0),glassPoint(1.35,0),glassPoint(1.35,H),glassPoint(-1.35,H),'#ffffff',1,1)
-       for(let v=0;v<6;v++)bayData.push(2.7,H,-1)
+       for(let v=0;v<6;v++){bayData.push(2.7,H,-1);openings.push(0,0)}
        for(let j=-2;j<=2;j++)local(t+j*.674,y+1.07,1.061,.06,H+.06,.075,frame)
        local(t,y+1.1+H*.73,1.06,2.76,.05,.07,frame)
        local(t,y+1.1+H, .56,2.92,.1,1.18,'#74736d')
@@ -397,24 +622,83 @@ function createAvenue(){
      }
     }
    }
-   neighbourhoodRoof(plan,pts,roof+.35,cap,tone,quad)
+   if(stack){
+    const [x,z,rotation]=stack,support=roofSupport(x,z,rotation)
+    neighbourhoodRoof(plan,pts,roof+.35,cap,tone,(a,b,c,d,color)=>{
+     quad(a,b,c,d,color)
+     support.face(a,b,c)
+     if(c!==d)support.face(a,c,d)
+    },roofType,slope)
+    const top=support.level()
+    if(top!==null)district.put('chimney',x,top,z,rotation)
+   }else neighbourhoodRoof(plan,pts,roof+.35,cap,tone,quad,roofType,slope)
   }
-  for(const [u,v] of cell.stops){
-   const y=terrainHeight(u,v)
-   box(u,y,v,.082,3,.082,0,'#444a4a');box(u,y+2.24,v,.53,.73,.11,0,'#2d649b')
-   box(u,y+2.44,v+.062,.38,.38,.02,0,'#e1e3d9')
+  for(const [,name,u,v,a] of cell.furniture||[]){
+   if(name==='shelter')district.put(name,u,terrainHeight(u,v),v,a)
+   else fixture(name==='streetLight'?'lamp':name,u,v,a)
+  }
+  gardenWalls(cell,district)
+  for(const [x,z,a] of cell.wheels||[])district.put("wheelStop",x,terrainHeight(x,z),z,a)
+  for(const [name,x,z,a,d] of cell.sports||[])district.put(name,x,terrainHeight(x,z),z,a,1,1,d)
+  for(const [name,x,z,a,d] of cell.play||[])district.put(name,x,terrainHeight(x,z),z,a,1,1,d)
+  district.finish()
+  // Reuse the tile's existing prop buffer and release it with the tile.
+  function fixture(name,u,v,angle){
+   const [vertices,groups]=cityKit[name]||districtKit[name],c=Math.cos(angle),s=Math.sin(angle)
+   const level=terrainHeight(u,v)
+   for(const [hex,indices] of Object.entries(groups)){
+    color.set(hex)
+    for(const index of indices){
+     const i=index*3,a=vertices[i],b=vertices[i+2]
+     props.push(u+c*a+s*b,level+vertices[i+1],v-s*a+c*b)
+     tints.push(color.r,color.g,color.b)
+    }
+   }
+  }
+  for(const [u,v,a,name] of cell.stops){
+   fixture('bus',u,v,a)
+   if(name)fixture('stopPlate',u,v,a)
+  }
+  stopLabels(group,cell.stops)
+  const placed=[]
+  for(const [u,v,a] of cell.lamps){
+   const i=4*(Math.floor((u-x)*2.56)+512*Math.floor((v-z)*2.56))
+   if(pixels[i]<150||pixels[i+1]>pixels[i]||insideWall(u,v))continue
+   if(underCanopy(cell,u,v))continue
+   if(cell.furniture?.some(([,,X,Z])=>Math.hypot(X-u,Z-v)<2.8))continue
+   if(placed.some(([X,Z])=>Math.hypot(X-u,Z-v)<14))continue
+   if(cell.stops.some(([X,Z])=>Math.hypot(X-u,Z-v)<3))continue
+   fixture('lamp',u,v,a)
+   placed.push([u,v])
   }
   for(const [buf,tint,mat] of [[walls,colors,facade],[props,tints,neutral]])if(buf.length){
    const geo=new T.BufferGeometry()
    geo.setAttribute('position',new T.Float32BufferAttribute(buf,3))
    geo.setAttribute('color',new T.Float32BufferAttribute(tint,3))
-   if(buf===walls)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2)).setAttribute('bayData',new T.Float32BufferAttribute(bayData,3))
+   if(buf===walls)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2)).setAttribute('bayData',new T.Float32BufferAttribute(bayData,3)).setAttribute('opening',new T.Float32BufferAttribute(openings,2))
    geo.computeVertexNormals();geo.computeBoundingSphere()
    const mesh=new T.Mesh(geo,mat);mesh.castShadow=mesh.receiveShadow=true;group.add(mesh)
   }
   let seed=1+Math.abs(x*137+z*791)
   const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+  const species=Math.abs(x/200*7+z/200*13)%5
+  const [treeBark,treeLeaves]=streetTrees[species===4?2:species%2]
   const trees=[]
+  // Approximate courtyard trees visible in the SETAM view of No. 64.
+  if(cell.houses.some(([id])=>id===128911417)){
+   for(const [X,Z,size] of [[4426,1561,.77],[4427,1572,.63]]){
+    placement.position.set(X,terrainHeight(X,Z),Z)
+    placement.rotation.set(0,Z,0)
+    placement.scale.setScalar(size);placement.updateMatrix()
+    trees.push(placement.matrix.clone())
+   }
+  }
+  for(const [id,X,Z] of cell.mappedTrees||[]){
+   placement.position.set(X,terrainHeight(X,Z),Z)
+   placement.rotation.set(0,id%101*.062,0)
+   placement.scale.setScalar(.79+id%31*.014);placement.updateMatrix()
+   trees.push(placement.matrix.clone())
+  }
   for(let j=0;j<125;j++){
    const u=rand(),v=rand(),i=4*(Math.floor(u*512)+512*Math.floor(v*512))
    if(pixels[i+1]<=pixels[i]||pixels[i+2]>=pixels[i+1])continue
@@ -422,18 +706,57 @@ function createAvenue(){
    if(insideWall(X,Z)||X<1030&&X>=1000&&Z>204&&Z<249&&dynCourtHeight(X,Z)!=null)continue
    placement.position.set(X,terrainHeight(X,Z),Z);placement.rotation.set(0,rand()*6.28,0)
    placement.scale.setScalar(.54+rand()*.63);placement.updateMatrix()
+   if(cell.courts?.some(([cx,cz,a,l,w])=>{
+    const dx=X-cx,dz=Z-cz,c=Math.cos(a),s=Math.sin(a)
+    return Math.abs(dx*c-dz*s)<l/2+2&&Math.abs(dx*s+dz*c)<w/2+2
+   }))continue
+   if(cell.mappedTrees?.some(([,u,v])=>Math.hypot(X-u,Z-v)<3.15))continue
+   if(X>700&&X<725&&Z>=1000&&Z<1082&&millHeight(X,Z)!==null)continue
+   if(underCanopy(cell,X,Z))continue
+   if(cell.furniture?.some(([,,u,v])=>Math.hypot(X-u,Z-v)<2.57))continue
+   if(districtSurvey.markers.some(([,u,v,name])=>Math.hypot(u-X,v-Z)<(name==='plane'?17:5)))continue
+   if(Math.hypot(X-4564,Z-1324)<11||Math.hypot(X+2347,Z+1393)<7)continue
    trees.push(placement.matrix.clone())
+   // Bake the root shadow into the grass mask before the first GPU upload.
+   // Preserve the grass classification and the original placement samples.
+   const radius=3.1*placement.scale.x
+   const shade=ctx.createRadialGradient(X,Z,.13,X,Z,radius)
+   shade.addColorStop(0,'#303f1c')
+   shade.addColorStop(.38,'#48582cad')
+   shade.addColorStop(1,'#66764400')
+   ctx.fillStyle=shade
+   ctx.fillRect(X-radius,Z-radius,2*radius,2*radius)
   }
   if(trees.length)for(const [geo,mat] of [[treeBark,bark],[treeLeaves,leaves.mat]]){
    const mesh=new T.InstancedMesh(geo,mat,trees.length)
-   trees.forEach((m,i)=>mesh.setMatrixAt(i,m));mesh.receiveShadow=true
+   trees.forEach((m,i)=>{
+    mesh.setMatrixAt(i,m)
+    const tone=Math.sin(m.elements[12]*17+m.elements[14])
+    mesh.setColorAt(i,color.setRGB(.91+.19*tone,1+.11*tone,.82-.08*tone))
+   })
+   mesh.receiveShadow=true
    if(mat===leaves.mat)mesh.customDepthMaterial=leaves.depth
    group.add(mesh)
   }
   world.add(group)
-  return {group,dispose(){
+  const facades=group.children.filter(m=>m.userData.facades)
+  let far=false
+  return {group,detail(distance){
+   const next=distance>(far?302:334)
+   if(far===next)return
+   far=next
+   for(const mesh of facades){
+    mesh.geometry=mesh.userData.facades[Number(far)]
+    mesh.castShadow=!far
+   }
+  },dispose(){
    world.remove(group);material.dispose();tex.dispose()
-   for(const m of group.children)if(m.isInstancedMesh)m.dispose();else m.geometry.dispose()
+   for(const m of group.children)if(m.isInstancedMesh)m.dispose();else{
+    m.geometry.dispose()
+    if(m.userData.districtSign){
+     m.material.map.dispose();m.material.dispose()
+    }
+   }
   }}
  }
  const loaded=new Map()
@@ -444,12 +767,18 @@ function createAvenue(){
   for(const [c,asset] of loaded){
    const dist=Math.hypot(x-c.x-100,z-c.z-100)
    if(dist>535){asset.dispose();loaded.delete(c)}
-   else asset.group.visible=dist<453
+   else {asset.group.visible=dist<453;asset.detail(dist)}
   }
   for(let i=Math.floor(x/200)-3;i<=Math.floor(x/200)+3;i++)
    for(let j=Math.floor(z/200)-3;j<=Math.floor(z/200)+3;j++){
     const c=cells.get(key(i,j))
-    if(c&&!loaded.has(c)&&Math.hypot(x-c.x-100,z-c.z-100)<453)loaded.set(c,make(c))
+    if(!c||loaded.has(c))continue
+    const dist=Math.hypot(x-c.x-100,z-c.z-100)
+    if(dist<453){
+     const asset=make(c)
+     asset.detail(dist)
+     loaded.set(c,asset)
+    }
    }
  }
  function sidewalk(x,z){

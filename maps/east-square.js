@@ -1,3 +1,11 @@
+let councilBase
+function councilLevel(x,z){
+ const a=Math.atan2(20.4,22),c=Math.cos(a),s=Math.sin(a)
+ const t=(x-862.72)*c-(z-149.92)*s,d=(x-862.72)*s+(z-149.92)*c
+ if(Math.abs(t)<=4.81&&d>=0&&d<=6.28)return councilBase+.13*Math.min(5,1+Math.floor((6.28-d)/.37))
+ if(t>4.81&&t<=14.05&&d>=2.51&&d<=4.11)return councilBase+.65-.019*(t-4.765)/.29
+ return null
+}
 // The cinema's long southeast frontage consists of two collinear OSM segments.
 function eastSquare(id,edges){
  const stone='#e2d9c7',dark='#434447',glass='#38515c',gold='#ba9b57'
@@ -23,126 +31,48 @@ function eastSquare(id,edges){
   return {box,put,title,entry}
  }
  if(id===108643516){
-  const {box,put,title,entry}=frame(972.13,75.78,.7595)
-  box(0,-24,9.52,23,5.86,37,'#d7c7ad')
-  box(0,-24,12.58,23.7,.38,37.48,dark)
-  box(0,-5.7,7.63,55.8,2.22,11.63,'#dad2bf')
-  box(0,-5.6,8.94,56.5,.36,12.24,dark)
-  box(0,-.06,3.34,56.1,6.48,.46,'#30434e')
-  for(let i=-24;i<=24;i+=2){
-   box(i,.23,3.37,.112,6.39,.19,'#bdb8ae')
-   box(i+.95,.185,5.09,1.8,2.5,.044,i%6?'#56717d':'#698493')
+  const {anchor:[X,Z],yaw:a,meshes,placements}=cinemaSite
+  const c=Math.cos(a),s=Math.sin(a)
+  const point=(t,b)=>[X+c*t+s*b,Z-s*t+c*b]
+  Object.assign(cityKit,meshes)
+  for(const [name,t,b,h,ground] of placements){
+   const [x,z]=point(t,b)
+   if(ground)cityAdditions.push([name,x,h,z,a,1,1,true])
+   else facadePart(name,x,h,z,a)
   }
-  for(const s of [-1,1]){
-   box(25.71*s,.18,3.46,4.27,6.84,.93,stone)
-   for(let j=0;j<5;j++){
-    const t=(10+j*2.7)*s
-    box(t,.32,1.93,2.22,2.83,.24,dark)
-    box(t,.475,1.93,1.96,2.59,.07,['#993d34','#26566b','#b48548','#434060','#277067'][j])
-    put(new T.TorusGeometry(.62,.049,4,36),t,.53,2.13,stone)
-    box(t,.53,1.05,1.35,.055,.05,stone)
-   }
+  for(const [d,label] of [[30,'ЛОМБАРД'],[38.5,'КАНЦТОВАРИ']]){
+   const [x,z]=point(25.99,-d)
+   letters(label,3.26,.71,'#a33129',x,3.72,z,a+Math.PI/2)
   }
-  box(0,1.35,3.52,47,.36,3.36,stone)
-  for(const t of [-21,-13,-6,6,13,21])put(new T.CylinderGeometry(.13,.16,3.42,12),t,2.66,1.7,dark)
-  entry(10)
-  title('КІНОТЕАТР   ім. О. ДОВЖЕНКА',.22,7.61,23,1.64,'#473531')
+  for(const [t,w,label] of [[-14,12,'КІНОТЕАТР'],[10.7,18,'ім. О. ДОВЖЕНКА']]){
+   const [x,z]=point(t,t<0?.69:5.07)
+   letters(label,w,1.23,'#334978',x,t<0?7.88:7.23,z,a)
+  }
  }
  if(id===96712957){
-  const {box,put,title,entry}=frame(862.8,150.02,.7477)
-  box(0,-6.9,6.61,30,.33,14.4,stone)
-  box(0,-6.9,7.63,30,1.84,14.2,'#d8c6a6')
-  box(0,-6.9,8.72,30.42,.36,14.7,dark)
-  for(const s of [-1,1])put(new T.BoxGeometry(30.7,.18,8.16).rotateX(s*.31),0,-6.9+s*3.8,10.06,dark)
-  for(const t of [-14,-10,-4,4,10,14])box(t,.2,3.58,.44,7.16,.52,stone)
-  box(0,.2,5.77,7.62,5.06,.62,stone)
-  entry(4.3)
-  box(0,1.43,3.37,7.58,.29,3.18,dark)
-  for(const s of [-1,1]){
-   put(new T.CylinderGeometry(.171,.21,3.22,16),s*3.27,2.63,1.61,stone)
-   box(s*1.14,.55,5.98,1.65,2.16,.22,glass)
+  councilBase=pad
+  const site=parkFrame(862.72,149.92,Math.atan2(20.4,22))
+  site.solid(-18.91,-5.24,7.76,19.61)
+  for(const x of [-24.51,-27.66,-30.81])site.solid(x,-13.98,1.19,.71)
+  Object.assign(cityKit,councilSite)
+  const yaw=Math.atan2(20.4,22)
+  for(const name of Object.keys(councilSite)){
+   if(name!=='councilSpruce')facadePart(name,862.72,0,149.92,yaw)
   }
-  title('МІСЬКА РАДА',.62,4.16,6.85,.85,'#234673')
-  put(new T.CylinderGeometry(.045,.045,4.3,8),0,-1,10.68,dark)
-  box(1.09,-1,12.39,2.18,.67,.045,'#1660bc')
-  box(1.09,-1,11.72,2.18,.67,.045,'#f8ce24')
+  for(const [t,d,h,turn,scale] of councilSpruces){
+   const [x,z]=site.at(t,d)
+   facadePart('councilSpruce',x,h,z,yaw+turn,scale,scale)
+  }
+  return
  }
- if(id===287358269)calypso(edges)
+ if(id===287358269)calypso()
  if(id===96712970){
   hallBase=pad
-  const {box,put:place}=frame(940.32,157.46,-Math.PI/2)
-  const put=(geometry,color,t,b,y)=>place(geometry,t,b,y,color)
-  const pane=b=>(t,d,y,w,h,depth,tint)=>b(t,d,y,w,h,depth,tint==='#49606b'?'#607880':tint)
-  const lime='#f1ede0',render='#c4beb3',oak='#805132',plinth='#785247'
-  // Two five-bay wings flanking the west-facing cut corner.
-  edges.forEach(({l,boxAt:b},i)=>{
-   if(i===1||i===2)return
-   const wing=i===0||i===3
-   b(l/2,.095,.46,l,.98,.2,plinth)
-   for(const [y,h,r] of [[.98,.09,.16],[8.02,.16,.17],[8.23,.22,.31],[8.52,.15,.48]])
-    b(l/2,r/2,y,l+.08,h,r,lime)
-   const n=wing?5:Math.floor(l/4.4)
-   if(!n)return
-   const width=wing?(l-3.6)/n:l/n,offset=i===3?3.6:0
-   for(let j=0;j<n;j++){
-    const t=width*(j+.5)+offset,w=wing?2.82:1.75
-    if(wing){
-     b(t,.105,4.52,3.54,7.05,.21,lime)
-     b(t,.24,4.54,3.21,6.78,.09,render)
-     b(t,.31,4.51,3.23,.91,.08,'#ada79d')
-     for(const d of [-1,1]){
-      b(t+d*1.72,.24,4.45,.21,7,.34,lime)
-      b(t+d*1.72,.27,1.14,.36,.33,.41,lime)
-      for(let k=0;k<8;k++){
-       const q=(k+.5)/8
-       b(t+d*(.27+q*1.29),.39,4.57-.19*Math.sin(q*Math.PI),.18,.083,.08,lime)
-      }
-     }
-     b(t,.42,4.54,.32,.46,.12,lime)
-     b(t,.49,4.54,.18,.32,.06,render)
-    }
-    for(const y of [2.83,6.29])boulevardPane(pane(b),t,wing?.32:.015,y,w,wing?2.33:1.94,oak,wing?3:2)
-   }
-  })
-  box(0,.1,.48,10.22,.96,.22,plinth)
-  box(0,.04,4.53,4.68,7.44,.17,lime)
-  boulevardPane(pane(box),0,.15,6.34,3.25,1.92,oak,4)
-  for(const d of [-1,1]){
-   for(const t of [3.58,3.71,3.84])box(t*d,.115,4.42,.091,6.84,.13,'#b2ada5')
-   box(d*4.05,.12,8.48,2.1,1.21,.36,render)
-   for(const [y,w,h,r] of [[7.92,2.95,.13,.51],[8.19,3.16,.33,.64],[8.47,3.26,.14,.82],[9.1,2.24,.11,.47]])
-    box(d*3.67,r/2,y,w,h,r,lime)
-   box(d*2.08,.54,2.76,.46,3.72,1.13,lime)
-   box(d*2.08,.58,4.57,.58,.14,1.28,'#b4aea1')
-  }
-  function gable(w,y,rise,depth,off){
-   const shape=new T.Shape()
-   shape.moveTo(-w,y);shape.lineTo(-w,y+.91);shape.lineTo(0,y+.91+rise)
-   shape.lineTo(w,y+.91);shape.lineTo(w,y);shape.closePath()
-   put(new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false}),render,0,off-depth,0)
-   for(const d of [-1,1])put(new T.BoxGeometry(Math.hypot(w,rise)+.14,.13,depth+.19).rotateZ(-d*Math.atan(rise/w)),lime,d*w/2,off-depth/2,y+.97+rise/2)
-  }
-  gable(2.42,8.96,.6,1.2,.17)
-  box(0,.04,8.64,4.84,1.06,.27,render)
-  // Simplified raised medallion and wings on the central parapet.
-  put(new T.TorusGeometry(.61,.086,6,24),lime,0,.29,9.12)
-  for(const d of [-1,1])for(let j=0;j<4;j++)
-   put(new T.BoxGeometry(.83-j*.07,.115,.14).rotateZ(d*.38),lime,d*.65,.31,9.31-j*.18)
-  put(new T.CylinderGeometry(.31,.31,.16,18).rotateX(Math.PI/2),lime,0,.37,9.12)
-  for(let j=0;j<12;j++){
-   const a=j*Math.PI/6
-   put(new T.BoxGeometry(.06,.17,.08).rotateZ(-a),lime,.44*Math.sin(a),.39,9.12+.44*Math.cos(a))
-  }
-  box(0,.2,2.52,3.32,3.32,.37,'#432d23')
-  for(let j=0;j<4;j++){
-   const t=(j-1.5)*.775
-   box(t,.427,2.55,.75,3.13,.13,oak)
-   for(const y of [1.32,1.78,2.46,3.1,3.82])box(t,.51,y,.57,y===1.32?.34:.53,.058,y===1.32?'#603b26':glass)
-   if(j===1||j===2)box(Math.sign(t)*.12,.58,2.13,.043,.48,.088,gold)
-  }
-  put(new T.TorusGeometry(.77,.085,6,24,Math.PI),oak,0,.58,3.38)
-  box(0,.6,4.67,4.78,.18,1.39,lime)
-  gable(2.45,4.7,.44,1.33,1.33)
+  const garden=parkFrame(960.52,132.82,-Math.atan2(19.4,-20.2))
+  garden.solid(14,3.72,26,.17)
+  for(const t of [6,14,22])plantTree(...garden.at(t,2.4),1,6,t)
+  Object.assign(cityKit,ceremonySite)
+  for(const name of Object.keys(ceremonySite))facadePart(name,940.32,0,157.46,-Math.PI/2)
   const plaque=document.createElement('canvas')
   plaque.width=1024;plaque.height=192
   const ctx=plaque.getContext('2d')
@@ -153,23 +83,8 @@ function eastSquare(id,edges){
   const label=new T.Mesh(new T.PlaneGeometry(3.9,.76),new T.MeshBasicMaterial({map,transparent:true}))
   label.position.set(938.97,pad+5.25,157.46);label.rotation.y=-Math.PI/2;world.add(label)
   displayedBusinesses.push(['РАЦС',938.97,157.46])
-  for(let j=0;j<6;j++){
-   const depth=3.78-j*.36
-   box(0,depth/2,.075+j*.15,9.6,.15,depth,'#77777a')
-   box(0,depth,.132+j*.15,9.6,.036,.058,'#b6b4ae')
-  }
   const rail=parkFrame(940.32,157.46,-Math.PI/2)
-  for(const d of [-1,1]){
-   rail.solid(d*4.49,2.14,.079,3.24)
-   for(let j=0;j<3;j++){
-    const b=1.86+j*.89
-    box(d*4.49,b,1.36-j*.37,.065,1.04,.065,dark)
-   }
-   for(const h of [1.12,1.46,1.84]){
-    box(d*4.49,1.15,h,.058,.058,1.43,dark)
-    put(new T.BoxGeometry(.058,.058,2.08).rotateX(.395),dark,d*4.49,2.82,h-.4)
-   }
-  }
+  for(const d of [-1,1])rail.solid(d*4.49,2.14,.079,3.24)
  }
 }
 let hallBase
@@ -190,66 +105,18 @@ function calypsoSteps(x,z){
  if(d<0||d>3.32||Math.abs(t)>3.54)return null
  return calypsoBase+.155*Math.min(5,1+Math.floor((3.32-d)/.36))
 }
-function calypso(edges){
+function calypso(){
  calypsoBase=pad
  const f=parkFrame(...calypsoFrame.at(calypsoOffset,0),calypsoAngle)
- const box=(t,y,d,w,h,b,col)=>f.box(t*frontScale,y,d,w*frontScale,h,b,col)
- const put=(g,t,y,d,col)=>f.put(g.scale(frontScale,1,1),t*frontScale,y,d,col)
- const cream='#f6edd1',amber='#d6ac68',metal='#5d4537',glass='#607880'
- for(const [i,e] of edges.entries()){
-  const b=e.boxAt,m=e.l/2
-  b(m,.08,.42,e.l,.94,.18,'#b38956')
-  b(m,.11,6.31,e.l+.26,.16,.43,metal)
-  if(i===1)continue
-  for(let t=1;t<e.l;t+=5.4){
-   b(t,.075,3.35,.27,5.75,.22,amber)
-   for(let j=0;j<6;j++)b(t+1.12,.13,4.76+.088*j,1.26,.051,.095,metal)
-  }
-  if(i===0||i===2){
-   b(m,.09,1.34,1.76,2.7,.15,'#504b46')
-   b(m,.44,2.86,2.14,.11,1.05,metal)
-  }
- }
- for(let i=-3;i<=3;i++){
-  const t=i*2.35
-  box(t,2.99,.18,2.32,3.77,.16,metal)
-  box(t,3.01,.285,2.19,3.6,.083,glass)
-  box(t,4.13,.34,2.28,.071,.06,metal)
-  if(i!==0)box(t,1.13,.28,2.35,.24,.63,cream)
- }
- for(let j=-3.5;j<=3.5;j++){
-  const t=j*2.35
-  box(t,3,.43,.33,3.95,.64,amber)
-  box(t,4.67,.46,.48,.21,.76,cream)
-  box(t,1.08,.46,.47,.29,.74,cream)
- }
- box(0,5.59,.32,16.98,1.57,1.01,cream)
- box(0,4.9,.67,17.1,.13,.48,amber)
- box(0,6.43,.44,17.19,.12,1.22,metal)
- box(0,2.31,.45,2.32,3.15,.22,metal)
- for(const s of [-1,1]){
-  box(s*.547,2.32,.589,.99,2.94,.085,glass)
-  box(s*.12,2.04,.68,.054,.62,.096,'#cbab65')
-  box(s*1.54,4.33,.68,.34,6.99,.58,cream)
- }
- box(0,6.46,.62,3.13,2.38,.49,amber)
- for(const d of [-1,1])put(new T.BoxGeometry(1.95,.19,1.11).rotateZ(-d*.31),d*.9,7.74,.61,cream)
- put(new T.CylinderGeometry(1.13,1.13,.22,40).rotateX(Math.PI/2),0,6.32,.97,'#ae6836')
- put(new T.TorusGeometry(1.09,.064,6,40),0,6.32,1.11,'#ebc471')
+ Object.assign(cityKit,calypsoSite)
+ const [u,v]=f.at(0,0)
+ for(const name of Object.keys(calypsoSite))facadePart(name,u,0,v,calypsoAngle)
  const [x,z]=f.at(0,1.13)
- letters('Каліпсо',1.8,.58,'#ae6836',x,6.32,z,calypsoAngle)
+ letters('Каліпсо',1.72,.53,'#ae5727',x,6.12,z,calypsoAngle)
  displayedBusinesses.push(['Каліпсо',x,z])
- for(let j=0;j<5;j++){
-  const d=3.32-j*.36
-  box(0,j*.155+.0775,d/2,7.08,.155,d,'#ccb997')
-  box(0,j*.155+.132,d,7.1,.043,.081,cream)
- }
- // Single-storey side lobby on the left of the glazed frontage.
- box(-10.92,1.94,1.68,5.04,3.92,3.46,'#e3ca95')
- put(new T.BoxGeometry(5.36,.16,3.84).rotateX(.26),-10.92,4.38,1.73,metal)
- box(-9.43,1.28,3.48,1.26,2.57,.14,metal)
- box(-9.43,1.54,3.57,1.06,1.86,.06,glass)
- f.solid(-10.92*frontScale,1.68,5.04*frontScale,3.46)
+ f.solid(-1.42,8.93,.32,5.54)
+ f.solid(-2.67,8.93,1.06,2.01)
+ f.solid(-8.51,1.68,6.64,3.46)
  registryBasin()
 }
 const registryPool={x:950.93,z:194.55,r:3.86}
@@ -269,4 +136,23 @@ function registryBasin(){
  batch(new T.CylinderGeometry(3.49,3.49,.03,56),'#698383',x,.578,z)
  batch(new T.CylinderGeometry(.31,.43,.35,18),'#88786a',x,.73,z)
  pad=prev
+}
+
+// The third edge faces Trade Square. The OSM footprint remains the collision hull.
+function tradeEighteenFront(points){
+ const [x,z]=points[2],[u,v]=points[3],a=-Math.atan2(v-z,u-x)
+ // Match the four shop doors and central rear landing in trade-eighteen.py.
+ const [rx,rz]=points[0],[ex,ez]=points[1]
+ const rearAngle=-Math.atan2(ez-rz,ex-rx),rear=parkFrame(rx,rz,rearAngle)
+ tradeEastDoors.push([{x:rx,z:rz,at:(t,d)=>rear.at(t,-d)},Math.hypot(ex-rx,ez-rz)/2])
+ Object.assign(cityKit,tradeEighteen)
+ for(const name of Object.keys(tradeEighteen))facadePart(name,x,0,z,a)
+ const at=(t,d)=>[x+Math.cos(a)*t-Math.sin(a)*d,z-Math.sin(a)*t-Math.cos(a)*d]
+ for(const t of [6.56,14.3,21.75,31.54])tradeEastDoors.push([{x,z,at},t])
+ for(const t of [9.97,10.76,25.9,26.76,27.65,28.5,29.4]){
+  const [u,w]=at(t,4.51)
+  bush(u,w,.74+.1*Math.sin(t*7),1.03)
+ }
+ const t=31.52,d=2.63
+ letters('18',.76,.58,'#325783',x+Math.cos(a)*t-Math.sin(a)*d,4.08,z-Math.sin(a)*t-Math.cos(a)*d,a+Math.PI)
 }

@@ -1,0 +1,256 @@
+"""Reconcile local OSM XML tiles against the game. Requires Shapely 2."""
+import csv
+import json
+import sys
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+from shapely import Polygon, box, union_all, STRtree
+
+root = Path(__file__).resolve().parents[1]
+out = root/'survey'
+out.mkdir(exist_ok=True)
+nodes, ways = {}, {}
+street_links = {}
+for file in sorted(Path(sys.argv[1]).glob('*.osm')):
+    for e in ET.parse(file).getroot():
+        i = e.get('id')
+        if e.tag == 'node':
+            nodes[i] = (round(500+(float(e.get('lon'))-30.112)*72003,2),
+                        round(500+(49.793-float(e.get('lat')))*111225,2))
+        elif e.tag == 'relation':
+            tags = {t.get('k'): t.get('v') for t in e.findall('tag')}
+            if tags.get('type') != 'associatedStreet' or not tags.get('name'):
+                continue
+            for member in e.findall('member'):
+                if member.get('type') == 'way' and member.get('role') == 'house':
+                    street_links.setdefault(member.get('ref'), set()).add((i, tags['name']))
+        elif e.tag == 'way':
+            tags = {t.get('k'):t.get('v') for t in e.findall('tag')}
+            ways[i] = tags,[v.get('ref') for v in e.findall('nd')]
+game = json.loads((root/'maps/avenue-data.js').read_text().split('const avenueData=')[1].strip().rstrip(';'))
+zone = union_all([box(*z) for z in game['zones']]+[box(0,0,1000,1000)])
+ids = {str(r[0]) for r in game['homes']}
+central = json.loads((root/'maps/center.html').read_text().split('const data=\n')[1].splitlines()[0])
+ids.update(str(r[4]) for r in central if r[0]>=6)
+south=set(json.loads((out/'south.json').read_text()))
+ids.update(south)
+assert ids <= ways.keys()
+ways = {i:v for i,v in ways.items() if i in ids or 'building' in v[0]}
+# Fill only unambiguous links. Keep the relation ID for address audits.
+with (out/'street-links.csv').open('w', encoding='utf-8', newline='') as f:
+    write = csv.writer(f, lineterminator='\n').writerow
+    write(['osm', 'relation', 'street'])
+    for way in sorted(ways.keys() & street_links.keys(), key=int):
+        tags = ways[way][0]
+        if tags.get('addr:street') or tags.get('addr:place') or len(street_links[way]) != 1:
+            continue
+        relation, name = next(iter(street_links[way]))
+        tags['addr:street'] = name
+        write([way, relation, name])
+sources = json.loads((root/'tools/district-sources.json').read_text())
+sources['128911417'] = dict(url='https://setam.net.ua/auction/444414')
+# Municipal register confirms residential use only, not the number of storeys.
+for osm in ('283851612','283851615','283851622','192912490','283851620','192912487','192912488'):
+    sources[osm]=dict(url='https://bc-rada.gov.ua/uk/actual/13735')
+sources['283851620']=dict(url='https://setam.net.ua/auction/543114')
+sources['283851613']=dict(url='https://maps.visicom.ua/c/30.04586%2C49.81147%2C17/f/ADR3K0MY2UTV4NM9XM?lang=uk')
+sources['283851653']=dict(url='https://maps.visicom.ua/c/30.04564%2C49.81055%2C17/f/ADR3K0MY2UTVQ933DE?lang=uk')
+sources['258199827']=dict(url='https://setam.net.ua/auction/289825')
+sources['122454638']=dict(url='https://setam.net.ua/auction/573800')
+sources['287092378']=dict(url='https://setam.net.ua/auction/370764')
+sources['258199368']=dict(url='https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-tsentr-lyudmily-pavlichenko-ulitsa-35080231.html')
+sources['283851621']=dict(url='https://lun.ua/sale/kyiv/vulicya-gayok-104')
+sources['98644326']=dict(url='https://flagma.ua/uk/prodam-odnokimnatnu-kvartyru-v-tsentri-na-hrushevskoho-o6252333.html')
+sources['192912485']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-haiok-st-224b')
+sources['91230497']=dict(url='https://ua.m2bomber.com/obj/1408831626/view/flat-rent/bilocerkivskii-raion-11-11913383/dovgotrivala-orenda-1k-kvartiri-na-bul-mihaila-grusevskogo-12a-id-35074914')
+sources['122454867']=dict(url='https://setam.net.ua/auction/411380')
+sources['98468963']=dict(url='https://meget.kiev.ua/prodazha-kvartir/details/2431703/')
+mlynova={'96712812','96712811','96712877','96712817','154283273','288048004','154283268','131542629','284909388','284909389','95929665','98616297'}
+sources['95929665']=dict(url='https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-tsentr-melnichnaya-gagarina-ulitsa-33449105.html')
+sources['108639482']=dict(url='https://prozorro.sale/auction/LLP001-UA-20220203-57449/')
+sources['108639477']=dict(url='https://bc-book.com.ua/index.php/kontakty')
+sources['223289438']=dict(url='https://ukraine-streets.openalfa.com/streets/klubnyi-lane-bila-tserkva-kyiv-oblast')
+sources['284255046']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108320%2C49.796462&panorama%5Bdirection%5D=87.804878%2C4&panorama%5Bfull%5D=true')
+sources['284255050']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108089%2C49.796637&panorama%5Bdirection%5D=44%2C4&panorama%5Bfull%5D=true')
+sources['284135116']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109387%2C49.796469&panorama%5Bdirection%5D=300%2C4&panorama%5Bfull%5D=true')
+sources['284135121']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109862%2C49.796835&panorama%5Bdirection%5D=270%2C4&panorama%5Bfull%5D=true')
+sources['284139288']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109840%2C49.797171&panorama%5Bdirection%5D=270%2C4&panorama%5Bfull%5D=true')
+sources['284139289']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109828%2C49.797348&panorama%5Bdirection%5D=270%2C4&panorama%5Bfull%5D=true')
+sources['288204930']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109851%2C49.797002&panorama%5Bdirection%5D=122.951009%2C4&panorama%5Bfull%5D=true')
+sources['287906999']=dict(url='https://minfin.com.ua/ua/company/pumb/branches/27551/')
+sources['108637079']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110143%2C49.796515&panorama%5Bdirection%5D=355%2C4&panorama%5Bfull%5D=true')
+sources['288204931']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110914%2C49.796584&panorama%5Bdirection%5D=355%2C4&panorama%5Bfull%5D=true')
+sources['288204929']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110664%2C49.796562&panorama%5Bdirection%5D=355%2C4&panorama%5Bfull%5D=true')
+sources['288204928']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110391%2C49.796538&panorama%5Bdirection%5D=32.67%2C4&panorama%5Bfull%5D=true')
+sources['288204933']=dict(url='https://dovidka.city/bila-tserkva/perukarni/')
+sources['288154267']=dict(url='https://asbek.com.ua/kompaniia/519938-mahazyn-helevykh-kulok-vitold-studio/')
+sources['288204932']=dict(url='https://list.in.ua/%D0%9F%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D0%B2%D1%96-%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD%D0%B8/517520/%D0%9C%27%D1%8F%D1%81%D0%BD%D0%B0-%D0%9A%D1%80%D0%B0%D1%97%D0%BD%D0%B0-%D0%91%D1%96%D0%BB%D0%B0-%D0%A6%D0%B5%D1%80%D0%BA%D0%B2%D0%B0')
+sources['288154265']=dict(url='https://delengine.com/uk/bila-tserkva-10476/novaposhta/129723')
+sources['288154266']=dict(url='https://www.medmonica.com/our-centers')
+sources['223287531']=dict(url='https://bazaelectriki.prom.ua/ua/contacts')
+sources['108637774']=dict(url='https://skybooking.ua/ru/city/bila-tserkva/')
+sources['288092137']=dict(url='https://guide.in.ua/kyiv/flowers-у-білій-церкві')
+sources['108637779']=dict(url='https://btnau.edu.ua/g2/')
+club_lane={'288092137','108637779'}
+kurbasa={'223289438','1058021521','108639477','108639482','1058017112','108639479','108639481'}
+sources['1058017112']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-central-park-construction')
+sources['108639481']=dict(url='https://vykonkom.bc-rada.gov.ua/?id=174&p=khronolohiya_zasidan&sp=single')
+sources['108639479']=dict(url='https://maps.visicom.ua/c/30.11373%2C49.79549%2C17/f/ADR3K0MY2UMHVCDP8N?lang=uk')
+sources['98662830']=dict(url='https://ua.m2bomber.com/building/48951725-7/view/bilocerkivskii-raion-aroslava-mudrogo-vulica-7')
+sources['108639469']=dict(url='https://list.in.ua/527002/%D0%9A%D0%B0%D0%B1%D1%96%D0%BD%D0%B5%D1%82%20%D0%B7%D0%B4%D0%BE%D1%80%D0%BE%D0%B2%27%D1%8F%20%D0%9F%D0%BE%D0%BB%D0%BE%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D1%85')
+sources['96712815']=dict(url='https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-tsentr-yaroslava-mudrogo-ulitsa-35165909.html')
+mudryi={'96712880','98662830','108639469','96712815','95928823','95928944','98662985','98663061'}
+sources['98649872']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110682%2C49.791967&panorama%5Bdirection%5D=324%2C4&panorama%5Bfull%5D=true')
+sources['98649867']=dict(url='https://ua.igotoworld.com/ua/poi_object/1863_belocerkovskiy-kraevedcheskiy-muzey.htm')
+sources['132151376']=dict(url='https://commons.wikimedia.org/wiki/File%3A%D0%91%D1%83%D0%B4%D0%B8%D0%BD%D0%BE%D0%BA_%D1%81%D0%BE%D1%86%D1%96%D0%B0%D0%BB%D1%96%D0%B7%D0%BC%D1%83%2C%D0%BC.%D0%91%D1%96%D0%BB%D0%B0_%D0%A6%D0%B5%D1%80%D0%BA%D0%B2%D0%B0.JPG')
+sources['284503441']=dict(url='https://locator.in.ua/bila-cerkva/hoteli/gotel-sobornyy/p/435716/')
+sources['141950580']=dict(url='https://misto.biz.ua/bila-tserkva/company/eva-2/')
+sources['95929867']=dict(url='https://robota.ua/company0/vacancy9839258')
+sources['491969493']=dict(url='https://barvyshvydkosti.com/catalog/details/196-sc-apelsin')
+sources['95928822']=dict(url='https://lb.ua/society/2016/08/25/343514_zdanii_belotserkovskoy_rga.html')
+sources['95928819']=dict(url='https://obukhiv.info/news/yak-viglyadala-golovna-vulitcya-biloi-tcerkvi-u-1990-kh/')
+sources['95928821']=dict(url='https://btnau.edu.ua/g3/')
+sources['98662985']=dict(url='https://ua.m2bomber.com/obj/1398086998/view/flat-sell/bilocerkivskii-raion-11-11913383/prodaz-1k-kvartiri-29-kv-m-na-vul-aroslava-mudrogo-26-id-34757059')
+sources['98663061']=dict(url='https://procedure.prozorro.sale/api/documents/public/af415123fd1e4159afd523e68c6f09dc')
+sources['95928823']=dict(url='https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-yaroslava-mudrogo-vul-10-87724.html')
+brigade={'132151672','132151666','132151667'}
+sources['132151672']=dict(url='https://bczhek1.com.ua/perelik-neobhidnyh-kapitalnyh-robit-po-budynkah/')
+sources['132151666']=dict(url='https://bc-rada.gov.ua/uk/5527')
+sources['132151667']=dict(url='https://commons.wikimedia.org/wiki/File%3A%D0%91%D1%96%D0%BB%D0%B0_%D0%A6%D0%B5%D1%80%D0%BA%D0%B2%D0%B0_P1920928_%D0%93%D0%B5%D1%80%D0%BE%D1%97%D0%B2_72-%D1%97_%D0%91%D1%80%D0%B8%D0%B3%D0%B0%D0%B4%D0%B8%2C_19.jpg')
+sources['281028373']=dict(url='https://dom.ria.com/uk/realty-prodaja-dom-belaya-tserkov-zareche-stepana-bandery-chapaeva-ulitsa-35135019.html')
+sources['1576361010']=dict(url='https://dom.ria.com/uk/novostroyka-zhk-dynastia-bc-6918/hod-stroitelstva/')
+sources['284493416']=dict(url='https://nerukhomi.ua/ukr/n-zhk-riviera-m-bila-tserkva/stroitelstvo/')
+sources['284464250']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107146%2C49.796640&panorama%5Bdirection%5D=199.240348%2C4&panorama%5Bfull%5D=true')
+sources['284275897']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107146%2C49.796640&panorama%5Bdirection%5D=322.693645%2C4&panorama%5Bfull%5D=true')
+sources['284464251']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=111.29849%2C4&panorama%5Bfull%5D=true')
+sources['284291884']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=312.077941%2C4&panorama%5Bfull%5D=true')
+sources['284464253']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=198.514798%2C4&panorama%5Bfull%5D=true')
+sources['284464254']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=143%2C4&panorama%5Bfull%5D=true')
+sources['284291885']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=32.157284%2C4&panorama%5Bfull%5D=true')
+sources['284464255']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105950%2C49.796080&panorama%5Bdirection%5D=182.409442%2C4&panorama%5Bfull%5D=true')
+sources['284303712']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105950%2C49.796080&panorama%5Bdirection%5D=317.068664%2C4&panorama%5Bfull%5D=true')
+sources['284303749']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105410%2C49.795781&panorama%5Bdirection%5D=32.411381%2C4&panorama%5Bfull%5D=true')
+sources['284275898']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=18.97816%2C4&panorama%5Bfull%5D=true')
+sources['284464261']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105410%2C49.795781&panorama%5Bdirection%5D=197.798622%2C4&panorama%5Bfull%5D=true')
+sources['284464256']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.104931%2C49.795516&panorama%5Bdirection%5D=140%2C4&panorama%5Bfull%5D=true')
+sources['284464260']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.104931%2C49.795516&panorama%5Bdirection%5D=177.136931%2C4&panorama%5Bfull%5D=true')
+sources['284275899']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=264.888025%2C4&panorama%5Bfull%5D=true')
+sources['284275901']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=355%2C4&panorama%5Bfull%5D=true')
+sources['284303713']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=318%2C4&panorama%5Bfull%5D=true')
+sources['284291887']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105695%2C49.796500&panorama%5Bdirection%5D=86.241888%2C4&panorama%5Bfull%5D=true')
+sources['284291888']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=145%2C4&panorama%5Bfull%5D=true')
+sources['284291889']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=75.492756%2C4&panorama%5Bfull%5D=true')
+sources['284291890']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=3.630274%2C4&panorama%5Bfull%5D=true')
+sources['284303714']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=145%2C4&panorama%5Bfull%5D=true')
+sources['284303715']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=182.350797%2C4&panorama%5Bfull%5D=true')
+sources['284303716']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=227.684864%2C4&panorama%5Bfull%5D=true')
+sources['284291879']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=50.982798%2C4&panorama%5Bfull%5D=true')
+sources['284291877']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=30.982092%2C4&panorama%5Bfull%5D=true')
+sources['284291878']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.104836%2C49.797097&panorama%5Bdirection%5D=70.942262%2C4&panorama%5Bfull%5D=true')
+sources['284291875']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.104836%2C49.797097&panorama%5Bdirection%5D=44.03556%2C4&panorama%5Bfull%5D=true')
+sources['284291880']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=75.492756%2C4&panorama%5Bfull%5D=true')
+sources['284291881']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105695%2C49.796500&panorama%5Bdirection%5D=57.119385%2C4&panorama%5Bfull%5D=true')
+sources['284291882']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=343.582293%2C4&panorama%5Bfull%5D=true')
+sources['284275895']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108089%2C49.796637&panorama%5Bdirection%5D=218%2C4&panorama%5Bfull%5D=true')
+sources['284275891']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106992%2C49.797538&panorama%5Bdirection%5D=248%2C4&panorama%5Bfull%5D=true')
+sources['431573713']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=19.780146%2C4&panorama%5Bfull%5D=true')
+sources['284255056']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106992%2C49.797538&panorama%5Bdirection%5D=118%2C4&panorama%5Bfull%5D=true')
+sources['284275894']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107787%2C49.796871&panorama%5Bdirection%5D=277.595814%2C4&panorama%5Bfull%5D=true')
+sources['284275892']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=233%2C4&panorama%5Bfull%5D=true')
+sources['284275893']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=293.809309%2C4&panorama%5Bfull%5D=true')
+sources['284255054']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=59%2C4&panorama%5Bfull%5D=true')
+sources['284255048']=dict(url='https://zp.asnu.net/objects/83704/')
+sources['132224303']=dict(url='https://postcode.in.ua/ua/codes/street/3cnes')
+sources['107843310']=dict(url='https://snap.com.ua/rests/kiyiv-bila-tserkva')
+square_fronts={'107843310','96713005','108642983','107843246','223292447','129649728'}
+sources['96713005']=dict(url='https://book-ye.com.ua/contacts/bila-tserkva/')
+sources['108642983']=dict(url='https://misto.biz.ua/bila-tserkva/company/grand-coffee/')
+sources['107843246']=dict(url='https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-torgovaya-ploschad-35069968.html')
+sources['223292447']=dict(url='https://dom.ria.com/uk/realty-dolgosrochnaya-arenda-ofisnye-pomescheniya-belaya-tserkov-torgovaya-ploschad-35251636.html')
+sources['108642984']=dict(url='https://credit-agricole.ua/offices/druge-viddilennya-v-m-bila-cerkva-48')
+sources['129649728']=dict(url='https://misto.biz.ua/bila-tserkva/company/nadrossya/')
+square={'1058002879','146485666','223250924','223250925'}
+with (out/'photo-references.csv').open() as f:
+    for r in csv.DictReader(f):
+        if r['osm']=='96712957':
+            sources[r['osm']]=dict(url='https://commons.wikimedia.org/wiki/Category:Bila_Tserkva_City_Council')
+        elif r['osm'] in square or r['osm'] in ('132151437','95850098','96712880','108643516','98645515','287358269','96712814'):sources[r['osm']]=dict(url=r['source'])
+sources['96712970']=dict(url='https://yesyes.ua/catalog/u-26975')
+sources['132373552']=dict(url='https://new.bc-rada.gov.ua/miska_rada/protokoly/obie_dnannia_spivvla_snykiv_bahatokvarty_rnoho_budy_nku/m_bila_tserkva__vulytsia_melnyka__45.html')
+sources['98453330']=dict(url='https://new.bc-rada.gov.ua/zhyteliam/bezpeka/tsyvilnyi_zakhyst_ta_bezpeka_zhyttiediialnosti/perelik_skhovyshch_ta_naiprostishykh_ukryttiv_na_terytorii_bilotserkivskoi_miskoi_terytorialnoi_hromady/perelik_naiprostishykh_ukryttiv_bahatopoverkhovykh_zhytlovykh_budynkiv_na_terytorii_bilotserkivskoi_miskoi_terytorialnoi_hromady_Text.html')
+sources['108635147']=dict(url='https://new.bc-rada.gov.ua/miska_rada/protokoly/obie_dnannia_spivvla_snykiv_bahatokvarty_rnoho_budy_nku/m_bila_tserkva__vulytsia_vodopiina__9a.html')
+sources['132666127']=dict(url='https://setam.net.ua/auction/571565')
+sources['282974923']=dict(url='https://setam.net.ua/auction/271377')
+sources['108644888']=dict(url='https://setam.net.ua/auction/285697')
+sources['1232635863']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-zelenyi')
+sources['110676348']=dict(url='https://dom.ria.com/uk/realty-dolgosrochnaya-arenda-kvartira-belaya-tserkov-dns-vasiliya-stusa-slavina-ulitsa-34840367.html')
+sources['107790003']=dict(url='https://dom.ria.com/uk/realty-dolgosrochnaya-arenda-kvartira-belaya-tserkov-dns-vasiliya-stusa-slavina-ulitsa-34091218.html')
+sources['141835185'] = dict(url='https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-levanyevskogo-vul-68-85308.html')
+def shape(i):
+    refs = ways[i][1]
+    if len(refs)>=4 and refs[0]==refs[-1] and all(k in nodes for k in refs):
+        return Polygon([nodes[k] for k in refs]).buffer(0)
+shapes = {i:shape(i) for i in ways}
+index = STRtree([shapes[i] for i in sorted(ids)])
+prospect = json.loads((root/'maps/assets/prospect.js').read_text().split('const prospect=')[1])
+lowrise=json.loads((root/'maps/assets/lowrise.js').read_text().split('const lowrise=')[1])
+sources['293218157']=dict(url='https://commons.wikimedia.org/wiki/File:Вулиця_Січневого_прориву_%28Біла_Церква%29_фото.jpg')
+sources['98869835']=dict(url='https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-oleksandriyskiy-bul-64-120616.html')
+cottages=json.loads((root/'maps/assets/cottages.js').read_text().split('const cottages=')[1])
+# Each lowrise column contains two characters per storey plus a parapet.
+for osm,kind,levels,height,ring in game['homes']:
+    sides=lowrise.get(str(osm))
+    if sides:
+        for cols in sides.values():
+            assert cols and all(len(col)==2*(levels+1) for col in cols), (osm,levels)
+assert set(cottages)<=ids-set(prospect)-set(lowrise)
+assert set(prospect) <= ids and set(lowrise) <= ids and not set(lowrise).intersection(prospect)
+with (out/'garage-fronts.csv').open() as f:
+    garage_rows={r['osm'] for r in csv.DictReader(f) if int(r['doors'])>0}
+garage_rows.update({'1058013869','1058021525','1058021527','1058023685','1058023684'})
+assert garage_rows <= ids
+bandery=set(json.loads((root/'maps/assets/banderyKit.js').read_text().splitlines()[0].split('=',1)[1]))
+assert bandery <= ids
+with (out/'facade-performance.csv').open() as f:
+    measured={r['osm'] for r in csv.DictReader(f)}
+if (out/'outer-performance.csv').exists():
+    with (out/'outer-performance.csv').open() as f:
+        measured.update(r['osm'] for r in csv.DictReader(f))
+with (out/'outer-levels.csv').open() as f:
+    provisional={r['osm'] for r in csv.DictReader(f)}
+assert measured <= ids
+counts = Counter()
+with (out/'buildings.csv').open('w',encoding='utf-8',newline='') as f:
+    write = csv.writer(f,lineterminator='\n').writerow
+    write('osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,material,status,source,model,photo_check,performance'.split(','))
+    for i in sorted(ways,key=int):
+        t,refs = ways[i]
+        p = shapes[i]
+        use = t.get('building','unknown')
+        if p is None or p.is_empty:
+            coords = ['']*5
+            status = 'geometry'
+        else:
+            x,z = p.centroid.coords[0]
+            coords = [round(x,2),round(z,2),round(49.793-(z-500)/111225,7),round(30.112+(x-500)/72003,7),f'{int(x//1000)}/{int(z//1000)}']
+            if i in ids:
+                status = 'game'
+            elif use in ('no','roof','ruins'):
+                status = 'excluded'
+            elif not zone.covers(p.centroid):
+                status = 'outside'
+            elif p.area<5:
+                status = 'small'
+            elif any(p.intersection(index.geometries[j]).area>.5*p.area for j in index.query(p)):
+                status = 'overlap'
+            else:
+                status = 'candidate'
+        counts[status]+=1
+        sample = i=='128911417'
+        write([i,*coords,t.get('addr:street','вулиця Ярослава Мудрого' if i=='108642984' else ''),'2/35' if i=='108637779' else t.get('addr:housenumber','17' if i=='108642984' else ''),use,round(p.area,2) if p else '',
+               t.get('building:levels','9' if i in {'282974923','91230497','98644326'} else '4' if i=='192912485' else '10' if i=='258199368' else '8' if i=='98468963' else ''),t.get('roof:shape',''),t.get('building:material',''),status,
+               sources.get(i,{}).get('url',''),'sotni74' if i=='284255046' else 'hetman8' if i=='284255050' else 'sotni72' if i=='284135116' else 'row70' if i=='284135121' else 'row27' if i=='284139288' else 'row27a' if i=='284139289' else 'brigade8' if i=='288204930' else 'brigade8a' if i=='287906999' else 'sotni68' if i=='108637079' else 'sotni62' if i=='288204931' else 'sotni64' if i=='288204929' else 'sotni66' if i=='288204928' else 'sotni50' if i=='288204933' else 'sotni52' if i=='288154267' else 'sotni56' if i=='288204932' else 'sotni58' if i=='288154265' else 'sotni54' if i=='288154266' else 'sotni29' if i=='223287531' else 'sotni31' if i=='288092138' else 'saksahansky' if i=='108637774' else 'winterPalace' if i=='132151437' else 'museumHome' if i=='98649872' else 'hillMuseum' if i=='98649867' else 'sobornaOne' if i=='132151376' else 'sobornyi' if i=='284503441' else 'soborna11a' if i=='141950580' else 'soborna11' if i=='95929867' else 'apelsin' if i=='491969493' else 'mudroho2' if i=='95928822' else 'mudroho4' if i=='95928819' else 'mudroho10' if i=='95928823' else 'dorm12' if i=='95928821' else 'cityPark14' if i=='96712814' else 'mudroho26' if i=='98662985' else 'calypso' if i=='287358269' else 'ceremony' if i=='96712970' else 'cultureHall' if i=='98645515' else 'council' if i=='96712957' else 'mudroho17' if i=='108642984' else 'cinema' if i=='108643516' else 'brum' if i=='95850098' else 'station' if i=='95943974' else 'bandery207' if i=='281028373' else 'bandery' if i in bandery else 'garageRow' if i in garage_rows else 'dynastia' if i=='1576361010' else 'shevchenka9' if i=='287358256' else 'sotni' if i=='288204927' else 'angledBlock' if i=='1576361009' else 'riviera' if i=='284493416' else 'gro3' if i=='284464250' else 'gro8' if i=='284275897' else 'gro5' if i=='284464251' else 'gro12' if i=='284291884' else 'gro7' if i=='284464253' else 'gro9' if i=='284464254' else 'gro14' if i=='284291885' else 'gro11' if i=='284464255' else 'gro16' if i=='284303712' else 'gro18' if i=='284303749' else 'gro10' if i=='284275898' else 'gro13' if i=='284464261' else 'gro15' if i=='284464256' else 'gro17' if i=='284464260' else 'gro4' if i=='284275899' else 'gro6' if i=='284275901' else 'min3' if i=='284303713' else 'min2a' if i=='284291887' else 'min4' if i=='284291888' else 'min6' if i=='284291889' else 'min8' if i=='284291890' else 'min5' if i=='284303714' else 'min7' if i=='284303715' else 'min9' if i=='284303716' else 'hal9' if i=='284291879' else 'hal11' if i=='284291877' else 'hal13' if i=='284291878' else 'hal15' if i=='284291875' else 'hal7' if i=='284291880' else 'hal5' if i=='284291881' else 'hal3' if i=='284291882' else 'sotni47' if i=='284275895' else 'hetman13' if i=='284275891' else 'hetman16' if i=='431573713' else 'hetman18' if i=='284255056' else 'hetman7' if i=='284275894' else 'hetman9' if i=='284275892' else 'hetman11' if i=='284275893' else 'hetman10' if i=='284255048' else 'hetman14' if i=='284255054' else 'theatre' if i=='132224303' else 'brigade' if i in brigade else 'mlynova' if i in mlynova else 'clubLane' if i in club_lane else 'kurbasa' if i in kurbasa else 'mudryi' if i in mudryi else 'tradeSquare' if i in square or i in square_fronts else 'haiok' if i=='192912485' else 'cottage' if i in cottages else 'cornerShop' if i=='293218157' else 'house64' if sample else 'lowrise' if i in lowrise else 'prospect' if i in prospect else 'south' if i in south else 'base' if i in ids else '',
+               'disputed' if i in ('129649728','132224303','141835185','283851621','258199827','122454867','223250924','132151667','132151666') else 'partial' if sample or i in ('108637774','107843310','132151437','98649872','98649867','132151376','284503441','141950580','95929867','491969493','95928822','95928819','95928821','96712814','98662985','287358269','96712970','98645515','96712957','108642984','108643516','96712880','95850098','95943974','95928823','98663061','1058017112','107843246','96712815','284493416','1576361010','281028373') or i in square or i in ('132666127','282974923','108644888','122454638','287092378','283851620','192912485','98869835','293218157','1232635863') else 'estimated' if i in bandery or i in garage_rows or i in ('287358256','288204927','284255046','284255050','284135116','284135121','284139288','284139289','1576361009') or i in provisional or i in brigade or i in square_fronts or i in mlynova or i in ('288204930','287906999','108637079','288204931','288204929','288204928','288204933','288154267','288204932','288154265','288154266','223287531','288092138') or i in club_lane or i in kurbasa or i in ('284464250','284275897','284464251','284291884','284464253','284464254','284291885','284464255','284303712','284303749','284275898','284464261','284464256','284464260','284275899','284275901','284303713','284291887','284291888','284291889','284291890','284303714','284303715','284303716','284291879','284291877','284291878','284291875','284291880','284291881','284291882','284275895','284275891','431573713','284255056','284275894','284275892','284275893','284255048','284255054','95928944','98662830','108639469') else '', 'tested' if sample or i in measured else ''])
+assert counts['game']==len(ids)
+print(counts)
