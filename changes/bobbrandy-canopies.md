@@ -604,3 +604,15 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Пересборка через tools/hetman-corner.py с bpy по очереди для 284255046 и 284255050. Исходники models/sotni74-284255046.blend и models/hetman8-284255050.blend, экспорты в maps/assets. При слиянии сохранить ранний вызов в maps/center.html и district.js перед eastHouse, регистрацию в scale.js и границы в boulevard.js. Реестр обновляется через tools/city-inventory.py и survey. Проверки через sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py и tools/city-check.py --facades --osm 284255046,284255050.
 
 После расширения калитки №8 проверены по 11 линий подхода к обоим входам, столкновения с оградами и 284 пешеходных маршрута. На M4 при ширине 1152 пикселей в шести точках получено 59,97–60,02 FPS.
+
+## Гетманская, 10 и 14
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+На [панораме №10](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107787%2C49.796871&panorama%5Bdirection%5D=43%2C4&panorama%5Bfull%5D=true) видны сдвоенные окна, треугольный фронтон и деревянный штакетник. Убраны прежние балконы и подъезд со стороны улицы. [Северный торец](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=110.253984%2C4&panorama%5Bfull%5D=true) имеет закрытый проём. [Объявление АСНУ](https://zp.asnu.net/objects/83704/) подтверждает два этажа и кирпичные стены. Дворовый вход размещён предположительно.
+
+У [№14](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=59%2C4&panorama%5Bfull%5D=true) добавлены второй этаж, светлый узор на серой штукатурке, боковой вход и кусты. [Вид с юга](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107787%2C49.796871&panorama%5Bdirection%5D=346.851087%2C4&panorama%5Bfull%5D=true) помогает проверить двускатную крышу. Положение входа и размеры орнамента приблизительные. Год съёмки панорам и независимые фотографии фасадов пока не подтверждены. Скрытые дворы и №12 остаются на сверке.
+
+Пересборка через tools/hetman-north.py с bpy по очереди для 284255048 и 284255054. Исходники models/hetman10-284255048.blend и models/hetman14-284255054.blend. Экспорты в maps/assets. При слиянии сохранить ранний вызов в maps/center.html и district.js, высоты в scale.js, регистрацию подхода №14 в boulevard.js и обход прежней генерации в city.js, mudroho.js и east-houses.js. Реестр обновлён в tools/city-inventory.py и survey. Проверки через sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py и tools/city-check.py --facades --osm 284255048,284255054.
+
+Штакетник сдвинут к дому после обнаружения 16 заблокированных проб на way/500530017. Повторный обход 94 806 точек совпал с исходным. Проверены 57 западных подходов, включая новую дорожку №14. В Chrome на M4 при ширине 1152 пикселей получено 59,97–60,00 FPS в шести точках.

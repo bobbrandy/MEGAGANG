@@ -302,3 +302,19 @@ function hetmanCorner(id,e){
   f.solid(-7,2.96,.15,12)
  }
 }
+
+function hetmanNorth(id,edges){
+ const ten=id===284255048,kit=ten?hetman10Kit:hetman14Kit
+ const e=edges[ten?1:2],f=parkFrame(e.x,e.z,e.A)
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,e.x,0,e.z,e.A)
+ if(ten){
+  f.solid(e.l/2,-2.93,e.l+.13,.16)
+  for(const t of [4.1,17.1,22.2])plantTree(...e.at(t,1.98),0,6.45+.7*Math.sin(t),t)
+ }else{
+  yardApproaches.push({id,front:e,uDoor:10.39,setback:8,walk:5.94})
+  f.solid(4.41,-1.85,8.08,1.11)
+  for(let k=0;k<8;k++)bush(...e.at(1+k,2.12),1.45+.25*Math.sin(k))
+ }
+ squareStairs.push({e:ten?edges[3]:e,centre:ten?11.67:10.39,width:ten?2.35:2.44,d:ten?1.36:1.44,n:1,rise:.125,base:pad})
+}

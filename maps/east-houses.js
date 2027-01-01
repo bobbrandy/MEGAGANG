@@ -156,7 +156,6 @@ const eastHomes={
  284913882:[3,4.9,'685554','c69879','e4ded2'],
 // Western streets. Last field selects an estimated porch and fence treatment.
  284255053:[1,12.1,'8b8780','e7e5df','6d4f42',0],
- 284255054:[2,8.0,'694842','d4ad8e','f1e7d4',1],
  284255056:[1,5.6,'605b56','d6c6b7','50565b',2],
  284275891:[1,9.3,'746e66','b4b1a3','e5e3d8',1],
  284275892:[5,9.1,'605b56','d9c9ae','f1e7d4',0],

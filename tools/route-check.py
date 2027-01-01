@@ -331,6 +331,16 @@ const dynFront=parkFrame(1001.82,192.13,-Math.atan2(37.51,-41.50))
 test.dynastiaDoors=[9.5,10.5].every(n=>Array.from({length:20},(_,i)=>free(...dynFront.at(n*Math.hypot(41.5,37.51)/16,.8+i*.2))).every(Boolean))
 const bakeryWalk=parkFrame(864.02,223.94,-Math.atan2(26,25.5))
 test.bakeryFront=Array.from({length:136},(_,i)=>free(...bakeryWalk.at(1+i*.25,-2.16))).every(Boolean)
+test.hetmanNorth=(()=>{
+ const doors=squareStairs.filter(({e})=>e.x===199.59&&e.z===43.4||e.x===174.49&&e.z===32.49)
+ if(doors.length!==2)return false
+ const f=parkFrame(209.19,70.9,-Math.atan2(-18.3,-18.7))
+ if(!free(189.14,57.69)||![2,8,16,24].every(t=>!free(...f.at(t,-2.93))&&free(...f.at(t,-5.51))))return false
+ return doors.every(({e,centre})=>[-.52,0,.52].every(s=>{
+  for(let j=0;j<=32;j++)if(!free(...e.at(centre+s,.85+j*.1)))return false
+  return true
+ }))
+})()
 test.hetmanCorner=(()=>{
  const doors=squareStairs.filter(({e})=>e.x===258.69||e.x===226.59)
  return doors.length===2&&doors.every(({e,centre})=>{
@@ -1206,12 +1216,13 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["dynWalks"]) and results["dynPavement"]
  assert results["dynastiaCorner"] and results["dynastiaArcade"] and results["dynastiaDoors"]
  assert results["bakeryFront"]
+ assert results["hetmanNorth"]
  assert results["hetmanCorner"]
  assert results["sotni72"]
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
- assert results["squareDoors"]==[True]*19
+ assert results["squareDoors"]==[True]*21
  assert all(results["eastStreets"])
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
  assert results["terrace"] and results["terraceWalk"]
