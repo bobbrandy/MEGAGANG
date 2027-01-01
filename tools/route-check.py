@@ -331,6 +331,18 @@ const dynFront=parkFrame(1001.82,192.13,-Math.atan2(37.51,-41.50))
 test.dynastiaDoors=[9.5,10.5].every(n=>Array.from({length:20},(_,i)=>free(...dynFront.at(n*Math.hypot(41.5,37.51)/16,.8+i*.2))).every(Boolean))
 const bakeryWalk=parkFrame(864.02,223.94,-Math.atan2(26,25.5))
 test.bakeryFront=Array.from({length:136},(_,i)=>free(...bakeryWalk.at(1+i*.25,-2.16))).every(Boolean)
+test.groCottages=(()=>{
+ const sites=yardApproaches.filter(({id})=>id===284464251||id===284291884)
+ return sites.length===2&&sites.every(({front:e,id,uDoor,walk})=>{
+  const old=id===284464251,d=old?1.04:2.89
+  if(free(...e.at(2,d))||!free(...e.at(2,d+1.1)))return false
+  if(old&&(free(...e.at(-3,.7))||!free(...e.at(-3,3.8))||free(...e.at(8,d))))return false
+  if(old)for(let t=-5.4;t<9.3;t+=.1)if(!free(...e.at(t,2.23)))return false
+  if(!old&&free(...e.at(-.68,1.4)))return false
+  for(const s of [-.54,0,.54])for(let b=.83;b<=walk;b+=.11)if(!free(...e.at(uDoor+s,b)))return false
+  return true
+ })
+})()
 test.hrodzynsky=(()=>{
  const doors=squareStairs.filter(({e})=>e.x===145.08&&e.z===111.41||e.x===153.38&&e.z===84.81)
  return doors.length===2&&doors.every(({e,centre})=>{
@@ -1260,6 +1272,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["dynWalks"]) and results["dynPavement"]
  assert results["dynastiaCorner"] and results["dynastiaArcade"] and results["dynastiaDoors"]
  assert results["bakeryFront"]
+ assert results["groCottages"]
  assert results["hrodzynsky"]
  assert results["sotni47"]
  assert results["hetmanEdge"]
@@ -1270,7 +1283,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
- assert results["squareDoors"]==[True]*31
+ assert results["squareDoors"]==[True]*33
  assert all(results["eastStreets"])
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
  assert results["terrace"] and results["terraceWalk"]

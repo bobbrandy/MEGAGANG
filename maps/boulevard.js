@@ -391,3 +391,20 @@ function hrodzynsky(id,edges){
  squareStairs.push({e:front,centre:uDoor,width:2.13,d:large?1.42:2.45,n:1,rise:.115,base:pad})
  for(const [a,b] of [[0,uDoor-1.42],[uDoor+1.42,l]])f.solid((a+b)/2,large?-3.12:-4.12,b-a,.15)
 }
+
+function groCottage(id,edges){
+ const old=id===284464251,kit=old?gro5Kit:gro12Kit
+ const [edge,setback]=eastHomes[id],front=edges[edge],{x,z,A,l}=front
+ const uDoor=old?l/2:7.47,f=parkFrame(x,z,A)
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
+ yardApproaches.push({id,front,uDoor,setback,walk:setback-(old?2.06:3.55)})
+ squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42,n:1,rise:.115,base:pad})
+ if(old){
+  f.solid(-3.06,1.58,4.38,5.46)
+  for(const [a,b] of [[-.87,uDoor-1.25],[uDoor+1.25,l]])f.solid((a+b)/2,-1.04,b-a,.14)
+ }else{
+  f.solid(2.51,-2.89,6.76,.39)
+  f.solid(-.68,3.57,.39,12.67)
+ }
+}

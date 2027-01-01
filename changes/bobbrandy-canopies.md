@@ -656,3 +656,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Пересборка через tools/hrodzynsky.py с bpy по ID 284464250 и 284275897. Исходники models/gro*.blend, экспорт maps/assets/gro*Kit.js. При слиянии сохранить подключение в maps/center.html, выбор фасада в district.js, высоты в scale.js и коллизии в boulevard.js. Реестры в tools/city-inventory.py и survey.
 
 Пройдены sh tools/check-js.sh и tools/route-check.py, включая проход через обе ограды и проверку ступеней. tools/centre-walks.py дал прежний результат по 94 806 точкам на 284 путях. В шести точках tools/city-check.py --facades --osm 284464250,284275897 показал 59,98–60,03 FPS в Chrome на M4 при ширине 1152 пикселей.
+
+## Академиков Гродзинских, 5 и 12/1 · перекрёсток
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+[Вид с перекрёстка](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=111.298490%2C4&panorama%5Bfull%5D=true) уточняет привязку № 5 из предыдущей записи. Это отдельный одноэтажный дом с четырьмя окнами и арочным декором. [Гараж между № 5 и № 7](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=150%2C4&panorama%5Bfull%5D=true) входит в сцену участка № 5 без отдельного зачёта. Принадлежность участка неизвестна. [На углу напротив](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=312.077941%2C4&panorama%5Bfull%5D=true) видны светлые стены, зелёная крыша и штакетник с кирпичными опорами. На панораме метка 12, в OSM 12/1. Положение калиток, боковые и дворовые стены, размеры гаража и размещение дверей оценочные. Независимые снимки, год панорамы и расположение насаждений требуют проверки.
+
+Пересборка через tools/hrodzynsky-cottages.py с bpy по ID 284464251 и 284291884. Сцены models/gro5-284464251.blend и models/gro12-284291884.blend. При слиянии сохранить загрузку gro5Kit и gro12Kit в maps/center.html, обработчики в district.js и boulevard.js, высоты в scale.js, привязки в tools/city-inventory.py и survey.
+
+Пройдены sh tools/check-js.sh, tools/route-check.py и tools/centre-walks.py. После смещения гаража и ограды проверены проход вдоль гаража и три траектории у каждой двери. Результат по 94 806 точкам на 284 путях не изменился. В шести точках tools/city-check.py --facades --osm 284464251,284291884 показал 60 FPS в Chrome на M4 при ширине 1152 пикселей.
