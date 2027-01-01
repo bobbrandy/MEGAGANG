@@ -7,7 +7,7 @@ const menuPortrait=(()=>{
  const city=new T.WebGLRenderTarget(1,1),actor=new T.WebGLRenderTarget(1,1)
  const screen=new T.Scene(),lens=new T.OrthographicCamera(-1,1,1,-1,0,2)
  const uniforms={
-  blond:{value:false},town:{value:city.texture},model:{value:actor.texture},tone:{value:new T.Vector3()},
+  keepGold:{value:false},town:{value:city.texture},model:{value:actor.texture},tone:{value:new T.Vector3()},
   shape:{value:new T.Vector2()},pointer:{value:new T.Vector2()},slide:{value:0}
  }
  screen.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
@@ -19,7 +19,7 @@ const menuPortrait=(()=>{
    uniform vec3 tone;
    uniform vec2 shape,pointer;
    uniform float slide;
-   uniform bool blond;
+   uniform bool keepGold;
    void main(){
     vec2 p=(v-vec2(shape.x*.5,0.5))*vec2(shape.y,1.);
     vec2 uv=p/vec2(1.34,1.)+.5;
@@ -51,8 +51,8 @@ const menuPortrait=(()=>{
      float shade=floor(l*6.+.5)/6.;
      skin=clamp((skin-.46)*1.23+.43+(shade-l)*.52,.0,1.);
      skin*=1.-dots*(1.-smoothstep(.18,.68,l))*.32;
-     // Keep the golden strands out of the purple duotone.
-     float gold=blond?smoothstep(.14,.30,skin.g-skin.b)*smoothstep(.48,.68,skin.g):0.;
+     // Keep the golden strands and raincoat out of the purple duotone.
+     float gold=keepGold?smoothstep(.14,.30,skin.g-skin.b)*smoothstep(.48,.68,skin.g):0.;
      skin=mix(skin,mix(vec3(.018,.006,.09),vec3(1.,.77,1.),dot(skin,vec3(.3,.55,.15))),.82*(1.-.91*gold));
      skin+=tone*(1.-lo)*(.18+.21*v.y);
      color=mix(mix(bg,vec3(1.),hi),skin,face.a);
@@ -89,7 +89,7 @@ const menuPortrait=(()=>{
    hero.visible=true;dirty=false
   }
   const id=heroIds[picker.selectedIndex]
-  u.blond.value=id==='bogdanchik'
+  u.keepGold.value=id==='bogdanchik'||id==='yarik'
   u.pointer.value.lerp(target,.09)
   const {x,y}=u.pointer.value
   u.shape.value.set(narrow?1:1.44,aspect)
@@ -104,8 +104,8 @@ const menuPortrait=(()=>{
   head.rotation.y+=(id==='nikita'?-.29:id==='bogdan'?-.05:.23)-.103*x+.026*Math.sin(t*.0015)
   head.rotation.x+=.053*y+.02*Math.sin(t*.002)
   eye.aspect=w/h;eye.updateProjectionMatrix()
-  eye.position.set(p.x,p.y+1.625,p.z+(narrow?3.7:id==='nikita'?1.46:1.64))
-  eye.lookAt(p.x,p.y+(narrow?1.407:id==='bogdan'?1.637:1.632),p.z)
+  eye.position.set(p.x,p.y+1.625,p.z+(narrow?3.7:id==='nikita'?1.46:id==='maksim'?3.81:id==='yarik'?2.17:1.64))
+  eye.lookAt(p.x,p.y+(narrow?1.407:id==='bogdan'?1.637:id==='maksim'?1.35:id==='yarik'?1.56:1.632),p.z)
   if(narrow)eye.setViewOffset(w,h,0,h*.217,w,h)
   else eye.clearViewOffset()
   stage.add(hero)

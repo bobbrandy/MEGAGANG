@@ -10,15 +10,25 @@ const audit=[]
 const advance=n=>{for(let i=0;i<n&&!runMenu.open;i++)simulateRun(i*50,.05,false,false)}
 const startLesson=()=>document.querySelector('#trainingStart').click()
 const check=ok=>audit.push(!!ok)
-const expected=[['desk'],['voice','camera','paint'],['beer','camera','phone'],['voice','paint','mud'],['crypto']]
+const expected=[['desk'],['voice','camera','paint'],['beer','camera','phone'],['voice','paint','mud'],['crypto'],['beer'],['guitar']]
 check(picker.length===expected.length)
 for(const [index,weapons] of expected.entries())for(const [slot,weapon] of weapons.entries()){
  picker.selectedIndex=index;picker.onchange()
  check(document.querySelectorAll('#choices button').length===weapons.length)
+ check(!document.querySelector('#choices path[d="undefined"]'))
  choose(slot)
  startLesson()
  check(tutorial.active&&!mobs.some(m=>m.body.visible))
  check(battle.items[0].id===weapon)
+ if(heroIds[index]==='yarik'){
+  check(heroName==='Ярік'&&classes[slot]==='Стрімер'&&battle.heroId==='yarik')
+  check(runRules.boost()===0)
+  battle.abilityTime=2;check(runRules.boost()===5)
+  battle.abilityTime=18;check(runRules.boost()===40)
+  battle.immune=0;battle.shield=10;battle.contact(10);check(runRules.boost()===40)
+  battle.immune=0;battle.contact(10);check(runRules.boost()===0)
+  battle.hp=battle.maxHp;battle.immune=Infinity
+ }
  if(heroIds[index]==='bogdanchik'){
   check(runRules.boost()===[30,5,0][slot])
   if(slot===0){battle.hp=.74*battle.maxHp;check(runRules.boost()===0);battle.hp=battle.maxHp}

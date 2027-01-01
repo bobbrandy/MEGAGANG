@@ -100,6 +100,7 @@ const combatFX=(()=>{
  let exposure=0,age=1,hue=0,pending=null
  function reset(){
   sfx.stop()
+  guitar.wave.visible=false
   deskMode.reset()
   casting.reset()
   pastryTrap.reset()
@@ -207,7 +208,7 @@ const combatFX=(()=>{
   const p=hero.position
   if(transport.locked){
    pending=null;age=1;exposure=0
-   thrown.visible=shot.visible=word.visible=false
+   thrown.visible=shot.visible=word.visible=guitar.wave.visible=false
   }
   age+=dt
   if(!casting.drinking&&!transport.locked){period+=dt;battle.abilityTime+=dt}
@@ -287,7 +288,10 @@ const combatFX=(()=>{
     }
     for(const t of eligible)hit(t.m,damage,id==='camera'?ice:id==='shawarma'?rearGas.material.color:foam,id)
    }else if(!m)return
-   else if(id==='mud'||id==='spit'){
+   else if(id==='guitar'){
+    launch(guitar.wave,m,guitar.instrument.localToWorld(new V(0,0,-.05)),damage,id)
+    guitar.wave.speed=Math.min(14,guitar.wave.position.distanceTo(m.body.position)/.19)
+   }else if(id==='mud'||id==='spit'){
     const obj=id==='mud'?mudBall:spitBall
     const origin=id==='mud'?right.hand.getWorldPosition(new V()):head.localToWorld(new V(0,-.067,-.116))
     launch(obj,m,origin,damage,id)
@@ -309,7 +313,7 @@ const combatFX=(()=>{
     hue=(hue+.15+Math.random()*.7)%1
     tip.material.color.setHSL(hue,.66,.42,T.SRGBColorSpace)
    }
-  },id=>({cheburek:pastryTrap.active,voice:word.visible,paint:shot.visible||pending,beer:thrown.visible,mud:mudBall.visible,spit:spitBall.visible})[id])
+  },id=>({guitar:guitar.wave.visible,cheburek:pastryTrap.active,voice:word.visible,paint:shot.visible||pending,beer:thrown.visible,mud:mudBall.visible,spit:spitBall.visible})[id])
   const action=casting.current,id=action?.id
   const prepare=id==='camera'&&!action.fired
   if(id==='beer'&&!action.fired)throwPhase=action.time-action.wind
@@ -357,6 +361,7 @@ const combatFX=(()=>{
   handCamera.userData.display(aim,burst)
   handCamera.userData.raise=exposure>0?1:aim+((prepare?1:0)-aim)*(1-Math.exp(-dt*(prepare?14:7)))
   const held=id||(!transport.locked&&battle.items[0]?.id)
+  guitar.instrument.visible=held==='guitar'
   phone.visible=id==='phone'
   handCamera.visible=held==='camera'
   bottle.visible=held==='beer'&&(id==='beer'?!action.fired:throwAge>.5)
@@ -394,6 +399,10 @@ const combatFX=(()=>{
    word.quaternion.copy(camera.quaternion)
   }
   word.userData.age=vocalAge
+  if(guitar.wave.visible){
+   guitar.wave.lookAt(guitar.wave.target.body.position)
+   fly(guitar.wave,dt,guitar.wave.speed,guitar.color)
+  }
   fly(word,dt,16,gold);fly(shot,dt,29,shot.material.color)
   let count=0
   for(const d of drops)if(d.visible){

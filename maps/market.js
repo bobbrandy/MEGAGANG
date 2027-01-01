@@ -27,7 +27,7 @@ const market=(()=>{
  function sign(parent,text,x,y,z,w,h,bg,ink){
   const map=instrumentMap(512,96,g=>{
    g.fillStyle=bg;g.fillRect(0,0,512,96)
-   g.fillStyle=ink;g.font='900 62px Arial';g.fillText(text,256,51,476)
+   g.fillStyle=ink;g.font='900 62px StreetOswald, Arial';g.fillText(text,256,51,476)
   })
   return make(parent,new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}),x,y,z)
  }
@@ -105,7 +105,7 @@ const market=(()=>{
      g.beginPath();g.ellipse(70+n*25,145+12*(n%2),14,23,.55,0,Math.PI*2);g.fill()
     }
     g.fillStyle='#17293a';g.fillRect(0,31,192,52)
-    g.fillStyle='#fff';g.font='900 36px Arial';g.fillText(label,96,59,176)
+    g.fillStyle='#fff';g.font='900 36px StreetOswald, Arial';g.fillText(label,96,59,176)
    })
    return new T.MeshStandardMaterial({map})
   })
@@ -168,7 +168,8 @@ const market=(()=>{
     list.forEach(([matrix,color],i)=>{mesh.setMatrixAt(i,matrix);mesh.setColorAt(i,color)})
     row.add(mesh)
    }
-   ids.forEach((id,index)=>{
+   // The musician and the coder use the same shelf for their personal item.
+   ids.flatMap((id,index)=>id==='desk'?[{id,index},{id:'guitar',index}]:[{id,index}]).forEach(({id,index})=>{
     const x=(index-(ids.length-1)/2)*2.35
     const filler=group(row,x,0,0)
     if(id==='crypto'||id==='desk'){
@@ -186,7 +187,7 @@ const market=(()=>{
     })
     const item=new T.Group()
     // Keep the lens and printed can, leaving their hand rigs on the character.
-    const source={camera:handCamera,revo:revo.can,crypto:trading.tablet,desk:deskMode.furniture}[id]
+    const source={camera:handCamera,revo:revo.can,crypto:trading.tablet,desk:deskMode.furniture,guitar:guitar.instrument}[id]
     if(source){
      for(const child of source.children){
       if(!child.children.some(part=>part.material===flesh))item.add(child.clone())
@@ -260,8 +261,8 @@ const market=(()=>{
  open.onclick=()=>{
   if(!stands.length)build()
   for(const s of stands){
-   s.base.visible=(s.id!=='crypto'||startingWeapons()===arsenal.yoda)&&(s.id!=='desk'||startingWeapons()===arsenal.evgeniy)
-   s.filler.visible=!s.base.visible
+   s.base.visible=(s.id!=='crypto'||startingWeapons()===arsenal.yoda)&&personalWeaponAllowed(s.id,heroIds[picker.selectedIndex])
+   s.filler.visible=!s.base.visible&&!(s.id==='desk'&&startingWeapons()===arsenal.maksim)
   }
   trading.preview()
   home.copy(hero.position);hall.add(hero)

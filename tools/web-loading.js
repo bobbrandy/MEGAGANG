@@ -5,7 +5,7 @@
  const observer=new PerformanceObserver(list=>{
   if(!view.isConnected){observer.disconnect();return}
   for(const entry of list.getEntries())if(entry.name.endsWith('.webp'))loaded.add(entry.name)
-  view.textContent=loaded.size<total?'MEGAGANG · Завантаження міста '+Math.round(100*loaded.size/total)+'%':'MEGAGANG · Підготовка сцени…'
+  view.textContent=loaded.size<total?'МІСТО ДОБРА · Завантаження міста '+Math.round(100*loaded.size/total)+'%':'МІСТО ДОБРА · Підготовка сцени…'
  })
  observer.observe({type:'resource',buffered:true})
  window.addEventListener('error',e=>{
