@@ -700,7 +700,6 @@ function details(id,kind,points,h,roof,heights){
  if(id===284493402)return rosevaOffice(edges,h,heights[1],roof)
  if(eastHomes[id])return eastHouse(id,edges,h)
  if(mudrohoBlocks.has(id))mudrohoBlock(id,edges,heights)
- if([1058021525,1058021527].includes(id))return garageRows(id,edges,h)
  if(precinctRoofs.has(id))precinctFacade(id,edges,heights)
  if(id===95928823)mudrohoTen()
  if(id===1058017112)return centralParkFront(edges,heights)
@@ -1113,20 +1112,6 @@ function garageDoors(id,e,n){
   }
  }
 }
-function garageRows(id,edges,h){
- for(const e of edges){
-  const {boxAt:b,l,dx}=e
-  b(l/2,.08,.14,l,.28,.21,'#636360')
-  b(l/2,.08,h+.21,l+.32,.16,.41,'#494949')
-  if(l<28)continue
-  if(id===1058021527&&dx>0)continue
-  const n=Math.round(l/(id===1058021527?3.39:3.65)),pitch=l/n
-  b(l/2,.27,h+.04,l,.12,.17,'#75746d')
-  for(let j=0;j<=n;j++)b(j*pitch,-2.61,h+.385,.075,.066,5.46,'#555452')
-  garageDoors(id,e,n)
- }
-}
-
 const twoAngle=-Math.atan2(34.61,32.2)
 function councilHouse(){
  const f=parkFrame(574.2,495.7,twoAngle)

@@ -305,6 +305,16 @@ test.terraceWalk=Array.from({length:61},(_,i)=>free(...terracePoint(i*.25,6))).e
 const yardPitch=parkFrame(655.53,266.07,-.8)
 test.yardPitch=Array.from({length:39},(_,i)=>free(...yardPitch.at(0,i*.5-9.5))).every(Boolean)
 test.yardNets=[-1,1].every(s=>!free(...yardPitch.at(s*13.16,4.7))&&!free(...yardPitch.at(s*12.2,1.52)))
+test.marketBays=[[1058021525,2,22,19],[1058021525,4,24,24],[1058021527,2,9,9]].map(([id,i,n,doors])=>{
+ const pts=data.find(r=>r[4]===id)[1].slice(1).split(' ').map(pair=>pair.split(',').map(Number))
+ const [x,z]=pts[i],[u,v]=pts[i+1],dx=u-x,dz=v-z,l=Math.hypot(dx,dz)
+ const blocked=[]
+ for(let j=0;j<n;j++){
+  const t=(j+.5)/n
+  for(const d of [1,1.8])if(Boolean(free(x+dx*t+dz*d/l,z+dz*t-dx*d/l))!==(j<doors))blocked.push([j,d])
+ }
+ return [id,i,blocked,buildingScales.find(s=>s.id==id).wall]
+})
 test.garageLane=Array.from({length:61},(_,i)=>free(708+i*.51,225+i*.55)).every(Boolean)
 test.obstructed=Array.from({length:151},(_,i)=>[911.22+40.6*i/150,346.57+41.6*i/150]).filter(([x,z])=>!free(x,z)).map(a=>a.map(Math.round))
 test.eastStreets=[[937.02,322.26,994,381.86],[937.02,322.26,988.92,288.85],[943,237,988.92,288.85],[911.22,346.57,951.82,388.17]].map(([x,z,u,v])=>Array.from({length:151},(_,i)=>free(x+(u-x)*i/150,z+(v-z)*i/150)).every(Boolean))
@@ -1571,6 +1581,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["squareShopsOpen"]==[True]*3
  assert results["squareDoors"]==[True]*68
  assert all(results["eastStreets"])
+ assert all(not b and abs(h-3.1)<.01 for _,_,b,h in results["marketBays"]),results["marketBays"]
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
  assert results["terrace"] and results["terraceWalk"]
  assert results["hotelStairs"] and results["councilDoor"] and results["hotelPassage"] and results["socialFront"]

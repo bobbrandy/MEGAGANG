@@ -14281,9 +14281,9 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 1058021519,529.66,458.42,49.7933738,30.1124119,0/0,,,yes,94.52,,,,game,,base,,
 1058021521,609.09,244.44,49.7952976,30.1135151,0/0,,,yes,123.47,,,,game,,kurbasa,estimated,tested
 1058021522,636.76,273.47,49.7950367,30.1138994,0/0,,,yes,41.49,,,,game,,base,,
-1058021525,717.85,247.88,49.7952668,30.1150256,0/0,,,garages,873.57,,,,game,,garageRow,estimated,tested
+1058021525,717.85,247.88,49.7952668,30.1150256,0/0,,,garages,873.57,,,,game,,marketLong,estimated,tested
 1058021526,754.23,270.29,49.7950653,30.1155309,0/0,,,yes,143.39,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.115919%2C49.795009&panorama%5Bdirection%5D=268%2C4&panorama%5Bfull%5D=true,cupWing,partial,tested
-1058021527,729.65,238.61,49.7953501,30.1151895,0/0,,,garages,190.61,,,,game,,garageRow,estimated,tested
+1058021527,729.65,238.61,49.7953501,30.1151895,0/0,,,garages,190.61,,,,game,,marketShort,estimated,tested
 1058021528,715.28,216.06,49.7955528,30.1149898,0/0,,,yes,64.94,,,,game,,base,,
 1058023684,404.76,545.65,49.7925895,30.1106773,0/0,,,garages,449.29,,,,game,,garageRow,estimated,tested
 1058023685,367.61,567.86,49.7923898,30.1101613,0/0,,,garages,257.09,,,,game,,garageRow,estimated,tested
