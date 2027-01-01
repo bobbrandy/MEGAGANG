@@ -522,12 +522,31 @@ function groCourt(id,front){
  }
 }
 
+function miniailaWalk(id,front,uDoor,setback){
+ // Match the narrow path even on skewed plots. Project the entrance onto the lane.
+ const [x,z]=front.at(uDoor,0),[u,v]=front.at(uDoor,1)
+ const path=miniailaPath.slice(1).split(' ').map(pair=>pair.split(',').map(Number))
+ let walk=Infinity
+ for(let i=1;i<path.length;i++){
+  const [a,b]=path[i-1],dx=path[i][0]-a,dz=path[i][1]-b,len=Math.hypot(dx,dz)
+  const across=(x,z)=>((x-a)*dz-(z-b)*dx)/len
+  const offset=across(x,z),rate=offset-across(u,v)
+  if(Math.abs(rate)<.1)continue
+  const d=(offset-Math.sign(offset)*3.94)/rate
+  const [X,Z]=front.at(uDoor,d),along=((X-a)*dx+(Z-b)*dz)/len
+  if(d>0&&along>=0&&along<=len)walk=Math.min(walk,d)
+ }
+ if(!Number.isFinite(walk))walk=setback-2.06
+ yardApproaches.push({id,front,uDoor,setback,walk})
+ g.save();g.scale(3,3);g.beginPath();g.moveTo(x,z);g.lineTo(...front.at(uDoor,walk))
+ g.lineWidth=1.36;g.lineCap='butt';g.strokeStyle='#b9ac99';g.stroke();g.restore()
+}
 function miniaila(id,front){
  const brick=id===284303713,kit=brick?min3Kit:min2aKit
  const {x,z,A}=front,uDoor=brick?8.4:8.92,setback=eastHomes[id][1]
  Object.assign(cityKit,kit)
  for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
- yardApproaches.push({id,front,uDoor,setback,walk:setback-2.06})
+ miniailaWalk(id,front,uDoor,setback)
  squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42,n:1,rise:.115,base:pad})
  const f=parkFrame(x,z,A),length=uDoor-1.42
  f.solid(length/2,brick?-3.62:-3.14,length+.16,.17)
@@ -543,7 +562,7 @@ function minNorthSite(id,front){
  const kit={4:min4Kit,5:min5Kit,6:min6Kit,7:min7Kit,8:min8Kit,9:min9Kit}[number]
  Object.assign(cityKit,kit)
  for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
- yardApproaches.push({id,front,uDoor,setback,walk:setback-(setback>8?3.55:2.06)})
+ miniailaWalk(id,front,uDoor,setback)
  squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42,n:1,rise:.115,base:pad})
  const [a,b]=uDoor<3?[uDoor+1.42,l]:[0,uDoor-1.42]
  parkFrame(x,z,A).solid((a+b)/2,-d,b-a+.35,.36)

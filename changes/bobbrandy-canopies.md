@@ -766,3 +766,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Для сборки запустить tools/miniaila-north.py 284303715 с bpy. Сохранить вместе models/min7-284303715.blend, maps/assets/min7Kit.js, коллизии в maps/boulevard.js и проверки в tools/route-check.py. Проверить вид с улицы и задний фасад из двора, проход вдоль тротуара, перекрытие ворот и подход к дому. В Chrome осмотрено пять ракурсов. tools/hrodzynsky-verify.py проверил 24 сцены и 118 417 треугольников.
 
 Пройдены sh tools/check-js.sh и tools/route-check.py. Проверка tools/centre-walks.py не выявила изменений на 94 806 точках 284 путей. В survey/facade-performance.csv обновлены шесть замеров для № 7 и 9, Chrome на M4 при ширине 1152 показал 59,98–60,03 FPS.
+
+## Миняйла · узкая дорога и восемь подходов
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+На [панораме с севера](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=145%2C4&panorama%5Bfull%5D=true) и [со стороны перекрёстка](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=318%2C4&panorama%5Bfull%5D=true) видна узкая улица без осевой разметки. В центральной сцене maps/center.html заложены оценочные 4,8 м асфальта, неровные края, травяные обочины и две дорожки по 1,12 м. Убраны типовые бордюры и осевая линия в maps/city.js, изменена маска износа в maps/roadside.js. Фонари и ось движения сохранены. Снимки 2011 года не подтверждают сегодняшнее покрытие, материал дорожек и ширина требуют уточнения.
+
+При слиянии сохранить miniailaPath вместе с вызовами miniailaWalk в maps/boulevard.js. При смене данных карты перепроверить координаты поворота у № 8 и перекрёстка. tools/route-check.py проверяет восемь выходов на дорожки и свободное место перед воротами. В Chrome осмотрены шесть видов, включая проезд в обе стороны и вид сверху.
+
+Пройдены sh tools/check-js.sh и tools/route-check.py. Результат tools/centre-walks.py не изменился на 94 806 точках 284 путей. В survey/facade-performance.csv обновлены шесть замеров у № 7 и 9, Chrome на M4 при ширине 1152 показал 59,98–60,01 FPS.

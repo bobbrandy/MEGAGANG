@@ -331,6 +331,19 @@ const dynFront=parkFrame(1001.82,192.13,-Math.atan2(37.51,-41.50))
 test.dynastiaDoors=[9.5,10.5].every(n=>Array.from({length:20},(_,i)=>free(...dynFront.at(n*Math.hypot(41.5,37.51)/16,.8+i*.2))).every(Boolean))
 const bakeryWalk=parkFrame(864.02,223.94,-Math.atan2(26,25.5))
 test.bakeryFront=Array.from({length:136},(_,i)=>free(...bakeryWalk.at(1+i*.25,-2.16))).every(Boolean)
+test.miniailaLane=(()=>{
+ const sites=yardApproaches.filter(({id})=>minNorth[id]||id===284303713||id===284291887)
+ if(sites.length!==8||!data.some(([k,d])=>k===5&&d===miniailaPath))return false
+ for(const {front:e,uDoor,walk} of sites){
+  const [x,z]=e.at(uDoor,walk)
+  const distance=Math.min(...[[59.2,81.42],[-32.9,-29.3]].map(([u,v])=>{
+   const t=Math.max(0,Math.min(1,((x-15.08)*u+(z-71.1)*v)/(u*u+v*v)))
+   return Math.hypot(x-15.08-t*u,z-71.1-t*v)
+  }))
+  if(!free(x,z)||walk<1.42||Math.abs(distance-3.94)>.02)return false
+ }
+ return true
+})()
 test.minNorth=(()=>{
  const sites=yardApproaches.filter(({id})=>minNorth[id])
  return sites.length===6&&sites.every(({front:e,id,uDoor,walk})=>{
@@ -1390,6 +1403,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["dynWalks"]) and results["dynPavement"]
  assert results["dynastiaCorner"] and results["dynastiaArcade"] and results["dynastiaDoors"]
  assert results["bakeryFront"]
+ assert results["miniailaLane"]
  assert results["minNorth"]
  assert results["miniaila"]
  assert results["groCourt"]

@@ -309,7 +309,9 @@ function streets(){
    const [x,z]=q[i-1],[u,v]=q[i],l=Math.hypot(u-x,v-z)
    if(l<.1)continue
    const dx=(u-x)/l,dz=(v-z)/l
-   roads.push({x,z,dx,dz,l,travel});travel+=l
+   // The lane retains its light poles, but has no painted centreline or granite kerbs.
+   if(d!==miniailaPath)roads.push({x,z,dx,dz,l,travel})
+   travel+=l
    for(;gap<=l;gap+=34){
     const a=x+gap*dx+dz*4.4,b=z+gap*dz-dx*4.4
     if(a<3||a>997||b<3||b>997||!free(a,b))continue

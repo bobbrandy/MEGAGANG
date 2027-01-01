@@ -75,10 +75,15 @@ function laneWear(){
  ctx.scale(3.072,3.072);ctx.lineJoin='round';ctx.lineCap='round'
  const main=new Path2D()
  main.addPath(dynLanePath)
- for(const [kind,d,,bridge] of data)if(kind===5&&!bridge)main.addPath(new Path2D(d))
+ for(const [kind,d,,bridge] of data)if(kind===5&&!bridge&&d!==miniailaPath)main.addPath(new Path2D(d))
  for(const [width,tone] of [[7.35,134],[6.68,223],[5.62,186],[4.61,228],[3.1,194],[1.97,230]]){
   ctx.strokeStyle='rgb('+[tone,0,0].join(',')+')'
   ctx.lineWidth=width;ctx.stroke(main)
+ }
+ const lane=new Path2D(miniailaPath)
+ for(const [width,tone] of [[4.83,155],[3.82,225],[2.5,184],[1.41,220]]){
+  ctx.strokeStyle='rgb('+[tone,0,0].join(',')+')'
+  ctx.lineWidth=width;ctx.stroke(lane)
  }
  // Red stores the wheel tracks. Add green resurfacing masks and a blue
  // gutter strip without changing the existing stripe wear calculation.
