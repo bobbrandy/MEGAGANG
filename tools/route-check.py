@@ -823,7 +823,8 @@ test.danceFloor=Array.from({length:42},(_,i)=>free(326.34,387.18-i*.5)&&free(326
 test.danceBoundary=!free(326.34,404.18)&&!free(311.34,402.18)
 
 
-const roseDoor=parkFrame(239.74,296.15,-Math.atan2(3.4,-10.7))
+const roseDoor=parkFrame(235.998,297.339,-Math.atan2(3.4,-10.7))
+test.roseRails=[-1.59,1.59].every(t=>!free(...roseDoor.at(t,-1)))
 test.roseva=[-.79,0,.79].map(t=>{
  const walk=Array.from({length:78},(_,i)=>roseDoor.at(t,-.8-i*.1))
  const heights=walk.map(p=>footHeight(...p))
@@ -1602,6 +1603,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  for r in results['roseYards']:
   assert all(not blocked and step<.05 for blocked,step in r['doors'])
   assert all(all(w) for w in r['wings'])
+ assert results["roseRails"] and all(abs(start-.865)<.01 for _,_,start,_ in results["roseva"])
  assert all(results["roseEight"]) and all(ok and step<.05 for ok,step,_,_ in results["roseva"])
  assert results["stageEntries"]
  assert results["danceFloor"] and results["danceBoundary"] and results["stageArc"]

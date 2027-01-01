@@ -525,49 +525,21 @@ function zamGardens(){
  }
 }
 
-// Roseva 6. Commercial use from the address listing. Two levels inferred
-// from advertised area / footprint. The entrance faces the south apron.
-function rosevaOffice(edges,h,first,roof){
- const dark='#444748',trim='#e7e2d7',base='#766b60'
- laneRoof(284493402,edges,h,roof,'#d7cbb4',[0,.255])
- for(const [i,e] of edges.entries()){
-  const {boxAt:b,l}=e,m=l/2
-  b(m,.08,.23,l,.47,.18,base)
-  b(m,.1,first,l,.18,.26,trim)
-  b(m,.11,h-.09,l+.18,.26,.32,trim)
-  for(const t of [.22,l-.22]){
-   b(t,.075,h/2,.43,h,.2,trim)
-   b(t,.22,h/2,.095,h,.13,dark)
-  }
-  const n=i%2?3:4,span=l/n
-  for(let k=0;k<n;k++){
-   const t=span*(k+.5)
-   if(i===2&&k<2)continue
-   boulevardPane(b,t,0,first+1.53,1.81,1.7,trim,3,'#607880')
-   if(i===1&&k===1)continue
-   boulevardPane(b,t,0,1.71,i===1?2.73:1.75,i===1?2.34:1.81,dark,3,'#607880')
-  }
-  if(i===1){
-   b(m,.14,1.37,2.52,2.74,.32,dark)
-   for(const s of [-1,1]){
-    b(m+s*.58,.316,1.43,1.06,2.27,.055,'#607880')
-    b(m+s*.12,.4,1.18,.047,.61,.09,trim)
-    b(m+s*1.41,.2,1.47,.16,2.91,.37,base)
-    b(m+s*1.17,.77,2.83,.08,.14,1.69,dark)
-    batch(new T.BoxGeometry(.046,.055,1.45).rotateX(-.38),dark,...roseBrace(e,m+s*1.17))
-   }
-   b(m,.76,2.94,3.13,.09,1.85,dark)
-   b(m,.82,.025,3.11,.1,1.68,base)
-   const [x,z]=e.at(m+1.76,.18)
-   letters('6',.4,.31,'#334360',x,2.26,z,e.A+Math.PI)
-   g.save();g.scale(3,3);g.beginPath();g.moveTo(...e.at(m,0));g.lineTo(...e.at(m,8.5))
-   g.strokeStyle='#b8b0a2';g.lineWidth=3.12;g.stroke();g.restore()
-  }
+// Historical three-storey elevation on Roseva, with a left-hand porch.
+var roseLanding
+function rosevaOffice(edges){
+ Object.assign(cityKit,roseBankKit)
+ const [x,z]=edges[0].at(edges[0].l,0)
+ facadePart('roseBankHouse',x,0,z)
+ cityAdditions.push(['roseBankSite',x,0,z,0,1,1,true])
+ const e=edges[1]
+ for(const [text,t,d,y,w,h,bg] of [['АВТО КРАЗ БАНК',4.91,.46,3.54,6.4,.95,'#1e7954'],['6',3.14,.15,2.45,.31,.36,'#494744']]){
+  const [u,v]=e.at(t,d)
+  letters(text,w,h,bg,u,y,v,e.A+Math.PI)
  }
- function roseBrace(e,t){
-  const [x,z]=e.at(t,.78)
-  return [x,3.23,z,e.A]
- }
+ roseLanding={e,level:pad}
+ const frame=parkFrame(...e.at(9.54,0),e.A)
+ for(const side of [-1,1])frame.solid(side*1.59,-1,.27,2)
 }
 
 // Roseva yard alignment estimated from the gaps between roof and canopy groups.

@@ -2,6 +2,14 @@
 // All vertical dimensions and the rhythms of the openings are reconstructions.
 let organSteps=(x,z,y)=>y
 function footHeight(x,z){
+ if(x>234&&x<240&&z>296&&z<302&&roseLanding){
+  const {e,level}=roseLanding
+  const t=(x-e.x)*e.dx+(z-e.z)*e.dz,d=(x-e.x)*e.dz-(z-e.z)*e.dx
+  if(d>=0&&d<=3.35&&Math.abs(t-9.54)<1.48){
+   const grade=Math.min(1,(3.35-d)/1.27)
+   return elevation(x,z)*(1-grade)+(level+.455)*grade
+  }
+ }
  if(x>563&&x<570&&z>6&&z<12){const h=sotni50Steps(x,z);if(h!==null)return h}
  if(x>487&&x<494&&z>71&&z<77){const h=sotni58Steps(x,z);if(h!==null)return h}
  if(x>540&&x<547&&z>58&&z<64){const h=sotni29Steps(x,z);if(h!==null)return h}
