@@ -7725,11 +7725,11 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 287358248,1058.03,479.47,49.7931846,30.1197501,1/0,вулиця Шевченка,27,detached,120.02,,,,game,,base,,
 287358250,1025.44,451.45,49.7934365,30.1192974,1/0,вулиця Шевченка,23,detached,77.72,,,,game,,base,,
 287358251,1015.1,439.03,49.7935482,30.1191538,1/0,вулиця Шевченка,19,detached,144.13,,,,game,,base,,
-287358252,999.63,418.44,49.7937333,30.118939,0/0,вулиця Шевченка,17,yes,613.97,,,,game,,base,,
-287358253,971.2,395.56,49.793939,30.1185441,0/0,вулиця Шевченка,13,detached,134.04,,,,game,,base,,
-287358254,979.73,405.8,49.793847,30.1186626,0/0,вулиця Шевченка,15,detached,97.19,,,,game,,base,,
-287358255,957.52,381.22,49.7940679,30.1183542,0/0,вулиця Шевченка,11,detached,124.21,,,,game,,base,,
-287358256,928.98,351.66,49.7943337,30.1179578,0/0,вулиця Шевченка,9,apartments,154.95,5,,,game,,shevchenka9,estimated,tested
+287358252,999.63,418.44,49.7937333,30.118939,0/0,вулиця Шевченка,17,yes,613.97,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118684%2C49.793682&panorama%5Bdirection%5D=104%2C2&panorama%5Bfull%5D=true,shevRow17,partial,tested
+287358253,971.2,395.56,49.793939,30.1185441,0/0,вулиця Шевченка,13,detached,134.04,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118185%2C49.794011&panorama%5Bdirection%5D=85%2C2&panorama%5Bfull%5D=true,shevRow13,partial,tested
+287358254,979.73,405.8,49.793847,30.1186626,0/0,вулиця Шевченка,15,detached,97.19,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118684%2C49.793682&panorama%5Bdirection%5D=55%2C2&panorama%5Bfull%5D=true,shevRow15,partial,tested
+287358255,957.52,381.22,49.7940679,30.1183542,0/0,вулиця Шевченка,11,detached,124.21,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118185%2C49.794011&panorama%5Bdirection%5D=45%2C2&panorama%5Bfull%5D=true,shevRow11,partial,tested
+287358256,928.98,351.66,49.7943337,30.1179578,0/0,вулиця Шевченка,9,apartments,154.95,5,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118185%2C49.794011&panorama%5Bdirection%5D=320%2C2&panorama%5Bfull%5D=true,shevRow9,disputed,tested
 287358257,951.47,328.41,49.7945428,30.1182702,0/0,Смоляно-Ракитянська вулиця,3,detached,111.81,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118048%2C49.794564&panorama%5Bdirection%5D=94%2C3&panorama%5Bfull%5D=true,smoliana3,partial,tested
 287358258,1051.75,416.98,49.7937464,30.1196629,1/0,Смоляно-Ракитянська вулиця,13,detached,125.02,,,,game,,base,,
 287358259,1061.82,442.2,49.7935197,30.1198028,1/0,Смоляно-Ракитянська вулиця,15,yes,237.1,,,,game,,base,,
@@ -8062,16 +8062,16 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 287953616,930.18,822.75,49.7900982,30.1179745,0/0,Голубина вулиця,19,yes,323.55,,,,game,,base,,
 287953619,891.02,824.8,49.7900798,30.1174307,0/0,Голубина вулиця,25,detached,95.97,,,,game,,base,,
 287953621,914.82,869.41,49.7896787,30.1177612,0/0,,,yes,116.88,,,,game,,base,,
-288011642,978.02,450.32,49.7934467,30.1186388,0/0,вулиця Шевченка,14,detached,205.07,,,,game,,base,,
-288011643,995.52,465.32,49.7933118,30.1188819,0/0,вулиця Шевченка,16,detached,214.39,,,,game,,base,,
+288011642,978.02,450.32,49.7934467,30.1186388,0/0,вулиця Шевченка,14,detached,205.07,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118684%2C49.793682&panorama%5Bdirection%5D=227%2C2&panorama%5Bfull%5D=true,shevRow14,partial,tested
+288011643,995.52,465.32,49.7933118,30.1188819,0/0,вулиця Шевченка,16,detached,214.39,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.119196%2C49.793346&panorama%5Bdirection%5D=267%2C2&panorama%5Bfull%5D=true,shevRow16,partial,tested
 288011645,1013.94,485.03,49.7931346,30.1191377,1/0,вулиця Шевченка,18,detached,120.09,,,,game,,base,,
 288011647,1032.91,501.48,49.7929867,30.1194012,1/0,вулиця Шевченка,20,detached,132.05,,,,game,,base,,
 288011648,1050.68,519.36,49.7928259,30.119648,1/0,вулиця Шевченка,22,detached,182.54,,,,game,,base,,
 288011649,889.05,383.57,49.7940468,30.1174033,0/0,Млинова вулиця,3,commercial,248.43,2,,,game,,base,,
-288011654,933.12,399.83,49.7939006,30.1180153,0/0,вулиця Шевченка,6,detached,140.28,,,,game,,base,,
-288011657,918.68,384.76,49.7940361,30.1178147,0/0,вулиця Шевченка,4,detached,145.89,,,,game,,base,,
-288011658,947.43,413.28,49.7937797,30.1182141,0/0,вулиця Шевченка,8-10,detached,157.21,,,,game,,base,,
-288011659,964.61,433.08,49.7936017,30.1184527,0/0,вулиця Шевченка,12,detached,174.72,,,,game,,base,,
+288011654,933.12,399.83,49.7939006,30.1180153,0/0,вулиця Шевченка,6,detached,140.28,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118185%2C49.794011&panorama%5Bdirection%5D=250%2C2&panorama%5Bfull%5D=true,shevRow6,partial,tested
+288011657,918.68,384.76,49.7940361,30.1178147,0/0,вулиця Шевченка,4,detached,145.89,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118185%2C49.794011&panorama%5Bdirection%5D=264%2C2&panorama%5Bfull%5D=true,shevRow4,partial,tested
+288011658,947.43,413.28,49.7937797,30.1182141,0/0,вулиця Шевченка,8-10,detached,157.21,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118185%2C49.794011&panorama%5Bdirection%5D=215%2C2&panorama%5Bfull%5D=true,shevRow8,partial,tested
+288011659,964.61,433.08,49.7936017,30.1184527,0/0,вулиця Шевченка,12,detached,174.72,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118684%2C49.793682&panorama%5Bdirection%5D=282%2C2&panorama%5Bfull%5D=true,shevRow12,partial,tested
 288015048,1017.96,533.12,49.7927023,30.1191936,1/0,провулок Петра Лебединцева,3,detached,96.92,,,,game,,base,,
 288015049,978.9,502.92,49.7929737,30.1186511,0/0,провулок Петра Лебединцева,5,detached,146.37,,,,game,,base,,
 288015050,961.16,483.1,49.793152,30.1184047,0/0,провулок Петра Лебединцева,7,detached,154.49,,,,game,,base,,

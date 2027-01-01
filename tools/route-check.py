@@ -677,7 +677,7 @@ test.sotni68=(()=>{
   return true
  }))
 })()
-test.smoliana=Object.entries(smoliana).map(([id,[num,i,j,h,levels,wall,roof,door,d]])=>{
+function checkLotAccess(lots){return Object.entries(lots).map(([id,[num,i,j,h,levels,wall,roof,door,d]])=>{
  const pts=data.find(r=>r[4]==id)[1].slice(1).split(' ').map(pair=>pair.split(',').map(Number))
  const [x,z]=pts[i],[u,v]=pts[j],f=parkFrame(x,z,-Math.atan2(v-z,u-x))
  const scale=buildingScales.find(s=>s.id==id)
@@ -686,6 +686,9 @@ test.smoliana=Object.entries(smoliana).map(([id,[num,i,j,h,levels,wall,roof,door
  const gate=!d||!free(...f.at(door-1.42,-d))&&!free(...f.at(door+1.42,-d))
  return [num,blocked.length,gate,scale.count===levels&&Math.abs(scale.wall-h)<.01]
 })
+}
+test.smoliana=checkLotAccess(smoliana)
+test.shevRow=checkLotAccess(shevRow)
 test.hotelCourt=(()=>{
  const f=parkFrame(926.32,301.06,-Math.atan2(10.8,-11.3))
  if([[9.09,4.2],[17.99,3.55],[20.25,10]].some(([t,d])=>free(...f.at(t,-d))))return false
@@ -1536,6 +1539,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
+ assert sorted(results["shevRow"])==[[i,0,True,True] for i in [4,6,8,9,11,12,13,14,15,16,17]]
  assert sorted(results["smoliana"])==[[i,0,True,True] for i in [1,2,3,4,5,6,7,9]]
  assert results["hotelCourt"]
  assert results["squareShopsOpen"]==[True]*3
