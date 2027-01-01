@@ -1,6 +1,6 @@
 // The feet are the combat target. Keep the giant's visual height out of ray tests.
 let raidAudio
-function createCityRaid({market=false,model,portrait,clips,loudness,route,title,slot}){
+function createCityRaid({market=false,vega=false,model,portrait,clips,loudness,route,title,slot}){
  const shoulder=market ? .278 : .36,hip=market ? .126 : .16
  const body=group(world,0,0,0),rig=group(body,0,-1,0)
  body.visible=false
@@ -12,7 +12,7 @@ function createCityRaid({market=false,model,portrait,clips,loudness,route,title,
  }
  const mats={}
  for(const {item,bone,color,xyz,tri} of model.meshes){
-  if(market?item!=='clinic':item!=='maksymka'&&item!=='officer')continue
+  if(vega?item!=='atlant':market?item!=='clinic':item!=='maksymka'&&item!=='officer')continue
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setIndex(tri);g.computeVertexNormals()
   const mat=mats[color]??=new T.MeshStandardMaterial({color:new T.Color(...model.colors[color]),roughness:.7})
@@ -20,9 +20,10 @@ function createCityRaid({market=false,model,portrait,clips,loudness,route,title,
  }
  const faceMat=portraitSurface(photo(portrait),true,'yarik')
  faceMat.customProgramCacheKey=()=> 'yarikFace'
- faceMat.color.setScalar(market?1.06:1.43)
+ faceMat.color.setScalar(vega?1.13:market?1.06:1.43)
  const face=sections(joints.face,rings,faceMat,(y,u,v,j)=>{
   const w=Math.min(1,rings[j][1]*10)
+  if(vega)return [(131+w*u*84)/250,1-(171-y*(y<0?993:830))/335]
   if(market)return [(126+w*u*99)/250,1-(179-y*(y<0?1180:1030))/334]
   return [(107+w*u*(u<0?81:65))/204,1-(122-y*(y<0?1040:706))/272]
  },(y,u,v,z)=>v<=0?z:z-facialRelief(u*.098,y)-.021*u*u*v)
@@ -65,7 +66,7 @@ function createCityRaid({market=false,model,portrait,clips,loudness,route,title,
   until=performance.now()+2000+Math.random()*13000
  }
  const bar=document.createElement('div')
- bar.id=market?'marketHealth':'parkHealth';bar.hidden=true
+ bar.id=vega?'vegaHealth':market?'marketHealth':'parkHealth';bar.hidden=true
  bar.innerHTML='<img alt=""><strong></strong><small></small><div><i></i><b></b></div>'
  bar.querySelector('strong').textContent=title
  bar.querySelector('img').src=portrait
@@ -78,7 +79,7 @@ function createCityRaid({market=false,model,portrait,clips,loudness,route,title,
   bar.querySelector('b').textContent=Math.ceil(data.hp)+' / '+data.maxHp
   bar.querySelector('i').style.width=data.hp/data.maxHp*100+'%'
  }
- const jacket=market?mats.ink:mats.grey
+ const jacket=vega?mats.skin:market?mats.ink:mats.grey
  const target={body,id:0,slot,remote:true,boss:true,skin:{material:jacket},stain(){},canHit:false}
  const base=jacket.color.clone()
  const offline={hp:12000,maxHp:12000,count:0,ready:false}
@@ -113,6 +114,10 @@ function createCityRaid({market=false,model,portrait,clips,loudness,route,title,
   joints.armL.rotation.x=market?-.09+.46*wind:-stride+.8*wind
   joints.armR.rotation.x=stride+(market?1.43:2.35)*wind
   joints.armR.rotation.z=.31*wind
+  if(vega){
+   joints.armL.rotation.x=-stride+2.35*wind
+   joints.armL.rotation.z=-.31*wind
+  }
   joints.face.rotation.x=-.19+.04*Math.sin(clock/2)
   rig.position.y=-1+.11*Math.abs(Math.sin(clock))
   jacket.color.lerp(base,Math.min(1,dt*7))
@@ -124,4 +129,5 @@ function createCityRaid({market=false,model,portrait,clips,loudness,route,title,
 }
 const parkRaid=createCityRaid({model:gearModel,portrait:paniniFace,clips:paniniVoice,loudness:[-29.08,-30.64,-35.77,-38.76,-28.25,-30.03],route:parkPose,title:'Максимка МС Паніні',slot:-2})
 const marketRaid=createCityRaid({market:true,model:clinicModel,portrait:clinicFace,clips:clinicVoice,loudness:[-51.95,-53.10,-54.58,-52.45,-50.47,-53.50],route:marketPose,title:'Наташа Клініка',slot:-3})
-const cityRaids=[parkRaid,marketRaid]
+const vegaRaid=createCityRaid({vega:true,model:atlantModel,portrait:atlantFace,clips:[],loudness:[],route:vegaPose,title:'Атлант Шепель',slot:-4})
+const cityRaids=[parkRaid,marketRaid,vegaRaid]

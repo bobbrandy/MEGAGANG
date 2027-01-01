@@ -55,7 +55,7 @@ const districtRun=(()=>{
   const hero=career.data.heroes[s.heroId]
   s.heroLevel=tutorial.active?1:talents.progress(hero.kills).level
   s.gear=tutorial.active?{hp:0,power:0,guard:0}:equipmentRoom.stats(hero)
-  const hp=100+s.heroLevel-1+s.gear.hp
+  const hp=equipmentRoom.maxHealth(s.heroLevel,s.gear)
   Object.assign(s,{stage:1,bosses:0,nextBoss:runRules.bossInterval,damageByWeapon:{},maxHp:hp,hp,
    banished:[],rerolls:2,skips:1,bans:1,previousKills:0,
    running:false,coffee:0,pendingXp:0,blockReady:0,settled:false,notice:'',noticeTime:0,dash:0,dashCd:0,air:0,jumps:0,vy:0})
