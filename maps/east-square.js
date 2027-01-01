@@ -65,7 +65,7 @@ function eastSquare(id,edges){
   }
   return
  }
- if(id===287358269)calypso(edges)
+ if(id===287358269)calypso()
  if(id===96712970){
   hallBase=pad
   const garden=parkFrame(960.52,132.82,-Math.atan2(19.4,-20.2))
@@ -105,65 +105,17 @@ function calypsoSteps(x,z){
  if(d<0||d>3.32||Math.abs(t)>3.54)return null
  return calypsoBase+.155*Math.min(5,1+Math.floor((3.32-d)/.36))
 }
-function calypso(edges){
+function calypso(){
  calypsoBase=pad
  const f=parkFrame(...calypsoFrame.at(calypsoOffset,0),calypsoAngle)
- const box=(t,y,d,w,h,b,col)=>f.box(t*frontScale,y,d,w*frontScale,h,b,col)
- const put=(g,t,y,d,col)=>f.put(g.scale(frontScale,1,1),t*frontScale,y,d,col)
- const cream='#f6edd1',amber='#d6ac68',metal='#5d4537',glass='#607880'
- for(const [i,e] of edges.entries()){
-  const b=e.boxAt,m=e.l/2
-  b(m,.08,.42,e.l,.94,.18,'#b38956')
-  b(m,.11,6.31,e.l+.26,.16,.43,metal)
-  if(i===1)continue
-  for(let t=1;t<e.l;t+=5.4){
-   b(t,.075,3.35,.27,5.75,.22,amber)
-   for(let j=0;j<6;j++)b(t+1.12,.13,4.76+.088*j,1.26,.051,.095,metal)
-  }
-  if(i===0||i===2){
-   b(m,.09,1.34,1.76,2.7,.15,'#504b46')
-   b(m,.44,2.86,2.14,.11,1.05,metal)
-  }
- }
- for(let i=-3;i<=3;i++){
-  const t=i*2.35
-  box(t,2.99,.18,2.32,3.77,.16,metal)
-  box(t,3.01,.285,2.19,3.6,.083,glass)
-  box(t,4.13,.34,2.28,.071,.06,metal)
-  if(i!==0)box(t,1.13,.28,2.35,.24,.63,cream)
- }
- for(let j=-3.5;j<=3.5;j++){
-  const t=j*2.35
-  box(t,3,.43,.33,3.95,.64,amber)
-  box(t,4.67,.46,.48,.21,.76,cream)
-  box(t,1.08,.46,.47,.29,.74,cream)
- }
- box(0,5.59,.32,16.98,1.57,1.01,cream)
- box(0,4.9,.67,17.1,.13,.48,amber)
- box(0,6.43,.44,17.19,.12,1.22,metal)
- box(0,2.31,.45,2.32,3.15,.22,metal)
- for(const s of [-1,1]){
-  box(s*.547,2.32,.589,.99,2.94,.085,glass)
-  box(s*.12,2.04,.68,.054,.62,.096,'#cbab65')
-  box(s*1.54,4.33,.68,.34,6.99,.58,cream)
- }
- box(0,6.46,.62,3.13,2.38,.49,amber)
- for(const d of [-1,1])put(new T.BoxGeometry(1.95,.19,1.11).rotateZ(-d*.31),d*.9,7.74,.61,cream)
- put(new T.CylinderGeometry(1.13,1.13,.22,40).rotateX(Math.PI/2),0,6.32,.97,'#ae6836')
- put(new T.TorusGeometry(1.09,.064,6,40),0,6.32,1.11,'#ebc471')
+ Object.assign(cityKit,calypsoSite)
+ const [u,v]=f.at(0,0)
+ for(const name of Object.keys(calypsoSite))facadePart(name,u,0,v,calypsoAngle)
  const [x,z]=f.at(0,1.13)
- letters('Каліпсо',1.8,.58,'#ae6836',x,6.32,z,calypsoAngle)
+ letters('Каліпсо',1.72,.53,'#ae5727',x,6.12,z,calypsoAngle)
  displayedBusinesses.push(['Каліпсо',x,z])
- for(let j=0;j<5;j++){
-  const d=3.32-j*.36
-  box(0,j*.155+.0775,d/2,7.08,.155,d,'#ccb997')
-  box(0,j*.155+.132,d,7.1,.043,.081,cream)
- }
- // Single-storey side lobby on the left of the glazed frontage.
- box(-10.92,1.94,1.68,5.04,3.92,3.46,'#e3ca95')
- put(new T.BoxGeometry(5.36,.16,3.84).rotateX(.26),-10.92,4.38,1.73,metal)
- box(-9.43,1.28,3.48,1.26,2.57,.14,metal)
- box(-9.43,1.54,3.57,1.06,1.86,.06,glass)
+ f.solid(-1.42,8.93,.32,5.54)
+ f.solid(-2.67,8.93,1.06,2.01)
  f.solid(-10.92*frontScale,1.68,5.04*frontScale,3.46)
  registryBasin()
 }

@@ -129,3 +129,9 @@ tools/culture-hall.py создаёт models/culture-98645515.blend и maps/asset
 В tools/ceremony.py, models/ceremony-96712970.blend и maps/assets/ceremonySite.js перенесены стены, окна, фронтоны, дверь, ступени и перила. Убрано дублирование в maps/center.html и maps/east-square.js. При экспорте проверяются границы лестницы, чтобы перенос ограды не затрагивал перила.
 
 Проверки — запуск генератора с bpy, sh tools/check-js.sh, шесть ракурсов в Chrome и два прогона tools/city-check.py --facades --osm 96712970. В обоих около 60 FPS. Размер занятой кучи JS менялся от 644 до 1036 МБ между прогонами. Для воспроизведения подойти с площади к двери и обойти оба крыла. Независимое фото, двор и высоты пока не подтверждены.
+
+### bobbrandy · bobbrandy/city-audit · «Каліпсо»
+
+Запуск tools/calypso.py с bpy создаёт models/calypso-287358269.blend и maps/assets/calypsoSite.js. В maps/center.html и maps/east-square.js подключены ресторан и терраса, добавлены коллизии. Обновлены survey и CITY_PROGRESS.md. Боковая пристройка и служебные фасады требуют уточнения.
+
+Проверки — sh tools/check-js.sh, tools/city-check.py --facades --osm 287358269, пять видов в Chrome и пересчёт района. Пройти от бассейна к ресторану вдоль ограды и подняться на пять ступеней. Проход проверен в 41 точке.
