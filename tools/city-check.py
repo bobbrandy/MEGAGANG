@@ -85,6 +85,31 @@ with sync_playwright() as pw:
           }
           return [21,22,26,27].every(t=>!free(...point(t,-4)))
         }"""),'Mudroho 17 passage or side walls obstructed'
+        # Cast down onto the exported treads at the same world positions as the player.
+        assert tab.evaluate("""()=>{
+          const [coords,faces]=mudrohoSouth.mudroho17Stairs
+          const geo=new T.BufferGeometry()
+          geo.setAttribute('position',new T.Float32BufferAttribute(coords,3))
+          geo.setIndex(Object.values(faces).flat())
+          const stairs=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide}))
+          stairs.position.set(910.42,workshopBase,141.42)
+          stairs.rotation.y=Math.atan2(37.11,39.6)
+          stairs.updateMatrixWorld()
+          const samples=[[32.04,1.43]]
+          for(let j=0;j<26;j++)samples.push([40.57-(j+.5)*.29,1.43])
+          for(let j=0;j<6;j++)samples.push([29.14,3.35-(j+.5)*.31])
+          const misses=[]
+          for(const [t,d] of samples){
+            const [x,z]=workshopAxis.at(-t,d),h=footHeight(x,z)
+            const ray=new T.Raycaster(new T.Vector3(x,h+.1,z),new T.Vector3(0,-1,0),0,.2)
+            const hit=ray.intersectObject(stairs)[0]
+            if(!free(x,z)||!hit||Math.abs(hit.point.y-h)>.002)misses.push([t,d,h,hit?.point.y])
+          }
+          geo.dispose()
+          stairs.material.dispose()
+          if(misses.length)throw Error('Stair mismatch '+JSON.stringify(misses))
+          return true
+        }""")
     for index,site in enumerate(locations):
         result = tab.evaluate(sample, site)
         if views:

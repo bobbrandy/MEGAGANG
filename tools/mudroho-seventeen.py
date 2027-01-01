@@ -154,4 +154,156 @@ for j in range(6):
         b(15.43+.389*k+.095*(j%2),3.08,.14+j*.235,.363,.21,.084,('72695e','86796c','504943')[(j+2*k)%3])
 west_frame()
 finish('mudroho17WestSteps','site')
+# North-west wing. t measures distance from the market corner to the cinema.
+def north_frame():
+    a=math.atan2(37.11,39.6)
+    c,s=math.cos(a),math.sin(a)
+    origin=(-33.5*c+35.41*s,33.5*s+35.41*c,0)
+    bm.transform(Matrix.Translation(origin) @ Matrix.Rotation(math.pi+math.atan2(37.21,39.5)-a,4,'Z'))
+N=math.hypot(39.5,37.21)
+b(-N/2,.055,4.14,N,8.36,.18,'d6cbbd')
+b(-N/2,.16,.51,N,1.08,.25,'4a4442')
+b(-N/2,.14,8.19,N,.31,.52,white)
+b(-N/2,.14,7.66,N,.12,.36,'ada39a')
+for j in range(125):b(-(j+.5)*N/125,.22,7.89,.25,.32,.28,white)
+# Plain wing facing the market, ornamental surrounds towards the cinema.
+for i in range(14):
+    t=(i+.5)*N/14
+    if i in (7,8):continue
+    decorated=i>8
+    for z in (2.43,6.17):
+        store=i in (2,13) and z<3
+        frame='65554c' if decorated else 'ddd6ca'
+        if store:
+            pane(-t,.23,1.58,2.38,3.04,'404d53')
+            b(-t+.2,.55,1.32,.055,.52,.085,'c9ab7d')
+            continue
+        w=1.64 if decorated else 1.94
+        h=2.21 if z>3 else 1.94
+        b(-t,.19,z,w+.14,h+.14,.12,'8f8174')
+        b(-t,.27,z,w,h,.12,frame)
+        b(-t,.35,z,w-.15,h-.15,.065,('3e454d','4e5357','565552')[i%3])
+        b(-t,.4,z,.062,h-.11,.058,frame)
+        b(-t,.4,z+.27*h,w,.065,.058,frame)
+        b(-t,.39,z-h/2,w+.21,.087,.24,'bcb5a8')
+        if decorated and z<3:
+            for j in range(8):
+                rail(-t-.7+j*.2,.46,1.49,-t-.7+j*.2,.46,3.35,.018)
+            for y in (1.7,2.95):b(-t,.46,y,1.59,.04,.034,iron)
+        if decorated and z>3:
+            for j in range(9):
+                b(-t+(j-4)*.26,.24,7.49-.012*(j-4)**2,.27,.15,.29,'e9decd')
+            for k in (-1,1):b(-t+k*.99,.2,6.26,.15,2.28,.19,'e9decd')
+    if i not in (2,13):
+        b(-t,.32,.5,1.57,.51,.09,'a69c90')
+        b(-t,.38,.5,1.38,.36,.065,'34393b')
+        b(-t,.43,.5,.055,.36,.043,stone)
+for x in (0.32,26.9,30.84,34.65,38.77,42.56,46.47,50.34,53.97):
+    b(-x,.22,6.22,.42,3.77,.27,'e8dfd3')
+    b(-x,.27,4.39,.53,.27,.33,'c9beaf')
+    b(-x,.27,7.79,.57,.23,.35,white)
+for i in range(8):
+    b(-44.39,.15,1.32+.41*i,19.41,.039,.037,'ac9e90')
+for x in (14.03,26.37,36.64,41.18,49.49):
+    b(-x,.45,3.64,.87,.61,.55,'b8b2a7')
+    for j in range(7):b(-x+.27-j*.09,.741,3.64,.051,.43,.034,'646362')
+for t in (27.5,34.38,49.94):
+    rail(-t,.51,.04,-t,.51,8.31,.064,'746d66')
+    for z in (.42,3.42,6.42):b(-t,.38,z,.19,.072,.29,iron)
+b(-31,.17,4.47,6.56,6.98,.24,'ebe5d7')
+for t,y in ((29.14,.96),(32,4.498)):
+    b(-t,.34,y+1.31,1.94,2.62,.21,stone)
+    b(-t,.47,y+1.34,1.65,2.32,.08,'526776')
+    b(-t,.55,y+1.2,.063,2.43,.08,iron)
+    b(-t,.55,y+2.12,1.83,.08,.08,iron)
+    b(-t+.16,.64,y+1.08,.046,.49,.076,'c7b18b')
+north_frame()
+finish('mudroho17North','building')
+# Match the existing workshopSteps height function, including the 4.498 m landing.
+for j in range(6):
+    d=3.35-j*.31
+    b(-29.14,d/2,j*.16+.08,2.8,.16,d,'80766b')
+for k in (-1,1):
+    x=-29.14+k*1.31
+    rail(x,.39,3.12,x,1.99,3.74,.043)
+    rail(x,.23,1.86,x,1.59,1.86,.036)
+    rail(x,1.59,1.86,x,3.23,1.04,.036)
+    for d in (1.32,2.14,3.16):
+        h=1.86-max(0,d-1.6)*.52
+        rail(x,d,h-.94,x,d,h)
+b(-29.14,1.08,3.83,3.26,.15,2.05,'3f5154')
+metal='646562'
+b(-32.04,1.43,4.404,2.38,.188,2.06,metal)
+for j in range(26):
+    x=-40.57+(j+.5)*.29
+    z=(j+1)*.173
+    b(x,1.43,z-.036,.305,.072,2.06,metal)
+    b(x-.133,1.43,z-.092,.042,.17,2.06,stone)
+for d in (.45,2.41):
+    for h in (-.16,.54,1.03):
+        b(-32.04,d,4.498+h,2.39,.075,.075,metal)
+        rail(-40.57,d,h,-33.03,d,4.498+h,.049,metal)
+    for j in range(6):
+        b(-33.03-j*1.48,d,4.98-j*.88,.074,1.14,.074,metal)
+b(-30.87,1.43,5.02,.08,1.09,2,metal)
+for t in (31.03,33.02,36.8):
+    h=2.16 if t>34 else 4.4
+    b(-t,2.37,h/2,.14,h,.14,metal)
+north_frame()
+finish('mudroho17Stairs','site')
+# OSM 108642984 courtyard, profiles inferred where the passage has no sightline.
+from mesh_kit import slot_for
+from mathutils import Vector
+outer=[(876.92,106.01),(916.42,68.80),(950.02,104.31),(910.42,141.42)]
+inner=[(894.02,113.11),(916.92,91.61),(928.82,104.11),(905.82,125.62)]
+a=math.atan2(37.11,39.6)
+def local(point,z=0):
+    x=point[0]-910.42
+    d=point[1]-141.42
+    return Vector((x*math.cos(a)-d*math.sin(a),-x*math.sin(a)-d*math.cos(a),z))
+def wing(start,end,index):
+    delta=local(end)-local(start)
+    length=delta.length
+    matrix=Matrix.Translation(local(start)) @ Matrix.Rotation(math.atan2(delta.y,delta.x),4,'Z')
+    # West reveal must stay clear of both the base course and the windows.
+    spans=[(0,8.09),(12.13,length)] if index==3 else [(0,length)]
+    for lo,hi in spans:
+        x=(lo+hi)/2
+        b(x,.035,2.1,hi-lo,4.2,.15,'d9cdb9')
+        b(x,.11,.52,hi-lo,1.08,.22,stone)
+    b(length/2,.035,6.26,length,4.13,.15,'d9cdb9')
+    b(length/2,.16,8.14,length+.18,.37,.45,white)
+    count=int(length/3.92)
+    for k in range(count):
+        x=length*(k+.5)/count
+        pane(x,.18,6.17,1.68,2.11,'515764')
+        if index==3 and 7.1<x<13.15:continue
+        if index in (0,2) and k==1:
+            pane(x,.18,1.57,1.48,2.8,'464748')
+            b(x,.78,3.21,2.04,.12,1.68,'616564')
+            b(x,.85,.085,1.87,.17,1.55,'a19787')
+            b(x+.51,.48,1.39,.052,.31,.09,'c1aaa0')
+        else:
+            pane(x,.18,2.4,1.6,1.91,'4a5159')
+    for x in (.46,length-.46):
+        rail(x,.32,.17,x,.32,8.19,.069,'787575')
+        for z in (.64,3.54,6.67):b(x,.31,z,.21,.067,.24,iron)
+    bm.transform(matrix)
+    finish('mudroho17East' if index==4 else 'mudroho17Court'+str(index),'building')
+wing(outer[2],outer[1],4)
+for i in range(4):wing(inner[i],inner[(i+1)%4],i)
+ridge=[(local(x,10.738)+local(y,10.738))/2 for x,y in zip(outer,inner)]
+for row in (outer,inner):
+    for i in range(4):
+        j=(i+1)%4
+        points=[local(row[i],8.678),local(row[j],8.678),ridge[j],ridge[i]]
+        verts=[bm.verts.new(p) for p in points]
+        for tri in ((0,1,2),(0,2,3)):
+            face=bm.faces.new([verts[k] for k in tri])
+            face.normal_update()
+            if face.normal.z<0:face.normal_flip()
+            face.material_index=slot_for('757676')
+        rod(ridge[i],ridge[j],.086,'676869',n=6)
+        rod(points[0],points[1],.065,'858583',n=6)
+finish('mudroho17Roof','building')
 export('mudroho-108642984.blend','mudrohoSouth')
