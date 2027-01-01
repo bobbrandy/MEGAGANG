@@ -786,3 +786,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Выполнить tools/miniaila-lighting.py с bpy. Сохранить models/miniaila-lighting.blend, общий экспорт maps/assets/minLightingKit.js и подключение в maps/center.html. В maps/city.js убрать типовые фонари только на miniailaPath. В maps/roadside.js четыре экземпляра модели и два провода на каждом из трёх пролётов, одиннадцать деревьев используют общие LOD. tools/route-check.py проверяет позиции посадок и опор, интервалы и подходы к восьми домам. Для визуальной проверки смотреть от поворота у № 8 в сторону южного перекрёстка и обратно.
 
 Пройдены sh tools/check-js.sh, tools/route-check.py и tools/centre-walks.py (94 806 точек на 284 путях без изменений). В survey/facade-performance.csv обновлены шесть замеров у № 7 и 9, Chrome на M4 при ширине 1152 показал 60–60,05 FPS без кадров дольше 50 мс.
+
+## Андрея Гальчуса, 9 · вид со стороны Миняйла
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+[Панорама 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=50.982798%2C4&panorama%5Bfull%5D=true) и [обзор соседних участков](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=30.982092%2C4&panorama%5Bfull%5D=true) показывают дворовую сторону с меткой 9. Два этажа, светлая кладка, узкий высокий проём, небольшие нижние окна, вентиляция под коньком, дымоход слева, серая ограда с красным верхом и светлыми столбами. Уличный фасад, ворота, посадки и высоты оценочные. Для подтверждения адреса, текущего состояния и боковых стен нужны независимые фото. Типовой одноэтажный объём заменён в игре без правки исходной этажности OSM.
+
+Сборка tools/halchusa9.py с bpy. Сохранить models/hal9-284291879.blend вместе с maps/assets/hal9Kit.js, подключением в maps/center.html, district.js, boulevard.js и scale.js и записями tools/city-inventory.py и survey. Проверять из точки (18, 73) в сторону (43, 56), затем из двора и со стороны улицы. При сравнении кадров исправлены сторона дымохода и смещение окна.
+
+Проверены sh tools/check-js.sh, tools/route-check.py (вход, задний проход, ограды и высота), tools/centre-walks.py (94 806 точек на 284 путях без изменений) и tools/hrodzynsky-verify.py (25 сцен, 125 303 треугольника). В трёх точках Chrome на M4 при ширине 1152 показал 59,99–60,02 FPS.

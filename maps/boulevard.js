@@ -574,3 +574,19 @@ function minNorthSite(id,front){
  }
  for(const t of [a+1,b-1])bush(...front.at(t,1.64),number===6?.64:1.27,1.22)
 }
+
+function halchusaNine(front){
+ const id=284291879,{x,z,A,l}=front,uDoor=l/2,setback=eastHomes[id][1],walk=setback-3.55
+ Object.assign(cityKit,hal9Kit)
+ for(const name of Object.keys(hal9Kit))facadePart(name,x,0,z,A)
+ yardApproaches.push({id,front,uDoor,setback,walk})
+ squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42,n:1,rise:.115,base:pad})
+ const f=parkFrame(x,z,A)
+ f.solid(5,10.65,12.46,.44)
+ for(const [a,b] of [[-1,uDoor-1.65],[uDoor+1.65,11]]){
+  f.solid((a+b)/2,-11.76,b-a+.46,.44)
+  for(const s of [-1,0,1])bush(...front.at((a+b)/2+s,3.83),1.1+.23*s,1.48)
+ }
+ g.save();g.scale(3,3);g.beginPath();g.moveTo(...front.at(uDoor,.04));g.lineTo(...front.at(uDoor,walk))
+ g.lineWidth=1.55;g.strokeStyle='#b9ac99';g.stroke();g.restore()
+}

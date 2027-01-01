@@ -17,10 +17,11 @@ paths = {str(r[4]): r[1] for r in data if len(r)>4}
 edges = dict(re.findall(r'^\s*(\d+):\[(\d+),', (root/'maps/east-houses.js').read_text(), re.M))
 edges['284464250'] = '3'
 review = {r['osm']:r for r in rows('building-review.csv')}
-street = [r for r in rows('buildings.csv') if r['street'] in ('вулиця Академіків Гродзинських','вулиця Віктора Міняйла')
+street = [r for r in rows('buildings.csv') if r['street'] in ('вулиця Академіків Гродзинських','вулиця Віктора Міняйла','вулиця Андрія Гальчуса')
           and r['sector']=='0/0' and r['status']=='game' and r['model']!='base']
 assert sum(r['street']=='вулиця Академіків Гродзинських' for r in street)>=16
 assert {r['number'] for r in street if r['street']=='вулиця Віктора Міняйла'} >= {'2-А','3','4','5','6','7','8','9'}
+assert any(r['osm']=='284291879' for r in street)
 triangles = 0
 for row in street:
     osm, name = row['osm'], row['model']

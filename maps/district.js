@@ -150,6 +150,7 @@ function design(id,kind,levels,points){
  const footprint=Math.abs(points.slice(1).reduce((a,[x,z],i)=>a+points[i][0]*z-points[i][1]*x,0))/2
  const estimate=footprint<210?1:footprint>=950&&houseNumbers[id]?3:2
  if(id===284493402)return [2,'#d7cbb4','#979993']
+ if(id===284291879)return [2,'#e2ded1','#54535a']
  if(minNorth[id]){
   const [number,,,wall,roof]=minNorth[id]
   return [number===6?2:1,'#'+wall,'#'+roof]
@@ -626,6 +627,7 @@ function details(id,kind,points,h,roof,heights){
  if(id===132197979||id===132197980)return breadWorks(id,edges,heights)
  if([288074895,288074905,287953616].includes(id))return pekarskaShops(id,edges,h,roof)
  if(id===284909396)return oldMill(edges,h,roof)
+ if(id===284291879)return halchusaNine(edges[3])
  if(minNorth[id])return minNorthSite(id,edges[eastHomes[id][0]])
  if(id===284303713||id===284291887)return miniaila(id,edges[eastHomes[id][0]])
  if(id===284275899||id===284275901)return groCourt(id,edges[2])
