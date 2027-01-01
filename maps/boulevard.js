@@ -521,3 +521,17 @@ function groCourt(id,front){
   for(const t of [a+.87,b-.91])bush(...front.at(t,small?1.92:2.18),1.23+.36*Math.sin(t),1.68)
  }
 }
+
+function miniaila(id,front){
+ const brick=id===284303713,kit=brick?min3Kit:min2aKit
+ const {x,z,A}=front,uDoor=brick?8.4:8.92,setback=eastHomes[id][1]
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
+ yardApproaches.push({id,front,uDoor,setback,walk:setback-2.06})
+ squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42,n:1,rise:.115,base:pad})
+ const f=parkFrame(x,z,A),length=uDoor-1.42
+ f.solid(length/2,brick?-3.62:-3.14,length+.16,.17)
+ for(const t of [1.73,5.22]){
+  for(const s of [-1,0,1])bush(...front.at(t+s*.71,1.69),.71+.21*Math.cos(t+s),1.05)
+ }
+}

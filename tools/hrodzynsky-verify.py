@@ -1,4 +1,4 @@
-"""Read-only Blender check of the street's exported geometry and its placement."""
+"""Read-only Blender check of the streets' exported geometry and its placement."""
 from pathlib import Path
 import csv
 import json
@@ -17,9 +17,10 @@ paths = {str(r[4]): r[1] for r in data if len(r)>4}
 edges = dict(re.findall(r'^\s*(\d+):\[(\d+),', (root/'maps/east-houses.js').read_text(), re.M))
 edges['284464250'] = '3'
 review = {r['osm']:r for r in rows('building-review.csv')}
-street = [r for r in rows('buildings.csv') if r['street']=='вулиця Академіків Гродзинських'
-          and r['sector']=='0/0' and r['status']=='game']
-assert street
+street = [r for r in rows('buildings.csv') if r['street'] in ('вулиця Академіків Гродзинських','вулиця Віктора Міняйла')
+          and r['sector']=='0/0' and r['status']=='game' and r['model']!='base']
+assert sum(r['street']=='вулиця Академіків Гродзинських' for r in street)>=16
+assert {'284303713','284291887'} <= {r['osm'] for r in street}
 triangles = 0
 for row in street:
     osm, name = row['osm'], row['model']

@@ -736,3 +736,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 В tools/brick_courses.py добавлена плоская лицевая поверхность шва. В tools/hrodzynsky.py, hrodzynsky-cottages.py и hrodzynsky-row.py заменены 209 объёмных полос. Пересобраны соответствующие models/gro*.blend и maps/assets/gro*Kit.js. Для повторной сборки передать скриптам Blender ID из имён сцен (3 и 8, 5, 7 и 9 соответственно). При слиянии сохранить общий модуль вместе с генераторами.
 
 Сравнение с 37bc5f2 даёт 26 468 → 24 378 треугольников для пяти участков и 735 997 → 690 842 байта JS до сжатия. Геометрия дворов идентична. Вершины лицевых полос совпадают с прежними до округления 0,0001 м. В Chrome проверены 16 пар кадров 1152 × 720 с улицы, со двора и сверху. Кадры не идентичны, визуальных разрывов кладки не замечено. Пройдены sh tools/check-js.sh и tools/hrodzynsky-verify.py (16 домов, 88 613 треугольников). Прирост FPS не измерен. Статус сверки с натурой не менялся.
+
+## Виктора Миняйла, 3 и 2А · начало улицы
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+[Нечётная сторона](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=318%2C4&panorama%5Bfull%5D=true) и [чётная сторона](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=357.793167%2C4&panorama%5Bfull%5D=true) видны с одного перекрёстка. Видны тёмные дощатые ограды, красные и светло-зелёные стены. Дома переднего плана могут относиться к соседним участкам. Год, привязка цвета, формы крыш, окна, входы, клумбы и дворы требуют прямых видов и независимых фотографий. Обе модели оценочные.
+
+Запустить tools/miniaila.py в Python с bpy поочерёдно с 284303713 и 284291887. При слиянии сохранить models/min3-284303713.blend и models/min2a-284291887.blend, min3Kit и min2aKit в maps/assets и их подключение в center.html, boulevard.js, district.js и scale.js вместе с tools/city-inventory.py и реестрами survey. Проверять проход к крыльцу слева от ограды с улицы.
+
+Пройдены sh tools/check-js.sh, tools/route-check.py и tools/centre-walks.py (94 806 точек на 284 путях без изменений). tools/hrodzynsky-verify.py сверил 18 сцен с экспортом, 96 435 треугольников. В Chrome на M4 tools/city-check.py --facades --osm 284303713,284291887 дал 59,97–60 FPS в шести точках при ширине 1152, без кадров дольше 50 мс.
