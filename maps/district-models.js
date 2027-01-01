@@ -10,7 +10,7 @@ const districtGlass=new Set(['#426076','#57707c','#294962','#354c55','#3e515e',
  '#32495a','#475d6b','#3e515b','#406778','#415d6b','#416478','#375363','#526b7a','#495d62','#698796'])
 function districtMesh(name,material,count){
  if(!districtGeometry.has(name)){
-  const [xyz,groups]=districtKit[name]||brumGallerySite[name]||germesKit[name]||vegaKit[name],positions=[],colors=[],panes=[],color=new T.Color()
+  const [xyz,groups]=districtKit[name]||brumGallerySite[name]||germesKit[name]||vegaKit[name]||vegaTowerKit[name],positions=[],colors=[],panes=[],color=new T.Color()
   for(const [hex,indices] of Object.entries(groups)){
    color.set(hex)
    const tile=(name.startsWith('bc64_')||name.startsWith('pr')&&name.length===3)&&['#c6b8a7','#baaf98','#89705e','#d0c3ad'].includes(hex)
@@ -142,6 +142,11 @@ function districtTile(group,material){
   group.add(panel)
  }
  function landmark(id,y){
+  if(id===223584623){
+   put('vegaTowerHouse',860,y,-302,0)
+   put('vegaTowerSite',860,y,-302,0)
+   return true
+  }
   if(id===223584625){
    put('vegaHouse',860,y,-375,0)
    put('vegaSite',860,y,-375,0)

@@ -93,3 +93,13 @@ bobbrandy · `bobbrandy/centre-houses`
 bobbrandy · `bobbrandy/centre-houses`
 
 По просьбе игрока удалены десять треугольников красной звезды из tools/vega.py. Пересобраны models/vega-223584625.blend и maps/assets/vegaKit.js. Буквы остаются в district-models.js. Проверены sh tools/check-js.sh и вид с парковки в Chrome из точки (950, −358) в сторону главного входа. Изменение только визуальное, при повторном экспорте использовать обновлённый генератор.
+
+## Высотка у Веги · Героїв Небесної Сотні, 2
+
+bobbrandy · `bobbrandy/centre-houses`
+
+По [виду с парковки](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118252%2C49.800710&panorama%5Bdirection%5D=239%2C9&panorama%5Bfull%5D=true), [южной панораме](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.117108%2C49.799868&panorama%5Bdirection%5D=324%2C9&panorama%5Bfull%5D=true) и [краю фотографии ТРЦ](https://commons.wikimedia.org/wiki/File:ТРЦ_Вега_%28Біла_Церква%291.jpg) добавлена ступенчатая башня с наклонным остеклением и низкой пристройкой. Панорамы 2011 года. Скрытые стены, высоты и мощение приблизительные. Не объединять с ТРЦ 2-А. Требуется уточнить лестницы и благоустройство двора.
+
+Запустить tools/vega-tower.py с bpy. Сверены вершины и индексы models/vegaTower-223584623.blend и maps/assets/vegaTowerKit.js. Корпус содержит 6158 треугольников, участок 240. Подключены maps/center.html и maps/district-models.js. Обновлены tools/city-inventory.py, реестры survey и CITY_PROGRESS.md.
+
+В Chrome посмотреть с (950, −358) на юго-запад и с (878, −256) на северо-запад. После смены ориентации окон проверены четыре вида. На M4 при ширине 1152 в трёх замерах 59,98–60,03 FPS без кадров дольше 50 мс. Пройдена sh tools/check-js.sh. В tools/route-check.py добавлена проверка обоих проходов до тротуара.
