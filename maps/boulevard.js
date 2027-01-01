@@ -278,3 +278,11 @@ function brigadeRow(id,edges){
  }else if(bank)f.solid(6.3,-2.94,3.4,.21)
  else for(const [a,b] of [[0,7],[11,w]])f.solid((a+b)/2,-2.94,b-a,.21)
 }
+
+function sotni72(e){
+ Object.assign(cityKit,sotni72Kit)
+ for(const name of Object.keys(sotni72Kit))facadePart(name,e.x,0,e.z,e.A)
+ squareStairs.push({e,centre:6.72,width:2.73,d:1.55,n:1,rise:.125,base:pad})
+ const f=parkFrame(e.x,e.z,e.A)
+ f.solid(-3.895,-.16,7.78,.45)
+}

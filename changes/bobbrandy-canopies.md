@@ -582,3 +582,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Панорамы архивные, год отдельных кадров не подтверждён. Независимые фотографии именно этих фасадов пока не найдены. Задние стены, дворы, высоты, кровли и посадки оценочные. Геометрия крылец адаптирована к игровому рельефу. Все три объекта остаются на проверке.
 
 Для пересборки запустить tools/brigade-row.py через Python с bpy по очереди с аргументами 70, 27 и 27a. Сцены models/brigade-*.blend и экспорты maps/assets/row*Kit.js связаны через maps/center.html, district.js и boulevard.js. При слиянии сохранить обход прежней генерации в city.js и mudroho.js, высоты в scale.js и адреса в tools/city-inventory.py. Проверки через sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py и tools/city-check.py --facades --osm 284135121,284139288,284139289. Координаты и результаты хранятся в survey/facade-views.csv и survey/facade-performance.csv.
+
+## Героев Небесной Сотни, 72 · 284135116
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+[Вид с востока](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109387%2C49.796469&panorama%5Bdirection%5D=300%2C4&panorama%5Bfull%5D=true) и [со стороны переулка](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108844%2C49.796456&panorama%5Bdirection%5D=79.724206%2C4&panorama%5Bfull%5D=true) показывают одноэтажное здание с бордовой кровлей, светлыми стенами, решётками и оградой на кирпичных столбах. Надпись на синем щите не читается. Год кадров не подтверждён. Двор, тыльная стена и размеры оценочные. Для приёмки нужны независимые фото и сверка границ участка.
+
+Исходник models/sotni-72-284135116.blend и maps/assets/sotni72Kit.js пересобираются запуском tools/sotni72.py с bpy. В maps/center.html, district.js, city.js и scale.js выделена отдельная модель. При слиянии сохранить регистрацию ступени и ограды в boulevard.js. Проверить через sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py и tools/city-check.py --facades --osm 284135116. Источник зарегистрирован в tools/city-inventory.py и survey, три ракурса замера записаны в facade-views.csv.
+
+В Chrome на M4 при ширине 1152 пикселей получено 59,98–60,00 FPS. Три линии прохода к двери и четыре точки у ограды прошли проверку. По 94 806 пробам пешеходных путей изменений нет.

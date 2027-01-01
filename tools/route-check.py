@@ -331,6 +331,13 @@ const dynFront=parkFrame(1001.82,192.13,-Math.atan2(37.51,-41.50))
 test.dynastiaDoors=[9.5,10.5].every(n=>Array.from({length:20},(_,i)=>free(...dynFront.at(n*Math.hypot(41.5,37.51)/16,.8+i*.2))).every(Boolean))
 const bakeryWalk=parkFrame(864.02,223.94,-Math.atan2(26,25.5))
 test.bakeryFront=Array.from({length:136},(_,i)=>free(...bakeryWalk.at(1+i*.25,-2.16))).every(Boolean)
+test.sotni72=(()=>{
+ const door=squareStairs.find(({e})=>e.x===290.29&&e.z===100.51)
+ if(!door)return false
+ const {e,centre}=door
+ return [-.6,0,.6].every(s=>Array.from({length:31},(_,i)=>free(...e.at(centre+s,.85+i*.1))).every(Boolean))
+  &&[-1,-3,-5,-7].every(t=>!free(...e.at(t,.16))&&free(...e.at(t,1.9)))
+})()
 test.brigadeRow=(()=>{
  const stairs=squareStairs.filter(({e})=>[329.49,327.19,315.09].includes(e.x))
  if(stairs.length!==4)return false
@@ -1189,10 +1196,11 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["dynWalks"]) and results["dynPavement"]
  assert results["dynastiaCorner"] and results["dynastiaArcade"] and results["dynastiaDoors"]
  assert results["bakeryFront"]
+ assert results["sotni72"]
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
- assert results["squareDoors"]==[True]*16
+ assert results["squareDoors"]==[True]*17
  assert all(results["eastStreets"])
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
  assert results["terrace"] and results["terraceWalk"]
