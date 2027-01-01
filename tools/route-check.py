@@ -668,6 +668,12 @@ test.cornerSeven=cornerSevenSteps.map(({e,t,n})=>{
  }
  return {jump,blocked}
 })
+test.squareFive={
+ gate:[-1,0,1].every(s=>Array.from({length:151},(_,i)=>free(...torhovaFiveFrame.at(-15.55+s,-4+i*.1))).every(Boolean)),
+ piers:[-1,1].every(s=>!free(...torhovaFiveFrame.at(-15.55+2.86*s,.34))),
+ pavement:Array.from({length:301},(_,i)=>free(...torhovaFiveFrame.at(-20+i*.1,-2.61))).every(Boolean),
+ trees:[-8.01,.18,5.25].every(t=>!free(...torhovaFiveFrame.at(t,-4.24)))
+}
 test.northSquareDoors=[[651.91,30.69,636.91,45.30,[-3.68,12.92,5.22]],[677.51,7.09,659.41,23.59,[13.37]]].flatMap(([x,z,u,v,doors])=>{
  const l=Math.hypot(u-x,v-z),dx=(u-x)/l,dz=(v-z)/l
  return doors.map(t=>{
@@ -814,6 +820,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["torhovaFour"].values()),results["torhovaFour"]
  assert len(results["flatDoors"])==4 and all(results["flatDoors"])
  assert len(results["cornerSeven"])==4 and all(not a["blocked"] and a["jump"]<.19 for a in results["cornerSeven"])
+ assert all(results["squareFive"].values()),results["squareFive"]
  assert all(results["northSquareDoors"])
  assert len(results["hotelDoors"])==6 and all(ok for _,ok in results["hotelDoors"]) and all(results["dacha"])
  assert all(results["tradePaths"]) and results["tradeRing"]

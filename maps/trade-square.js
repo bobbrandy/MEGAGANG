@@ -243,20 +243,19 @@ function hotelOutbuilding(id,edges,h){
 
 // Street elevations from Commons photographs of Torhova 5 and 6.
 // t increases towards the viewer's left. Rear elevations are inferred.
-function northSquarePair(id,edges,levels,roof){
- const five=id===146485666,front=edges[five?1:6],h=levels.at(-1)
- const white='#f3eee1',dark='#343334',blue='#3679ac',iron='#414347'
+function northSquareSix(id,edges,levels,roof){
+ const front=edges[6],h=levels.at(-1)
+ const white='#f3eee1',dark='#343334',iron='#414347'
  pitchedRoof(id,h,roof,edges)
  for(const e of edges){
   const {boxAt:b,l}=e
-  b(l/2,.095,.35,l,.71,.24,five?'#494850':'#908778')
+  b(l/2,.095,.35,l,.71,.24,'#908778')
   b(l/2,.17,h-.13,l+.15,.23,.39,white)
   if(e===front||l<4)continue
   const n=Math.floor(l/3.5)
   for(let j=0;j<n;j++){
    const t=l*(j+.5)/n
-   boulevardPane(b,t,.035,five?2.1:2.79,1.52,1.92,five?white:dark,2)
-   if(five)boulevardPane(b,t,.035,6.37,1.5,2.1,white,2)
+   boulevardPane(b,t,.035,2.79,1.52,1.92,dark,2)
   }
  }
  const {l,boxAt:b,at,A}=front,m=l/2
@@ -270,100 +269,65 @@ function northSquarePair(id,edges,levels,roof){
   g.closePath();g.fillStyle='#b9b1a3';g.fill();g.restore()
  }
  paving(m,l,5.6)
- if(!five){
-  const door=m+1.12
-  for(let j=0;j<57;j++){
-   const t=(j+.5)*l/57
-   b(t,.14,4.85,.19,.57,.28,white)
-   disc(t,4.57,.097,.215,white)
-  }
-  for(const t of [.22,door-2.03,door+2.03,l-.24])b(t,.13,2.68,.37,4.14,.32,white)
-  for(const t of [2.41,5.42,8.43,door+3.46,door+5.57,door+7.68,door+9.79]){
-   const w=t<door?1.44:1.55
-   b(t,.065,1.27,w+.47,.81,.16,'#ba935c')
-   b(t,.17,1.27,w+.18,.61,.12,white)
-   boulevardPane(b,t,.08,2.98,w,2.06,dark,2)
-   for(let j=-3;j<=3;j++)b(t+j*.18,.34,2.84,.023,1.55,.048,iron)
-   b(t,.34,2.78,w,.044,.08,iron)
-  }
-  b(door,.105,2.06,3.54,3.14,.24,white)
-  b(door,.25,1.59,1.55,2.57,.18,'#25272a')
-  b(door+.48,.4,1.53,.042,.28,.11,white)
-  b(door,.28,3.19,1.25,.44,.12,'#364c78')
-  for(let j=0;j<3;j++)b(door,.45+j*.39,.125-j*.062,2.15+j*.17,.32,.49,'#777475')
-  for(let j=-6;j<=6;j++){
-   const t=j*.29
-   const [x,z]=at(door+t,1)
-   batch(new T.BoxGeometry(.31,.075,1.8).rotateZ(-.25*t),iron,x,4.04-.125*t*t,z,A)
-  }
-  for(const s of [-1,1])b(door+s*1.78,.9,3.57,.065,.09,1.69,iron)
-  return
+ const door=m+1.12
+ for(let j=0;j<57;j++){
+  const t=(j+.5)*l/57
+  b(t,.14,4.85,.19,.57,.28,white)
+  disc(t,4.57,.097,.215,white)
  }
- const left=m+2.45
- b(m,.13,7.99,l,.18,.37,white)
- for(let j=0;j<49;j++){
-  const t=(j+.5)*l/49
-  b(t,.17,8.39,.23,.46,.31,white)
-  disc(t,8.16,.11,.24,white)
+ for(const t of [.22,door-2.03,door+2.03,l-.24])b(t,.13,2.68,.37,4.14,.32,white)
+ for(const t of [2.41,5.42,8.43,door+3.46,door+5.57,door+7.68,door+9.79]){
+  const w=t<door?1.44:1.55
+  b(t,.065,1.27,w+.47,.81,.16,'#ba935c')
+  b(t,.17,1.27,w+.18,.61,.12,white)
+  boulevardPane(b,t,.08,2.98,w,2.06,dark,2)
+  for(let j=-3;j<=3;j++)b(t+j*.18,.34,2.84,.023,1.55,.048,iron)
+  b(t,.34,2.78,w,.044,.08,iron)
  }
- for(const t of [.32,m-2.48,left,l-.32]){
-  const centre=t>1&&t<l-1,w=centre?2.27:.59
-  b(t,.15,4.79,w,8.45,.35,white)
-  b(t,.24,9.12,w+.17,.86,.46,white)
-  for(const s of [-1,1])disc(t+s*w*.33,9.52,.23,.46,white)
-  if(centre){
-   b(t,.36,8.23,.86,1.49,.18,blue)
-   disc(t,7.56,.42,.4,blue)
-   boulevardPane(b,t,.44,6.05,1.29,2.32,white,2)
-  }
+ b(door,.105,2.06,3.54,3.14,.24,white)
+ b(door,.25,1.59,1.55,2.57,.18,'#25272a')
+ b(door+.48,.4,1.53,.042,.28,.11,white)
+ b(door,.28,3.19,1.25,.44,.12,'#364c78')
+ for(let j=0;j<3;j++)b(door,.45+j*.39,.125-j*.062,2.15+j*.17,.32,.49,'#777475')
+ for(let j=-6;j<=6;j++){
+  const t=j*.29
+  const [x,z]=at(door+t,1)
+  batch(new T.BoxGeometry(.31,.075,1.8).rotateZ(-.25*t),iron,x,4.04-.125*t*t,z,A)
  }
- for(const t of [1.73,3.63,5.53,m,l-5.53,l-3.63,l-1.73]){
-  const w=t===m?1.71:1.38
-  b(t,.095,6.04,w+.54,2.77,.23,white)
-  boulevardPane(b,t,.23,6.1,w,2.04,white,2)
-  b(t,.32,4.68,w+.25,.13,.31,white)
- }
- // White relief below the three-window groups and between the attic piers.
- for(const t of [3.63,l-3.63]){
-  b(t,.24,4.59,5.75,.16,.41,white)
-  for(const d of [-2.4,-1.7,-.52,.52,1.7,2.4])b(t+d,.24,4.4,.15,.32,.28,white)
- }
+ for(const s of [-1,1])b(door+s*1.78,.9,3.57,.065,.09,1.69,iron)
+}
+
+// Torhova Square 5. The gate is open in the game to preserve courtyard access.
+const torhovaFiveAngle=-Math.atan2(14.61,-15)
+const torhovaFiveFrame=parkFrame(644.41,37.995,torhovaFiveAngle)
+function squareFiveFront(){
+ const f=torhovaFiveFrame
+ Object.assign(cityKit,squareFiveKit)
+ for(const name of Object.keys(squareFiveKit))facadePart(name,644.41,0,37.995,torhovaFiveAngle)
  for(const s of [-1,1]){
-  b(m+s*2.48,.46,8.94,2.34,.14,.24,white)
-  b(m+s*2.48,.46,7.23,2.38,.13,.24,white)
-  b(m+s*2.48,.39,4.06,2.43,.2,.3,white)
+  const t=-15.55+s*2.86
+  f.solid(t,.34,.67,.78)
+  f.solid(t+s*1.29,.34,1.95,.45)
+  f.solid(t-s*.31,1.62,.07,2.56)
  }
- for(let j=-7;j<=7;j++)b(m+j*.196,.19,9.12,.038,.72,.05,iron)
- for(const y of [8.83,9.45])b(m,.19,y,3.05,.062,.07,iron)
- const balcony=3.63
- b(balcony,.76,4.41,3.62,.16,1.56,iron)
- for(let j=-9;j<=9;j++)b(balcony+j*.187,1.47,4.9,.034,.95,.044,iron)
- for(const y of [4.57,5.37])b(balcony,1.47,y,3.55,.061,.071,iron)
- for(const t of [l-1.83,l-5.54]){
-  b(t,.24,1.93,1.72,2.72,.39,white)
-  for(const s of [-1,1]){
-   b(t+s*.38,.48,1.94,.72,2.46,.13,blue)
-   for(const y of [1.03,2.85])b(t+s*.38,.57,y,.68,.091,.069,'#2c638b')
-  }
+ for(const [t,h] of [[-8.01,6.1],[.18,0],[5.25,6.3]]){
+  const [x,z]=f.at(t,-4.24)
+  if(h)plantTree(x,z,0,h,t)
+  f.solid(t,-4.24,.42,.42)
+  bush(x+.31,z+.19,.57,.79)
  }
- for(const t of [l-3.68,left,5.22]){
-  b(t,.39,1.71,1.83,3.28,.21,white)
-  b(t,.53,1.55,1.47,2.97,.14,'#32343c')
-  b(t+.46,.67,1.48,.06,.27,.11,white)
-  b(t,.77,.042,1.91,.17,1.76,'#716960')
+ for(const [t,w] of [[-8.05,3.35],[-5.22,1.64],[-1.22,4.22]]){
+  const [x,z]=f.at(t,-.69)
+  letters('НЕПТУН',w,.45,'#a45154',x,3.47,z,torhovaFiveAngle+Math.PI)
  }
- for(const t of [1.33,3.19,7.48,9.39,11.22])boulevardPane(b,t,.24,1.79,1.66,2.38,white,2)
- for(const t of [1.13,10.85,13.16]){
-  b(t,.51,4.21,.89,.53,.42,'#cdc7bb')
-  disc(t+.14,4.21,.19,.74,'#696a68')
- }
- for(const t of [l-3.68,left]){
-  b(t,.62,1.55,.038,2.96,.06,iron)
-  b(t,.64,2.51,1.46,.06,.062,iron)
- }
- b(l-4.81,.42,2.35,.41,.61,.12,'#705a42')
- b(6.34,.4,3.39,11.61,.64,.34,'#9b4944')
- b(left,.73,3.47,2.48,.18,1.45,iron)
+ const [x,z]=f.at(-15.55,-.03)
+ letters('РИБАЛЬСЬКЕ ПОДВІР’Я',4.04,.46,'#383433',x,3.98,z,torhovaFiveAngle+Math.PI)
+ g.save();g.scale(3,3);g.beginPath()
+ for(const [t,d] of [[-10.47,0],[10.47,0],[10.47,5.6],[-10.47,5.6]])g.lineTo(...f.at(t,-d))
+ g.closePath();g.fillStyle='#b9b1a3';g.fill();g.restore()
+ g.save();g.scale(3,3);g.beginPath()
+ for(const [t,d] of [[-17.91,5],[-13.19,5],[-13.19,-17],[-17.91,-17]])g.lineTo(...f.at(t,-d))
+ g.closePath();g.fillStyle='#998f82';g.fill();g.restore()
 }
 
 // 1/7 Bohdana Khmelnytskoho. The main elevation faces the square.
