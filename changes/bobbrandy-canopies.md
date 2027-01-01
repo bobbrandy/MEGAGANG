@@ -516,3 +516,11 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 По [виду с улицы](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112561%2C49.797045&panorama%5Bdirection%5D=140%2C4&panorama%5Bfull%5D=true) и [с угла](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112362%2C49.796924&panorama%5Bdirection%5D=100%2C4&panorama%5Bfull%5D=true) собраны синие и белые панели, оконные решётки, навес, ступени и мощение. [Страница магазина](https://bazaelectriki.prom.ua/ua/contacts) подтверждает адрес. Задний фасад и участок требуют проверки, независимого фото нет.
 
 Для пересборки models/sotni-29-223287531.blend и maps/assets/sotni29Kit.js запустить tools/sotni-29.py с bpy. При слиянии сохранить подключение в maps/center.html и обработку входа в maps/club-lane.js. Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 223287531. Три точки дали 59,99–60,01 FPS при ширине 1152 пикселя.
+
+## Героев Небесной Сотни, 54 · 288154266
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+На [панораме с противоположной стороны](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112362%2C49.796924&panorama%5Bdirection%5D=345%2C4&panorama%5Bfull%5D=true) виден одноэтажный дом с фигурным карнизом, белыми наличниками, тёмным цоколем и фронтоном над входом. [Клиника Святой Моники](https://www.medmonica.com/our-centers) указывает адрес 54/6. Старая вывеска магазина убрана до уточнения. Боковые стены, задний фасад и число проёмов остаются оценочными.
+
+Для пересборки models/sotni-54-288154266.blend и maps/assets/sotni54Kit.js запустить tools/sotni-54.py с bpy. При слиянии сохранить отдельный вызов в maps/center.html и положение деревьев в maps/club-lane.js. Перенос деревьев и лунок на 1,1 м к дому устранил 16 сближений на пути 500530019. Проверки через tools/check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 288154266.

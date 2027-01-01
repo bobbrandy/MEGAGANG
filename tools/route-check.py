@@ -798,6 +798,14 @@ test.saksahansky=(()=>{
   walk:traverse(31,56,4.99,.17)
  }
 })()
+test.sotni54=(()=>{
+ const f=sotni54Frame,mid=Math.hypot(18.8,15.6)/2
+ return {
+  trees:[8,16.3].every(t=>{const [x,z]=f.at(t,-1.18);return treeSites.some(([u,v])=>Math.hypot(x-u,z-v)<.1)}),
+  entry:[-.6,0,.6].every(t=>Array.from({length:34},(_,i)=>free(...f.at(mid+t,-.86-i*.1))).every(Boolean)),
+  walk:Array.from({length:227},(_,i)=>free(...f.at(.8+.1*i,-3.53))).every(Boolean)
+ }
+})()
 test.sotni29=(()=>{
  const f=sotni29Frame
  return {
@@ -1031,6 +1039,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["kurbasaAnnex"].values()),results["kurbasaAnnex"]
  assert all(all(entry.values()) for side in results["kurbasaSeven"] for entry in side),results["kurbasaSeven"]
  assert all(results["saksahansky"].values()),results["saksahansky"]
+ assert all(results["sotni54"].values()),results["sotni54"]
  assert all(results["sotni29"].values()),results["sotni29"]
  assert all(results["sotni31"].values()),results["sotni31"]
  assert all(all(side.values()) for side in results["clubDorm"]),results["clubDorm"]

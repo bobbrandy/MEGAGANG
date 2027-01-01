@@ -76,13 +76,13 @@ function clubLane(id,edges,h){
 const clubRows={
  98649724:[5,3.54,'#58636b'],
  288092139:[3,3.4,'#52605c'],288092140:[6,4.25,'#63574f'],
- 288154266:[1,3.92,'#415961'],288154267:[1,3.28,'#665244'],
+ 288154267:[1,3.28,'#665244'],
  288154268:[2,3.7,'#515453'],288154272:[3,3.23,'#735e51'],
  288204929:[1,3.41,'#494744'],288204939:[2,4.1,'#646057']
 }
 function clubRow(id,edges,levels,roof){
  const [face,spacing,trim]=clubRows[id],front=edges[face],h=levels.at(-1)
- const shop=[288154266,288204929].includes(id)
+ const shop=id===288204929
  const light='#eee5cd',stone='#83776d'
  pitchedRoof(id,h,roof,edges)
  for(const e of edges){
@@ -132,11 +132,7 @@ function clubRow(id,edges,levels,roof){
   }
   if(street&&levels.length>2)b(l/2,.21,levels[1],l,.19,.47,light)
  }
- if(id===288154266){
-  const [x,z]=front.at(front.l*.5,.56)
-  letters('СУПЕРМАРКЕТ ВІКОН',8.51,.64,trim,x,3.48,z,front.A+Math.PI)
-  displayedBusinesses.push(['Супермаркет Вікон',x,z])
- }
+
 }
 
 // Service yards along Zamkova. The openings and cladding are reconstructed.
@@ -253,4 +249,15 @@ function sotni29(){
  const [x,z]=f.at(8.37,-.35)
  letters('БАЗА ЕЛЕКТРИКИ',6.9,.68,'#2c3032',x,4.13,z,sotni29Angle+Math.PI)
  displayedBusinesses.push(['БАЗА ЕЛЕКТРИКИ',x,z])
+}
+
+const sotni54Angle=-Math.atan2(15.6,-18.8)
+const sotni54Frame=parkFrame(536.5,41.7,sotni54Angle)
+function sotni54(){
+ Object.assign(cityKit,sotni54Kit)
+ for(const name of Object.keys(sotni54Kit))facadePart(name,536.5,0,41.7,sotni54Angle)
+ for(const t of [8,16.3]){
+  const [x,z]=sotni54Frame.at(t,-1.18)
+  if(free(x,z))plantTree(x,z,1,7.8+.6*Math.sin(t),t)
+ }
 }
