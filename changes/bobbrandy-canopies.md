@@ -468,3 +468,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Модель включает оба крыла, скатную кровлю, водостоки, наличники, четыре лестницы, мощение и фонарь. При объединении сохранить вызов cityWall перед kurbasaSix для прежней последовательности окон и регистрацию kurbasaSixSteps в maps/castle-hill.js. Для пересборки models/kurbasa-six-223289438.blend и maps/assets/kurbasaSixKit.js запустить tools/kurbasa-six.py с bpy.
 
 Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 223289438. Проверены старый маршрут, четыре лестницы, ограждения, фонарь и 25 м вдоль каждой стороны. Обход 94 806 точек дал прежние результаты. Chrome на Apple M4 при ширине 1152 px на трёх точках показал около 60 FPS, p95 17,4–17,6 мс.
+
+## Клубный переулок, 3 · 288092137
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+На [панораме у входа](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112781%2C49.795708&panorama%5Bdirection%5D=25%2C4&panorama%5Bfull%5D=true) видны застеклённая веранда, металлический навес и высокий цоколь. [С другого конца](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112596%2C49.795835&panorama%5Bdirection%5D=51%2C4&panorama%5Bfull%5D=true) видны кирпичная стена, решётки и карниз. [Справочник](https://guide.in.ua/kyiv/flowers-у-білій-церкві) подтверждает адрес мастерской. Независимой фотографии фасада пока нет. Размеры, двор и посадки приблизительные.
+
+Пересборка через tools/club-three.py с bpy создаёт models/club-three-288092137.blend и maps/assets/clubThreeKit.js. При объединении сохранить вызов clubThree в maps/center.html и привязку семи ступеней и площадки в maps/castle-hill.js.
+
+Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 288092137. Подъём и спуск по трём линиям, ограждения, граница веранды и 24 м тротуара прошли тесты. Обход 94 806 точек дал прежние результаты. Chrome на Apple M4 при ширине 1152 px на трёх точках показал около 60 FPS, p95 17,9–18,4 мс.

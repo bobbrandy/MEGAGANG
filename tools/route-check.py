@@ -776,6 +776,21 @@ test.kurbasaSeven=k7Entries.map(([u,v,a,doors,n,h,l,b,w])=>{
   return {stairs,rails,glass,walk}
  })
 })
+test.clubThreeSite={
+ stairs:[-.88,0,.88].every(t=>[1,-1].every(dir=>{
+  let prev=null
+  for(let i=0;i<=72;i++){
+   const d=.94+.05*(dir>0?i:72-i),p=cl3Frame.at(13.45+t,-d),y=footHeight(...p)
+   if(!free(...p)||prev!==null&&Math.abs(y-prev)>.17)return false
+   if(d<1.62&&Math.abs(y-cl3Base-1.036)>.002)return false
+   prev=y
+  }
+  return true
+ })),
+ veranda:!free(...cl3Frame.at(4.5,-1.89)),
+ rails:[-1.63,1.63].every(t=>!free(...cl3Frame.at(13.45+t,-2))),
+ walk:Array.from({length:241},(_,i)=>free(...cl3Frame.at(1+.1*i,-4.25))).every(Boolean)
+}
 test.kurbasaFiveSite={
  stairs:[-2.47,0,2.47].every(t=>[1,-1].every(dir=>{
   let prev=null
@@ -953,6 +968,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(all(side.values()) for side in results["kurbasaSixSite"]),results["kurbasaSixSite"]
  assert all(results["kurbasaAnnex"].values()),results["kurbasaAnnex"]
  assert all(all(entry.values()) for side in results["kurbasaSeven"] for entry in side),results["kurbasaSeven"]
+ assert all(results["clubThreeSite"].values()),results["clubThreeSite"]
  assert all(results["kurbasaFiveSite"].values()),results["kurbasaFiveSite"]
  assert all(results["kurbasaFourSite"].values()),results["kurbasaFourSite"]
  assert all(results["kurbasaThreeSite"].values()),results["kurbasaThreeSite"]

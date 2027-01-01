@@ -83,7 +83,7 @@ function clubLane(id,edges,h){
 // follows the named OSM business. Other shop occupancy is unknown.
 const clubRows={
  98649724:[5,3.54,'#58636b'],
- 288092137:[1,3.8,'#5d4946'],288092138:[0,4.2,'#645549'],
+ 288092138:[0,4.2,'#645549'],
  288092139:[3,3.4,'#52605c'],288092140:[6,4.25,'#63574f'],
  288154266:[1,3.92,'#415961'],288154267:[1,3.28,'#665244'],
  288154268:[2,3.7,'#515453'],288154272:[3,3.23,'#735e51'],
@@ -91,7 +91,7 @@ const clubRows={
 }
 function clubRow(id,edges,levels,roof){
  const [face,spacing,trim]=clubRows[id],front=edges[face],h=levels.at(-1)
- const shop=[288154266,288204929,288092137,288092138].includes(id)
+ const shop=[288154266,288204929,288092138].includes(id)
  const light='#eee5cd',stone='#83776d'
  pitchedRoof(id,h,roof,edges)
  for(const e of edges){
@@ -107,7 +107,7 @@ function clubRow(id,edges,levels,roof){
   }
   for(let j=0;j<n;j++){
    const t=w*(j+.5)
-   const door=street&&(j===Math.floor(n/2)||id===288092137&&j===1)
+   const door=street&&(j===Math.floor(n/2))
    const wide=shop&&street
    const frame=wide?trim:'#e2ded1'
    boulevardPane(b,t,.05,door?1.39:wide?1.62:1.88,w*(wide?.8:.51),door?2.67:wide?2.07:1.7,frame,wide?3:2)
@@ -136,7 +136,7 @@ function clubRow(id,edges,levels,roof){
     boulevardPane(b,t,.035,y,Math.min(w-.9,1.92),1.81,frame,3)
     if(street){
      b(t,.22,y+1.11,2.26,.15,.46,light)
-     if(id===288092138||id===288092137)for(const s of [-1,1])
+     if(id===288092138)for(const s of [-1,1])
       b(t+s*.96,.17,y,.2,2.06,.36,light)
     }
    }
@@ -181,4 +181,23 @@ function zamWorkshop(id,edges,h,roof){
    }
   }
  }
+}
+
+const cl3Angle=-Math.atan2(-19,-18.2)
+const cl3Frame=parkFrame(563.7,203.43,cl3Angle)
+let cl3Base
+function clubThreeSteps(x,z){
+ const t=(x-563.7)*Math.cos(cl3Angle)-(z-203.43)*Math.sin(cl3Angle)
+ const d=-(x-563.7)*Math.sin(cl3Angle)-(z-203.43)*Math.cos(cl3Angle)
+ if(d<0||d>3.86||Math.abs(t-13.45)>1.605)return null
+ for(let j=6;j>=0;j--)if(d<=3.36-.289*j)return cl3Base+.148*(j+1)
+ return cl3Base
+}
+function clubThree(){
+ cl3Base=pad
+ Object.assign(cityKit,clubThreeKit)
+ for(const name of Object.keys(clubThreeKit))facadePart(name,563.7,0,203.43,cl3Angle)
+ cl3Frame.solid(4.5,-1.03,5.53,2.06)
+ for(const t of [9.07,20.44])cl3Frame.solid(t,-1.3,3.65,1.95)
+ for(const t of [11.82,15.08])cl3Frame.solid(t,-1.73,.14,3.24)
 }
