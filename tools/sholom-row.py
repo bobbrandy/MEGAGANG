@@ -7,13 +7,13 @@ from site_export import root,scene,finish,export
 spec=json.loads((root/'maps/sholom-row.js').read_text().split('const sholomRow=')[1].split('\nfunction')[0])
 osm=sys.argv[1]
 scene['osm']=osm
-n,i,j,h,levels,wall,roof,door,d,fence=spec[osm]
+n,i,front_end,h,levels,wall,roof,door,d,fence=spec[osm]
 key='sholomRow'+str(n)
 rows=json.loads((root/'maps/center.html').read_text().split('const data=\n')[1].splitlines()[0])
 path=next(r[1] for r in rows if len(r)>4 and r[4]==int(osm))
 p=[tuple(map(float,s.split(','))) for s in path[1:].split()[:-1]]
 x,z=p[i]
-u,v=p[j]
+u,v=p[front_end]
 a=atan2(v-z,u-x)
 plan=[((u-x)*cos(a)+(v-z)*sin(a),(u-x)*sin(a)-(v-z)*cos(a)) for u,v in p]
 L=hypot(u-x,v-z)
@@ -61,11 +61,23 @@ for k,(u,v) in enumerate(plan):
     face([(0,0,-2),(0,0,h),(l,0,h),(l,0,-2)],wall)
     bar(l/2,0,-.64,l,.14,2.37,stone)
     bar(l/2,0,h-.097,l+.19,.36,.19,roof)
-    front=k==3 if n!=7 else k==1
+    front=k==front_end and (k+1)%4==i
     if n==8 and k!=1:historic(l,front)
     elif not front:
         for b in range(round(l/3.6)):
             for floor in range(levels):pane(l*(b+.5)/round(l/3.6),1.85+floor*3.76,1.18)
+    elif n==4:
+        for t in (2.41,13.89):
+            for z in (1.66,4.87):pane(t,z,2.77,1.98,bays=3)
+            bar(t,.15,3.28,2.78,.31,.89,'958675')
+        # Projecting glazed bay and covered entry
+        bar(6.94,.39,3.18,3.55,.84,6.37,wall)
+        for z in (1.72,4.82):pane(6.94,z,2.52,2.26,.83,bays=3)
+        for z in (3.17,6.29):
+            face([(4.86,1.43,z),(7.02,-.16,z+.96),(9.05,1.43,z)],roof)
+            for t in (4.86,9.05):face([(t,1.43,z),(t,-.35,z),(7.02,-.16,z+.96)],roof)
+            bar(6.96,1.41,z,4.26,.14,.12,roof)
+        for t in (.14,l-.14):bar(t,.13,3.24,.14,.16,6.58,'65554a')
     elif n==6:
         for j in range(24):bar(l/2,.015,.59+j*.115,l,.039,.012,'c5866b')
         for t in (1.66,4.78,8.52,12.58):pane(t,1.95,1.27,1.62,c=trim if t<6 else '5d6260')
@@ -84,11 +96,21 @@ for k,(u,v) in enumerate(plan):
         bar(3.72,.1,1.42,.84,.24,2.85,'9b583d')
         for j in range(22):bar(6.55,.026,.55+j*.12,4.97,.032,.011,'c08666')
     rotate(prior,atan2(v-y,u-x),x,y)
-rise={6:2.1,7:2.49,8:1.75,10:1.77}[n]
+rise={4:3.64,6:2.1,7:2.49,8:1.75,10:1.77}[n]
 P,Q=(L*.29,-D/2,h+rise),(L*.71,-D/2,h+rise)
 A,B,C,E=(-.25,.33,h),(L+.25,.33,h),(L+.25,-D-.24,h),(-.25,-D-.24,h)
-for poly in [[B,A,P,Q],[C,B,Q],[E,C,Q,P],[A,E,P]]:face(poly,roof)
-rod(P,Q,.078,roof)
+if n==4:
+    ridge=L/2
+    for side in (-1,1):
+        edge=ridge+side*(ridge+.39)
+        face([(ridge,.55,h+rise),(edge,.55,h),(edge,-D-.4,h),(ridge,-D-.4,h+rise)][::-side],roof)
+        for y in (.52,-D-.39):
+            rod((edge,y,h),(ridge,y,h+rise),.12,'aea9a2')
+        pane(ridge+side*.81,h+1.16,1.38,1.57,c='bab4ae',bays=1)
+    for y in (0,-D):face([(0,y,h),(ridge,y,h+rise),(L,y,h)][::1 if y==0 else -1],wall)
+else:
+    for poly in [[B,A,P,Q],[C,B,Q],[E,C,Q,P],[A,E,P]]:face(poly,roof)
+    rod(P,Q,.078,roof)
 bar(L*.54,-D*.48,h+rise,.56,.63,1.55,'875a4b')
 bar(L*.54,-D*.48,h+rise+.76,.69,.76,.14,'5a4f49')
 bar(door,.16,1.29,1.46,.34,2.65,'35688a' if n==7 else '56382c')
@@ -98,7 +120,39 @@ if n in (8,10):
     bar(door,.65,2.87,2.42,1.49,.12,roof)
     for s in (-1,1):rod((door+s,.16,2.29),(door+s,1.21,2.86),.036,'48403c')
 finish(key+'House','building')
-if d:
+if n==4:
+    # Separate garage to the left of the house
+    bar(19.8,1,1.27,5.6,6,3.08,'e0d9c9')
+    bar(19.8,4.05,1.23,4.62,.15,2.58,'63585d')
+    for b in range(13):bar(19.8,4.14,.14+b*.19,4.58,.05,.024,'918481')
+    for side in (-1,1):
+        bar(19.8+side*1.48,1,3.41,3.29,6.53,.17,'35554b',side*.39)
+    for y in (4,-2):face([(17,y,2.8),(19.8,y,4.07),(22.6,y,2.8)],'d2cdbc')
+    # Fieldstone panels, capped piers, separate pedestrian gap and steel gate
+    for lo,hi,bays in [(-4,8.29,5),(10.51,11.38,1),(15.62,22.6,3)]:
+        w=(hi-lo)/bays
+        for j in range(bays+1):
+            t=lo+j*w
+            bar(t,d,1,.43,.48,2.42,wall)
+            bar(t,d,2.22,.55,.59,.12,stone)
+            for s in (-1,1):
+                face([(t-.3,d+s*.32,2.28),(t,d,2.5),(t+.3,d+s*.32,2.28)],stone)
+                face([(t+s*.3,d-.32,2.28),(t,d,2.5),(t+s*.3,d+.32,2.28)],stone)
+            if j==bays:continue
+            bar(t+w/2,d,.91,w,.28,2.12,'756c63')
+            bar(t+w/2,d,1.99,w,.36,.15,'aba49c')
+            if w>1:
+                for r in range(6):
+                    for c in range(3):
+                        x=t+.23+(w-.46)*(c+.5)/3
+                        bar(x,d+.151,.21+.308*r,(w-.55)/3,.046,.273,('897969','887f73','766e65','a18e78')[(r*7+c+j)%4],.045*sin(r+c))
+    for j in range(31):
+        u=(j-15)/15
+        height=1.84+.67*(1-u*u)
+        bar(13.5+2.03*u,d,height/2,.137,.16,height,fence)
+        bar(13.5+2.03*u,d+.09,height+.11,.026,.036,.36,'302e2e')
+    for j in range(15):bar(13.49,4.25+.74*j,.009,3.94,.735,.07,'9c9186')
+elif d:
     for lo,hi in [(0,door-1.11),(door+1.11,L)]:
         w=hi-lo
         height={6:1.27,7:1.87,8:1.42}[n]
@@ -114,7 +168,7 @@ if d:
                 for s in (-1,1):bar(t,d,.7,.021,.023,1.13,'b6b3ab',s*.27)
             else:bar(t,d+.05,height/2,.14 if n==7 else .092,.052,height,fence)
 # Continue from the gate to the existing sidewalk across each verge.
-walk={6:3.0,7:11.2,8:4.7,10:6.4}[n]
+walk={4:14.4,6:3.0,7:11.2,8:4.7,10:6.4}[n]
 for j in range(round(walk/.43)):
     bar(door,.22+j*.43,.018,1.81,.426,.068,'a7a094' if j%3 else 'a1978b')
 if n==7:

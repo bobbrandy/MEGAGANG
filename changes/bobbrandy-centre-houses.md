@@ -169,3 +169,13 @@ bobbrandy · `bobbrandy/centre-houses`
 В окружении bpy запустить tools/sholom-row.py для каждого ключа из maps/sholom-row.js. Геометрия после открытия четырёх моделей из models сверена при экспорте в maps/assets. При объединении maps/center.html сохранить загрузку комплектов перед sholom-row.js. Обновлены maps/district.js, maps/scale.js, tools/city-inventory.py, tools/route-check.py, таблицы survey и CITY_PROGRESS.md. Для осмотра пройти от (986, 274) к (998, 301).
 
 Выполнены sh tools/check-js.sh, tools/route-check.py, повторная генерация реестра, sector-progress.py и centre-audit.py. На финальной сборке Chrome при ширине 1152 на M4 в 12 ракурсах получено 59,67–60,03 FPS без кадров дольше 50 мс. Проверены подходы к дверям и барьеры у калиток. По оси 66862285 в секторе центра свободна 401 точка с шагом до 20 см. Из трёх узлов центра первый смещён на 6,26 м для обхода округлой стены на Мудрого, 20, следующие два в пределах 0,031 м.
+
+## Участок между Шолом-Алейхема, 6 и Ярослава Мудрого, 20
+
+bobbrandy · `bobbrandy/centre-houses`
+
+У контура 287358223 на [виде от № 6](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118807%2C49.794942&panorama%5Bdirection%5D=294%2C3&panorama%5Bfull%5D=true) видна метка 4. [Со стороны перекрёстка](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118331%2C49.795280&panorama%5Bdirection%5D=218%2C3&panorama%5Bfull%5D=true) тот же участок с каменной оградой и зелёной крышей гаража отмечен иначе. [Почтовый список](https://postcode.in.ua/ua/codes/street/563w) содержит оба номера. В реестре сохранён адрес OSM и статус disputed, на стене номер не нанесён. Нужна актуальная фотография с табличкой. Размещение гаража, высота, боковые окна и размеры двора приблизительные. Дерево из общего набора игры отличается формой кроны.
+
+Для повторного экспорта выполнить python tools/sholom-row.py 287358223 с bpy. В models/sholomRow4-287358223.blend раздельные коллекции дома и участка. После открытия сверены вершины и индексы с maps/assets/sholomRow4Kit.js. Передняя стена определяется двумя индексами контура. При объединении maps/center.html сохранить загрузку комплекта перед maps/sholom-row.js. Изменены также maps/scale.js, tools/city-inventory.py, tools/route-check.py, реестры survey и CITY_PROGRESS.md. Осмотр с (956, 246) в сторону (939, 268).
+
+Проверены sh tools/check-js.sh, сборка, tools/route-check.py, подходы ко всем пяти домам этой группы, повторная генерация записей, sector-progress.py и centre-audit.py. На M4 при ширине 1152 три ракурса показали 60,01–60,02 FPS без кадров дольше 50 мс.

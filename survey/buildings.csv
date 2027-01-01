@@ -7701,7 +7701,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 287132159,1260.61,42.56,49.7971128,30.1225636,1/0,,,yes,1027.25,,,,game,,base,,
 287137747,1328.3,0.96,49.7974868,30.1235037,1/0,вулиця Івана Кожедуба,,detached,206.72,,,,game,,base,,
 287137749,1445.81,-16.16,49.7976407,30.1251356,1/-1,вулиця Івана Кожедуба,,yes,535.9,,,,game,,base,,
-287358223,938.65,268.52,49.7950811,30.1180921,0/0,вулиця Шолом-Алейхема,4,detached,158.46,,,,game,,base,,
+287358223,938.65,268.52,49.7950811,30.1180921,0/0,вулиця Шолом-Алейхема,4,detached,158.46,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118807%2C49.794942&panorama%5Bdirection%5D=294%2C3&panorama%5Bfull%5D=true,sholomRow4,disputed,tested
 287358224,969.42,287.23,49.794913,30.1185194,0/0,вулиця Шолом-Алейхема,6,detached,179.3,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118807%2C49.794942&panorama%5Bdirection%5D=280%2C3&panorama%5Bfull%5D=true,sholomRow6,partial,tested
 287358226,940.51,306.39,49.7947407,30.118118,0/0,Смоляно-Ракитянська вулиця,1,detached,159.1,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118048%2C49.794564&panorama%5Bdirection%5D=52%2C3&panorama%5Bfull%5D=true,smoliana1,partial,tested
 287358227,982.34,306.9,49.7947362,30.1186988,0/0,вулиця Шолом-Алейхема,8,detached,256.78,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118807%2C49.794942&panorama%5Bdirection%5D=222%2C3&panorama%5Bfull%5D=true,sholomRow8,partial,tested
