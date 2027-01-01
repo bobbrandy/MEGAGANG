@@ -689,8 +689,6 @@ function details(id,kind,points,h,roof,heights){
   }
   return
  }
- if(id===1571745906)return parkRestaurant(edges,h)
- if(id===1571745905)return parkSideRoof(edges,h)
  if(id===98645515)return cultureHall(edges,h)
  if(id===284493400)return centralHotel(edges,heights,roof,hotelPodium(points))
  if(id===132151667)return brigadeBank(edges,h,roof)
@@ -1145,36 +1143,6 @@ function orangeMall(edges){
 
 // Unidentified building between the park and the main street. Keep the
 // corrugated cover inside the long rectangular part of its irregular plan.
-function parkSideRoof(edges,h){
- const street=edges.find(e=>e.l>20)
- if(!street)return
- for(const {boxAt:b,l} of edges){
-  b(l/2,0,h+.25,l+.12,.38,.52,'#979da0')
-  b(l/2,.18,h+.5,l+.18,.13,.36,'#d7d4cb')
- }
- const {l,boxAt:roofBox,at,A}=street
- const width=12.4,run=l-1.6
- for(const s of [-1,1]){
-  const [x,z]=at(l/2,-width/2+s*width/4)
-  batch(new T.BoxGeometry(run,.14,6.29).rotateX(-s*.158),'#b2b5b4',x,h+.99,z,A)
-  for(let i=0;i<34;i++){
-   const [u,v]=at(.8+i*run/33,-width/2+s*width/4)
-   batch(new T.BoxGeometry(.046,.065,6.29).rotateX(-s*.158),'#939b9e',u,h+1.09,v,A)
-  }
- }
- roofBox(l/2,-width/2,h+1.52,run,.16,.28,'#797f82')
- const b=edges[3].boxAt,t=edges[3].l*.5
- b(t,.36,1.56,3.8,3.12,.36,'#3d4244')
- for(const s of [-1,1]){
-  b(t+s*.77,.59,1.51,1.45,2.88,.11,'#526776')
-  b(t+s*.16,.69,1.41,.05,.64,.08,'#d3d4d0')
- }
- b(t,.93,3.21,5.42,.19,2.11,'#58636b')
- b(t,1.94,3.2,5.49,.28,.14,'#c5c8c9')
-}
-
-// Framex Crystal Palace, street portal at the SE end of the mapped 57 m axis.
-// The closed glass doors retain the original pedestrian collision footprint.
 function clinicCorner(points){
  const [x,z]=points[0]
  const [u,v]=points[4],[r,w]=points[5],face=parkFrame(u,v,-Math.atan2(w-v,r-u))
@@ -1211,53 +1179,23 @@ function crystalPassage(h){
  displayedBusinesses.push(['АТБ',x,z])
 }
 
-// Panoramic glazing and 48 outdoor seats per opening coverage. Terrace
-// layout and parapet height are estimates; keep an aisle along the street.
-function parkRestaurant(edges,h){
- const frame='#33363a',red='#bc2631',warm='#b88d65'
- for(const {boxAt:b,l,dx,dz} of edges){
-  b(l/2,.055,.18,l,.36,.25,frame)
-  b(l/2,.15,h+.2,l+.25,.38,.42,frame)
-  b(l/2,.11,h-.55,l,.99,.31,'#454648')
-  if(dz<0&&dx>0||l>27)continue
-  const n=Math.max(2,Math.round(l/1.94))
-  for(let i=0;i<n;i++){
-   const t=l*(i+.5)/n,w=l/n
-   b(t,.105,1.58,w,2.77,.16,'#354c5a')
-   b(t-w/2,.22,1.58,.096,2.83,.14,frame)
-   b(t,.23,2.48,w,.09,.09,frame)
-   b(t,.23,.49,w,.09,.09,frame)
-  }
+// Frontage coordinates follow the same reversed edges as tools/park-pair.py.
+function parkPair(id,points){
+ const diner=id===1571745906,key=diner?'parkDiner':'parkWest'
+ const [x,z]=points[0]
+ Object.assign(cityKit,diner?parkDinerKit:parkWestKit)
+ facadePart(key+'House',x,0,z)
+ cityAdditions.push([key+'Site',x,0,z,0,1,1,true])
+ if(!diner)return
+ const [u,v]=points[6],[r,w]=points[5],len=Math.hypot(w-v,r-u),a=-Math.atan2(w-v,r-u)
+ const f=parkFrame(u,v,a),[X,Z]=f.at(len/2,-.55)
+ letters('KFC',3.24,.99,'#b72334',X,3.54,Z,a+Math.PI)
+ displayedBusinesses.push(['KFC',X,Z])
+ for(const s of [-1,1])f.solid(len/2+s*2.08,-2.37,.065,3.18)
+ for(const d of [1.6,4.07])for(let j=0;j<6;j++){
+  const [tx,tz]=f.at(len+1.65+j*2.35,-d),path=new Path2D()
+  path.arc(tx,tz,.49,0,Math.PI*2);indexWall(path,[[tx,tz]],.49)
  }
- const e=edges.find(w=>w.dx<0&&w.dz>.6&&w.l>11),b=e.boxAt,m=e.l/2
- b(m,.27,3.54,e.l,.92,.29,red)
- const [x,z]=e.at(m,.5)
- letters('KFC',3.24,.99,red,x,3.56,z,e.A+Math.PI)
- displayedBusinesses.push(['KFC',x,z])
- for(const s of [-1,1]){
-  b(m+s*.69,.28,1.28,1.34,2.56,.13,frame)
-  b(m+s*.69,.36,1.31,1.19,2.29,.061,'#455962')
-  b(m+s*.12,.47,1.27,.048,.61,.082,'#d7dcdf')
-  for(let i=0;i<3;i++)b(m+s*(4.44+i*.43),.44,3.54,.21,.9,.09,'#f9f1e7')
- }
- b(m,.78,2.87,4,.16,1.69,frame)
- const base=pad
- pad=null
- for(let row=0;row<2;row++)for(let j=0;j<6;j++){
-  const t=e.l+1.65+j*2.35,d=1.6+row*2.47
-  b(t,d,.76,.86,.095,.85,warm)
-  b(t,d,.35,.12,.8,.12,frame)
-  b(t,d,.022,.49,.048,.49,frame)
-  for(const s of [-1,1])for(const axis of [0,1]){
-   const u=t+s*.69*axis,v=d+s*.69*(1-axis)
-   b(u,v,.43,.45,.083,.46,frame)
-   for(const side of [-1,1])b(u+side*.17,v,.18,.045,.49,.38,frame)
-   b(u+s*.21*axis,v+s*.21*(1-axis),.67,axis?.05:.45,.47,axis?.45:.05,j%3?frame:red)
-  }
-  const [u,v]=e.at(t,d),p=new Path2D()
-  p.arc(u,v,.49,0,Math.PI*2);indexWall(p,[[u,v]],.49)
- }
- pad=base
 }
 
 const fourAngle=-Math.atan2(19.1,-19.51),fourDoor=Math.hypot(19.51,19.1)*1.5/8

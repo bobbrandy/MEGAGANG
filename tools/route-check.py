@@ -301,6 +301,12 @@ const hotelRise=Array.from({length:6},(_,i)=>footHeight(454.03-i*.46,528))
 test.hotelStairs=hotelRise.every((y,i)=>free(454.03-i*.46,528)&&Math.abs(y-hotelRise[0]-i*.155)<.001)
 const terracePoint=(u,d)=>[626.51+(-8.8*u+8.51*d)/Math.hypot(8.8,8.51),394.08+(8.51*u+8.8*d)/Math.hypot(8.8,8.51)]
 test.terrace=Array.from({length:6},(_,i)=>[1.6,4.07].every(d=>!free(...terracePoint(1.65+i*2.35,d)))).every(Boolean)
+test.parkPairDoors=[[1571745906,5,4.1],[1571745905,3,6.74]].map(([id,i,h])=>{
+ const pts=data.find(r=>r[4]===id)[1].slice(1).split(' ').map(pair=>pair.split(',').map(Number))
+ const [x,z]=pts[i+1],[u,v]=pts[i],f=parkFrame(x,z,-Math.atan2(v-z,u-x)),m=Math.hypot(u-x,v-z)/2
+ return Math.abs(buildingScales.find(b=>b.id===id).wall-h)<.01&&
+  [-.55,0,.55].every(s=>[1,2,3,4,5].every(d=>free(...f.at(m+s,-d))))
+})
 test.terraceWalk=Array.from({length:61},(_,i)=>free(...terracePoint(i*.25,6))).every(Boolean)
 const yardPitch=parkFrame(655.53,266.07,-.8)
 test.yardPitch=Array.from({length:39},(_,i)=>free(...yardPitch.at(0,i*.5-9.5))).every(Boolean)
@@ -1592,6 +1598,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["clinicAccess"]) and results["crystalFront"],(results["clinicAccess"],results["crystalFront"])
  assert all(not b and abs(h-3.1)<.01 for _,_,b,h in results["marketBays"]),results["marketBays"]
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
+ assert all(results["parkPairDoors"]),results["parkPairDoors"]
  assert results["terrace"] and results["terraceWalk"]
  assert results["hotelStairs"] and results["councilDoor"] and results["hotelPassage"] and results["socialFront"]
  assert all(130 < d < 133 for d in results["traversals"])
