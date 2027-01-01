@@ -73,6 +73,12 @@ with sync_playwright() as pw:
     if views and any(row['osm']=='98662985' for row in views):
         assert tab.evaluate('''()=>{
           const f=parkFrame(1018.92,77,m26Angle)
+          if(free(...f.at(1.7,2.27))||!free(...f.at(1.7,4.35)))return false
+          for(let t=0;t<=68;t+=2)for(let d=0;d<=9;d++){
+            const [x,z]=f.at(t,d)
+            if(Math.abs(cityGround(x,z)-elevation(x,z))>.001)return false
+            if(t<=3&&d<4&&cityGround(x,z)>m26Base+.15)return false
+          }
           for(const t of [23,37,49]){
             for(let j=0;j<4;j++){
               const [x,z]=f.at(t,3.26-(j+.5)*.36)

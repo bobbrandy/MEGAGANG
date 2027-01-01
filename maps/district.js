@@ -589,7 +589,8 @@ function details(id,kind,points,h,roof,heights){
  if(id===284493416)return rivieraFront(points,edges,heights)
  const main=id===141244579?edges[2]:id===141244581?edges[3]:edges.reduce((a,b)=>a.l>b.l?a:b)
  if([284906178,284913878,284909389,284909394].includes(id))return millQuarter(id,edges,h,roof)
- if(id===98662985||id===98663061){mudrohoBlock(id,edges,heights);pitchedRoof(id,h,roof,edges);return}
+ if(id===98662985)return mudroho26()
+ if(id===98663061){mudrohoBlock(id,edges,heights);pitchedRoof(id,h,roof,edges);return}
  if(zamWorks[id])return zamWorkshop(id,edges,h,roof)
  if(clubRows[id])return clubRow(id,edges,heights,roof)
  if(id>=1058005747&&id<=1058005752)return hotelOutbuilding(id,edges,h)

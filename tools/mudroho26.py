@@ -57,6 +57,71 @@ for start,end,door,accent in [(13,31,23,'a43542'),(31,41,37,'c1aa89'),(41,57,49,
         window(t,.8,1.67,1.91,1.57,2,cream)
     window(door,.81,1.53,1.83,1.98,2,'785943')
     box(door+.15,1,1.43,.055,.12,.43,'cbac73')
+# Reuse the game's surveyed footprint and hip topology, in façade-local metres.
+from site_export import root
+from mathutils import Matrix
+from math import atan2
+import json
+plan=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1])[scene['osm']]
+nodes,rings,slope,tone=plan
+def local(x,z,r):
+    dx,dz=x-1018.92,z-77
+    return ((-50.6*dx+46.22*dz)/length,(46.22*dx+50.6*dz)/length,15.61+r*slope)
+points=[local(*v) for v in nodes]
+roof=[bm.verts.new(p) for p in points]
+for ring in rings:
+    face=bm.faces.new([roof[j] for j in ring])
+    face.normal_update()
+    if face.normal.z<0:
+        face.normal_flip()
+    face.material_index=slot_for(tone)
+for a,b in [(0,4),(1,5),(2,5),(3,4),(4,5)]:
+    rod(points[a],points[b],.091,'858487',n=6)
+for t in (8,21,34,48,61):
+    box(t,-6.8,18.42,1.52,1.05,1.32,'aa634a')
+    box(t,-6.8,19.11,1.68,1.18,.15,metal)
+    for dx in (-.43,0,.43):
+        box(t+dx,-6.25,18.82,.28,.09,.26,'383735')
+# The rear door positions retain the previous three-section estimate.
+for a,b in [(3,2),(2,1),(1,0),(0,3)]:
+    x,y,_=points[a]
+    u,v,_=points[b]
+    span=hypot(u-x,v-y)
+    prior=set(bm.verts)
+    if a!=3:
+        box(span/2,-.08,7.76,span,.16,15.62,'aa634a')
+        box(span/2,.055,.32,span,.14,.64,'817971')
+        if a==2:
+            box(span/2,.067,1.94,span,.15,2.52,'dee0de')
+            box(span/2,.09,.4,span,.22,.81,'625e60')
+        if a==1:
+            for i in range(3):
+                t=span*(i+.5)/3
+                for j in range(-3,4):
+                    for k in range(5):
+                        if not k and not j:
+                            continue
+                        window(t+j*span/21,.13,1.57+3*k+(.24 if k else 0),
+                               1.67 if j else 1.28,1.44,3 if j else 2,cream if (i+j+k)%5 else '866e5e')
+                box(t,.18,1.42,2.18,.38,2.84,'69615c')
+                box(t,.41,1.34,1.75,.13,2.68,'383d3a')
+                box(t,.49,1.55,1.48,.06,1.85,'484e49')
+                box(t,.56,1.34,.075,.08,2.63,metal)
+                box(t+.25,.6,1.11,.052,.09,.44,'c0ab76')
+                box(t,.83,2.97,2.76,1.86,.18,'605e58')
+                box(t,.85,.025,2.64,1.78,.16,'92877c')
+                box(t-.96,.43,1.49,.16,.12,.29,'353435')
+            for t in (.4,span/3,2*span/3,span-.4):
+                rod((t,-.23,0),(t,-.23,15.3),.079,'796f63',n=6)
+        else:
+            for k in range(5):
+                for side in (-1,1):
+                    window(span/2+side*3,.22,1.56+k*3+(.24 if k else 0),1.38,1.43,2,cream)
+    box(span/2,-.02,15.42,span+.16,.5,.38,'766d65')
+    box(span/2,.154,15.23,span+.2,.32,.13,cream)
+    m=Matrix.Translation((x,y,0)) @ Matrix.Rotation(atan2(v-y,u-x),4,'Z')
+    for vert in set(bm.verts)-prior:
+        vert.co=m @ vert.co
 finish('mudroho26Street','building')
 for t in (23,37,49):
     for j in range(4):
@@ -90,4 +155,21 @@ for t in range(68):
     for a,b in zip(pts,pts[1:]+pts[:1]):
         rod(a,b,.017,cream,n=4)
 finish('mudroho26Walk','paving')
+# Blue press booth at the north-east end, approximate size and setback.
+box(1.7,2.27,1.24,2.76,2.26,2.5,'deded9')
+box(1.7,2.27,.13,2.83,2.33,.27,'506176')
+box(1.7,2.27,2.56,3.04,2.54,.46,'235a9e')
+box(1.7,2.27,2.82,3.09,2.59,.08,'354e6d')
+window(1.7,3.47,1.57,2.52,1.36,3,'275886')
+for t in (.29,3.11):
+    box(t,2.27,1.57,.14,2.06,1.42,'275886')
+    box(t,2.27,1.57,.16,1.91,1.27,glass)
+    for d in (1.35,2.27,3.19):
+        box(t,d,1.57,.21,.066,1.36,cream)
+for j in range(9):
+    for k in range(3):
+        box(.62+.27*j,3.615,1.1+k*.36,.238,.024,.314,
+            ['b1a67d','c4cbd0','847e75','a96152','698290'][(j*3+k)%5])
+box(1.7,3.68,.89,2.67,.35,.075,'345a89')
+finish('mudroho26Press','kiosk')
 export('mudroho26-98662985.blend','mudroho26Site')

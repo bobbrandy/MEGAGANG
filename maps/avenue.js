@@ -2,33 +2,14 @@
 // Spatial lookup is permanent. Only nearby 200 m tiles own GPU resources.
 function createAvenue(){
  const {zones,homes,roads,areas,rail,stops}=avenueData
- const dem=new Int16Array(Uint8Array.from(atob(avenueData.dem),c=>c.charCodeAt(0)).buffer)
  const starts={churchBridge:[268,727,-2.29],vokzalna:[-172.4,-1025,.5],stationSquare:[283.4,-1587.2,-.6],dns:[-1042,-1550.8,.46],levan:[3453.2,1336.6,.24],rotok:[5935.2,1887,-1.56],terminal:[6370,1601.2,-1.28]}
  const labels=[[-1016,-1610,'Критий ринок'],[158,-1600,'Вокзальна'],[780,65,'БРУМ'],[1620,315,'Центральний ринок'],[3280,1110,'Леван'],[3490,1192,'БК «Росава»'],[4538,1330,'Льодова арена'],[5350,1480,'Завод ГТВ'],[5870,1889,'Станція Роток'],[6388,1608,'Шинний завод']]
  const [west,north,east,south]=avenueData.bounds
- const stride=(east-west)/10+1,rows=(south-north)/10+1
  const covered=(x,z)=>!!at(x,z)
  Object.assign(starts,{"alex": [-2405.25, -2347.55, 0.822], "selection": [-3395.55, -2369.8, 1.466], "sand": [-872.3, 1283.55, -0.886], "river": [-1376.4, 45.85, -0.54], "grove": [-4088.2, -1360.7, -2.306], "farm": [-5891.9, -1271.65, 1.74], "yarm": [3514.35, 1963.5, 0.02], "tar": [1675.8, 2629.6, -2.003], "letra": [2332.8, 3129.95, -2.403], "royal": [1121.75, 2819.9, -0.448], "train": [845.85, -1912.95, -1.06], "four": [3033.8, 617.9, 1.642], "fish": [3107.2, -555.15, 1.211]})
  const districts=[[-2464, -2430, "Олександрійський"], [-3385, -2407, "Селекція"], [-923, 1316, "Піщаний"], [-1425, 68, "Заріччя"], [-4083, -1343, "Гайок"], [-5907, -1244, "Хуторок"], [3550, 1959, "Ярмоли"], [1717, 2772, "Таращанський"], [2350, 3148, "Летра"], [1162, 2791, "Царське Село"], [823, -1877, "Залізничний"], [2942, 383, "4-й мікрорайон"], [3087, -632, "Рибгосп"]]
  const inside=(x,z)=>x>=0&&x<=1000&&z>=0&&z<=1000
- function height(x,z){
-  const u=Math.max(0,Math.min(stride-1.001,(x-west)/10)),v=Math.max(0,Math.min(rows-1.001,(z-north)/10))
-  const j=Math.floor(u)+stride*Math.floor(v),a=u%1,b=v%1
-  const h=((1-b)*((1-a)*dem[j]+a*dem[j+1])+b*((1-a)*dem[j+stride]+a*dem[j+stride+1]))*.01
-  const cx=Math.max(0,Math.min(1000,x)),cz=Math.max(0,Math.min(1000,z))
-  const dist=Math.hypot(cx-x,cz-z)
-  if(dist>=70)return h
-  const mapped=T.MathUtils.lerp(terrainHeight(cx,cz),h,T.MathUtils.smoothstep(dist,10,70))
-  // Continue the central 10.55 m building pads over the eastern DEM seam.
-  if(x>1000&&x<1069&&z>65&&z<178){
-   const a=x-998.24,b=z-105.17,c=x-1028.47,d=z-137.61
-   const gap26=Math.hypot(Math.max(0,Math.abs(.738*a-.675*b)-34.3),Math.max(0,Math.abs(.675*a+.738*b)-6.9))
-   const gap28=Math.hypot(Math.max(0,Math.abs(.724*c-.69*d)-34.25),Math.max(0,Math.abs(.69*c+.724*d)-7.47))
-   const apron=1-T.MathUtils.smoothstep(Math.min(gap26,gap28),3.7,10)
-   return T.MathUtils.lerp(mapped,10.55,apron*T.MathUtils.smoothstep(x,1000,1004))
-  }
-  return mapped
- }
+ const height=avenueHeight
  const cells=new Map(),key=(i,j)=>i+j*256
  for(const [x0,z0,x1,z1] of zones)for(let x=x0;x<x1;x+=200)for(let z=z0;z<z1;z+=200){
   cells.set(key(x/200,z/200),{x,z,plots:[],roads:[],houses:[],rails:[],stops:[],lamps:[],water:[],bridges:[]})

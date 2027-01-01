@@ -58,13 +58,10 @@ function mudrohoBlock(id,edges,levels){
    b(t,.63,y+dy-.095,width+.19,.11,1.36,iron)
   }
  }
- if(id===98662985||id===98663061){
+ if(id===98663061){
   // Prozorro, Yaroslav Mudryi 28. Street-facing commercial floor and a shared canopy.
-  if(id===98662985)mudroho26()
-  const shops=id===98663061
   for(const e of edges){
    const {l,boxAt:b}=e,front=e.dz<0&&l>40
-   if(front&&id===98662985)continue
    b(l/2,.055,.32,l,.64,.14,'#817971')
    b(l/2,.13,h-.16,l,.29,.43,light)
    if(l<40){
@@ -79,12 +76,12 @@ function mudrohoBlock(id,edges,levels){
      const t=c+j*span/7
      if(front&&Math.abs(j)===2)stack(e,t,3,3.35)
      for(let k=0;k<levels.length-1;k++){
-      if(!k&&(front&&shops||!front&&!j)||k&&front&&Math.abs(j)===2)continue
+      if(!k&&(front||!front&&!j)||k&&front&&Math.abs(j)===2)continue
       boulevardPane(b,t,0,levels[k]+1.57,j?1.67:1.28,1.44,(i+j+k)%5?light:'#866e5e',j?3:2)
      }
     }
     if(!front)entry(e,c)
-    if(front&&shops){
+    if(front){
      const accent=['#ac3531','#ac3531','#bd6945'][i]
      b(c,.14,1.52,span,3.04,.28,'#e1cfae')
      b(c,.38,2.77,span,.53,.49,accent)
@@ -110,7 +107,7 @@ function mudrohoBlock(id,edges,levels){
      }
     }
    }
-   if(front&&shops){
+   if(front){
     for(const t of [span*.67,span*1.5,span*2.18]){
      b(t,.36,3.67,.88,.53,.56,'#d4d0c4')
      for(let q=-2;q<=2;q++)b(t+.1,.651,3.67+q*.067,.56,.022,.035,'#737570')
@@ -760,7 +757,10 @@ function mudroho26(){
  m26Base=pad
  const f=parkFrame(1018.92,77,m26Angle)
  Object.assign(cityKit,mudroho26Site)
- for(const name of ['mudroho26Street','mudroho26Entries'])facadePart(name,1018.92,0,77,m26Angle)
+ for(const name of ['mudroho26Street','mudroho26Entries','mudroho26Press'])facadePart(name,1018.92,0,77,m26Angle)
+ f.solid(1.7,2.27,2.76,2.26)
+ const [kx,kz]=f.at(1.7,3.56)
+ letters('ПРЕСА',1.62,.35,'#235a9e',kx,2.55,kz,m26Angle)
  cityAdditions.push(['mudroho26Walk',1018.92,0,77,m26Angle,1,1,true])
  for(const d of [1.65,4.86,7.65])pavedEntrances.push([...f.at(34,d),Math.cos(m26Angle),-Math.sin(m26Angle),34])
  for(const [a,b] of [[0,19],[26,34],[40,46],[54,68]])f.solid((a+b)/2,9,b-a,.08)

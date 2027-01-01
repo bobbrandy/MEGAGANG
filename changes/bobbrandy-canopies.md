@@ -147,3 +147,9 @@ tools/culture-hall.py создаёт models/culture-98645515.blend и maps/asset
 Запуск tools/mudroho26.py с bpy создаёт models/mudroho26-98662985.blend и maps/assets/mudroho26Site.js. В maps/center.html и maps/mudroho.js подключены фасад и тротуар с привязкой к рельефу. Высота ступеней и пандуса учитывается в maps/castle-hill.js. Обновлены реестр survey и CITY_PROGRESS.md. Вид с улицы относится к 2011 году, двор и торцы остаются приблизительными.
 
 Проверки — sh tools/check-js.sh, tools/city-check.py --facades --osm 98662985 и пересчёт района. Пройти через разрывы ограды ко всем трём лестницам и вдоль пандуса. Проверено 12 ступеней и 21 точка пандуса. Сравнены пять видов в Chrome.
+
+### bobbrandy · bobbrandy/city-audit · Торцы и киоск на Ярослава Мудрого, 26
+
+Генератор tools/mudroho26.py добавляет крышу по плану roof-data.js, торцы, дворовую стену и киоск в models/mudroho26-98662985.blend и maps/assets/mudroho26Site.js. В maps/center.html, maps/district.js и maps/mudroho.js отключены дубли. Для maps/city-kit.js и maps/avenue.js вынесен общий расчёт рельефа в maps/avenue-height.js. Раньше на границе тротуар перекрывал киоск. Положение дворовых входов и вентиляции приблизительное.
+
+Проверки — запуск с bpy, sh tools/check-js.sh и tools/city-check.py --facades --osm 98662985 в Chrome. Со стороны кинотеатра посмотреть на киоск, подойти к прилавку, проверить открытые проходы. Проверены коллизия киоска, совпадение высот в 350 точках и три замера по 180 кадров. Кадров дольше 50 мс не было.
