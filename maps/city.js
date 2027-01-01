@@ -188,10 +188,10 @@ function cityWall(points,h,id,heights,kind){
   const dx=(u-x)/length,dz=(v-z)/length,A=-Math.atan2(dz,dx)
   const n=Math.max(1,Math.round(length/spacing)),step=length/n
   spans.set(i,{step,n})
-  if(id===108639481||id===96712957||id===284493416||id===132224303||id===129649728){
+  if(id===108637779||id===108639481||id===96712957||id===284493416||id===132224303||id===129649728){
    // Keep the seeded shop and window sequence stable for later buildings.
    randomTown()
-   for(let k=0;k<n*(heights.length-1);k++)randomTown()
+   for(let k=0;k<n*(id===108637779?4:heights.length-1);k++)randomTown()
    continue
   }
   if(id===107843246||id===107843310||id===108642983||id===96713005||id===108639479||id===223289438){

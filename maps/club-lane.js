@@ -1,6 +1,5 @@
 // Street-facing elevations. Positions are projections onto the mapped outlines.
 const clubFronts=new Map([
- [108637779,[485,139,'ГУРТОЖИТОК №2','#203f64']],
  [288154271,[439,31,'ДЕРЖАВНА НОТАРІАЛЬНА КОНТОРА','#193757']],
  [223252124,[611,175,'КНИЖКОВА ФАБРИКА','#314558']],
 ])
@@ -200,4 +199,29 @@ function clubThree(){
  cl3Frame.solid(4.5,-1.03,5.53,2.06)
  for(const t of [9.07,20.44])cl3Frame.solid(t,-1.3,3.65,1.95)
  for(const t of [11.82,15.08])cl3Frame.solid(t,-1.73,.14,3.24)
+}
+
+const dormTwoFaces=[[465.6,123.42,38.5,40.5],[504.1,163.92,-12.1,11.41]].map(([x,z,u,v])=>{
+ const a=-Math.atan2(v,u)
+ return {x,z,a,f:parkFrame(x,z,a),mid:Math.hypot(u,v)/2}
+})
+let dormTwoBase
+function dormTwoSteps(x,z){
+ for(const e of dormTwoFaces){
+  const t=(x-e.x)*Math.cos(e.a)-(z-e.z)*Math.sin(e.a)
+  const d=-(x-e.x)*Math.sin(e.a)-(z-e.z)*Math.cos(e.a)
+  if(d<0||d>1.98||Math.abs(t-e.mid)>1.435)continue
+  return dormTwoBase+(d<=1.36?.39:d<=1.67?.26:.13)
+ }
+ return null
+}
+function clubDorm(){
+ dormTwoBase=pad
+ Object.assign(cityKit,clubDormKit)
+ for(const name of Object.keys(clubDormKit))facadePart(name,465.6,0,123.42,dormTwoFaces[0].a)
+ for(const {f,mid} of dormTwoFaces)for(const s of [-1,1])f.solid(mid+s*1.46,-.73,.16,1.49)
+ const {f,mid,a}=dormTwoFaces[1]
+ const [x,z]=f.at(mid+2.32,-.31)
+ letters('ГУРТОЖИТОК №2',1.35,.27,'#2e4765',x,2.71,z,a+Math.PI)
+ letters('2/35',.74,.22,'#2e4765',x,2.39,z,a+Math.PI)
 }

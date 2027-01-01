@@ -488,3 +488,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Для пересборки models/saksahansky-108637774.blend и maps/assets/saksahanskyKit.js запустить tools/saksahansky.py с bpy. При объединении веток сохранить привязку theatreGround в maps/castle-hill.js, участок Клубного переулка в maps/center.html и вызов theatre из maps/theatre.js.
 
 Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 108637774. Обе лестницы и пандус пройдены в двух направлениях, проверены площадки у дверей и 25 м вдоль вестибюля. На 94 806 точках пешеходных маршрутов центра результаты прежние. Chrome на Apple M4 при ширине 1152 px на трёх точках показал около 60 FPS, p95 17,5–17,8 мс.
+
+## Общежитие № 2 · Клубный переулок, 2/35 · 108637779
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+В реестре номер 32 исправлен на 2/35 по [странице БНАУ](https://btnau.edu.ua/g2/). Исходные данные OSM сохранены. [Верх фасада](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.111962%2C49.796273&panorama%5Bdirection%5D=251%2C25&panorama%5Bfull%5D=true), [цоколь](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.111962%2C49.796273&panorama%5Bdirection%5D=225%2C4&panorama%5Bfull%5D=true) и [торец](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112264%2C49.796065&panorama%5Bdirection%5D=246%2C4&panorama%5Bfull%5D=true) показывают три этажа, кирпичную кладку, балконы над двумя входами и двускатный козырёк. Независимое фото фасада пока не найдено. Двор, размеры и озеленение оценочные.
+
+Пересборка через tools/club-dorm.py с bpy создаёт models/club-dorm-108637779.blend и maps/assets/clubDormKit.js. При объединении сохранить вызов cityWall перед clubDorm для прежней последовательности окон и привязку крылец к dormTwoSteps в maps/castle-hill.js.
+
+Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 108637779. Обе лестницы пройдены в двух направлениях, проверены боковые ограничители и тротуары. На 94 806 точках пешеходных маршрутов центра результаты прежние. Chrome на Apple M4 при ширине 1152 px на трёх точках показал около 60 FPS, p95 17,6–18 мс.
