@@ -213,7 +213,7 @@ const eastHomes={
  431573713:[1,6.4,'b94a3f','d6c6b7','6d4f42',1],
 
  284493409:[0,7,'77736e','c69879','ebe5d7'],
- 284496634:[0,9.8,'848279','d6c6b7','516364'],
+ 284496634:[3,9.8,'703830','ad664e','eee4d6'],
  284496632:[0,8.9,'666760','d9c9ae','694f45'],
  284493404:[1,12.4,'706f68','d4ad8e','eff0ea'],
  284493402:[1,8.4,'8b847b','c4bcb0','d9d4c8'],
@@ -319,19 +319,31 @@ function eastHouse(id,edges,h){
  if(wings)for(const [i,...args] of wings)roseWing(edges[i],...args,'#'+eastHomes[id][3])
  const [face,setback,tone,wall,trim,style]=eastHomes[id],front=edges[face]
  const paint='#'+trim,roof='#'+tone,base='#80796e',iron='#434846'
- if(id===284493409)laneRoof(id,edges,h,roof,"#"+wall,[1,.32])
+ const street=id===284496634||id===284496632
+ if(street){
+  const five=id===284496634
+  const [x,z]=five?edges[3].at(0,0):front.at(0,0)
+  Object.assign(cityKit,five?roseFiveKit:roseThreeKit)
+  for(const [name,u,y,v,a] of five?roseFiveKitLayout:roseThreeKitLayout){
+   if(name.endsWith('Site'))cityAdditions.push([name,x+u,y,z+v,a,1,1,true])
+   else facadePart(name,x+u,y,z+v,a)
+  }
+ }else if(id===284493409)laneRoof(id,edges,h,roof,"#"+wall,[1,.32])
  else if(laneGables.has(id))laneRoof(id,edges,h,roof,"#"+wall)
  else pitchedRoof(id,h,roof,edges)
  const spacing=style===2?3.95:style===3?3.04:id%2?3.14:3.58
- const bays=Math.max(2,Math.round(front.l/spacing))
+ const bays=street?5:Math.max(2,Math.round(front.l/spacing))
  let bay=id===287953606||id===287953608?0:id%3===0?0:id%3===1?bays-1:Math.floor(bays/2)
  const clearance=j=>{
   const [x,z]=front.at((j+.5)*front.l/bays,.8)
   return Math.min(x,z,1000-x,1000-z)
  }
+ if(street)bay=id===284496634?1:2
  if(clearance(bay)<3){
   for(let j=0;j<bays;j++)if(clearance(j)>clearance(bay))bay=j
  }
+ if(!street)buildWalls()
+ function buildWalls(){
  for(const e of edges){
   const {boxAt:b,l}=e
   const n=Math.max(2,Math.round(l/spacing)),span=l/n
@@ -394,6 +406,7 @@ function eastHouse(id,edges,h){
  front.boxAt(t,-1.69,h+2.55,.79,.14,.87,iron)
  const [x,z]=front.at(id===1058013868?front.l-2.85:.56,.34)
  if(houseNumbers[id])letters(houseNumbers[id],.68,.36,'#29486b',x,2.16,z,front.A+Math.PI)
+ }
  const uDoor=front.l*(bay+.5)/bays
  if(wings)roseEntrances.push({id,front,uDoor,setback,edges})
  if(id===284906123||id===284906124){

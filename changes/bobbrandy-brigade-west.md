@@ -55,3 +55,11 @@
 Автор bobbrandy, ветка `bobbrandy/brigade-west`. В maps/center.html, district.js и park-north.js заменены прежние постройки двора на два экспорта Blender из models и maps/assets. Гараж с 11 воротами и отдельная хозяйственная постройка получили площадки перед входами. Контуры OSM, расположение ворот по прежней сцене. [Панорама](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107757%2C49.794692&panorama%5Bdirection%5D=160%2C5&panorama%5Bfull%5D=true) показывает только первый ряд. Для сверки нужны фотографии со двора.
 
 Запустить tools/rose-court.py с bpy по очереди для 284496272 и 284496271. В Chrome проверить ворота из точки 210,385 и малое здание из 191,390. Прошли check-js.sh, route-check.py и сверка реестра city-inventory.py. Шесть замеров city-check.py --facades в survey при ширине 1152 дали 59,99–60,04 FPS, максимум 23 мс. Счётчик обновлён без полной приёмки.
+
+## Росевая, 3 и 5
+
+Автор bobbrandy, ветка `bobbrandy/brigade-west`. В maps/center.html и maps/east-houses.js подключены модели roseFive и roseThree из maps/assets. Для повторного экспорта из Blender запустить tools/rose-street.py с bpy по очереди для 284496634 и 284496632. Сцены в models включают корпуса и мощение. Пристройки, ограждения и коллизии сохранены в игре.
+
+По [панораме](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107757%2C49.794692&panorama%5Bdirection%5D=160%2C5&panorama%5Bfull%5D=true) у № 5 воспроизведены кирпичный фасад, белая дверь справа, бордовые панели, карниз и две трубы. Привязка витрины, число окон и задняя часть требуют сверки. Для № 3 использованы контур OSM и прежние цвета игры. Подтверждающего фото нет.
+
+Проверены проходы к входам и боковым пристройкам через tools/route-check.py. В Chrome смотреть от (208,311) и (239,300) в сторону дверей, проверить стыки плит и тротуара. Замеры tools/city-check.py --facades и точки обзора сохранены в survey. Проверка реестра через tools/city-inventory.py, проверка JS через sh tools/check-js.sh.

@@ -6114,8 +6114,8 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284493451,176.85,323.95,49.7945828,30.107512,0/0,Росева вулиця,9,detached,168.05,,,,game,,base,,
 284496271,186.3,375.48,49.7941196,30.1076432,0/0,,,yes,151.88,,,,game,,roseUtility,estimated,tested
 284496272,220.48,382.45,49.7940569,30.108118,0/0,,,yes,447.04,,,,game,,roseGarage,estimated,tested
-284496632,247.34,325.41,49.7945697,30.108491,0/0,Росева вулиця,3,detached,568.8,,,,game,,base,,
-284496634,214.89,330.24,49.7945262,30.1080404,0/0,Росева вулиця,5,detached,298.85,,,,game,,base,,
+284496632,247.34,325.41,49.7945697,30.108491,0/0,Росева вулиця,3,detached,568.8,,,,game,,roseThree,estimated,tested
+284496634,214.89,330.24,49.7945262,30.1080404,0/0,Росева вулиця,5,detached,298.85,,,,game,,roseFive,partial,tested
 284503435,226.74,492.64,49.7930662,30.1082049,0/0,вулиця Героїв 72-ї Бригади,13,public,1140.24,,,,game,,shoreHall,partial,tested
 284503439,264.37,516.49,49.7928517,30.1087274,0/0,вулиця Героїв 72-ї Бригади,13-А,commercial,298.76,,,,game,,shoreDeck,partial,tested
 284503441,439.71,527.42,49.7927534,30.1111627,0/0,Соборна площа,1,hotel,384.41,,,,game,https://locator.in.ua/bila-cerkva/hoteli/gotel-sobornyy/p/435716/,sobornyi,partial,tested
