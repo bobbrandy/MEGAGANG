@@ -1,6 +1,6 @@
 // The feet are the combat target. Keep the giant's visual height out of ray tests.
 let raidAudio
-function createCityRaid({market=false,model,portrait,clips,route,title,slot}){
+function createCityRaid({market=false,model,portrait,clips,loudness,route,title,slot}){
  const shoulder=market ? .278 : .36,hip=market ? .126 : .16
  const body=group(world,0,0,0),rig=group(body,0,-1,0)
  body.visible=false
@@ -29,18 +29,27 @@ function createCityRaid({market=false,model,portrait,clips,route,title,slot}){
  if(market){face.scale.set(1.55,1.49,1.49);face.position.y=.194}
  else{face.scale.set(1.86,1.69,1.69);face.position.y=.209}
  // Decode embedded clips locally. The deployed page only accepts same-origin media URLs.
- let context,volume,voice,last=-1,until=0
+ let context,voice,last=-1,until=0
  const lines=[]
  function prepareVoice(){
   if(!window.AudioContext)return
   if(!context){
    context=raidAudio??=new AudioContext()
-   volume=context.createGain()
-   volume.gain.value=.74
-   volume.connect(context.destination)
-   for(const src of clips){
+   // Integrated LUFS measured on the decoded MP3s (FFmpeg loudnorm).
+   // Match speech at -17 LUFS once on load, soft-limit only the highest peaks.
+   for(const [index,src] of clips.entries()){
     const bytes=Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0))
-    context.decodeAudioData(bytes.buffer).then(buffer=>lines.push(buffer)).catch(()=>{})
+    context.decodeAudioData(bytes.buffer).then(buffer=>{
+     const gain=10**((-17-(loudness[index]??-17))/20)
+     for(let ch=0;ch<buffer.numberOfChannels;ch++){
+      const samples=buffer.getChannelData(ch)
+      for(let i=0;i<samples.length;i++){
+       const v=samples[i]*gain
+       samples[i]=Math.abs(v)<=.7?v:Math.sign(v)*(.7+.2*Math.tanh((Math.abs(v)-.7)/.2))
+      }
+     }
+     lines.push(buffer)
+    }).catch(()=>{})
    }
   }
   if(context.state==='suspended')context.resume().catch(()=>{})
@@ -51,7 +60,7 @@ function createCityRaid({market=false,model,portrait,clips,route,title,slot}){
   last=(last+1+Math.floor(Math.random()*(lines.length-1)))%lines.length
   voice=context.createBufferSource()
   voice.buffer=lines[last]
-  voice.connect(volume)
+  voice.connect(context.destination)
   voice.start()
   until=performance.now()+2000+Math.random()*13000
  }
@@ -113,6 +122,6 @@ function createCityRaid({market=false,model,portrait,clips,route,title,slot}){
  }
  return {target,sync,step,nearby,get state(){return state}}
 }
-const parkRaid=createCityRaid({model:gearModel,portrait:paniniFace,clips:paniniVoice,route:parkPose,title:'Максимка МС Паніні',slot:-2})
-const marketRaid=createCityRaid({market:true,model:clinicModel,portrait:clinicFace,clips:clinicVoice,route:marketPose,title:'Наташа Клініка',slot:-3})
+const parkRaid=createCityRaid({model:gearModel,portrait:paniniFace,clips:paniniVoice,loudness:[-29.08,-30.64,-35.77,-38.76,-28.25,-30.03],route:parkPose,title:'Максимка МС Паніні',slot:-2})
+const marketRaid=createCityRaid({market:true,model:clinicModel,portrait:clinicFace,clips:clinicVoice,loudness:[-51.95,-53.10,-54.58,-52.45,-50.47,-53.50],route:marketPose,title:'Наташа Клініка',slot:-3})
 const cityRaids=[parkRaid,marketRaid]
