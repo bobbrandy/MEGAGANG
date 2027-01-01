@@ -1,5 +1,6 @@
 """Run against an isolated, empty tools/accounts.cjs after building the web game."""
 import os
+from secrets import token_hex
 from playwright.sync_api import sync_playwright
 
 url='http://127.0.0.1:'+os.getenv('PORT','18792')+'/'
@@ -13,7 +14,11 @@ def visit():
       window.requestAnimationFrame=fn=>fn.name==='loop'&&window.frozen?0:raf(fn)""")
     page.goto(url)
     page.wait_for_selector('#waitWeb',state='detached',timeout=90000)
-    page.click('#enterGuest')
+    page.click('#enterAccount')
+    page.fill('#account [name=nick]','Test'+token_hex(5))
+    page.fill('#account [name=password]',token_hex(16))
+    page.click('#account [value=register]')
+    page.wait_for_selector('#entry',state='detached')
     page.evaluate("""()=>{
       window.frozen=true
       scene.requestPointerLock=()=>{}

@@ -58,7 +58,11 @@ async function handle(req,res){
  let input
  try{input=JSON.parse(raw)}catch{return send(400)}
  if(!input||typeof input!=='object')return send(400)
- if(path==='/api/world')return exchange(input,send)
+ if(path==='/api/world'){
+  if(input.runner&&(typeof input.session!=='string'||
+   !db.prepare('SELECT 1 FROM sessions WHERE token=? AND expires>?').get(digest(input.session),Date.now())))return send(401)
+  return exchange(input,send)
+ }
  const profile=p=>({name:p.name,version:p.version,progress:JSON.parse(p.progress)})
  if(path==='/api/register'||path==='/api/login'){
   const {name,password}=input

@@ -1,12 +1,13 @@
 // The accounts server also hosts the city. File and static builds remain playable.
 const onlineCity=(()=>{
- const enabled=!!document.querySelector('meta[name="megagang-accounts"],meta[name="megagang-world"]')
+ let enabled=false,session
+ const available=!!document.querySelector('meta[name="megagang-accounts"],meta[name="megagang-world"]')
  const badge=document.getElementById('online')
  const actors=new Map(),pool=new Map()
  let key=null,ack=0,generation=0,timer,controller,safe=false
  let defeat=0,score=0
  let peers=[],targets=[],outbox=[],inbox=[]
- const active=()=>!selecting&&!battle.demo&&!tutorial.active&&battle.hp>0
+ const active=()=>enabled&&!selecting&&!battle.demo&&!tutorial.active&&battle.hp>0
  const paused=()=>runMenu.open||expanded||battle.paused||transport.locked||document.hidden
  const distance=p=>Math.hypot(p.x-hero.position.x,p.z-hero.position.z)
  // Looking straight at another runner used to put their hands and incoming
@@ -380,6 +381,14 @@ const onlineCity=(()=>{
   if(key)fetch(url,{method:'POST',headers,body:JSON.stringify({key,leave:true,defeat:battle.hp?0:defeat}),keepalive:true}).catch(()=>{})
   key=null;ack=0;safe=false;defeat=score=0;outbox=[];inbox=[];launches=[];clear()
  }
+ function setProfile(profile){
+  leave()
+  enabled=available&&!!profile
+  session=profile?.session
+  status(null)
+  if(!profile)badge.textContent='PvE'
+  if(enabled)timer=setTimeout(exchange,0)
+ }
  function restart(){
   if(!enabled)return
   leave()
@@ -394,7 +403,7 @@ const onlineCity=(()=>{
   let delay=playing?90:2500
   try{
    const response=await fetch(url,{method:'POST',headers,signal:request.signal,
-    body:JSON.stringify(playing?snapshot():{})})
+    body:JSON.stringify(playing?{...snapshot(),session}:{})})
    if(version!==generation)return
    if(response.status===410){key=null;ack=0;inbox=[]}
    if(!response.ok)throw Error('World unavailable')
@@ -426,5 +435,5 @@ const onlineCity=(()=>{
  }
  addEventListener('pagehide',leave)
  addEventListener('pageshow',e=>{if(e.persisted)restart()})
- return {step,hit,launch,restart,shoulder,spawnScale,get targets(){return targets},get peers(){return peers}}
+ return {step,hit,launch,restart,setProfile,shoulder,spawnScale,get targets(){return targets},get peers(){return peers}}
 })()

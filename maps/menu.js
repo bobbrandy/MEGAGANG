@@ -75,6 +75,7 @@ function selectHero(){
 picker.onchange=selectHero
 selectHero()
 function menu(open,training=tutorial.active){
+ if(open&&career.isGuest)career.guest()
  onlineCity.restart()
  tutorial.reset(!open&&training)
  if(open)document.getElementById('spawnSite').value='market' 
