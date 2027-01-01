@@ -18,7 +18,7 @@ function marketHall(outline){
  pool.arc(776,56,2.18,0,Math.PI*2)
  indexWall(pool,[[776,56]],2.2);marketWalls.push(pool)
  Object.assign(cityKit,brumGallerySite)
- for(const name of ['brumWalks','brumBasin','brumSideArches'])facadePart(name,776,0,56)
+ for(const [name,x,y,z,a] of brumGallerySiteLayout)facadePart(name,776+x,y,56+z,a)
  const W=34.1,finish=limePlinth()
  for(let side=0;side<4;side++){
   const a=Math.PI/4+side*Math.PI/2,c=Math.cos(a),s=Math.sin(a)
@@ -36,11 +36,6 @@ function marketHall(outline){
    const geo=new T.CylinderGeometry(r,r,delta.length(),6)
    geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize()))
    put(geo,col,(x+u)/2,(y+v)/2,(z+b)/2)
-  }
-  function face(vertices,col){
-   const geo=new T.BufferGeometry()
-   geo.setAttribute('position',new T.Float32BufferAttribute(vertices.flat(),3))
-   geo.setIndex([0,1,2,2,3,0,2,1,0,0,3,2]);put(geo,col,0,0,0)
   }
   // Projecting limestone surround, with radial joints and a deeper keystone.
   function archTrim(x,r,base,rise){
@@ -78,9 +73,6 @@ function marketHall(outline){
   }
   const stair=side===3
   const gap=2.45
-  function segment(radius,y,h,depth,z,col){
-   for(const dir of [-1,1])box(dir*(radius+gap)/2,y,z,radius-gap,h,depth,col)
-  }
   // The same oriented rectangles define masonry, projectile occlusion and navigation.
   function barrier(left,right,near,far){
    const path=new Path2D(),corners=[]
@@ -93,72 +85,7 @@ function marketHall(outline){
   // Split the rear shop wall from the outer piers. The upper gallery
   // is accessible where the pavement reaches its floor.
   for(const dir of [-1,1])barrier(dir*gap,dir*30.88,16,31.12)
-  segment(W,.01,4.24,18,25.1,plaster)
-  segment(30.88,4.36,4.6,14.7,23.49,'#938776')
-  segment(W+.12,2.14,.16,18.55,25,'#acaa99')
-  // The drop is guarded at the outer arches, not across the covered walk.
-  for(const sign of [-1,1]){
-   // White barrel vault and a limewashed shop wall behind the open arcade.
-   const end=30.88
-   box(sign*(4.5+end)/2,4.23,30.863,end-4.5,4.07,.041,plaster)
-   for(let j=0;j<14;j++){
-    const vault=(k,t)=>[sign*t,5.27+.98*Math.sin(k*Math.PI/14),32.18+1.34*Math.cos(k*Math.PI/14)]
-    face([vault(j,4.5),vault(j+1,4.5),vault(j+1,end),vault(j,end)],trim)
-   }
-  }
-  {
-
-   for(const dir of [-1,1]){
-    box(dir*2.52,3.24,22.75,.17,6.48,13.8,'#b3a995')
-    box(dir*2.5,.25,26,.28,.5,20.3,'#736c61')
-   }
-   // Intrados from the courtyard arch to the lower tunnel.
-   for(let k=0;k<18;k++){
-    const u=Math.PI*k/18,v=Math.PI*(k+1)/18
-    const arc=(t,z)=>[2.45*Math.cos(t),4.1+2.22*Math.sin(t),z]
-    face([arc(u,16),arc(v,16),arc(v,22.08),arc(u,22.08)],'#d6cbb7')
-   }
-   {
-    const vault=(t,d)=>[2.45*Math.cos(t),4.1+2.22*Math.sin(t)+1.72*Math.min(1,(d-22)/7.65),d]
-    for(let i=0;i<18;i++){
-     const u=i*Math.PI/18,v=u+Math.PI/18
-     face([vault(u,22),vault(v,22),vault(v,29.65),vault(u,29.65)],'#d6cbb7')
-    }
-   }
-  }
-  // Inner portico and the deep, vaulted entrance behind it.
-  const gate=new T.Shape()
-  gate.moveTo(-5.4,0);gate.lineTo(-2.45,0);gate.lineTo(-2.45,4.1)
-  gate.absellipse(0,4.1,2.45,2.22,Math.PI,0,true,0)
-  gate.lineTo(2.45,0);gate.lineTo(5.4,0);gate.lineTo(5.4,7.52)
-  gate.lineTo(-5.4,7.52);gate.closePath()
-  put(new T.ExtrudeGeometry(gate,{depth:2.22,curveSegments:14,bevelEnabled:false}),plaster,0,0,13.89)
-  for(const d of [-1,1]){
-   barrier(d*2.45,d*5.4,13.89,16.1)
-   box(d*2.58,3.54,13.74,.48,7.04,.52,trim)
-   box(d*2.58,.27,13.68,.74,.54,.69,'#a39484')
-   box(d*2.58,6.99,13.65,.83,.3,.76,trim)
-   for(const y of [4.67,6.19])box(d*4.12,y,13.81,1.98,.14,.19,trim)
-   for(const t of [3.19,5.06])box(d*t,5.43,13.81,.12,1.5,.19,trim)
-   box(d*4.1,4.25,13.77,2.56,.21,.26,'#d7cdb5')
-   // Small pedestrian doors on the flanks of the portal.
-   box(d*4.06,1.14,13.8,1.32,2.32,.2,'#352f29')
-   for(let j=0;j<7;j++)box(d*4.06+(j-3)*.17,1.1,13.68,.161,2.19,.07,'#4b4037')
-   box(d*4.06+.39,1.1,13.6,.062,.27,.11,'#aa8552')
-   box(d*10.66,3.15,16,10.52,6.3,.24,plaster)
-   box(d*10.66,5.98,15.78,10.52,.23,.49,trim)
-  }
-  box(0,7.38,14.74,11.31,.41,2.85,trim)
-  box(0,7.68,14.74,11.57,.14,2.99,'#cabfae')
-  const gable=new T.Shape()
-  gable.moveTo(-5.68,0);gable.lineTo(5.68,0);gable.lineTo(0,3.38);gable.closePath()
-  put(new T.ExtrudeGeometry(gable,{depth:9.75,bevelEnabled:false}),plaster,0,7.74,13.76)
-  for(const d of [-1,1]){
-   put(new T.BoxGeometry(6.62,.24,.39).rotateZ(-d*.537),trim,d*2.78,9.26,13.71)
-  }
-  segment(W,6.53,.24,18,25,'#87796a')
-  for(const [y,d] of [[6.37,.78],[6.58,1],[6.78,1.3]])segment(W,y,.19,d,33.75,trim)
-  ornament('brumRoofWing',0,0,0)
+  for(const d of [-1,1])barrier(d*2.45,d*5.4,13.89,16.1)
   for(const sign of [-1,1]){
    const widths=[5.36,5.36,5.36,5.36,5.36,2.8]
    const panel=new T.PlaneGeometry(W-4.5,2.54)
@@ -382,11 +309,7 @@ function marketHall(outline){
   }
   // The larger terrace occupies the corner shared by wings 3 and 0.
   const deck=side===3
-  if(deck)ornament('brumDeck',10.115,0,9.64)
   for(const z of deck?[7.64,11.64]:[11.64])for(const x of [7.95,12.28]){
-   const h=deck?.076:0
-   ornament(deck||side===2?'brumSeatsBlue':'brumSeatsWood',x,h,z)
-   ornament('brumParasol',x,h,z)
    barrier(x-1.32,x+1.32,z-.67,z+.67)
   }
   const stores=businesses.filter(b=>b[0]===95850098&&b[1]!=='Б Р У М'&&Math.round(Math.atan2(b[2]-776,b[3]-56)*2/Math.PI+3.5)%4===side)

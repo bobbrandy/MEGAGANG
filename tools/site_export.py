@@ -17,7 +17,7 @@ def finish(name,section):
     col.objects.link(ob)
     ob['osm']=scene['osm']
 
-def export(filename,asset):
+def export(filename,asset,*,layout=False):
     osm=scene["osm"]
     bm.free()
     path=root/'models'/filename
@@ -25,11 +25,20 @@ def export(filename,asset):
     bpy.ops.wm.open_mainfile(filepath=str(path))
     for name,(coords,faces) in kit.items():
         ob=bpy.data.objects[name]
-        assert ob['osm']==osm and ob.location.length==0
+        assert ob['osm']==osm and (layout or ob.location.length==0)
         mesh=ob.data
         assert coords==[round(k,5) for v in mesh.vertices for k in (v.co.x,v.co.z,-v.co.y)]
         actual={}
         for tri in mesh.loop_triangles:
             actual.setdefault('#'+mesh.materials[tri.material_index].name,[]).extend(tri.vertices)
         assert actual==faces
-    (root/'maps/assets'/(asset+'.js')).write_text('const '+asset+'='+json.dumps(kit,separators=(',',':'))+'\n')
+    script='const '+asset+'='+json.dumps(kit,separators=(',',':'))+'\n'
+    if layout:
+        parts=[]
+        for ob in bpy.context.scene.objects:
+            assert ob['osm']==osm and ob.data.name in kit and ob.parent is None
+            assert tuple(ob.scale)==(1,1,1) and not any(ob.rotation_euler[:2])
+            x,y,z=ob.location
+            parts.append([ob.data.name,x,z,-y,ob.rotation_euler.z])
+        script+='const '+asset+'Layout='+json.dumps(parts,separators=(',',':'))+'\n'
+    (root/'maps/assets'/(asset+'.js')).write_text(script)

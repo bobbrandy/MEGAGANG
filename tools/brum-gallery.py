@@ -1,4 +1,5 @@
 """Covered walks and fountain of BRUM. Axis origin at the courtyard centre."""
+import bpy
 from math import cos,sin,pi
 from mesh_kit import Matrix,Vector,bar,rod,bm,slot_for
 from site_export import scene,finish,export
@@ -224,4 +225,99 @@ for i in range(48):
     bar(0,(i-23.5)*.165,.038,8.48,.162,.076,('90694e','885f42','966b4b','92694b')[i%4])
 finish('brumDeck','site')
 
-export('brum-gallery-95850098.blend','brumGallerySite')
+# The masonry is repeated around the court. Local depth points along -Y.
+plaster,trim='f3efe4','fffaf1'
+def wall(x,h,d,w,height,depth,col=plaster):
+    bar(x,-d,h,w,depth,height,col)
+
+def panel(points,col):
+    verts=[bm.verts.new((x,-d,h)) for x,h,d in points]
+    bm.faces.new(verts).material_index=slot_for(col)
+
+def prism(profile,a,b,col):
+    # Counterclockwise in elevation. Front faces the court (+Y).
+    for depth,outline in ((a,profile[::-1]),(b,profile)):
+        panel([(x,h,depth) for x,h in outline],col)
+    for i,(x,h) in enumerate(profile):
+        u,v=profile[i-1]
+        panel([(u,v,a),(x,h,a),(x,h,b),(u,v,b)],col)
+
+for s in (-1,1):
+    for radius,y,h,depth,z,c in (
+        (34.1,.01,4.24,18,25.1,plaster),(30.88,4.36,4.6,14.7,23.49,'938776'),
+        (34.22,2.14,.16,18.55,25,'acaa99'),(34.1,6.53,.24,18,25,'87796a'),
+        (34.1,6.37,.19,.78,33.75,trim),(34.1,6.58,.19,1,33.75,trim),
+        (34.1,6.78,.19,1.3,33.75,trim)):
+        wall(s*(radius+2.45)/2,y,z,radius-2.45,h,depth,c)
+    wall(s*17.69,4.23,30.863,26.38,4.07,.041)
+    for j in range(14):
+        def vault(k,t):
+            return (s*t,5.27+.98*sin(k*pi/14),32.18+1.34*cos(k*pi/14))
+        arc=[vault(j,4.5),vault(j+1,4.5),vault(j+1,30.88),vault(j,30.88)]
+        panel(arc if s>0 else arc[::-1],trim)
+    wall(s*2.52,3.24,22.75,.17,6.48,13.8,'b3a995')
+    wall(s*2.5,.25,26,.28,.5,20.3,'736c61')
+    wall(s*10.66,3.15,16,10.52,6.3,.24)
+    wall(s*10.66,5.98,15.78,10.52,.23,.49,trim)
+    # Round attached columns on square plinths, BRUM_inside_2.
+    x=s*2.73
+    wall(x,.33,13.68,.74,.66,.72)
+    rod((x,-13.74,.65),(x,-13.74,7.19),.294,trim,r2=.247,n=20)
+    for h,r,height in ((.69,.326,.065),(7.05,.29,.08),(7.13,.345,.09)):
+        rod((x,-13.74,h-height/2),(x,-13.74,h+height/2),r,trim,n=20)
+    wall(x,7.21,13.74,.74,.1,.76,trim)
+    for h in (4.67,6.19):wall(s*4.12,h,13.81,1.98,.14,.19,trim)
+    for t in (3.19,5.06):wall(s*t,5.43,13.81,.12,1.5,.19,trim)
+    wall(s*4.1,4.25,13.77,2.56,.21,.26,'d7cdb5')
+    wall(s*4.06,1.14,13.8,1.32,2.32,.2,'352f29')
+    for j in range(7):wall(s*4.06+(j-3)*.17,1.1,13.68,.161,2.19,.07,'4b4037')
+    wall(s*4.06+.39,1.1,13.6,.062,.27,.11,'aa8552')
+    bar(s*2.78,-13.71,9.26,6.62,.39,.24,trim,s*.537)
+
+def arch(k):
+    return (2.45*cos(k*pi/24),4.1+2.22*sin(k*pi/24))
+prism([(-5.4,0),(-2.45,0)]+[arch(k) for k in range(24,-1,-1)]+
+      [(2.45,0),(5.4,0),(5.4,7.52),(-5.4,7.52)],13.89,16.11,plaster)
+for k in range(24):
+    for a,b in ((16.11,22),(22,29.65)):
+        def along(i,d):
+            x,h=arch(i)
+            return (x,h+1.72*max(0,d-22)/7.65,d)
+        panel([along(k,a),along(k+1,a),along(k+1,b),along(k,b)][::-1],'d6cbb7')
+wall(0,7.38,14.74,11.31,.41,2.85,trim)
+wall(0,7.68,14.74,11.57,.14,2.99,'cabfae')
+prism([(-5.68,7.74),(5.68,7.74),(0,11.12)],13.76,23.51,plaster)
+finish('brumMasonry','building')
+
+# Linked meshes keep the layout editable without duplicating vertex buffers.
+placed=set()
+expected=[]
+def place(name,angle,x=0,d=0,h=0):
+    ob=bpy.data.objects[name]
+    if name in placed:
+        collection=ob.users_collection[0]
+        ob=ob.copy()
+        collection.objects.link(ob)
+    placed.add(name)
+    ob.location=Matrix.Rotation(angle,3,'Z') @ Vector((x,-d,h))
+    ob.rotation_euler.z=angle
+    expected.append((ob.name,name,tuple(ob.location),ob.rotation_euler.z))
+
+for side in range(4):
+    angle=pi/4+side*pi/2
+    place('brumRoofWing',angle)
+    place('brumMasonry',angle)
+    deck=side==3
+    if deck:place('brumDeck',angle,10.115,9.64)
+    for d in ((7.64,11.64) if deck else (11.64,)):
+        for x in (7.95,12.28):
+            for name in ('brumSeatsBlue' if side in (2,3) else 'brumSeatsWood','brumParasol'):
+                place(name,angle,x,d,.076 if deck else 0)
+export('brum-gallery-95850098.blend','brumGallerySite',layout=True)
+
+# Verify linked objects after reopening, including the orientation of every wing.
+assert len(expected)==29 and len(bpy.context.scene.objects)==32
+for key,mesh,position,yaw in expected:
+    ob=bpy.context.scene.objects[key]
+    assert ob.data==bpy.data.meshes[mesh]
+    assert tuple(ob.location)==position and ob.rotation_euler.z==yaw
