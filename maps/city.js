@@ -194,13 +194,14 @@ function cityWall(points,h,id,heights,kind){
    for(let k=0;k<n*(heights.length-1);k++)randomTown()
    continue
   }
-  if(id===107843310||id===108642983){
+  if(id===107843310||id===108642983||id===96713005){
    // Advance the original shop and window sequence, excluding retail glass.
    randomTown()
+   const originalFloors=id===96713005?2:heights.length-1
    for(let j=0;j<n;j++){
     const retail=store&&length>3.1&&businesses.some(b=>b[0]===id&&Math.hypot(x+dx*(j+.5)*step-b[2],z+dz*(j+.5)*step-b[3])<10)
     const cafe=id===108642983&&i===6&&j>=11&&j<=13
-    for(let k=retail&&!cafe?1:0;k<heights.length-1;k++)randomTown()
+    for(let k=retail&&!cafe?1:0;k<originalFloors;k++)randomTown()
    }
    continue
   }
@@ -241,7 +242,7 @@ function cityWall(points,h,id,heights,kind){
     const spanY=retail?span:Math.min(span,factory?3.54:institution?3.46:house?2.51:family?2.64:span)
     const bottom=floor+(retail?0:Math.min(.54,(span-spanY)*.63))
     const mid=(j+.5)*step,off=retail?.125:.04
-    if(id===284909389||millOpening(id,i,n,j,index)||mudryiOpening(id,i,n,j,index)||(!index&&squareShopBay(id,i,j))||(index>0&&mlynovaBalcony(id,i,n,j))||
+    if(id===284909389||millOpening(id,i,n,j,index)||mudryiOpening(id,i,n,j,index)||(index>0&&mlynovaBalcony(id,i,n,j))||
        (id===98616297&&i===5&&!index&&Math.abs(mid-length/2)<w*.36+1.72)){
      if(!retail)randomTown()
      continue

@@ -1,7 +1,7 @@
 """House 2/1, Torhova Square. Local +Y faces the square, in metres."""
 import json
 from math import atan2, cos, sin, pi, hypot
-from mesh_kit import bm,slot_for,bar,rod,Matrix,Vector
+from mesh_kit import bm,slot_for,bar,rod
 from site_export import root,scene,finish,export
 
 scene['osm']='108642983'
@@ -12,42 +12,8 @@ verts,faces,slope,tone=json.loads((root/'maps/roof-data.js').read_text().split('
 rows=json.loads((root/'maps/center.html').read_text().split('const data=\n')[1].splitlines()[0])
 path=next(r[1] for r in rows if len(r)>4 and r[4]==108642983)
 plan=[local(*map(float,s.split(','))) for s in path[1:].split()[:-1]]
-cream='efe8d7'
-ochre='d9b677'
-blue='465460'
-base='756f69'
-def face(points,c):
-    bm.faces.new([bm.verts.new(p) for p in points]).material_index=slot_for(c)
-
-def rotate(prior,angle,x,y):
-    matrix=Matrix.Rotation(angle,3,'Z')
-    for v in set(bm.verts)-prior:v.co=matrix@v.co+Vector((x,y,0))
-
-def window(x,z,w=1.38,h=1.91):
-    bar(x,.046,z,w+.19,.11,h+.16,cream)
-    bar(x,.111,z,w,.051,h,('51616b','4a5861','617078')[round(x*4+z)%3])
-    bar(x,.151,z,.061,.05,h,cream)
-    bar(x,.152,z+h*.22,w,.05,.065,cream)
-    bar(x,.13,z-h/2-.078,w+.34,.33,.109,cream)
-
-# Retain the courtyard recesses and the hipped roof of the mapped footprint.
-iron='39383b'
-stone='897e73'
+from square_kit import cream,base,blue,iron,stone,face,rotate,window,balcony
 pitch=hypot(35.8,36.91)/15
-def balcony(x,z,closed):
-    bar(x,.6,z,2.4,1.26,.15,stone)
-    if closed:
-        bar(x,.61,z+.52,2.31,1.2,.95,'d5d4cb')
-        bar(x,.61,z+1.83,2.29,1.16,1.67,'63727c')
-        for d in (-1.11,-.37,.37,1.11):bar(x+d,1.2,z+1.83,.07,.09,1.72,cream)
-        bar(x,.6,z+2.7,2.52,1.37,.1,'64656a')
-    else:
-        for h in (.18,.94):bar(x,1.17,z+h,2.27,.066,.07,iron)
-        for k in range(-6,7):bar(x+k*.182,1.17,z+.52,.034,.036,.89,iron)
-        for s in (-1,1):
-            bar(x+s*1.12,.6,z+.94,.06,1.18,.06,iron)
-            for k in range(1,6):bar(x+s*1.12,k*.19,z+.52,.035,.038,.9,iron)
-
 for i,(x,y) in enumerate(plan):
     u,v=plan[(i+1)%len(plan)]
     length=hypot(u-x,v-y)

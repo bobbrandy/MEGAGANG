@@ -561,40 +561,28 @@ function tradeEastGarden(){
  pad=saved
 }
 
-// The addresses are documented. Exact shop widths and positions remain estimates.
-function squareShopBay(id,edge,j){
- return id===96713005&&edge===2&&j>=2&&j<=4
-}
-function squareBookshop(e){
- const w=e.bays.step,t=3.5*w,b=e.boxAt
- const paint='#963638',frame='#373630',gold='#ba945e'
- const name='КНИГАРНЯ Є'
- b(t,.105,1.52,w*3-.09,3.04,.24,frame)
- b(t,.29,2.77,w*3-.04,.59,.22,paint)
- b(t,.51,3.11,w*3+.07,.11,.99,frame)
- const [x,z]=e.at(t,.43)
- letters(name,5.4,.53,paint,x,2.77,z,e.A+Math.PI)
- displayedBusinesses.push([name,x,z])
- for(const s of [-1,1]){
-  const m=t+s*w
-  b(t+s*.49,.28,1.26,.91,2.32,.11,'#354c5a')
-  b(t+s*.13,.39,1.12,.054,.51,.08,gold)
-  b(t+s*1.04,.32,1.26,.13,2.5,.15,paint)
-  b(m,.25,1.39,w-.24,2.03,.095,'#415765')
-  b(m,.36,.33,w-.11,.14,.48,'#d8d0bc')
-  b(m,.35,2.01,w-.17,.048,.12,frame)
-   for(const y of [.5,1.2]){
-    b(m,.38,y,w-.24,.066,.24,frame)
-    for(let i=0;i<8;i++){
-     const h=.29+.06*((i+(s+1)*2+Math.round(y*10))%4)
-     b(m+(i-3.5)*(w-.32)/8,.36,y+.033+h/2,(w-.32)/8-.049,h,.067,
-      [gold,paint,'#d8d0bc','#344341','#526776'][(i+(s+1)+Math.round(y*10))%5])
-    }
-   }
-  b(m,.49,1.36,.063,2.16,.077,frame)
+// 1/13. The archival panorama shows four storeys. Store widths are approximate.
+let squareOneDatum
+function squareOneFront(){
+ squareOneDatum=pad
+ const a=-Math.atan2(37.71,35.5),w=Math.hypot(35.5,37.71)/13
+ const f=parkFrame(780.46,226.685,a)
+ Object.assign(cityKit,squareOneSite)
+ for(const name of Object.keys(squareOneSite))facadePart(name,780.46,0,226.685,a)
+ const side=parkFrame(798.21,245.54,-Math.atan2(14.01,-15))
+ side.solid(2.28,-.56,2.24,.64)
+ side.solid(4,-4.52,7.2,.085)
+ side.solid(15.25,-4.52,8.1,.085)
+ g.save();g.scale(3,3)
+ for(const [t,name,color] of [[-3*w,'КНИГАРНЯ Є','#943431'],[0,'',''],[3*w,"Мар'яна",'#56483e']]){
+  if(name){
+   const [x,z]=f.at(t,-.69)
+   letters(name,5.15,.52,color,x,3.71,z,a+Math.PI)
+   displayedBusinesses.push([name,x,z])
+  }
+  g.beginPath()
+  for(const [u,d] of [[-1,0],[1,0],[1,7.1],[-1,7.1]])g.lineTo(...f.at(t+u*(name?2.12:1.55),-d))
+  g.closePath();g.fillStyle='#b9b1a3';g.fill()
  }
- b(t,.75,.062,2.74,.17,1.52,'#847e75')
- g.save();g.scale(3,3);g.beginPath()
- for(const [a,d] of [[-1,0],[1,0],[1,7.1],[-1,7.1]])g.lineTo(...e.at(t+a*1.64,d))
- g.closePath();g.fillStyle='#b9b1a3';g.fill();g.restore()
+ g.restore()
 }

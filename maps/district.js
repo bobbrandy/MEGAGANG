@@ -104,6 +104,7 @@ const profiles={
  108639482:[4,'#d1bea5','#686660'],1058002879:[1,'#b4a07e','#c5c6c1'],
  107843246:[5,'#c6b598','#686660'],146485666:[2,'#76aada','#56755d'],
  223250924:[1,'#e1ba76','#aaa99c'],223250925:[2,'#eee5cd','#535958'],
+ 96713005:[4,'#c69970','#535256'],
  108642983:[4,'#ecdcb8','#686660'],
 
  95928822:[3,'#faf4e1','#973b3c'],95928819:[2,'#ede7d7','#756e62'],
@@ -692,7 +693,6 @@ function details(id,kind,points,h,roof,heights){
  eastSquare(id,edges)
  if(id===96712970||id===287358269)return
  if([96712878,96712879,288011649].includes(id))squareShops(id,edges,h)
- if(id===96713005)squareBookshop(edges[1])
  // Recessed eaves, rainwater pipes and entry details on the street elevation.
  if(![108643516,96712957,95850098,284503441,95928875,98649661,371484184,95929666].includes(id)){
   for(const e of edges){

@@ -152,6 +152,21 @@ for(let side=0;side<4;side++){
  }))
  test.galleryTurns.push({clear,piers,passage,rails})
 }
+const oneFront=parkFrame(780.46,226.685,-Math.atan2(37.71,35.5))
+const oneSide=parkFrame(798.21,245.54,-Math.atan2(14.01,-15))
+const oneScale=buildingScales.find(b=>b.id===96713005)
+test.squareOne={
+ floors:oneScale.count===4&&Math.abs(oneScale.wall-14.08)<.001,
+ entries:[-3,0,3].every(n=>Array.from({length:61},(_,i)=>free(...oneFront.at(n*Math.hypot(35.5,37.71)/13,-.94-i*.1))).every(Boolean)),
+ bench:!free(...oneSide.at(2.28,-.82)),
+ footway147565159:Array.from({length:101},(_,i)=>free(...oneSide.at(.1*i,-1.55))).every(Boolean),
+ pavement:Array.from({length:201},(_,i)=>free(...oneSide.at(.1*i,-2.62))).every(Boolean),
+ gap:Array.from({length:56},(_,i)=>free(...oneSide.at(9.4,-1-.1*i))).every(Boolean),
+ rail:[1,4,7,12,16,19].every(t=>{
+   const p=oneSide.at(t,-4.52)
+   return !free(...p)&&Math.abs(footHeight(...p)-squareOneDatum+.404-.006*t)<.075
+ })
+}
 const twoFrame=parkFrame(723.71,164.375,-Math.atan2(36.91,35.8))
 const coffeeStep=Math.hypot(35.8,36.91)/15
 test.squareTwo={
@@ -746,6 +761,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert up[0]>9 and down[0]>9 and abs(up[1]-4.498)<.01 and abs(down[1])<.1 and max(up[2],down[2])<.35
  assert all(d>32 and abs(h-2.21)<.01 for d,h in results["marketRuns"])
  assert all(results["stairTreads"]) and len(results["stairTreads"])==13
+ assert all(results["squareOne"].values()),results["squareOne"]
  assert all(results["squareTwo"].values()),results["squareTwo"]
  assert all(results["kyivHotel"].values()),results["kyivHotel"]
  assert results["marketGarden"]=={"hedge":70,"trees":3,"paths":[True,True]}
