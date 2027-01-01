@@ -626,3 +626,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Пересборка через tools/hetman-odd.py с bpy по очереди для 284275894, 284275892 и 284275893. Сцены models/hetman7-284275894.blend, models/hetman9-284275892.blend и models/hetman11-284275893.blend экспортируются в maps/assets. При слиянии сохранить вызов в maps/center.html и district.js, высоты в scale.js, регистрацию трёх дорожек в boulevard.js и исходные индексы сторон в east-houses.js. Реестр обновлён в tools/city-inventory.py и survey. Проверки через sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py и tools/city-check.py --facades --osm 284275894,284275892,284275893.
 
 Проверены проходы к трём дверям, коллизии девяти секций и 94 806 точек на 284 пешеходных маршрутах. Результат обхода совпал с предыдущей версией. Chrome на M4 при ширине 1152 пикселей показал 59,99–60,04 FPS в девяти точках.
+
+## Гетманская, 13, 16 и 18 у границы сектора
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+У [№13](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106992%2C49.797538&panorama%5Bdirection%5D=248%2C4&panorama%5Bfull%5D=true) уличная сторона перенесена с короткой дворовой стены на северо-восточный фасад. Добавлены светлая кладка, живая изгородь и синие ворота. У [№16](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=19.780146%2C4&panorama%5Bfull%5D=true) изменены фронтон и скаты, добавлена зелёная решётка с лозой. На [северном ракурсе](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106992%2C49.797538&panorama%5Bdirection%5D=118%2C4&panorama%5Bfull%5D=true) виден гараж с серыми створками. Положение гаража на участке №18 предварительное, на панораме с юга рядом видна метка 20. Точные границы участков, дворовые фасады, высоты и места входов не установлены. Независимые фотографии и год панорам пока не подтверждены.
+
+Исходники models/hetman13-284275891.blend, models/hetman16-431573713.blend и models/hetman18-284255056.blend пересобираются через tools/hetman-edge.py с bpy по очереди для 284275891, 431573713 и 284255056. Экспорты в maps/assets. При слиянии сохранить вызов в maps/center.html и district.js, высоты в scale.js, сторону №13 в east-houses.js и коллизии в boulevard.js. Реестры в tools/city-inventory.py и survey. Проверки через sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py и tools/city-check.py --facades --osm 431573713,284255056,284275891.
+
+Проверены проходы к трём входам, коллизии оград, гараж и проход вдоль его створок. Результат обхода 94 806 точек на 284 маршрутах совпал с предыдущей версией. Chrome на M4 при ширине 1152 пикселей показал 59,98–60,01 FPS в девяти точках.

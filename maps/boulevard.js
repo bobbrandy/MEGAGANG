@@ -342,3 +342,23 @@ function hetmanOdd(id,edges){
   }
  }
 }
+
+function hetmanEdge(id,edges){
+ const [edge,setback]=eastHomes[id],front=edges[edge]
+ const [kit,uDoor]=id===284275891?[hetman13Kit,3.42]:id===431573713?[hetman16Kit,5.67]:[hetman18Kit,7.53]
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,front.x,0,front.z,front.A)
+ const f=parkFrame(front.x,front.z,front.A)
+ yardApproaches.push({id,front,uDoor,setback,walk:setback-(setback>8?3.55:2.06)})
+ squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42,n:1,rise:.115,base:pad})
+ if(id===284275891){
+  f.solid(.49,-3.09,3.12,.16)
+  f.solid(8.43,-3.09,6.96,.11)
+  for(let i=0;i<7;i++)bush(...front.at(5.41+i,3.06),1.69+.18*Math.cos(i))
+ }else if(id===431573713)f.solid(2.26,-1.89,4.12,.09)
+ else{
+  f.solid(3.04,-1.14,6.01,.31)
+  f.solid(11.87,-.57,4.85,1.16)
+  plantTree(...front.at(3.21,.82),0,5.81,1)
+ }
+}
