@@ -70,6 +70,15 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='95928822' for row in views):
+        assert tab.evaluate('''()=>{
+          const f=parkFrame(574.2,495.7,twoAngle)
+          for(const t of [3.23,39.25,42.03]){
+            for(let j=0;j<=32;j++)if(!free(...f.at(t,1.1+j*.25)))return false
+          }
+          return [[.46,1.95],[6.34,1.95],[36.14,3.08],[45.66,3.08],[18,5.15]]
+            .every(([t,d])=>!free(...f.at(t,d)))
+        }'''), '№2 paths, columns or planting'
     if views and any(row['osm']=='95928819' for row in views):
         assert tab.evaluate('''()=>{
           const f=parkFrame(633.81,437.19,fourAngle)

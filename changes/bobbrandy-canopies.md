@@ -178,3 +178,10 @@ tools/mudroho10.py сохраняет models/mudroho10-95928823.blend и maps/as
 
 Chrome на M4 при ширине 1152, три точки около 60 FPS, p95 до 18,2 мс. Проверены подход, четыре ступени и ограда.
 bobbrandy · bobbrandy/city-audit. Сборка через Blender Python tools/mudroho4.py создаёт models/mudroho4-95928819.blend и maps/assets/mudroho4Site.js. Подключение в center.html, district.js и castle-hill.js. Обновлены survey и tools/city-inventory.py. Повторить sh tools/check-js.sh и на свежей сборке CITY_CHECK_URL=http://127.0.0.1:18858/ python tools/city-check.py --facades --osm 95928819.
+
+### Ярослава Мудрого, 2 · 95928822
+
+[Панорама площади](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113069%2C49.792756&panorama%5Bdirection%5D=34%2C4&panorama%5Bfull%5D=true), [боковое крыло](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113136%2C49.793324&panorama%5Bdirection%5D=140%2C25&panorama%5Bfull%5D=true) и [фото LB.ua](https://lb.ua/society/2016/08/25/343514_zdanii_belotserkovskoy_rga.html). Уличное крыло получило четыре ряда окон, на площади сохранены три. В Blender собраны башня, крыша, решётки, входы, навес, бордюры и посадки. Двор, торцы и размеры приблизительны. Статус частичный.
+
+В Chrome на M4 при ширине 1152 три ракурса дали 59,98–60,01 FPS. Проверены подходы к дверям, коллизии опор и куста. Кадры до и после в review/city/m20 и review/city/m22 на SSD.
+bobbrandy · bobbrandy/city-audit. Запуск tools/mudroho2.py в Python с bpy сохраняет models/mudroho2-95928822.blend и maps/assets/mudroho2Site.js. Подключены center.html и district.js, обновлены survey и tools/city-inventory.py. Повторить sh tools/check-js.sh и на свежей сборке CITY_CHECK_URL=http://127.0.0.1:18858/ python tools/city-check.py --facades --osm 95928822.

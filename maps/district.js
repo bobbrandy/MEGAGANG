@@ -550,6 +550,7 @@ function apartmentBalcony(e,t,y,key,top){
  }
 }
 function details(id,kind,points,h,roof,heights){
+ if(id===95928822)return councilHouse()
  if(id===95928819)return mudrohoFour()
  if(id===95928821)return dorm12()
  if(id===96712814)return cityParkFacade()
@@ -652,7 +653,6 @@ function details(id,kind,points,h,roof,heights){
  if(id===284493402)return rosevaOffice(edges,h,heights[1],roof)
  if(eastHomes[id])return eastHouse(id,edges,h)
  if(mudrohoBlocks.has(id))mudrohoBlock(id,edges,heights)
- if(id===95928822)return councilHouse(edges,h,roof)
  if([1058023685,1058023684,1058021525,1058021527].includes(id))return garageRows(id,edges,h)
  if(id===132151376){socialHouse(main,h);hotelWing(edges[0],h)}
  if(precinctRoofs.has(id))precinctFacade(id,edges,heights)
@@ -1228,92 +1228,15 @@ function garageRows(id,edges,h){
  }
 }
 
-// Yaroslav Mudry 2. Three window courses and corner stair tower from
-// the 2016 LB.ua photo. Dimensions inferred from the mapped L-plan.
-function councilHouse(edges,h,roof){
- const x=574.2,z=495.7,a=-Math.atan2(34.61,32.2),c=Math.cos(a),s=Math.sin(a)
- const frame=churchFrame(x,z,a),stone='#eee5cd',white='#fff4dc',red='#933539',dark='#483739'
- const position=(t,d)=>[x+c*t+s*d,z-s*t+c*d]
- const left=churchFrame(x,z,a-Math.PI/2)
- const wing={
-  box:(u,y,d,...args)=>left.box(-u,y,d,...args),
-  drum:(u,y,d,...args)=>left.drum(-u,y,d,...args)
- }
- function windows(f,t,w,n,piers){
-  const pitch=w/n
-  for(let i=0;i<n;i++){
-   const u=t+(i+.5)*pitch
-   if(piers)f.box(u,4.87,.08,pitch*.78,9.34,.19,'#b4a994')
-   for(let j=0;j<3;j++){
-    const y=1.99+3.26*j,b=pitch*.68
-    f.box(u,y,.19,b+.16,2.14,.11,'#645f58')
-    f.box(u,y,.26,b,2.04,.08,'#354c5a')
-    for(const k of [-1,0,1])f.box(u+k*b/2,y,.33,.069,2.1,.08,'#d7d2c4')
-    for(const dy of [-1,.53,1])f.box(u,y+dy,.33,b,.068,.084,'#d7d2c4')
-    f.box(u,y-1.11,.26,b+.35,.105,.48,'#ccc4b6')
-   }
-   if(piers)f.box(u-pitch/2,4.95,.23,.47,9.63,.37,white)
-  }
-  if(piers)f.box(t+w,4.95,.23,.47,9.63,.37,white)
- }
- windows(frame,7.36,35.8,13,true)
- windows(wing,7.32,33.4,12,false)
- for(const [f,w] of [[frame,47.2],[wing,42.96]]){
-  f.box(w/2,.27,.12,w,.54,.35,'#766e68')
-  f.box(w/2,9.84,.14,w,.26,.45,white)
-  for(const u of [8.14,w-1.31]){
-   f.drum(u,5.93,.55,.09,11.86,'#726b62',10)
-   for(const y of [1,4,7,10])f.drum(u,y,.55,.117,.086,dark,10)
-  }
-  for(let u=10;u<w;u+=6.2){
-   f.box(u,11.6,.19,.89,.76,.16,'#7c3331')
-   f.box(u,11.6,.31,.59,.56,.11,'#372f2e')
-   for(let i=-1;i<=1;i++)f.box(u,11.6+i*.14,.38,.56,.046,.05,'#917672')
-  }
- }
- for(const e of edges){
-  e.boxAt(e.l/2,.025,h-.58,e.l+.02,1.34,.25,red)
-  e.boxAt(e.l/2,.18,h-1.29,e.l+.24,.14,.42,dark)
-  if(e.l<9||e.l>34)continue
-  const rear=churchFrame(e.x,e.z,e.A+Math.PI)
-  windows(rear,-e.l+.78,e.l-1.56,Math.round(e.l/3.6),false)
- }
- pitchedRoof(95928822,h,roof,edges)
- for(const [t,d,angle] of [[3.39,.97,a],[-.97,-3.39,a-Math.PI/2]]){
-  const [X,Z]=position(t,d)
-  facadePart('tower',X,8.78,Z,angle)
- }
- frame.box(3.43,8.48,-3.43,7.28,16.96,7.28,stone)
- frame.box(3.43,16.65,-3.43,7.55,1.59,7.55,red)
- frame.box(3.43,15.87,-3.43,7.71,.16,7.71,dark)
- frame.put(new T.ConeGeometry(5.52,2.28,4).rotateY(Math.PI/4),red,3.43,18.56,-3.43)
- frame.drum(3.43,21.13,-3.43,.045,3.24,'#847e72',8)
- for(const [y,col] of [[22.29,'#216aa3'],[21.87,'#e7bf48']])frame.box(4.09,y,-3.43,1.31,.42,.045,col)
- for(const f of [frame,wing]){
-  f.box(3.39,8.83,.41,5.72,10.94,.76,dark)
-  for(let j=0;j<4;j++){
-   const y=4.79+j*2.66
-   for(let i=0;i<5;i++){
-    const t=1.21+1.09*i
-    f.box(t,y,.83,1.01,2.04,.115,'#526776')
-    f.box(t,y+1,.92,1.08,.065,.09,'#241f22')
-   }
-  }
-  f.box(3.4,3.27,1.05,6.53,.21,2.55,white)
-  if(f===wing){
-   f.box(3.4,1.68,.22,1.42,.97,.115,'#374f5d')
-   for(const k of [-1,1])f.box(3.4+k*1.95,1.68,.25,1.15,1.86,.13,'#415765')
-   continue
-  }
-  f.box(3.4,1.56,.27,4.92,3.08,.27,'#403636')
-  for(let i=0;i<4;i++)f.box(1.63+i*1.18,1.61,.46,1.08,2.69,.105,'#415765')
-  for(const k of [-1,1]){
-   f.box(3.4+k*.18,1.37,.57,.047,.59,.076,'#e1d5bc')
-   f.box(3.4+k*2.94,1.62,1.95,.18,3.24,.18,'#89817a')
-   const p=position(3.4+k*2.94,1.95)
-   const post=new Path2D();post.arc(...p,.13,0,2*Math.PI);indexWall(post,[p],.13)
-  }
- }
+const twoAngle=-Math.atan2(34.61,32.2)
+function councilHouse(){
+ const f=parkFrame(574.2,495.7,twoAngle)
+ Object.assign(cityKit,mudroho2Site)
+ for(const name of ['mudroho2Office','mudroho2Portico'])facadePart(name,574.2,0,495.7,twoAngle)
+ cityAdditions.push(['mudroho2Lawn',574.2,0,495.7,twoAngle,1,1,true])
+ for(const t of [.46,6.34])f.solid(t,1.95,.216,.216)
+ for(const t of [36.14,45.66])f.solid(t,3.08,.23,.23)
+ for(const t of [10,13,18,24,29,32])f.solid(t,5.15,.76,.76)
 }
 
 // Two entrances and roof structures seen in the listing for Mudroho 1.
