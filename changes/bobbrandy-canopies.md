@@ -227,3 +227,10 @@ bobbrandy · bobbrandy/city-audit. Запуск tools/social-house.py через
 
 Chrome на M4, ширина 1152, три точки около 60 FPS, p95 до 17,9 мс. Проверены подходы, балюстрада, лестница и проход у дороги. Кадры на SSD в review/city/mus0 и review/city/mus2.
 bobbrandy · bobbrandy/city-audit. Запуск tools/hill-museum.py через Python с bpy создаёт models/hill-museum-98649867.blend и maps/assets/hillMuseumSite.js. Изменены center.html, castle-hill.js, district-models.js, environment.js, survey и tools/city-inventory.py. Прошли sh tools/check-js.sh, python tools/route-check.py и на браузерной сборке CITY_CHECK_URL=http://127.0.0.1:18858/ python tools/city-check.py --facades --osm 98649867.
+
+### Дом у краеведческого музея · 98649872
+
+[Панорама со стороны улицы](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110682%2C49.791967&panorama%5Bdirection%5D=324%2C4&panorama%5Bfull%5D=true). В Blender собраны два подъезда с ребристыми навесами, разные балконы, слуховое окно, дорожки и ограда. Тыльные окна и план двора приблизительные. Независимое фото именно этого дома пока не подтверждено. Статус частичный.
+
+Проверены проходы к обоим входам, проём в ограде и коллизии секций. Chrome на M4 при ширине 1152, три ракурса, 59,99–60,02 FPS, p95 до 18,3 мс. Сравнение на SSD в review/city/s50 и review/city/s52.
+bobbrandy · bobbrandy/city-audit. Запуск tools/museum-home.py с bpy создаёт models/museum-home-98649872.blend и maps/assets/museumHomeSite.js. Подключение в maps/center.html и maps/district.js. Проверка через tools/city-check.py --facades --osm 98649872 на свежей сборке. Обновлены реестр survey и tools/city-inventory.py.

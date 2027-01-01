@@ -11,7 +11,7 @@ const zamWorks={
  284906158:[1,3.75,'#645b57']
 }
 const profiles={
- 98649872:[2,'#d7cdb5','#6a6964'],1058023685:[1,'#afa89a','#706f69'],
+ 98649872:[2,'#b36549','#6a6964'],1058023685:[1,'#afa89a','#706f69'],
  135739158:[1,'#c7bfad','#666a6f'],
  131542633:[1,'#b3a896','#686667'],131542632:[1,'#a69b88','#575558'],284906147:[1,'#c6b7a6','#a29b90'],
  284906157:[1,'#b3a68e','#686865'],284906160:[1,'#d7cdb5','#afafab'],
@@ -550,6 +550,7 @@ function apartmentBalcony(e,t,y,key,top){
  }
 }
 function details(id,kind,points,h,roof,heights){
+ if(id===98649872)return museumHome()
  if(id===132151376)return socialHouse()
  if(id===141950580)return sobornaPavilion()
  if(id===95929867)return sobornaEleven()
@@ -709,7 +710,7 @@ function details(id,kind,points,h,roof,heights){
     batch(new T.CylinderGeometry(.077,.082,.313,9,1,true).rotateX(-.83),'#747875',u,.143,v,e.A)
    }
   }
-  if(id!==98649872&&id!==141244581&&id!==141244579&&id!==223289438&&id!==132224303&&id!==129649728&&id!==223292447&&id!==107843310&&id!==491969493&&!precinctRoofs.has(id)&&id!==95928823&&h>6&&main.l>11){
+  if(id!==141244581&&id!==141244579&&id!==223289438&&id!==132224303&&id!==129649728&&id!==223292447&&id!==107843310&&id!==491969493&&!precinctRoofs.has(id)&&id!==95928823&&h>6&&main.l>11){
    const count=Math.floor(main.l/10)
    for(let i=0;i<count;i++){
     const t=(i+.5)*main.l/count
@@ -722,7 +723,7 @@ function details(id,kind,points,h,roof,heights){
    for(const s of [-1,1])main.boxAt(main.l*.5+s*.88,1.02,1.26,.084,2.36,.084,'#52483c')
   }
  }
- if(!mudrohoBlocks.has(id)&&!precinctRoofs.has(id)&&!frontages.has(id)&&(!profiles[id]||kind==="apartments"||id===141244579||id===141244581||id===98649872)&&main.l>4&&kind!=='roof'){
+ if(!mudrohoBlocks.has(id)&&!precinctRoofs.has(id)&&!frontages.has(id)&&(!profiles[id]||kind==="apartments"||id===141244579||id===141244581)&&main.l>4&&kind!=='roof'){
   const t=main.l*.5
   main.boxAt(t,.16,1.15,1.42,2.3,.24,'#544237')
   main.boxAt(t,.31,1.13,1.16,2.18,.09,'#313b3d')
@@ -790,16 +791,6 @@ function details(id,kind,points,h,roof,heights){
   const [X,Z]=main.at(.57,.32)
   main.boxAt(.57,.27,2.25,.84,.48,.08,'#f8f6df')
   letters(houseNumbers[id],.78,.42,'#22456a',X,2.25,Z,main.A+Math.PI)
- }
- if(id===98649872){
-  for(const t of [10.7,19.5]){
-   main.boxAt(t,-4.75,h+1.67,.88,3.54,.79,'#898379')
-   main.boxAt(t,-4.75,h+3.46,1.04,.14,.95,'#4e4d49')
-  }
-  for(const e of edges){
-   e.boxAt(e.l/2,.12,3.54,e.l,.21,.23,'#eee4c9')
-   for(const t of [.4,e.l-.4])e.boxAt(t,.103,h/2,.53,h,.22,'#ece0c8')
-  }
  }
  if(id===141244579)campusVents(edges[4],h)
  if(id===141244581)laneRoof(id,edges,h,roof,'#c7bea9')
@@ -1387,4 +1378,13 @@ function sobornaPavilion(){
  const [x,z]=f.at(t,.61)
  letters(name,4.59,.84,color,x,3.54,z,-Math.atan2(17.6,19.71))
  displayedBusinesses.push([name,x,z])
+}
+
+const museumHomeAngle=Math.atan2(19.2,23.61)
+function museumHome(){
+ const f=parkFrame(375.29,601.92,museumHomeAngle)
+ Object.assign(cityKit,museumHomeSite)
+ facadePart('museumHomeHouse',375.29,0,601.92,museumHomeAngle)
+ cityAdditions.push(['museumHomeYard',375.29,0,601.92,museumHomeAngle,1,1,true])
+ for(const t of [7,24])f.solid(t,8.5,12,.09)
 }

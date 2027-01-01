@@ -70,6 +70,16 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='98649872' for row in views):
+        assert tab.evaluate('''()=>{
+          const f=parkFrame(375.29,601.92,museumHomeAngle)
+          for(const t of [9.8,20.9]){
+            for(let d=1.15;d<=5.27;d+=.1)if(!free(...f.at(t,d)))return false
+            for(let j=0;j<=60;j++)if(!free(...f.at(t+(15.3-t)*j/60,5.27+2.86*j/60)))return false
+            if(free(...f.at(t,8.5)))return false
+          }
+          return free(...f.at(15.3,8.5))
+        }'''), 'Museum neighbour entrances and fence'
     if views and any(row['osm']=='98649867' for row in views):
         assert tab.evaluate('''()=>{
           for(const t of [27.24,28.74,30.24]){
