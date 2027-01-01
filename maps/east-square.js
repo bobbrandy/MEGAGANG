@@ -141,9 +141,14 @@ function registryBasin(){
 // The third edge faces Trade Square. The OSM footprint remains the collision hull.
 function tradeEighteenFront(points){
  const [x,z]=points[2],[u,v]=points[3],a=-Math.atan2(v-z,u-x)
+ // Match the four shop doors and central rear landing in trade-eighteen.py.
+ const [rx,rz]=points[0],[ex,ez]=points[1]
+ const rearAngle=-Math.atan2(ez-rz,ex-rx),rear=parkFrame(rx,rz,rearAngle)
+ tradeEastDoors.push([{x:rx,z:rz,at:(t,d)=>rear.at(t,-d)},Math.hypot(ex-rx,ez-rz)/2])
  Object.assign(cityKit,tradeEighteen)
  for(const name of Object.keys(tradeEighteen))facadePart(name,x,0,z,a)
  const at=(t,d)=>[x+Math.cos(a)*t-Math.sin(a)*d,z-Math.sin(a)*t-Math.cos(a)*d]
+ for(const t of [6.56,14.3,21.75,31.54])tradeEastDoors.push([{x,z,at},t])
  for(const t of [9.97,10.76,25.9,26.76,27.65,28.5,29.4]){
   const [u,w]=at(t,4.51)
   bush(u,w,.74+.1*Math.sin(t*7),1.03)

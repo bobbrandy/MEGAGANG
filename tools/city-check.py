@@ -70,6 +70,22 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='284503441' for row in views):
+        assert tab.evaluate('''()=>{
+          const panes=world.children.filter(m=>m.name==='sobornyiWindows')
+          if(panes.length!==1||!panes[0].material.userData.hotelGlass||
+             panes[0].geometry.index.count!==65*6)return false
+          for(const [end,z,half] of [[454.26,528,4.48],[449.78,515.23,1.93]]){
+            for(let j=0;j<6;j++){
+              const x=end-.23-j*.46
+              if(!free(x,z)||Math.abs(footHeight(x,z)-sobornyiBase-.155*(j+1))>.002)return false
+              if(free(x,z+half-.19)||free(x,z-half+.19))return false
+            }
+            for(let x=end;x<460;x+=.25)if(!free(x,z))return false
+          }
+          return !free(455.75,520)&&!free(442,514)&&
+            Array.from({length:41},(_,i)=>free(423+i*.19,522+i*.36)).every(Boolean)
+        }'''), 'Sobornyi glazing, stairs, forecourt or west passage'
     if views and any(row['osm']=='141950580' for row in views):
         assert tab.evaluate('''()=>{
           if(buildingScales.find(b=>b.id===141950580)?.count!==1)return false

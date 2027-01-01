@@ -206,3 +206,10 @@ bobbrandy · bobbrandy/city-audit. Запуск tools/soborna11.py в Python с 
 
 Chrome на M4, ширина 1152, три точки около 60 FPS, p95 до 18,4 мс. Проверены подходы к обеим дверям, коллизии опор и ограды, проход к №11. Кадры на SSD в review/city/eva0 и review/city/eva2.
 bobbrandy · bobbrandy/city-audit. Запуск tools/soborna11a.py через Python с bpy создаёт models/soborna11a-141950580.blend и maps/assets/soborna11aSite.js. Изменены center.html, district.js, scale.js, survey и tools/city-inventory.py. Повторить sh tools/check-js.sh и на свежей сборке CITY_CHECK_URL=http://127.0.0.1:18858/ python tools/city-check.py --facades --osm 141950580.
+
+### Соборная площадь, 1 · гостиница «Соборний» · 284503441
+
+[Панорама площади](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.111622%2C49.793019&panorama%5Bdirection%5D=260%2C4&panorama%5Bfull%5D=true) и [фото на Locator](https://locator.in.ua/bila-cerkva/hoteli/gotel-sobornyy/p/435716/) показывают отдельные входы банка и гостиницы. По фото восстановлены широкая лестница, боковое крыло, вертикальная надпись и ограда. В OSM круглый корпус отмечен как №1. [Отделение банка](https://www.banksonline.com.ua/ukr/office/383) указано по адресу 1/1. Положение вывески по старому снимку, точные размеры крыла, задний фасад и крыша требуют проверки.
+
+Chrome на M4, ширина 1152, три точки около 60 FPS, p95 до 17,9 мс. Проверены обе лестницы, перила, ограда, западный проход и общая сетка 65 отражающих окон. Кадры на SSD в review/city/hs0 и review/city/hs2.
+bobbrandy · bobbrandy/city-audit. Запуск tools/sobornyi.py через Python с bpy создаёт models/sobornyi-284503441.blend и maps/assets/sobornyiSite.js. Изменены center.html, district.js, hotel.js, scale.js, survey и tools/city-inventory.py. В east-square.js восстановлена регистрация дворового и четырёх торговых входов Торговой площади 18. В tools/route-check.py проверяются все шесть входов восточной стороны площади. Прошли sh tools/check-js.sh, python tools/route-check.py и на браузерной сборке CITY_CHECK_URL=http://127.0.0.1:18858/ python tools/city-check.py --facades --osm 284503441.

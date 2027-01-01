@@ -665,7 +665,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert len(results["theatreTrees"])==4 and all(results["theatreTrees"]) and all(results["theatreEntries"])
  assert all(results["theatreFour"])
  assert all(not a["blocked"] and a["jump"]<.19 for a in results["choralSteps"])
- assert len(results["tradeEast"])==3 and all(results["tradeEast"]) and all(results["walk18"])
+ assert len(results["tradeEast"])==6 and all(results["tradeEast"]) and all(results["walk18"])
  assert len(results["flatDoors"])==4 and all(results["flatDoors"])
  assert len(results["cornerSeven"])==4 and all(not a["blocked"] and a["jump"]<.19 for a in results["cornerSeven"])
  assert all(results["northSquareDoors"])

@@ -1,23 +1,31 @@
-// Local landmark based on the mapped outline and an archival street photograph.
+// Soborna 1. Both flights are measured from their outer edges.
 let hotelSteps=(x,z,y)=>y
+let sobornyiBase
 function hotel(){
- const base=pad
- hotelSteps=(x,z,y)=>{
-  if(Math.abs(z-528)>3.3||x<450.2||x>454.26)return y
-  return base+.155*Math.min(6,1+Math.floor((454.26-x)/.46))
+ const x=439.75,z=527.45
+ sobornyiBase=pad
+ const flights=[[449.37,454.26,528,4.48],[445.48,449.78,515.23,1.93]]
+ hotelSteps=(u,v,y)=>{
+  if(u<445.48||u>454.26)return y
+  for(const [start,end,mid,w] of flights){
+   if(u>=start&&u<=end&&Math.abs(v-mid)<=w)
+    return sobornyiBase+.155*Math.min(6,1+Math.floor((end-u)/.46))
+  }
+  return y
  }
- const x=439.75,z=527.45,stone='#ada698',cream='#efebe2',gold='#d89d60',charcoal='#514e4c'
- function drum(y,r,h,c,top=r){batch(new T.CylinderGeometry(top,r,h,76),c,x,y,z)}
- drum(1.86,11.23,3.72,stone);drum(7.7,11.15,8,gold)
- drum(3.77,11.32,.19,cream);drum(11.62,11.4,.28,cream)
- drum(12.58,11.18,1.73,'#697d86');drum(13.54,11.65,.23,charcoal)
- drum(13.83,11.57,.4,charcoal,5);drum(15.85,3.8,3.92,'#923d32',.03)
- for(const y of [11.77,13.43])drum(y,11.51,.094,cream)
- for(let j=0;j<20;j++){
-  const a=j*Math.PI/10
-  const rib=new T.CylinderGeometry(.025,.038,5.46,5).rotateX(-.768)
-  batch(rib,'#71392f',x+1.91*Math.sin(a),15.85,z+1.91*Math.cos(a),a)
+ Object.assign(cityKit,sobornyiSite)
+ for(const name of ['sobornyiHouse','sobornyiStairs'])facadePart(name,x,0,z)
+ cityAdditions.push(['sobornyiGarden',x,0,z,0,1,1,true])
+ const f=parkFrame(x,z,0)
+ f.solid(1,-12.22,9.5,6.8)
+ for(const [start,end,mid,w] of flights){
+  for(const side of [-1,1])f.solid((start+end)/2-x,mid-z+side*(w-.19),end-start,.07)
  }
+ for(const [lo,hi] of [[-12,-5.7],[4.65,9.75],[14.64,18.64]])f.solid(16,-(lo+hi)/2,.08,hi-lo)
+ f.solid(14.61,9.15,1,6.5)
+ const [,name,,,color]=businesses.find(([id])=>id===284503441)
+ letters(name,7.99,.9,color,x+12.51,3.98,528,Math.PI/2)
+ displayedBusinesses.push([name,x+12.51,528])
  const cv=document.createElement('canvas');cv.width=512;cv.height=1024
  const ctx=cv.getContext('2d')
  const bg=ctx.createLinearGradient(0,0,20,1024);bg.addColorStop(0,'#a4bbc8');bg.addColorStop(.52,'#8294a0');bg.addColorStop(1,'#2e3934')
@@ -29,49 +37,35 @@ function hotel(){
  const glass=new T.CanvasTexture(cv);glass.colorSpace=T.SRGBColorSpace
  const pane=new T.MeshStandardMaterial({map:glass,metalness:.18,roughness:.27,emissiveMap:glass,emissive:0x888888})
  pane.userData.hotelGlass=true
- function opening(X,Z,A,w,y,h){
-  const m=new T.Mesh(new T.PlaneGeometry(w,h),pane);m.position.set(X,y+pad,Z);m.rotation.y=A;world.add(m)
-  for(const s of [-1,1]){
-   batch(new T.BoxGeometry(.073,h,.105),cream,X+s*Math.cos(A)*w/2,y,Z-s*Math.sin(A)*w/2,A)
-   batch(new T.BoxGeometry(w+.14,.095,.16),cream,X,y+s*h/2,Z,A)
-  }
-  batch(new T.BoxGeometry(w,.07,.07),cream,X,y+h*.23,Z,A)
-  if(w>1.65)batch(new T.BoxGeometry(.065,h,.075),cream,X,y,Z,A)
- }
- for(let i=0;i<26;i++){
-  const a=i/26*Math.PI*2,s=Math.sin(a),c=Math.cos(a)
-  for(const y of [2,5.63,9.24]){
-   if(y===2&&(i===6||i===7))continue
-   const width=i%2?.97:2.47
-   opening(x+s*11.26,z+c*11.26,a,width,y,2.88)
-   batch(new T.BoxGeometry(width+.21,.093,.37),cream,x+s*11.34,y-1.48,z+c*11.34,a)
-  }
- }
- for(let i=0;i<52;i++){
-  const a=i*Math.PI/26;batch(new T.BoxGeometry(.07,1.79,.11),charcoal,x+11.2*Math.sin(a),12.6,z+11.2*Math.cos(a),a)
- }
+ const [coords,groups]=sobornyiSite.sobornyiWindows
+ const geometry=new T.BufferGeometry(),uv=[]
+ for(let i=0;i<coords.length;i+=12)uv.push(0,0,1,0,1,1,0,1)
+ geometry.setAttribute('position',new T.Float32BufferAttribute(coords,3))
+ geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
+ geometry.setIndex(Object.values(groups).flat())
+ geometry.computeVertexNormals()
+ const panes=new T.Mesh(geometry,pane)
+ panes.name='sobornyiWindows'
+ panes.position.set(x,pad,z)
+ world.add(panes)
+ const vertical=document.createElement('canvas')
+ vertical.width=128;vertical.height=768
+ const ink=vertical.getContext('2d')
+ ink.fillStyle='#aa3327';ink.font='bold 110px Arial';ink.textAlign='center'
+ Array.from('ГОТЕЛЬ').forEach((ch,i)=>ink.fillText(ch,64,i*128+103))
+ const marker=new T.CanvasTexture(vertical);marker.colorSpace=T.SRGBColorSpace
+ const hotelName=new T.Mesh(new T.PlaneGeometry(.86,5.16),new T.MeshBasicMaterial({map:marker,transparent:true}))
+ hotelName.position.set(x+5.96,pad+8.96,z-9.92);hotelName.rotation.y=Math.PI/2;world.add(hotelName)
  const sign=document.createElement('canvas');sign.width=1024;sign.height=128
  const ct=sign.getContext('2d');ct.font='bold 100px Arial';ct.textAlign='center';ct.fillStyle='#902d20';ct.fillText('С О Б О Р Н И Й',512,106,980)
  const label=new T.CanvasTexture(sign);label.colorSpace=T.SRGBColorSpace
  const board=new T.Mesh(new T.PlaneGeometry(7.6,.89),new T.MeshBasicMaterial({map:label,transparent:true}))
- board.position.set(x+11.17,pad+11.08,z+2.25);board.rotation.y=1.37;world.add(board)
- for(let i=0;i<6;i++)batch(new T.BoxGeometry(4.06-i*.46,.155,6.6),stone,452.23+i*-.23,.08+i*.15,528)
- batch(new T.BoxGeometry(.55,3.2,4.7),charcoal,451,1.74,528)
- for(let s of [-1,1]){
-  batch(new T.BoxGeometry(.18,2.28,1.6),'#354957',451.26,2.07,528+s*.86)
-  batch(new T.BoxGeometry(.09,.69,.047),cream,451.4,2.02,528+s*.18)
-  batch(new T.BoxGeometry(.12,.068,1.61),charcoal,451.37,2.78,528+s*.86)
-  for(const k of [0,2,4]){
-   batch(new T.CylinderGeometry(.036,.036,.89,8),charcoal,454.02-k*.46,.6+k*.155,528+s*2.88)
-  }
-  batch(new T.BoxGeometry(2.42,.068,.068).rotateZ(-.325),charcoal,453.06,1.36,528+s*2.88)
- }
- batch(new T.BoxGeometry(3.4,.21,5.6),'#4a5151',452.28,3.36,528)
+ board.position.set(x+11.34,pad+11.21,z+2.25);board.rotation.y=1.37;world.add(board)
  for(let i=0;i<9;i++){
   let X=453.5+Math.sin(i)*1.3,Z=534+i*2.7
   if(i<2||i>7)plantTree(X,Z,2,7+i%3*.39,i*2.35)
  }
- for(const [a,b] of [[455,516],[460,539],[440,561],[435,565],[461,520],[441,500],[453,504],[424,510]])addTree(a,b)
+ for(const [a,b] of [[455,519],[460,539],[440,561],[435,565],[461,520],[441,500],[453,504],[424,510]])addTree(a,b)
 }
 
 // Short end of Soborna 1/1 seen from the roundabout.
