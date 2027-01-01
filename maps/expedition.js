@@ -22,9 +22,11 @@ const career=(()=>{
   for(const id of heroIds){
    const h=prior?.heroes?.[id]
    const hero=data.heroes[id]={kills:count(h?.kills),best:count(h?.best),bosses:count(h?.bosses),weapons:{}}
+   if(id==='yarik')hero.talents=talents.validate(h?.talents,hero.kills)
    for(const weapon of Object.keys(arsenal.weapons))hero.weapons[weapon]=count(h?.weapons?.[weapon])
   }
   saved=true
+  talents.equip(data.heroes.yarik.talents)
   refresh()
  }
  function local(key=guestKey){
@@ -74,7 +76,7 @@ const career=(()=>{
   save();return s.payout
  }
  open.onclick=()=>shop.showModal();local()
- return {prices,discount,upgrade,has,settle,load,local,tier,stock,get data(){return data},get saved(){return saved}}
+ return {save,prices,discount,upgrade,has,settle,load,local,tier,stock,get data(){return data},get saved(){return saved}}
 })()
 
 const districtRun=(()=>{

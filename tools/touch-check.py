@@ -14,6 +14,7 @@ with sync_playwright() as pw:
     page.goto(url)
     page.wait_for_selector('#waitWeb',state='detached')
     page.tap('#enterGuest')
+    page.tap('#pickHero')
     page.tap('#arsenalOpen')
     page.tap('#nextWeapon')
     page.tap('#closeArsenal')

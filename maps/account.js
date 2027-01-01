@@ -116,7 +116,7 @@
   panel.close()
   panel.classList.remove('signingIn')
   entry.remove()
-  document.querySelector('#start').focus({preventScroll:true})
+  document.querySelector('#pickHero').focus({preventScroll:true})
  }
  login.disabled=guest.disabled=false
  guest.onclick=()=>{enter(null);finishEntry()}

@@ -104,7 +104,13 @@ lobby.onpointermove=e=>{
  lobby.style.setProperty('--dy',y*6+'px')
 }
 lobby.onpointerleave=()=>menuPortrait.target.set(0,0)
-function preview(t){menuPortrait.draw(t)}
+function preview(t){if(!document.querySelector('#salon[open]'))menuPortrait.draw(t)}
+function prepareRun(ready){
+ lobby.classList.toggle('ready',ready)
+ document.querySelector(ready?'#start':'#pickHero').focus({preventScroll:true})
+}
+document.querySelector('#pickHero').onclick=()=>prepareRun(true)
+document.querySelector('#backHero').onclick=()=>prepareRun(false)
 document.querySelector('#trainingStart').onclick=()=>menu(false,true)
 document.querySelector('#start').onclick=()=>menu(false,false)
 mode.onclick=()=>pauseRun()
@@ -122,11 +128,12 @@ document.querySelector('#fullMenu').onclick=async()=>{
 window.addEventListener('keydown',e=>{
  if(lobby.hidden||document.getElementById('entry')||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
  if(e.target.matches('select'))return
- if(e.code==='KeyM'){
+ if(e.code==='Escape'&&lobby.classList.contains('ready'))prepareRun(false)
+ else if(e.code==='KeyM'&&lobby.classList.contains('ready')){
   const site=document.querySelector('#spawnSite')
   site.focus()
   site.showPicker?.()
- }else if(e.code==='Enter'&&e.target===document.body)document.querySelector('#start').click()
+ }else if(e.code==='Enter'&&e.target===document.body)document.querySelector(lobby.classList.contains('ready')?'#start':'#pickHero').click()
  else return
  e.preventDefault()
 })

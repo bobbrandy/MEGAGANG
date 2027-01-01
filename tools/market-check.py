@@ -12,6 +12,7 @@ with sync_playwright() as pw:
     def enter():
         page.goto(url)
         page.click('#enterGuest')
+        page.click('#pickHero')
         page.click('#marketOpen')
         page.keyboard.down('w')
         page.wait_for_function('hero.position.z < 1.4')
