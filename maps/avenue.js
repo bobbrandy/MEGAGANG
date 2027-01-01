@@ -55,6 +55,10 @@ function createAvenue(){
   const cell=at(x,z)
   if(cell)(cell.play??=[]).push([name,x,z,a,d])
  }
+ for(const [,closed,q] of platformSites){
+  const strip=path(q,closed)
+  each(q,cell=>(cell.platforms??=[]).push([strip,closed]),3)
+ }
  indexParking(each,at,path)
  indexPitches(each,at)
  indexGardens(each,at,path)
@@ -295,6 +299,17 @@ function createAvenue(){
    ctx.fill(m)
   }
   drawPitches(ctx,cell)
+  if(cell.platforms){
+   ctx.save()
+   ctx.strokeStyle=ctx.fillStyle='#bfb49e'
+   ctx.lineWidth=4.2
+   for(const [strip,closed] of cell.platforms)closed?ctx.fill(strip):ctx.stroke(strip)
+   // Estimated paved apron between the six mapped benches and the hall.
+   ctx.translate(330.9,-1598.35)
+   ctx.rotate(Math.atan2(.468,.885))
+   ctx.fillRect(-41,-25.1,81,14.4)
+   ctx.restore()
+  }
   if(x===1000&&z===0){
    // Paving along the commercial frontage and links to the parallel sidewalk.
    ctx.save()

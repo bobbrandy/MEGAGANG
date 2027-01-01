@@ -161,14 +161,15 @@ function districtTile(group,material){
   if(id===660357919){put('ruins',-2347,y,-1397,.428);return true}
   if(id===95943974){
    const a=Math.atan2(.468,-.885)
-   put('station',325,y,-1587.2,a)
-   for(const side of [-1,1])for(let i=0;i<8;i++){
-    const t=side*(8.92+i*3.59)
-    put('stationBay',326+.885*t,y,-1589.02+.468*t,a)
+   put('station',330.9,y,-1598.35,a)
+   for(const u of [-19.05,-11.7,7.1,14.6]){
+    const v=u<0?18.4:19.2
+    const x=330.9+.884*u+.468*v,z=-1598.35+.468*u-.884*v
+    put('stationBed',x,terrainHeight(x,z),z,a)
    }
-   put('ridge',330.5,y+7.98,-1598.99,a,75,1.81,22.4)
-   sign('БІЛА ЦЕРКВА',325,y+9.84,-1587.2,a,.55,9,.78,'#48382e')
-   return [1,2,3,4,5,6]
+   sign('ВОКЗАЛ',330.9,y+9.62,-1598.35,a,12.76,4.64,.72,'#fff6d8')
+   sign('БІЛА ЦЕРКВА',330.9,y+9.62,-1598.35,a+Math.PI,12.87,6.2,.65,'#fff6d8')
+   return true
   }
   if(id===95842995){
    const a=Math.atan2(.132,-.991)
