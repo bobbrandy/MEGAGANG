@@ -161,6 +161,10 @@ function design(id,kind,levels,points){
  if(id===284464261)return [2,'#e4a599','#42454f']
  if(id===284275898)return [2,'#c27d56','#77756e']
  if(id===284464253)return [2,'#d6d1c5','#585759']
+ if(typeof sholomRow!=='undefined'&&sholomRow[id]){
+  const [,,,,count,wall,roof]=sholomRow[id]
+  return [count,'#'+wall,'#'+roof]
+ }
  if(id===288011649)return [2,'#d7cdbf','#524946']
  if(typeof shevRow!=='undefined'&&shevRow[id]){
   const [,,,,count,wall,roof]=shevRow[id]

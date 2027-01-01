@@ -159,3 +159,13 @@ bobbrandy · `bobbrandy/centre-houses`
 Для повторного экспорта выполнить python tools/mlynova.py 288011649 в окружении bpy. Модель models/mlyn3-288011649.blend сверена после открытия с геометрией maps/assets/mlyn3Kit.js. В maps/center.html сохранить подключение maps/mlynova-three.js отдельно от старого mlynova.js. Обновлены maps/district.js, maps/scale.js, tools/route-check.py, tools/city-inventory.py, таблицы survey и CITY_PROGRESS.md.
 
 Проверены sh tools/check-js.sh, сборка, route-check.py, повторная генерация записи, sector-progress.py и centre-audit.py. В Chrome из (890, 398) смотреть на (889, 384). Три ракурса при ширине 1152 на M4 дали 59,99–60,01 FPS. В проёме свободны 15 точек, обе секции ограды блокируют движение.
+
+## Шолом-Алейхема · четыре участка
+
+bobbrandy · `bobbrandy/centre-houses`
+
+[№ 6 и 8](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118807%2C49.794942&panorama%5Bdirection%5D=222%2C3&panorama%5Bfull%5D=true), [№ 7](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118807%2C49.794942&panorama%5Bdirection%5D=42%2C3&panorama%5Bfull%5D=true), [№ 10](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118995%2C49.794808&panorama%5Bdirection%5D=225%2C2&panorama%5Bfull%5D=true). [Визиком](https://maps.visicom.ua/c/30.11751%2C49.7949%2C17/f/ADR3K0MY2UQEYFNSQW?lang=uk) подтверждает адрес № 8. По панораме восстановлены два этажа, светлые пояса, пилястры и зубчатый карниз. № 6 получил крыльцо и комбинированную ограду, № 7 светлый выступ и синие наличники, № 10 металлические створки. На участке № 4 видна метка другого номера, фасад отложен. Высоты, скрытые части дворов и проходы оценочные. Для приёмки нужны независимые современные фотографии.
+
+В окружении bpy запустить tools/sholom-row.py для каждого ключа из maps/sholom-row.js. Геометрия после открытия четырёх моделей из models сверена при экспорте в maps/assets. При объединении maps/center.html сохранить загрузку комплектов перед sholom-row.js. Обновлены maps/district.js, maps/scale.js, tools/city-inventory.py, tools/route-check.py, таблицы survey и CITY_PROGRESS.md. Для осмотра пройти от (986, 274) к (998, 301).
+
+Выполнены sh tools/check-js.sh, tools/route-check.py, повторная генерация реестра, sector-progress.py и centre-audit.py. На финальной сборке Chrome при ширине 1152 на M4 в 12 ракурсах получено 59,67–60,03 FPS без кадров дольше 50 мс. Проверены подходы к дверям и барьеры у калиток. По оси 66862285 в секторе центра свободна 401 точка с шагом до 20 см. Из трёх узлов центра первый смещён на 6,26 м для обхода округлой стены на Мудрого, 20, следующие два в пределах 0,031 м.
