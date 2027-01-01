@@ -49,74 +49,29 @@ function cultureHall(edges,h){
  mural.position.set(x,pad+h/2+.46,z);mural.rotation.y=e.A+Math.PI;mural.receiveShadow=true;world.add(mural)
 
 }
-function lepsza(edges,h){
- const e=edges.find(q=>q.l>20&&q.dz<0),m=e.l/2
- const b=e.boxAt,dark='#4a332a',cream='#fff4dc',glass='#354c5a',roof='#493e3b'
- const [x,z]=e.at(m,0),f=churchFrame(x,z,e.A+Math.PI)
- for(const q of edges){
-  q.boxAt(q.l/2,.09,.48,q.l,.96,.24,'#64534a')
-  q.boxAt(q.l/2,.16,h-.18,q.l+.32,.37,.62,cream)
-  if(q===e)continue
-  const count=Math.floor(q.l/3.6)
-  for(let j=0;j<count;j++)for(const y of [2.41,6.04]){
-   const t=q.l*(j+.5)/count
-   q.boxAt(t,.09,y,1.56,2.08,.22,dark)
-   q.boxAt(t,.24,y,1.38,1.91,.12,glass)
-   q.boxAt(t,.33,y,.07,1.92,.08,cream)
-  }
+function lepsza(id,points){
+ const hotel=id===98662989,kit=hotel?lepszaKit:serviceYardKit
+ const [x,z]=points[hotel?3:1],[u,v]=points[2]
+ const l=Math.hypot(u-x,v-z),dx=(u-x)/l,dz=(v-z)/l,A=-Math.atan2(dz,dx)
+ const f=parkFrame(x,z,A)
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit)){
+  if(!hotel&&name!=='serviceYardHouse')cityAdditions.push([name,x,0,z,A,1,1,true])
+  else facadePart(name,x,0,z,A)
  }
- for(const s of [-1,1]){
-  f.put(new T.BoxGeometry(e.l+.89,.21,7.67).rotateX(-s*.505),roof,0,h+2.01,-6.47-s*3.33)
-  const tri=new T.Shape()
-  tri.moveTo(-6.48,0);tri.lineTo(6.48,0);tri.lineTo(0,3.55);tri.closePath()
-  f.put(new T.ExtrudeGeometry(tri,{depth:.22,bevelEnabled:false}),cream,s*(m-.12),h+.22,-6.47,Math.PI/2)
+ if(!hotel){
+  f.solid(17.99,-3.55,4.72,.19)
+  f.solid(20.25,-11.55,.35,16)
+  f.solid(7.815,-4.2,15.63,.19)
+  for(const t of [0,15.63])f.solid(t,-2.1,.19,4.2)
+  return
  }
- for(let j=-3;j<=3;j++){
-  const t=j*3.77
-  f.arch(t,4.71,.035,1.46,1.47,'#d7cdb5')
-  f.rim(t,6.18,.18,1.48,.085,cream)
-  for(const y of [2.4,5.86]){
-   if(!j&&y<3)continue
-   f.box(t,y,.22,2.28,2.33,.16,dark)
-   f.box(t,y,.33,2.05,2.09,.12,glass)
-   for(const k of [-1,1])f.box(t+k*.51,y,.45,.071,2.18,.085,dark)
-   f.box(t,y+.56,.45,2.19,.079,.084,dark)
-   f.box(t,y-1.17,.28,2.57,.14,.56,cream)
-  }
-  f.box(t,h+1.52,-2.36,2.43,2.31,3.2,'#dfc99e')
-  for(const s of [-1,1]){
-   f.arch(t+s*.46,h+.82,-.73,.32,1.05,dark)
-   f.put(new T.BoxGeometry(1.59,.18,3.95).rotateZ(-s*.39),roof,t+s*.7,h+2.77,-2.23)
-  }
- }
- b(m,.64,3.92,e.l+.28,.17,1.53,roof)
- for(let i=-49;i<=49;i++)b(m+i*.274,.69,4.027,.049,.045,1.59,'#715745')
- for(const s of [-1,1]){
-  const t=m+s*2.35
-  for(let j=0;j<=9;j++){
-   const d=1.1+j*.29,rise=Math.min(.96,.16*(1+Math.floor((3.75-d)/.32)))
-   b(t,d,rise+.48,.047,.96,.047,dark)
-  }
-  f.put(new T.BoxGeometry(.081,.082,2.13).rotateX(.464),dark,s*2.35,1.54,2.91)
-  b(t,1.49,1.92,.08,.08,.94,dark)
-  for(const u of [1.01,3.66]){
-   const [px,pz]=e.at(t,u),p=new Path2D()
-   p.arc(px,pz,.085,0,Math.PI*2);indexWall(p,[[px,pz]],.085)
-  }
- }
- b(m,.44,2.49,4.22,3.11,.94,dark)
- for(const s of [-1,1]){
-  b(m+s*.85,.97,2.54,1.54,2.97,.16,'#935934')
-  b(m+s*.85,1.09,2.82,1.26,1.77,.12,'#694127')
-  b(m+s*.16,1.19,2.11,.057,.45,.075,'#c19c52')
-  b(m+s*2.35,1.41,2.38,.096,2.93,.096,dark)
- }
- f.rim(0,3.52,1.84,2.46,.13,dark)
- f.rim(0,3.52,1.86,2.24,.058,'#ba9755')
- const [X,Z]=e.at(m,1.96)
- letters('Lepsza Садиба',4.04,.74,'#633d29',X,4.52,Z,e.A+Math.PI)
+ const e={x,z,dx,dz,at:(t,b)=>f.at(t,-b)},centre=l/2
+ for(const s of [-1,1])f.solid(centre+s*2.35,-2.37,.11,2.77)
+ const [X,Z]=e.at(centre,2.12)
+ letters('Lepsza Садиба',4.04,.74,'#633d29',X,4.52,Z,A+Math.PI)
  displayedBusinesses.push(['Lepsza Садиба',X,Z])
- squareSteps(e,m,5.14,3.75,6,.16)
+ squareStairs.push({e,centre,width:5.14,d:3.75,n:6,rise:.16,base:pad})
 }
 
 // Dynastia BC, Sholom-Aleikhema 1. Street and courtyard photographs from
@@ -727,4 +682,32 @@ function dynStreetDetail(signFace){
   }
  }
  pad=old
+}
+
+// Shopfront axis follows the full edge across intermediate OSM points.
+function squarePair(id,points){
+ const big=id===96712879,kit=big?radonKit:krylaKit
+ const [x,z]=points[3],[u,v]=points[big?1:2],l=Math.hypot(u-x,v-z)
+ const dx=(u-x)/l,dz=(v-z)/l,A=-Math.atan2(dz,dx)
+ const e={x,z,dx,dz,at:(t,b)=>[x+t*dx+b*dz,z+t*dz-b*dx]}
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
+ const f=parkFrame(x,z,A)
+ for(const [centre,width,n,grade,rise] of big?[[13,4.34,3,-.17,.145],[8.61,3.32,8,-.735,.164]]:[[l/2,3.92,4,-.02,.132]]){
+  squareStairs.push({e,centre,width,d:.91+n*.32,n,rise,base:pad+grade})
+ }
+ if(big){
+  for(const t of [7.03,10.19])f.solid(t,-2.19,.1,2.32)
+  f.solid(18.035,-.85,4.95,1.73)
+  for(const t of [6.82,10.38])f.solid(t,-2.16,.21,.23)
+  f.solid(l+3.47,1.7,6.95,.19)
+ }else for(const t of [l/2-2,l/2+2])f.solid(t,-.88,.069,1.71)
+ const [,name,,,color]=businesses.find(r=>r[0]===id)
+ const [X,Z]=e.at(big?13:l/2,big?1.88:.26)
+ displayedBusinesses.push([name,X,Z])
+ letters(name,4.1,.94,color,X,3.97,Z,A+Math.PI)
+ if(big){
+  const [a,b]=e.at(8.61,2.38)
+  letters('КАФЕ',2.92,.74,'#76654e',a,3.74,b,A+Math.PI)
+ }
 }

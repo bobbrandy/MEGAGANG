@@ -6,7 +6,7 @@ function brigadeBay(n,j){return [1,3,5,7].some(k=>Math.floor(n*k/8)===j)}
 function brigadeEntry(n,j){return j===Math.floor(n/4)||j===Math.floor(3*n/4)}
 const brigadeDoors=[]
 function mudrohoBlock(id,edges,levels){
- const h=levels.at(-1),clinic=id===108639471
+ const h=levels.at(-1)
  const light='#e9e3d6',stone='#92877c',iron='#4d4a47'
  function entry(e,t,wide=false){
   const b=e.boxAt,w=wide?3.42:1.75
@@ -393,23 +393,6 @@ function mudrohoBlock(id,edges,levels){
   squareBakery(edges[3],h)
   const yard=sides.find(e=>e.l<25)||main
   entry(yard,yard.l*.5)
- }else if(clinic){
-  const face=edges[4],side=edges[5],yard=edges[1]
-  for(const [t,k] of [[3,1],[9.2,0],[12.25,2],[19.42,3]])stack(face,t,k,2.58)
-  for(const t of [9.6,13,28,31.4,49])stack(side,t,t===9.6?0:1)
-  stack(yard,3.8,2)
-  for(const t of [12,35])entry(yard,t)
-  for(const e of [face,side]){
-   const len=e===face?22:14,start=e===face?e.l-len:0
-   const b=e.boxAt,n=Math.round(len/2.2)
-   for(let j=0;j<n;j++){
-    const step=len/n,t=start+(j+.5)*step
-    b(t,.133,1.61,step,2.17,.063,'#354c5a')
-    b(t-step/2,.17,1.6,.083,2.28,.071,light)
-   }
-   b(start+len/2,.14,2.93,len,.86,.11,'#922f43')
-   b(start+len/2,.36,3.5,len,.13,.86,light)
-  }
  }else if(id===98662830||id===108639469){
   for(const e of edges.filter(q=>q.l>30)){
    const {n,step}=e.bays,edge=edges.indexOf(e)+1

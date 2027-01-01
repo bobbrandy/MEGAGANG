@@ -3,11 +3,7 @@
 function carousel(){
  const x=529.66,z=458.39,gold='#e9b644',white='#ffedc3'
  const palette=['#d34b60','#22928c','#7063ac','#dc9c31']
- function disk(y,r,h,color){batch(new T.CylinderGeometry(r,r,h,40),color,x,y,z)}
- disk(.04,5.51,.48,'#635852');disk(.38,5.15,.22,gold);disk(.52,5.11,.12,'#ad6245')
- disk(2,1.14,3.8,'#2f8d8c');disk(3.84,5.3,.48,white)
- disk(3.58,5.36,.1,gold);disk(4.09,5.37,.1,gold)
- disk(5.43,.092,1.42,gold)
+ openParkKit('roundRide',roundRideKit,x,z,0)
  batch(new T.SphereGeometry(.26,12,8),gold,x,6.11,z)
  for(let i=0;i<20;i++){
   const a=i*Math.PI/10,c=Math.cos(a),s=Math.sin(a)
@@ -21,7 +17,6 @@ function carousel(){
   function oval(t,y,r,w,h,d,col,turn=0){
    put(new T.SphereGeometry(1,10,7).scale(w,h,d).rotateZ(turn),t,y,r,col)
   }
-  put(new T.CylinderGeometry(.28,5.41,1.46,4,1,true,-Math.PI/20,Math.PI/10),0,4.85,0,i%2?white:palette[i/2%4])
   oval(0,3.84,5.31,.42,.18,.12,palette[i%4])
   for(const t of [-.61,.61])oval(t,3.84,5.31,.063,.063,.073,'#fff2bd')
   const r=i%2?2.57:4.15,y=1.46+.12*(i%3),paint=palette[i%4]
@@ -183,28 +178,9 @@ function parkRailway(){
  pad=0
  for(const rail of rails)batch(new T.TubeGeometry(new T.CatmullRomCurve3(rail,true),count,.042,6,true),'#575655',0,0,0)
  pad=saved
- const {solid,box,put}=parkFrame(445.465,324.405,.155)
- const green='#385b53',trim='#e1d1a5'
- for(const s of [-1,1]){
-  box(0,.84,s*1.17,12.5,2.52,.17,green)
-  solid(0,s*1.17,12.5,.17)
-  box(0,.18,s*1.17,12.57,.55,.24,'#76726b')
-  box(0,2.07,s*1.17,12.6,.16,.28,trim)
- }
- // Arched lining with open ends, extruded along the mapped centreline.
- function arch(r,inner,l,t,col){
-  const shape=new T.Shape()
-  shape.absarc(0,0,r,0,Math.PI,false)
-  shape.absarc(0,0,inner,Math.PI,0,true)
-  shape.closePath()
-  const geo=new T.ExtrudeGeometry(shape,{depth:l,bevelEnabled:false,curveSegments:12})
-  put(geo.translate(0,0,-l/2).rotateY(Math.PI/2),t,2.1,0,col)
- }
- arch(1.27,1.1,12.5,0,green)
- for(const t of [-6.25,-3.125,0,3.125,6.25]){
-  arch(1.335,1.05,.17,t,trim)
-  for(const s of [-1,1])box(t,1.02,s*1.18,.17,2.18,.26,trim)
- }
+ const {solid}=openParkKit('railStop',railStopKit,445.465,324.405,.155)
+ for(const s of [-1,1])solid(0,s*1.17,12.5,.17)
+ solid(0,-1.57,12.54,.04)
 }
 function railClearance(x,z){
  return x>420&&x<479&&z>318&&z<354&&railCentre.some(([u,v])=>(x-u)**2+(z-v)**2<2.56)

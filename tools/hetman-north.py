@@ -40,6 +40,35 @@ def window(t,z,c,trim=False):
         for s in [-1,1]:lace(t+s*.824,z-.94,s*.094,10)
         for k in range(8):lace(t-.85+k*.225,z+1.07,.108,1)
         for dz in [1.01,1.35]:bar(t,.13,z+dz,1.98,.058,.052,white)
+def porch(t):
+    # Street view from the west. Positive X points to the viewer's left.
+    wood,edge,dark='8c311d','a34b29','61241d'
+    bar(t,.08,1.34,2.14,.20,2.65,grey)
+    leaf=t+.36
+    bar(leaf,.20,1.32,1.12,.14,2.37,dark)
+    bar(leaf,.29,1.32,1.01,.066,2.25,wood)
+    for z,height in [(.57,.47),(1.63,1.19)]:
+        bar(leaf,.334,z,.76,.045,height,dark)
+        bar(leaf,.365,z,.64,.035,height-.10,wood)
+        for side in (-1,1):
+            bar(leaf+side*.38,.376,z,.044,.054,height,edge)
+            for k in range(6):
+                def rim(j):
+                    return (leaf-.38+j*.76/6,.38,z+side*height/2+.065*sin(j*pi/6))
+                rod(rim(k),rim(k+1),.027,edge,n=5)
+    bar(leaf-.42,.407,1.19,.056,.107,.24,'c7a86d')
+    for x in [t-.83,t-.43]:
+        bar(x,.20,1.83,.41,.13,1.29,wood)
+        bar(x,.28,1.83,.33,.06,1.17,'46515a')
+        bar(x,.33,2.08,.36,.065,.058,wood)
+    bar(t-.63,.26,1.13,.91,.38,.085,white)
+    bar(t,.75,2.76,2.55,1.68,.14,white)
+    bar(t,1.57,2.71,2.57,.087,.22,white)
+    for j in range(22):
+        bar(t+(j-10.5)*.113,.75,2.84,.045,1.67,.053,'9f9992')
+    for x in [t-1.10,t+1.10]:
+        rod((x,.13,1.83),(x,1.32,2.6),.027,white,n=6)
+
 def entrance(t):
     bar(t,.08,1.37,1.62,.21,2.52,white)
     bar(t,.23,1.33,1.4,.15,2.33,'813e28')
@@ -77,11 +106,18 @@ for i,(x,y) in enumerate(plan):
                 bar(t+s*.16,.062,h/2,.042,.08,h,white)
                 if i in (0,3):lace(t,.38,s*.138,21)
         if not i:
-            entrance(10.39)
+            porch(10.39)
+            for t in (1.91,2.83,3.18):
+                z=2.14 if t<2 else 1.99
+                bar(t,.066,z,.29,.101,.34,white)
+                for k in range(6):
+                    bar(t,.124,z-.12+k*.048,.24,.022,.024,'575655')
             window(4.96,1.72,white,True)
             rod((.39,.175,2.86),(l-.35,.175,2.86),.039,'d9b046')
+        elif i==3:
+            for t in [l*.28,l*.72]:window(t,1.72,white,True)
         else:
-            window(l*.55,1.72,white,i==3)
+            window(l*.55,1.72,white)
         for t in [l*.28,l*.72]:window(t,4.85,white,i in (0,3))
         if i%2:
             face([(0,0,h),(l/2,0,h+2.67),(l,0,h)],grey)
@@ -121,6 +157,7 @@ if ten:
     bar(11.67,.68,-.15,2.35,1.36,.55,'918977')
     rotate(prior,atan2(v-y,u-x),x,y)
 else:
+    bar(10.75,1.02,.134,.96,.52,.017,"53634c")
     bar(10.39,.72,-.16,2.44,1.44,.57,'87847e')
     for k in range(7):
         bar(1.05+k*1.12,1.79,.47,1.14,.91,1.17+.28*sin(k*1.92),'687341')

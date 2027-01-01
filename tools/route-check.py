@@ -301,10 +301,34 @@ const hotelRise=Array.from({length:6},(_,i)=>footHeight(454.03-i*.46,528))
 test.hotelStairs=hotelRise.every((y,i)=>free(454.03-i*.46,528)&&Math.abs(y-hotelRise[0]-i*.155)<.001)
 const terracePoint=(u,d)=>[626.51+(-8.8*u+8.51*d)/Math.hypot(8.8,8.51),394.08+(8.51*u+8.8*d)/Math.hypot(8.8,8.51)]
 test.terrace=Array.from({length:6},(_,i)=>[1.6,4.07].every(d=>!free(...terracePoint(1.65+i*2.35,d)))).every(Boolean)
+test.parkPairDoors=[[1571745906,5,4.1],[1571745905,3,6.74]].map(([id,i,h])=>{
+ const pts=data.find(r=>r[4]===id)[1].slice(1).split(' ').map(pair=>pair.split(',').map(Number))
+ const [x,z]=pts[i+1],[u,v]=pts[i],f=parkFrame(x,z,-Math.atan2(v-z,u-x)),m=Math.hypot(u-x,v-z)/2
+ return Math.abs(buildingScales.find(b=>b.id===id).wall-h)<.01&&
+  [-.55,0,.55].every(s=>[1,2,3,4,5].every(d=>free(...f.at(m+s,-d))))
+})
 test.terraceWalk=Array.from({length:61},(_,i)=>free(...terracePoint(i*.25,6))).every(Boolean)
 const yardPitch=parkFrame(655.53,266.07,-.8)
 test.yardPitch=Array.from({length:39},(_,i)=>free(...yardPitch.at(0,i*.5-9.5))).every(Boolean)
 test.yardNets=[-1,1].every(s=>!free(...yardPitch.at(s*13.16,4.7))&&!free(...yardPitch.at(s*12.2,1.52)))
+test.clinicAccess=[[4,15.6],[0,6.5],[1,12],[1,35]].map(([i,t])=>{
+ const points=data.find(r=>r[4]===108639471)[1].slice(1).split(' ').map(pair=>pair.split(',').map(Number))
+ const [x,z]=points[i],[u,v]=points[i+1],f=parkFrame(x,z,-Math.atan2(v-z,u-x))
+ return [-.35,0,.35].every(s=>[1,2,3,4].every(d=>free(...f.at(t+s,-d))))
+})
+const arcadeFrame=parkFrame(647.26,373.07,Math.atan2(12.8,14.1))
+test.crystalFront=[-1,0,1].every(t=>[1,2,3,4,5].every(d=>free(...arcadeFrame.at(t,d))))&&
+ [-2.3,2.3].every(t=>!free(...arcadeFrame.at(t,2.7)))
+test.marketBays=[[1058021525,2,22,19],[1058021525,4,24,24],[1058021527,2,9,9]].map(([id,i,n,doors])=>{
+ const pts=data.find(r=>r[4]===id)[1].slice(1).split(' ').map(pair=>pair.split(',').map(Number))
+ const [x,z]=pts[i],[u,v]=pts[i+1],dx=u-x,dz=v-z,l=Math.hypot(dx,dz)
+ const blocked=[]
+ for(let j=0;j<n;j++){
+  const t=(j+.5)/n
+  for(const d of [1,1.8])if(Boolean(free(x+dx*t+dz*d/l,z+dz*t-dx*d/l))!==(j<doors))blocked.push([j,d])
+ }
+ return [id,i,blocked,buildingScales.find(s=>s.id==id).wall]
+})
 test.garageLane=Array.from({length:61},(_,i)=>free(708+i*.51,225+i*.55)).every(Boolean)
 test.obstructed=Array.from({length:151},(_,i)=>[911.22+40.6*i/150,346.57+41.6*i/150]).filter(([x,z])=>!free(x,z)).map(a=>a.map(Math.round))
 test.eastStreets=[[937.02,322.26,994,381.86],[937.02,322.26,988.92,288.85],[943,237,988.92,288.85],[911.22,346.57,951.82,388.17]].map(([x,z,u,v])=>Array.from({length:151},(_,i)=>free(x+(u-x)*i/150,z+(v-z)*i/150)).every(Boolean))
@@ -333,7 +357,7 @@ const bakeryWalk=parkFrame(864.02,223.94,-Math.atan2(26,25.5))
 test.bakeryFront=Array.from({length:136},(_,i)=>free(...bakeryWalk.at(1+i*.25,-2.16))).every(Boolean)
 test.halOdd=(()=>{
  const sites=yardApproaches.filter(({id})=>halOdd[id])
- return sites.length===6&&sites.every(({front:e,id,uDoor,walk})=>{
+ return sites.length===10&&sites.every(({front:e,id,uDoor,walk})=>{
   const d=halOdd[id][2]
   for(let t=.5;t<e.l;t+=.2){
    const fenced=id===284291882?Math.abs(t-uDoor)>1.42:uDoor<3?t>uDoor+1.42:t<uDoor-1.42
@@ -558,7 +582,51 @@ test.hetmanOdd=(()=>{
   return true
  })
 })()
+test.vegaTowerAccess=(()=>{
+ for(const k of [1,5])for(const offset of [-.54,0,.54]){
+  const x=872.8-22.4*k/6-.679*offset,z=-300.9+24.2*k/6+.734*offset
+  if(free(x,z))return false
+  for(let d=.85;d<=17;d+=.15)if(!free(x+.734*d,z+.679*d))return false
+ }
+ return true
+})()
+test.vegaAccess=(()=>{
+ for(const [x,z] of [[877,-357],[875,-390],[886.36,-363],[886.36,-373]]){
+  if(free(x,z))return false
+ }
+ for(const offset of [-.54,0,.54]){
+  for(let x=886.85;x<=935;x+=.2)if(!free(x,-368+offset))return false
+ }
+ return true
+})()
+test.germesAccess=(()=>{
+ const gate=germesKitLayout.find(([name])=>name==='germesGate')
+ if(!gate||free(1227+gate[1],-45+gate[3]))return false
+ // Sample a clear corridor through the barrier, independently of the export.
+ for(const u of [-.85,0,.85])for(let d=-4;d<=4;d+=.1){
+  if(!free(1234.65+.378*u+.926*d,-100.77-.926*u+.378*d))return false
+ }
+ if(germesSupports.length!==4||!germesSupports.every(([x,z])=>!free(x,z)))return false
+ for(const t of [-2,0,2]){
+  if(free(1184+.73*t,-62.7-.684*t))return false
+  if(!free(1184+.73*t-1.1,-62.7-.684*t-1.17))return false
+ }
+ for(const [x,z,c,s] of [[1203,-74.4,.73,-.684],[1200.6,-21.7,-.678,-.735]]){
+  for(const u of [-.65,0,.65])for(let d=1;d<8;d+=.15){
+   if(!free(x+u*c+d*s,z+u*s-d*c))return false
+  }
+ }
+ return true
+})()
 test.hetmanNorth=(()=>{
+ const yard=yardApproaches.find(({id})=>id===284255053)
+ if(!yard)return false
+ for(const t of [1,3,4.5,8,10]){
+  if(free(...yard.front.at(t,6.37))||!free(...yard.front.at(t,7.61)))return false
+ }
+ for(const s of [-.54,0,.54])for(let b=.83;b<=yard.walk;b+=.11){
+  if(!free(...yard.front.at(yard.uDoor+s,b)))return false
+ }
  const doors=squareStairs.filter(({e})=>e.x===199.59&&e.z===43.4||e.x===174.49&&e.z===32.49)
  if(doors.length!==2)return false
  const f=parkFrame(209.19,70.9,-Math.atan2(-18.3,-18.7))
@@ -633,6 +701,53 @@ test.sotni68=(()=>{
   return true
  }))
 })()
+function checkLotAccess(lots){return Object.entries(lots).map(([id,[num,i,j,h,levels,wall,roof,door,d]])=>{
+ const pts=data.find(r=>r[4]==id)[1].slice(1).split(' ').map(pair=>pair.split(',').map(Number))
+ const [x,z]=pts[i],[u,v]=pts[j],f=parkFrame(x,z,-Math.atan2(v-z,u-x))
+ const scale=buildingScales.find(s=>s.id==id)
+ const blocked=[]
+ for(const s of [-.35,0,.35])for(let b=.8;b<=d+1.6;b+=.15)if(!free(...f.at(door+s,-b)))blocked.push([s,b])
+ const gate=!d||!free(...f.at(door-1.42,-d))&&!free(...f.at(door+1.42,-d))
+ return [num,blocked.length,gate,scale.count===levels&&Math.abs(scale.wall-h)<.01]
+})
+}
+test.smoliana=checkLotAccess(smoliana)
+test.coffeeRow=Object.entries(coffeeRow).map(([id,[i,j,h,levels,doors]])=>{
+ const pts=data.find(r=>r[4]==id)[1].slice(1).split(' ').map(pair=>pair.split(',').map(Number))
+ const [x,z]=pts[i],[u,v]=pts[j],f=parkFrame(x,z,-Math.atan2(v-z,u-x))
+ const scale=buildingScales.find(s=>s.id==id)
+ let blocked=0
+ for(const t of doors)for(const s of [-.35,0,.35])for(let b=.8;b<4.4;b+=.15)
+  if(!free(...f.at(t+s,-b)))blocked++
+ return [id,blocked,scale.count===levels&&Math.abs(scale.wall-h)<.01,id!=='1058021526'||!free(...f.at(-4,-.23))]
+})
+test.squareCorners=[96712815,96712880].every(id=>{
+ const bank=id===96712815
+ const [x,z,u,v]=bank?[799.31,282.65,842.41,328.66]:[861.92,242.84,846.82,257.55]
+ const l=Math.hypot(u-x,v-z),f=parkFrame(x,z,-Math.atan2(v-z,u-x))
+ if(!buildingScales.some(s=>s.id===id&&s.custom&&Math.abs(s.wall-(bank?12.95:9.95))<.01))return false
+ if(!bank&&[-4,4].some(s=>free(...f.at(l/2+s,-4.35))))return false
+ for(const t of bank?[1,7,14].map(k=>(k+.5)*l/17):[l/2])
+  for(const s of [-.35,0,.35])for(let d=.86;d<8.8;d+=.16)
+   if(!free(...f.at(t+s,-d)))return false
+ return true
+})
+test.sholomRow=checkLotAccess(sholomRow)
+test.mlynova=checkLotAccess(mlynova)
+test.shevRow=checkLotAccess(shevRow)
+test.hotelCourt=(()=>{
+ const f=parkFrame(926.32,301.06,-Math.atan2(10.8,-11.3))
+ if([[9.09,4.2],[17.99,3.55],[20.25,10]].some(([t,d])=>free(...f.at(t,-d))))return false
+ for(const t of [17,18,19])for(let d=4.5;d<=23;d+=.2)if(!free(...f.at(t,-d)))return false
+ const door=squareStairs.find(({e})=>e.x===913.52)
+ if(!door)return false
+ for(let d=1.3;d<6;d+=.12)if(!free(...door.e.at(door.centre,d)))return false
+ return true
+})()
+test.squareShopsOpen=squareStairs.filter(({e})=>e.x===867.82||e.x===895.92).map(({e,centre,d})=>{
+ for(const s of [-.48,0,.48])for(let t=.8;t<d+2.6;t+=.1)if(!free(...e.at(centre+s,t)))return false
+ return true
+})
 test.squareDoors=squareStairs.map(({e,centre,base,d,n,rise})=>Array.from({length:n},(_,i)=>{
  const [x,z]=e.at(centre,d-.16-.32*i)
  return free(x,z)&&Math.abs(footHeight(x,z)-base-rise*(i+1))<.001
@@ -870,6 +985,9 @@ test.museumYardPaths=[[[368,582],[373,580],[385,565],[381,555],[375,548]],[[388,
  const [u,v]=path[i]
  return Array.from({length:91},(_,j)=>yardClear(u+(x-u)*j/90,v+(z-v)*j/90)).every(Boolean)
 }))
+const cafeFrame=parkFrame(511.5,280.35,-Math.atan2(13.7,-19.1))
+test.catDoor=[-.45,0,.45].every(s=>[1,2,3,4,5,6].every(d=>yardClear(...cafeFrame.at(3.8+s,-d))))&&
+ [8,11,15,20].every(t=>!free(...cafeFrame.at(t,-2.01)))
 test.pavilionAccess=[.1,.9].map(k=>Array.from({length:36},(_,j)=>{
  const d=1+.19*j
  return yardClear(525.1-2.3*k-.99*d,368.87+16.3*k-.14*d)
@@ -912,7 +1030,22 @@ test.centralHotel=[[330.19,223.84,327.79,226.14],[324.19,215.94,330.19,223.84]].
 test.railLoop=railCentre.filter(([x,z])=>!yardClear(x,z)).length
 test.railSamples=railCentre.length
 const bore=parkFrame(445.465,324.405,.155)
+const kazkaEdge=parkFrame(376.39,257.65,Math.atan2(-13.5,.9))
+test.brigadeWest=[1,4,8,12,16].every(t=>!free(...kazkaEdge.at(t,2.45))&&free(...kazkaEdge.at(t,4.2)))
+test.brigadeGap=Array.from({length:31},(_,i)=>free(370+i,253-(i*.07))).every(Boolean)
 test.railBore=[-1,1].every(s=>!free(...bore.at(0,s*1.17))&&Array.from({length:151},(_,j)=>free(...bore.at(j*.1-7.5,s*.4))).every(Boolean))
+const cpOutline=data.find(r=>r[4]===1058017112)[1].slice(1).split(' ').map(pair=>pair.split(',').map(Number))
+test.central8=central8Doors.map(([i,t])=>{
+ const [x,z]=cpOutline[i],[u,v]=cpOutline[i+1],f=parkFrame(x,z,-Math.atan2(v-z,u-x))
+ const clear=[-.48,0,.48].every(s=>[1,2,3,4].every(d=>yardClear(...f.at(t+s,-d))))
+ return clear&&(i!==8||[-1,1].every(s=>!free(...f.at(t+3.47*s,-2.72))))
+})
+const cpPath=[[497.54,219.95],[502.03,225.18],[499.1,230.78]]
+test.cpWalk=cpPath.slice(1).every(([x,z],i)=>{
+ const [u,v]=cpPath[i]
+ return Array.from({length:31},(_,j)=>yardClear(u+(x-u)*j/30,v+(z-v)*j/30)).every(Boolean)
+})
+test.central8Scale=buildingScales.some(s=>s.id===1058017112&&s.count===6&&Math.abs(s.wall-18.95)<.01)
 test.kurbasaSix=Array.from({length:12},(_,i)=>{
  const d=.79+i*.24
  return free(583.7+5.45*.722+d*.692,224.94-5.45*.692+d*.722)
@@ -1314,6 +1447,7 @@ test.stationRails=[2.69,8.30,13.91].map(t=>!free(...stationEdge.at(t,2.36)))
 test.shelter=free(58.03,427.38)
 const gate=parkFrame(532.7,295.36,-.861)
 test.arches=[-5.365,0,5.365].map(u=>Array.from({length:31},(_,i)=>free(...gate.at(u,(i-15)*.2))).every(Boolean))
+test.gateBins=[-7.93,7.93].every(t=>!free(...gate.at(t,1.49)))
 test.gatePosts=[-7.93,-2.8,2.8,7.93].every(t=>!free(...gate.at(t,0)))
 reset()
 test.waveReset=waveReady()
@@ -1375,13 +1509,17 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["linkSides"]) and all(results["annexPath"])
  assert results["pitchRun"] and results["hallLanding"] and results["pitchPosts"]==[True]*4
  assert all(results["museumYardGates"]) and all(results["museumYardPaths"])
+ assert results["catDoor"]
  assert results["pavilionAccess"]==[True,True]
  assert results["brigadeWalks"]==[True,True]
  assert all(clear and solid and step<.19 for clear,solid,step in results["brigadeBankDoors"])
  assert all(clear and step<.19 for clear,step in results["centralPassage"])
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])
+ assert results["brigadeWest"] and results["brigadeGap"]
  assert results["railSamples"]>150 and results["railLoop"]==0 and results["railBore"]
+ assert results["cpWalk"]
+ assert results["central8Scale"] and results["central8"]==[True]*5,results["central8"]
  assert results["kurbasaSix"] and results["canopyWalk"] and results["trackPaths"]
  assert len(results["theatreTrees"])==4 and all(results["theatreTrees"]) and all(results["theatreEntries"])
  assert all(results["theatreFour"])
@@ -1436,7 +1574,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
   assert all(all(w) for w in r['wings'])
  assert all(results["roseEight"]) and all(ok and step<.05 for ok,step,_,_ in results["roseva"])
  assert results["danceFloor"] and results["danceBoundary"] and results["stageArc"]
- assert all(results["arches"]) and results["gatePosts"]
+ assert all(results["arches"]) and results["gatePosts"] and results["gateBins"]
  assert results["stationGaps"]==[True,True] and results["stationRails"]==[True]*3
  assert all(a["free"] and a["step"]<.045 for a in results["dynCourtEntry"])
  assert results["dynMat"] and results["dynFixtures"]
@@ -1461,15 +1599,29 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["sotni47"]
  assert results["hetmanEdge"]
  assert results["hetmanOdd"]
+ assert results["vegaTowerAccess"]
+ assert results["vegaAccess"]
+ assert results["germesAccess"]
  assert results["hetmanNorth"]
  assert results["hetmanCorner"]
  assert results["sotni72"]
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
- assert results["squareDoors"]==[True]*60
+ assert len(results["coffeeRow"])==4 and all(r[1:]==[0,True,True] for r in results["coffeeRow"]),results["coffeeRow"]
+ assert results["squareCorners"]
+ assert sorted(results["sholomRow"])==[[i,0,True,True] for i in [4,6,7,8,10]]
+ assert results["mlynova"]==[[3,0,True,True]]
+ assert sorted(results["shevRow"])==[[i,0,True,True] for i in [4,6,8,9,11,12,13,14,15,16,17]]
+ assert sorted(results["smoliana"])==[[i,0,True,True] for i in [1,2,3,4,5,6,7,9]]
+ assert results["hotelCourt"]
+ assert results["squareShopsOpen"]==[True]*3
+ assert results["squareDoors"]==[True]*68
  assert all(results["eastStreets"])
+ assert all(results["clinicAccess"]) and results["crystalFront"],(results["clinicAccess"],results["crystalFront"])
+ assert all(not b and abs(h-3.1)<.01 for _,_,b,h in results["marketBays"]),results["marketBays"]
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
+ assert all(results["parkPairDoors"]),results["parkPairDoors"]
  assert results["terrace"] and results["terraceWalk"]
  assert results["hotelStairs"] and results["councilDoor"] and results["hotelPassage"] and results["socialFront"]
  assert all(130 < d < 133 for d in results["traversals"])

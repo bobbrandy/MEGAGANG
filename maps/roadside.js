@@ -328,6 +328,8 @@ function streetFurniture(roads,crossings,posts){
    for(const s of [-1,1]){
     const a=dx*s,b=dz*s,X=x+dx*t-b*4.44,Z=z+dz*t+a*4.44
     if(!pavement(X,Z)||!clear(X,Z,2.1)||crossings.some(([u,v])=>Math.hypot(u-X,v-Z)<7))continue
+    // Keep the full approach to the cafe door clear of the bench and bin.
+    if(Math.hypot(X-511.1,Z-287.3)<5.4)continue
     if(sites.some(([u,v])=>(u-X)**2+(v-Z)**2<24**2))continue
     const base=elevation(X,Z)
     if(![-1.07,0,.97,1.75].every(i=>[-.39,.42,1.3,2.19].every(j=>{

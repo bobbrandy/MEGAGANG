@@ -303,6 +303,20 @@ function hetmanCorner(id,e){
  }
 }
 
+function hetmanTwelve(e){
+ const f=parkFrame(e.x,e.z,e.A),uDoor=6.28
+ Object.assign(cityKit,hetman12Kit)
+ for(const name of Object.keys(hetman12Kit))facadePart(name,e.x,0,e.z,e.A)
+ yardApproaches.push({id:284255053,front:e,uDoor,setback:12.1,walk:8.55})
+ squareStairs.push({e,centre:uDoor,width:2.18,d:1.42,n:1,rise:.115,base:pad})
+ for(const [a,b] of [[0,uDoor-1.42],[uDoor+1.42,e.l]]){
+  f.solid((a+b)/2,-6.37,b-a+.17,.18)
+  for(const t of [a+.72,b-.72])bush(...e.at(t,2.4),1.23)
+ }
+ plantTree(...e.at(2.4,4.64),0,5.84,12)
+ g.save();g.scale(3,3);g.beginPath();g.moveTo(...e.at(uDoor,.04));g.lineTo(...e.at(uDoor,8.55))
+ g.lineWidth=1.48;g.strokeStyle='#b9ac99';g.stroke();g.restore()
+}
 function hetmanNorth(id,edges){
  const ten=id===284255048,kit=ten?hetman10Kit:hetman14Kit
  const e=edges[ten?1:2],f=parkFrame(e.x,e.z,e.A)
@@ -593,10 +607,10 @@ function halchusaNine(front){
 }
 
 // House number, entrance, fence offset and provisional materials.
-const halOdd={"284291880":[7,1.62,4.14,"c6b6a1","676565","596251"],"284291881":[5,8.46,2.88,"b16e52","625953","6b5144"],"284291882":[3,5.02,7.84,"d8bf98","645c54","676a6a"],"284291877":[11,1.73,3.73,"e7dfca","7a5141","635141"],"284291878":[13,6.48,3.59,"ba8467","787875","445a4d"],"284291875":[15,9.83,3.48,"d4c5a6","95785b","406274"]}
+const halOdd={"284275902":["Court",1.77,4.87,"d4ad8e","514e50","486d66"],"284275903":[4,8.91,3.54,"c4bcb0","746e66","927363"],"284275904":[6,9.42,5.63,"edcfab","5b6666","566661"],"284275905":[8,1.63,3.83,"c69879","605b56","896553"],"284291880":[7,1.62,4.14,"c6b6a1","676565","596251"],"284291881":[5,8.46,2.88,"b16e52","625953","6b5144"],"284291882":[3,5.02,7.84,"d8bf98","645c54","676a6a"],"284291877":[11,1.73,3.73,"e7dfca","7a5141","635141"],"284291878":[13,6.48,3.59,"ba8467","787875","445a4d"],"284291875":[15,9.83,3.48,"d4c5a6","95785b","406274"]}
 function halOddSite(id,front){
  const [number,uDoor,d]=halOdd[id],{x,z,A,l}=front,setback=eastHomes[id][1]
- const kit={3:hal3Kit,5:hal5Kit,7:hal7Kit,11:hal11Kit,13:hal13Kit,15:hal15Kit}[number],walk=setback-(setback>8?3.55:2.06)
+ const kit={Court:halCourtKit,4:hal4Kit,6:hal6Kit,8:hal8Kit,3:hal3Kit,5:hal5Kit,7:hal7Kit,11:hal11Kit,13:hal13Kit,15:hal15Kit}[number],walk=setback-(setback>8?3.55:2.06)
  Object.assign(cityKit,kit)
  for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
  yardApproaches.push({id,front,uDoor,setback,walk})

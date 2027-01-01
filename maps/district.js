@@ -55,7 +55,7 @@ const profiles={
  288092135:[2,'#e3c88e','#60494a'],288092136:[2,'#d6c6b7','#77585a'],
  1070812859:[1,'#d4ad8e','#8e453e'],
  97171417:[3,'#c4bcb0','#626464'],108729261:[3,'#d6c6b7','#6c6862'],
- 132151666:[2,'#d4ad8e','#796f67'],284255048:[2,'#b7674e','#656366'],284255054:[2,'#89847b','#656366'],
+ 132151666:[2,'#d4ad8e','#796f67'],284255048:[2,'#b7674e','#656366'],284255053:[1,'#e7e5df','#8b8780'],284255054:[2,'#89847b','#656366'],
  284135121:[2,'#edcfab','#674840'],284139288:[2,'#d6c6b7','#67534c'],
  284139289:[1,'#d4ad8e','#635f58'],284139290:[2,'#cfbda5','#68615c'],
  284275895:[1,'#aa6551','#706f70'],287906999:[2,'#b4b1a3','#8a8782'],
@@ -72,9 +72,9 @@ const profiles={
  154283279:[1,'#c0b9a6','#797d7c'],
  96712812:[4,'#c7b9a2','#827c72'],96712815:[4,'#dacdb6','#656366'],
  96712880:[3,'#e9c879','#625950'],287358256:[5,'#c5bca9','#645f58'],
- 96712878:[1,'#d7c6ae','#555658'],96712879:[2,'#efe4cf','#b4b1a6'],
+ 96712878:[2,'#d7c6ae','#555658'],96712879:[2,'#efe4cf','#b4b1a6'],
  288011649:[2,'#b49a86','#625650'],98662986:[1,'#bca992','#686763'],
- 1058024646:[1,'#bcb09d','#858682'],1058024647:[1,'#d6c6b0','#64635e'],
+ 1058024646:[2,'#bcb09d','#858682'],1058024647:[1,'#d6c6b0','#64635e'],
  98645515:[4,'#e6e5df','#555962'],98662989:[2,'#faf4e1','#56463d'],
  1058021521:[2,'#e1d4b8','#797676'],1058021522:[1,'#c69879','#545559'],
  1058021526:[1,'#b4b1a3','#67878e'],1058021528:[1,'#c4bcb0','#626364'],
@@ -161,6 +161,20 @@ function design(id,kind,levels,points){
  if(id===284464261)return [2,'#e4a599','#42454f']
  if(id===284275898)return [2,'#c27d56','#77756e']
  if(id===284464253)return [2,'#d6d1c5','#585759']
+ if(typeof coffeeRow!=='undefined'&&coffeeRow[id])return [coffeeRow[id][3],'#'+coffeeRow[id][5],'#646363']
+ if(typeof sholomRow!=='undefined'&&sholomRow[id]){
+  const [,,,,count,wall,roof]=sholomRow[id]
+  return [count,'#'+wall,'#'+roof]
+ }
+ if(id===288011649)return [2,'#d7cdbf','#524946']
+ if(typeof shevRow!=='undefined'&&shevRow[id]){
+  const [,,,,count,wall,roof]=shevRow[id]
+  return [count,'#'+wall,'#'+roof]
+ }
+ if(typeof smoliana!=='undefined'&&smoliana[id]){
+  const [,,,,count,wall,roof]=smoliana[id]
+  return [count,'#'+wall,'#'+roof]
+ }
  if(typeof eastHomes!=='undefined'&&eastHomes[id])return [1,'#'+eastHomes[id][3],'#'+eastHomes[id][2]]
  if(id>=1058005747&&id<=1058005752)return [1,'#c4bcb0',hotelSheds[id-1058005747][1]]
  if(profiles[id])return profiles[id]
@@ -643,6 +657,7 @@ function details(id,kind,points,h,roof,heights){
  if(id===284464250||id===284275897)return hrodzynsky(id,edges)
  if(id===284275891||id===431573713||id===284255056)return hetmanEdge(id,edges)
  if(id===284275892||id===284275893||id===284275894)return hetmanOdd(id,edges)
+ if(id===284255053)return hetmanTwelve(edges[1])
  if(id===284255048||id===284255054)return hetmanNorth(id,edges)
  if(id===284255046||id===284255050)return hetmanCorner(id,edges[1])
  if(id===284275895)return sotni47(edges[0])
@@ -674,10 +689,7 @@ function details(id,kind,points,h,roof,heights){
   }
   return
  }
- if(id===1571745906)return parkRestaurant(edges,h)
- if(id===1571745905)return parkSideRoof(edges,h)
  if(id===98645515)return cultureHall(edges,h)
- if(id===98662989)return lepsza(edges,h)
  if(id===284493400)return centralHotel(edges,heights,roof,hotelPodium(points))
  if(id===132151667)return brigadeBank(edges,h,roof)
  if(westBlocks.has(id))return westBlock(id,edges,heights,roof)
@@ -686,26 +698,9 @@ function details(id,kind,points,h,roof,heights){
  if(id===284493402)return rosevaOffice(edges,h,heights[1],roof)
  if(eastHomes[id])return eastHouse(id,edges,h)
  if(mudrohoBlocks.has(id))mudrohoBlock(id,edges,heights)
- if([1058021525,1058021527].includes(id))return garageRows(id,edges,h)
  if(precinctRoofs.has(id))precinctFacade(id,edges,heights)
  if(id===95928823)mudrohoTen()
- if(id===1058017112)return centralParkFront(edges,heights)
- if(id===1058017110||id===132563008)return parkKiosks(id,edges,h)
  if(westSheds.has(id)||westVenues.has(id))return westBank(id,edges,h,roof)
- if(id===1058024646||id===1058024647){
-  pitchedRoof(id,h,roof,edges)
-  if(id===1058024647)return courtService(id,edges,h)
-  const {boxAt:b,l}=edges[5]
-  b(l/2,.095,.34,l,.68,.26,'#71655c')
-  b(l/2,.16,h-.16,l,.24,.46,'#ded4be')
-  for(let i=0;i<5;i++){
-   const t=l*(i+.5)/5
-   boulevardPane(b,t,0,1.81,1.72,1.83,'#e3daca',3)
-   b(t,.18,2.88,2.13,.14,.42,'#e8dcc5')
-  }
-  for(const t of [.22,l-.22])b(t,.13,1.71,.42,3.42,.35,'#e0d4be')
-  return
- }
  if(courtServices.has(id))return courtService(id,edges,h)
  if(kind==='university'){
   campus(id,edges,heights)
@@ -716,7 +711,7 @@ function details(id,kind,points,h,roof,heights){
  clubLane(id,edges,h)
  eastSquare(id,edges)
  if(id===96712970||id===287358269)return
- if([96712878,96712879,288011649].includes(id))squareShops(id,edges,h)
+ if(id===288011649)squareShops(id,edges,h)
  // Recessed eaves, rainwater pipes and entry details on the street elevation.
  if(![108643516,96712957,95850098,284503441,95928875,98649661,371484184,95929666].includes(id)){
   for(const e of edges){
@@ -1113,20 +1108,6 @@ function garageDoors(id,e,n){
   }
  }
 }
-function garageRows(id,edges,h){
- for(const e of edges){
-  const {boxAt:b,l,dx}=e
-  b(l/2,.08,.14,l,.28,.21,'#636360')
-  b(l/2,.08,h+.21,l+.32,.16,.41,'#494949')
-  if(l<28)continue
-  if(id===1058021527&&dx>0)continue
-  const n=Math.round(l/(id===1058021527?3.39:3.65)),pitch=l/n
-  b(l/2,.27,h+.04,l,.12,.17,'#75746d')
-  for(let j=0;j<=n;j++)b(j*pitch,-2.61,h+.385,.075,.066,5.46,'#555452')
-  garageDoors(id,e,n)
- }
-}
-
 const twoAngle=-Math.atan2(34.61,32.2)
 function councilHouse(){
  const f=parkFrame(574.2,495.7,twoAngle)
@@ -1160,84 +1141,33 @@ function orangeMall(edges){
 
 // Unidentified building between the park and the main street. Keep the
 // corrugated cover inside the long rectangular part of its irregular plan.
-function parkSideRoof(edges,h){
- const street=edges.find(e=>e.l>20)
- if(!street)return
- for(const {boxAt:b,l} of edges){
-  b(l/2,0,h+.25,l+.12,.38,.52,'#979da0')
-  b(l/2,.18,h+.5,l+.18,.13,.36,'#d7d4cb')
+function clinicCorner(points){
+ const [x,z]=points[0]
+ const [u,v]=points[4],[r,w]=points[5],face=parkFrame(u,v,-Math.atan2(w-v,r-u))
+ for(const t of [3.4,8.35,21.81])face.solid(t,-2.58,2.32,.56)
+ Object.assign(cityKit,clinic513Kit)
+ facadePart('clinic513House',x,0,z)
+ cityAdditions.push(['clinic513Site',x,0,z,0,1,1,true])
+ for(const [i,t,name] of [[4,15.6,'ОН Клінік'],[0,6.5,'Татакі']]){
+  const [u,v]=points[i],[r,w]=points[i+1],A=-Math.atan2(w-v,r-u)
+  const [X,Z]=parkFrame(u,v,A).at(t,-.42)
+  letters(name,4.52,.62,i?'#ad263c':'#59463e',X,3.1,Z,A+Math.PI)
+  displayedBusinesses.push([name,X,Z])
  }
- const {l,boxAt:roofBox,at,A}=street
- const width=12.4,run=l-1.6
- for(const s of [-1,1]){
-  const [x,z]=at(l/2,-width/2+s*width/4)
-  batch(new T.BoxGeometry(run,.14,6.29).rotateX(-s*.158),'#b2b5b4',x,h+.99,z,A)
-  for(let i=0;i<34;i++){
-   const [u,v]=at(.8+i*run/33,-width/2+s*width/4)
-   batch(new T.BoxGeometry(.046,.065,6.29).rotateX(-s*.158),'#939b9e',u,h+1.09,v,A)
-  }
- }
- roofBox(l/2,-width/2,h+1.52,run,.16,.28,'#797f82')
- const b=edges[3].boxAt,t=edges[3].l*.5
- b(t,.36,1.56,3.8,3.12,.36,'#3d4244')
- for(const s of [-1,1]){
-  b(t+s*.77,.59,1.51,1.45,2.88,.11,'#526776')
-  b(t+s*.16,.69,1.41,.05,.64,.08,'#d3d4d0')
- }
- b(t,.93,3.21,5.42,.19,2.11,'#58636b')
- b(t,1.94,3.2,5.49,.28,.14,'#c5c8c9')
 }
-
-// Framex Crystal Palace, street portal at the SE end of the mapped 57 m axis.
-// The closed glass doors retain the original pedestrian collision footprint.
 function crystalPassage(h){
- const x=647.26,z=373.07,a=Math.atan2(12.8,14.1),f=churchFrame(x,z,a)
- const {box,put}=f,depth=57.14,r=3.38,span=9.51
- const metal='#98a3a8',dark='#343d41',pane='#415765',deck='#b0a999'
- box(0,-.96,-depth/2,19.04,2,depth,deck)
- for(const s of [-1,1]){
-  const t=s*(span+r)/2
-  box(t,h/2,-depth/2,span-r,h,depth,'#8e9494')
-  box(t,h+.09,-depth/2,span-r+.21,.21,depth+.2,metal)
-  box(t,h/2,0,span-r,h,.22,pane)
-  for(let i=0;i<4;i++)box(s*(r+i*(span-r)/3),h/2,.15,.089,h,.12,metal)
-  for(let i=0;i<=7;i++)box(t,h*i/7,.15,span-r,.084,.12,metal)
-  for(let j=0;j<20;j++){
-   const d=-1.42-j*depth/20
-   for(const y of [2.26,6.85]){
-    box(s*(span+.03),y,d,.09,3.54,2.77,j<4?pane:'#777e7f')
-    box(s*(r-.04),y,d,.12,3.86,2.72,'#354c5a')
-   }
-   box(s*(span+.11),h/2,d+1.39,.18,h,.092,metal)
-  }
-  box(s*2.67,4.52,-depth/2,1.51,.22,depth,deck)
-  for(const y of [4.94,5.54])box(s*1.98,y,-depth/2,.056,.055,depth,dark)
- }
- for(let j=0;j<=18;j++){
-  const d=-depth*j/18
-  put(new T.TorusGeometry(r,.102,5,24,Math.PI),dark,0,h,d)
-  for(const s of [-1,1]){
-   box(s*1.98,5.06,d,.073,1.04,.082,dark)
-   box(s*r,h/2,d,.16,h,.16,dark)
-  }
-  box(0,h-.23,d,r*2,.09,.09,dark)
- }
- for(let j=0;j<16;j++){
-  const angle=(j+.5)*Math.PI/16
-  put(new T.BoxGeometry(.675,.073,depth).rotateZ(-angle),pane,r*Math.sin(angle),h+r*Math.cos(angle),-depth/2)
-  const b=j*Math.PI/16
-  box(r*Math.sin(b),h+r*Math.cos(b),-depth/2,.063,.071,depth,metal)
- }
- box(0,h/2,-depth,19,h,.23,pane)
+ const x=647.26,z=373.07,a=Math.atan2(12.8,14.1),r=3.38
+ const f=parkFrame(x,z,a)
+ for(const s of [-1,1])f.solid(s*2.3,2.71,.08,3.54)
+ Object.assign(cityKit,crystal3Kit)
+ facadePart('crystal3House',x,0,z,a)
+ cityAdditions.push(['crystal3Site',x,0,z,a,1,1,true])
  const mat=new T.MeshStandardMaterial({color:0x70858d,transparent:true,opacity:.36,roughness:.27,depthWrite:false,side:T.DoubleSide})
  mat.userData.hotelGlass=true
  const shape=new T.Shape()
  shape.moveTo(-r,0);shape.lineTo(r,0);shape.lineTo(r,h);shape.absarc(0,h,r,0,Math.PI,false);shape.closePath()
  const portal=new T.Mesh(new T.ShapeGeometry(shape),mat)
  portal.position.set(x,pad,z);portal.rotation.y=a;world.add(portal)
- for(let i=-3;i<=3;i++)box(i*r/3,h/2,.05,.058,h,.067,dark)
- for(const y of [2.58,4.45,6.21,8.05,h])box(0,y,.06,r*2,.073,.072,dark)
- for(const s of [-1,1])box(s*.21,1.15,.17,.047,.55,.09,metal)
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=192
  const ctx=canvas.getContext('2d');ctx.font='900 169px Arial';ctx.textAlign='center'
  ctx.fillStyle='#ed2933';ctx.fillText('АТБ',256,158,494)
@@ -1247,53 +1177,23 @@ function crystalPassage(h){
  displayedBusinesses.push(['АТБ',x,z])
 }
 
-// Panoramic glazing and 48 outdoor seats per opening coverage. Terrace
-// layout and parapet height are estimates; keep an aisle along the street.
-function parkRestaurant(edges,h){
- const frame='#33363a',red='#bc2631',warm='#b88d65'
- for(const {boxAt:b,l,dx,dz} of edges){
-  b(l/2,.055,.18,l,.36,.25,frame)
-  b(l/2,.15,h+.2,l+.25,.38,.42,frame)
-  b(l/2,.11,h-.55,l,.99,.31,'#454648')
-  if(dz<0&&dx>0||l>27)continue
-  const n=Math.max(2,Math.round(l/1.94))
-  for(let i=0;i<n;i++){
-   const t=l*(i+.5)/n,w=l/n
-   b(t,.105,1.58,w,2.77,.16,'#354c5a')
-   b(t-w/2,.22,1.58,.096,2.83,.14,frame)
-   b(t,.23,2.48,w,.09,.09,frame)
-   b(t,.23,.49,w,.09,.09,frame)
-  }
+// Frontage coordinates follow the same reversed edges as tools/park-pair.py.
+function parkPair(id,points){
+ const diner=id===1571745906,key=diner?'parkDiner':'parkWest'
+ const [x,z]=points[0]
+ Object.assign(cityKit,diner?parkDinerKit:parkWestKit)
+ facadePart(key+'House',x,0,z)
+ cityAdditions.push([key+'Site',x,0,z,0,1,1,true])
+ if(!diner)return
+ const [u,v]=points[6],[r,w]=points[5],len=Math.hypot(w-v,r-u),a=-Math.atan2(w-v,r-u)
+ const f=parkFrame(u,v,a),[X,Z]=f.at(len/2,-.55)
+ letters('KFC',3.24,.99,'#b72334',X,3.54,Z,a+Math.PI)
+ displayedBusinesses.push(['KFC',X,Z])
+ for(const s of [-1,1])f.solid(len/2+s*2.08,-2.37,.065,3.18)
+ for(const d of [1.6,4.07])for(let j=0;j<6;j++){
+  const [tx,tz]=f.at(len+1.65+j*2.35,-d),path=new Path2D()
+  path.arc(tx,tz,.49,0,Math.PI*2);indexWall(path,[[tx,tz]],.49)
  }
- const e=edges.find(w=>w.dx<0&&w.dz>.6&&w.l>11),b=e.boxAt,m=e.l/2
- b(m,.27,3.54,e.l,.92,.29,red)
- const [x,z]=e.at(m,.5)
- letters('KFC',3.24,.99,red,x,3.56,z,e.A+Math.PI)
- displayedBusinesses.push(['KFC',x,z])
- for(const s of [-1,1]){
-  b(m+s*.69,.28,1.28,1.34,2.56,.13,frame)
-  b(m+s*.69,.36,1.31,1.19,2.29,.061,'#455962')
-  b(m+s*.12,.47,1.27,.048,.61,.082,'#d7dcdf')
-  for(let i=0;i<3;i++)b(m+s*(4.44+i*.43),.44,3.54,.21,.9,.09,'#f9f1e7')
- }
- b(m,.78,2.87,4,.16,1.69,frame)
- const base=pad
- pad=null
- for(let row=0;row<2;row++)for(let j=0;j<6;j++){
-  const t=e.l+1.65+j*2.35,d=1.6+row*2.47
-  b(t,d,.76,.86,.095,.85,warm)
-  b(t,d,.35,.12,.8,.12,frame)
-  b(t,d,.022,.49,.048,.49,frame)
-  for(const s of [-1,1])for(const axis of [0,1]){
-   const u=t+s*.69*axis,v=d+s*.69*(1-axis)
-   b(u,v,.43,.45,.083,.46,frame)
-   for(const side of [-1,1])b(u+side*.17,v,.18,.045,.49,.38,frame)
-   b(u+s*.21*axis,v+s*.21*(1-axis),.67,axis?.05:.45,.47,axis?.45:.05,j%3?frame:red)
-  }
-  const [u,v]=e.at(t,d),p=new Path2D()
-  p.arc(u,v,.49,0,Math.PI*2);indexWall(p,[[u,v]],.49)
- }
- pad=base
 }
 
 const fourAngle=-Math.atan2(19.1,-19.51),fourDoor=Math.hypot(19.51,19.1)*1.5/8

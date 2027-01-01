@@ -10,7 +10,7 @@ const districtGlass=new Set(['#426076','#57707c','#294962','#354c55','#3e515e',
  '#32495a','#475d6b','#3e515b','#406778','#415d6b','#416478','#375363','#526b7a','#495d62','#698796'])
 function districtMesh(name,material,count){
  if(!districtGeometry.has(name)){
-  const [xyz,groups]=districtKit[name]||brumGallerySite[name],positions=[],colors=[],panes=[],color=new T.Color()
+  const [xyz,groups]=districtKit[name]||brumGallerySite[name]||germesKit[name]||vegaKit[name]||vegaTowerKit[name],positions=[],colors=[],panes=[],color=new T.Color()
   for(const [hex,indices] of Object.entries(groups)){
    color.set(hex)
    const tile=(name.startsWith('bc64_')||name.startsWith('pr')&&name.length===3)&&['#c6b8a7','#baaf98','#89705e','#d0c3ad'].includes(hex)
@@ -142,6 +142,30 @@ function districtTile(group,material){
   group.add(panel)
  }
  function landmark(id,y){
+  if(id===223584623){
+   put('vegaTowerHouse',860,y,-302,0)
+   put('vegaTowerSite',860,y,-302,0)
+   return true
+  }
+  if(id===223584625){
+   put('vegaHouse',860,y,-375,0)
+   put('vegaSite',860,y,-375,0)
+   const a=-Math.PI/2+.042
+   sign('ВЕГА',886,y+24.47,-370,a,.18,21,2.4,'#c53732')
+   sign('Сільпо',874.6,y+19.89,-409,a,.27,20,2.7,'#ef832b')
+   return true
+  }
+  if(id===91230519){
+   for(const [name,u,h,v,angle] of germesKitLayout){
+    const x=1227+u,z=-45+v
+    put(name,x,(name==='germesCycles'||name==='germesGate'?terrainHeight(x,z):y)+h,z,angle)
+   }
+   const a=Math.atan2(48.1,51.2)
+   sign('Гермес',1191.54,y+19.81,-63.7,a,.49,29,3.54,'#b32641')
+   sign('ТОРГОВО-РОЗВАЖАЛЬНИЙ ЦЕНТР',1191.54,y+16.9,-63.7,a,.42,26,1.14,'#932640')
+   sign('Сільпо',1207.6,y+5.88,-78.86,a,.47,15,2.1,'#ff9944')
+   return true
+  }
   if(id===281028373){
    const {x,z,a}=bandery207Site
    put('bandery207',x,y,z,a)

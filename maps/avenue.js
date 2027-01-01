@@ -106,9 +106,32 @@ function createAvenue(){
     .map(([u,v])=>bandery207Point(u,v))
    indexWall(path(outline.flat(),true),outline)
   }else indexWall(m,points)
+  if(house[0]===223584625){
+   // Vega: projecting stair towers and the two entrance posts.
+   for(const [x,z,w,d] of [[875,-357,5.9,6.1],[873,-390,5.9,6.1],
+                           [886.36,-363,.62,.62],[886.36,-373,.62,.62]]){
+    const block=new Path2D()
+    block.rect(x-w/2,z-d/2,w,d)
+    indexWall(block,[[x-w/2,z-d/2],[x+w/2,z+d/2]])
+   }
+  }
+  if(house[0]===91230519){
+   for(const [x,z] of germesSupports){
+    const post=new Path2D()
+    post.rect(x-.19,z-.19,.38,.38)
+    indexWall(post,[[x,z]],.2)
+   }
+   for(const [name,u,,v,a] of germesKitLayout){
+    if(name!=='germesCycles'&&name!=='germesGate')continue
+    const [w,lo,hi]=name==='germesGate'?[.325,-.58,.395]:[2.71,-.5,.5]
+    const corners=[[-w,lo],[w,lo],[w,hi],[-w,hi]].map(([t,d])=>
+     [1227+u+t*Math.cos(a)+d*Math.sin(a),-45+v-t*Math.sin(a)+d*Math.cos(a)])
+    indexWall(path(corners.flat(),true),corners)
+   }
+  }
   // Register canopy supports once, independently of streaming mesh lifetime.
   const plan=neighbourhoods[house[0]]
-  if(plan?.[6]&&lobby(house[1],plan)){
+  if(house[0]!==91230519&&plan?.[6]&&lobby(house[1],plan)){
    const sign=Math.sign(points.reduce((sum,[x,z],i)=>{
     const [u,v]=points[(i+1)%points.length]
     return sum+x*v-z*u
@@ -325,6 +348,17 @@ function createAvenue(){
   }
   if(cell.parking){
    drawParking(ctx,cell)
+   // Keep the forecourt in front of the main doors clear of parking stripes.
+   if(x<1206&&x+200>1192&&z<-71&&z+200>-86){
+    ctx.save()
+    ctx.translate(1199.2,-78.38)
+    ctx.rotate(-Math.atan2(37.4,39.9))
+    ctx.fillStyle='#bab4aa'
+    ctx.fillRect(-4.3,-4.75,8.6,9.5)
+    ctx.fillStyle='#8c837e'
+    for(const t of [-4,3.7])ctx.fillRect(t,-4.75,.3,9.5)
+    ctx.restore()
+   }
    for(const [m,w,foot] of cell.roads)if(foot){
     ctx.strokeStyle='#bfb49e';ctx.lineWidth=w;ctx.stroke(m)
    }
