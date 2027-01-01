@@ -34,6 +34,13 @@ with (root/'survey/buildings.csv').open() as f:
         d=districts[district(row)]
         d['game']+=1
         d['verified']+=done
+        review=reviews.get(row['osm'])
+        if review and review['export_checked']=='verified':
+            path=root/review['blend']
+            assert path.suffix=='.blend' and path.is_file() and path.stat().st_size>0, path
+            assert review['building_collection'] and review['site_collection']
+            assert review['building_collection']!=review['site_collection']
+            d['exported']+=1
         d['partial']+=not done and row['photo_check'] in ('partial','complete')
         d['disputed']+=row['photo_check']=='disputed'
         if row['type']=='apartments':
@@ -73,15 +80,15 @@ all_counts=sum(districts.values(),Counter())
 assert all_counts['game']==len(seen)
 assert all_counts['verified']==sum(c['verified'] for c in sectors.values())
 summary=['## Счётчик по районам','',
-         'В графе «Осталось» учтены все здания без полной приёмки, включая частично сверенные и спорные. Модель в игре сама по себе не означает готовность. [Правила проверки](AGENTS.md) · [Реестр](survey/building-review.csv) · [Скачать таблицу](survey/district-progress.csv).','',
+         'В графе «Осталось» учтены все здания без полной приёмки, включая частично сверенные и спорные. Графа «Экспорт Blender» учитывает здания с проверенным экспортом сцены и участка по реестру. Она может пересекаться с другими графами и не означает полной сверки. [Правила проверки](AGENTS.md) · [Реестр](survey/building-review.csv) · [Скачать таблицу](survey/district-progress.csv).','',
          'Центр — игровой сектор 0/0. Остальные районы приблизительные. Здания отнесены к ближайшей [точке OpenStreetMap](survey/district-points.csv) или окрестностям центра. Это рабочая группировка, административные границы не установлены. Точные итоги по сетке приведены ниже. [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright).','',
-         '| Район | Готово | Осталось | Всего | Частично сверено | Расхождения | Готовность |','|---|---:|---:|---:|---:|---:|---:|']
+         '| Район | Готово | Осталось | Всего | Экспорт Blender | Частично сверено | Расхождения | Готовность |','|---|---:|---:|---:|---:|---:|---:|---:|']
 with (root/'survey/district-progress.csv').open('w',encoding='utf-8-sig') as f:
     w=csv.writer(f,lineterminator='\n')
-    w.writerow(['Район','Готово','Осталось','Всего','Частично сверено','Расхождения','Готовность (%)'])
+    w.writerow(['Район','Готово','Осталось','Всего','Экспорт Blender','Частично сверено','Расхождения','Готовность (%)'])
     for name,c in [('Весь город',all_counts),('Центр',districts['Центр'])]+sorted((k,v) for k,v in districts.items() if k!='Центр'):
         done,n=c['verified'],c['game']
-        values=[name,done,n-done,n,c['partial'],c['disputed'],f'{100*done/n:.2f}']
+        values=[name,done,n-done,n,c['exported'],c['partial'],c['disputed'],f'{100*done/n:.2f}']
         w.writerow(values)
         summary.append('| '+' | '.join(map(str,values))+'% |')
 doc=re.sub(r'## Счётчик по районам.*?(?=## Центр · текущий район)','',doc,flags=re.S)

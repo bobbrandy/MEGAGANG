@@ -234,3 +234,10 @@ bobbrandy · bobbrandy/city-audit. Запуск tools/hill-museum.py через 
 
 Проверены проходы к обоим входам, проём в ограде и коллизии секций. Chrome на M4 при ширине 1152, три ракурса, 59,99–60,02 FPS, p95 до 18,3 мс. Сравнение на SSD в review/city/s50 и review/city/s52.
 bobbrandy · bobbrandy/city-audit. Запуск tools/museum-home.py с bpy создаёт models/museum-home-98649872.blend и maps/assets/museumHomeSite.js. Подключение в maps/center.html и maps/district.js. Проверка через tools/city-check.py --facades --osm 98649872 на свежей сборке. Обновлены реестр survey и tools/city-inventory.py.
+
+### Гаражные ряды у музея · 1058023685 и 1058023684
+
+Две отдельные сцены Blender по контурам OSM. У западного ряда 9 расчётных боксов, у восточного 13. Сохранены стороны въездов, добавлены бетонные площадки, швы, решётки и водостоки. Панорамы с улицы Дружбы не показывают дворовые ворота. Число боксов, цвета и отделка остаются оценочными, к частично сверенным зданиям их не прибавляем.
+
+В Chrome проверены подходы и коллизии всех 22 ворот. На M4 при ширине 1152 в трёх точках 59,99–60 FPS, p95 до 18,2 мс. Сравнение на SSD в review/city/gar0 и review/city/gar1.
+bobbrandy · bobbrandy/city-audit. Запуск tools/museum-garages.py с bpy по одному разу с аргументами 1058023685 и 1058023684. Файлы models/garage-*.blend и maps/assets/*BaysSite.js подключены через maps/center.html и maps/district.js. Проверка tools/city-check.py --facades --osm 1058023684,1058023685 и tools/route-check.py. В tools/sector-progress.py и survey добавлен учёт проверенных экспортов.

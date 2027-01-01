@@ -70,6 +70,18 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm'] in ('1058023684','1058023685') for row in views):
+        assert tab.evaluate('''()=>{
+          for(const [x,z,dx,dz,n] of [[356.69,580.42,26.4,-18.51,9],[420.7,527.21,-37.71,29.5,13]]){
+            const f=parkFrame(x,z,-Math.atan2(dz,dx))
+            for(let j=0;j<n;j++){
+              const t=(j+.5)*Math.hypot(dx,dz)/n
+              if(free(...f.at(t,-.6)))return false
+              for(let d=.95;d<=2.1;d+=.1)if(!free(...f.at(t,d)))return false
+            }
+          }
+          return true
+        }'''), 'Museum garage doors and aprons'
     if views and any(row['osm']=='98649872' for row in views):
         assert tab.evaluate('''()=>{
           const f=parkFrame(375.29,601.92,museumHomeAngle)
