@@ -141,7 +141,7 @@ const gameAccount=(()=>{
    const password=form.elements.password.value
    if(action!=='logout'&&(password.length<10||password.length>128))throw 400
    if(action==='register'&&!validHome(home.value))throw 422
-   const result=online?await api(action,action==='logout'?{}:{name,password,home:home.value}):await localAccount(action,name,password)
+   const result=online?await api(action,action==='logout'?{}:action==='login'?{name,password}:{name,password,home:home.value}):await localAccount(action,name,password)
    enter(action==='logout'?null:result)
   }catch(code){
    error=({422:'Обери рідний район для реєстрації.',400:'Перевір нікнейм і довжину пароля.',401:'Невірний нікнейм або пароль.',409:'Цей нікнейм уже зайнятий.',428:'Задай пароль і натисни «Реєстрація».',503:'Для захисту профілю відкрий гру через HTTPS у Chrome.',429:'Забагато спроб. Зачекай хвилину.'})[code]||'Не вдалося відкрити профіль. Спробуй ще раз.'
@@ -149,7 +149,29 @@ const gameAccount=(()=>{
   }finally{panel.inert=false}
  }
  panel.oncancel=e=>{if(panel.inert)e.preventDefault()}
- form.onsubmit=e=>{e.preventDefault();change(e.submitter?.value||'login')}
+ const signIn=form.querySelector('[value=login]'),registerButton=form.querySelector('[value=register]')
+ function registration(active){
+  home.parentElement.style.display=active?'':'none'
+  home.disabled=!active
+  home.required=active
+  if(!active)home.value=''
+  signIn.type=active?'button':'submit'
+  signIn.textContent=active?'Назад':'Увійти'
+  registerButton.type=active?'submit':'button'
+  registerButton.textContent=active?'Створити акаунт':'Реєстрація'
+  form.elements.password.autocomplete=active?'new-password':'current-password'
+ }
+ function switchMode(event,active){
+  event.preventDefault()
+  error='';registration(active);label()
+  if(active&&form.elements.nick.value&&form.elements.password.value)home.focus()
+  else form.elements.nick.focus()
+ }
+ registerButton.onclick=e=>{if(home.disabled)switchMode(e,true)}
+ signIn.onclick=e=>{if(!home.disabled)switchMode(e,false)}
+ form.onreset=()=>registration(false)
+ registration(false)
+ form.onsubmit=e=>{e.preventDefault();change(home.disabled?'login':'register')}
  logout.onclick=()=>{if(!dirty&&!saving)change('logout')}
  function finishEntry(){
   panel.close()
