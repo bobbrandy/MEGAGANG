@@ -42,7 +42,7 @@ function renderNav(){
  ctx.drawImage(atlas,X(0),Y(0),1000*k,1000*k)
  ctx.textAlign='center';ctx.lineJoin='round'
  function label(str,x,y,sz,color){
-  ctx.font='bold '+sz+'px system-ui';ctx.lineWidth=sz*.23;ctx.strokeStyle='#ffffffed';ctx.strokeText(str,x,y)
+  ctx.font='bold '+sz+'px StreetOswald, system-ui';ctx.lineWidth=sz*.23;ctx.strokeStyle='#ffffffed';ctx.strokeText(str,x,y)
   ctx.fillStyle=color;ctx.fillText(str,x,y)
  }
  
@@ -61,28 +61,15 @@ function renderNav(){
   ctx.beginPath();ctx.arc(X(q.x),Y(q.z),m.boss?10:m.elite?8:5,0,Math.PI*2)
   ctx.fillStyle=m.boss?'#711aba':m.elite?'#ff8b00':'#bc2037';ctx.fill()
  }
+ const raid=parkRaid.state
+ if(raid?.hp)label('◆ Максимка',X(raid.x),Y(raid.z),expanded?22:14,'#711aba')
+ else if(expanded&&raid?.remaining)label('Максимка · '+Math.ceil(raid.remaining/60000)+' хв',X(511),Y(420),18,'#711aba')
  for(const peer of onlineCity.peers){
   const u=X(peer.x),v=Y(peer.z)
   ctx.beginPath();ctx.arc(u,v,expanded?11:7,0,Math.PI*2)
-  ctx.fillStyle=peer.paused||peer.safe?'#717583':'#dd341e';ctx.fill()
+  ctx.fillStyle=onlineCity.tint(peer);ctx.fill()
   ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()
-  if(expanded)label(picker.options[peer.hero].text+' #'+peer.id,u,v-17,19,'#9b2518')
- }
- // Gold bin with a dark outline on both street and park backgrounds.
- for(const b of streetBins.pool){
-  if(!b.root.visible||!b.mark.visible)continue
-  const u=X(b.x),v=Y(b.z)
-  ctx.save()
-  ctx.translate(u,v)
-  ctx.fillStyle='#173d3a'
-  ctx.beginPath();ctx.arc(0,0,16,0,Math.PI*2);ctx.fill()
-  ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke()
-  ctx.fillStyle='#ffd24b'
-  ctx.fillRect(-8,-8,16,3);ctx.fillRect(-3,-10,6,2)
-  ctx.fillRect(-6,-3,12,12)
-  ctx.fillStyle='#173d3a'
-  for(const i of [-3,1])ctx.fillRect(i,-1,2,8)
-  ctx.restore()
+  if(expanded)label(picker.options[peer.hero].text+' #'+peer.id+' · '+onlineCity.district(peer),u,v-17,19,'#242334')
  }
  if(pin){
   const u=X(pin.x),v=Y(pin.z)

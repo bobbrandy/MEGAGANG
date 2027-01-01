@@ -1,5 +1,6 @@
 """Check rendered third-person PvP on an isolated local server, with both loops running."""
 import os
+from secrets import token_hex
 from playwright.sync_api import sync_playwright
 
 url='http://127.0.0.1:'+os.getenv('PORT','18792')+'/'
@@ -10,9 +11,14 @@ with sync_playwright() as pw:
     for i in range(2):
         page=browser.new_page(viewport={'width':960,'height':560})
         page.on('pageerror',lambda e: errors.append(str(e)))
-        page.goto(url)
+        page.goto(url,wait_until='commit',timeout=120000)
         page.wait_for_selector('#waitWeb',state='detached',timeout=90000)
-        page.click('#enterGuest')
+        page.click('#enterAccount')
+        page.fill('[name=nick]','Test'+token_hex(5))
+        page.fill('[name=password]',token_hex(12))
+        page.select_option('#account form select','center' if i else 'levan')
+        page.click('#account button[value=register]')
+        page.wait_for_selector('#pickHero')
         pages.append(page)
 
     for i,page in enumerate(pages):

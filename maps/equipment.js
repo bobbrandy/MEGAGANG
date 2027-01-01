@@ -42,7 +42,7 @@ function weaponTime(a){
 }
 const bodyAngles=new Float32Array(8)
 function applyGesture(a){
- if(a.id==="revo")return
+ if(a.id==="revo"||a.id==="guitar")return
  const v=bodyAngles
  sampleWeapon(a.id,weaponTime(a),v,'body')
  spine.rotation.x+=v[0];spine.rotation.y+=v[1];spine.rotation.z+=v[2]

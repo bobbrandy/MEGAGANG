@@ -6,6 +6,7 @@ const derive=require('node:util').promisify(scrypt)
 const {join}=require('node:path')
 const {readFileSync,mkdirSync,createReadStream}=require('node:fs')
 const exchange=require('./world.cjs')
+const {validHome}=require('../maps/homes.js')
 const port=Number(process.env.PORT||18792)
 const origin=process.env.PUBLIC_ORIGIN||'http://127.0.0.1:'+port
 if(process.env.PUBLIC_ORIGIN && (new URL(origin).protocol!=='https:'||new URL(origin).origin!==origin))
@@ -15,6 +16,7 @@ const page=readFileSync(join(web,'index.html'),'utf8').replace('<body','<meta na
 const dir=process.env.MEGAGANG_DATA||join(require('node:os').homedir(),'.megagang')
 process.umask(0o077)
 mkdirSync(dir,{recursive:true})
+require('./park-raid.cjs').persist(dir)
 const db=new DatabaseSync(join(dir,'players.sqlite'))
 db.exec(`CREATE TABLE IF NOT EXISTS players (
  id TEXT PRIMARY KEY, name TEXT, salt TEXT, hash BLOB, progress TEXT DEFAULT '{}', version INTEGER DEFAULT 0
@@ -58,12 +60,26 @@ async function handle(req,res){
  let input
  try{input=JSON.parse(raw)}catch{return send(400)}
  if(!input||typeof input!=='object')return send(400)
- if(path==='/api/world')return exchange(input,send)
+ if(path==='/api/world'){
+  // Resolve the district from the authenticated account once per run.
+  let account
+  if(input.runner&&!input.key){
+   const player=typeof input.session==='string'&&db.prepare('SELECT id,progress FROM players JOIN sessions ON player=id WHERE token=? AND expires>?').get(digest(input.session),Date.now())
+   if(!player)return send(401)
+   account=player?.id
+   const progress=player?JSON.parse(player.progress):{}
+   input.home=progress.home??null
+   const hero=['evgeniy','nikita','bogdan','bogdanchik','yoda','yarik','maksim'][input.runner.hero]
+   input.hasPeak=!!progress.heroes?.[hero]?.peak
+  }
+  return exchange(input,send,account)
+ }
  const profile=p=>({name:p.name,version:p.version,progress:JSON.parse(p.progress)})
  if(path==='/api/register'||path==='/api/login'){
   const {name,password}=input
   if(typeof name!=='string'||!/^[-_\p{L}\p{N}]{3,24}$/u.test(name)||typeof password!=='string'||password.length<10||password.length>128)return send(400)
   const id=name.toLowerCase(),register=path==='/api/register'
+  if(register&&!validHome(input.home))return send(400)
   const ip=process.env.PUBLIC_ORIGIN?req.headers['x-real-ip']||req.socket.remoteAddress:req.socket.remoteAddress
   const tries=attempts.get(ip)||0
   if(tries>=20||busy>=4)return send(429)
@@ -76,7 +92,7 @@ async function handle(req,res){
   try{hash=await derive(password,salt,64,{N:32768,r:8,p:3,maxmem:64*1024*1024})}
   finally{busy--}
   if(register){
-   if(!db.prepare('INSERT OR IGNORE INTO players(id,name,salt,hash) VALUES(?,?,?,?)').run(id,name,salt,hash).changes)return send(409)
+   if(!db.prepare('INSERT OR IGNORE INTO players(id,name,salt,hash,progress) VALUES(?,?,?,?,?)').run(id,name,salt,hash,JSON.stringify({home:input.home})).changes)return send(409)
   }else if(!player||!timingSafeEqual(hash,player.hash))return send(401)
   const value=token()
   db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(digest(value),id,Date.now()+ttl*1000)
@@ -92,6 +108,9 @@ async function handle(req,res){
  const player=db.prepare('SELECT * FROM players JOIN sessions ON player=id WHERE token=? AND expires>?').get(sid,Date.now())
  if(!player||input.name!==player.name)return send(401)
  if(!Number.isSafeInteger(input.version)||!input.progress||typeof input.progress!=='object')return send(400)
+ if(player.version!==input.version)return send(409)
+ const home=JSON.parse(player.progress).home
+ if(Array.isArray(input.progress)||!validHome(input.progress.home)||(home&&home!==input.progress.home))return send(400)
  const result=db.prepare('UPDATE players SET progress=?,version=version+1 WHERE id=? AND version=?')
   .run(JSON.stringify(input.progress),player.id,input.version)
  return result.changes?send(200,{version:input.version+1}):send(409)

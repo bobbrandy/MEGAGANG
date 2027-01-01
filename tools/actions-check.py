@@ -6,11 +6,13 @@ chrome=os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Go
 code="""
 scene.requestPointerLock=()=>{}
 document.querySelector('#enterGuest').click()
+if(heroName!=='Ярік'||startingWeapons()[0]!=='beer')throw Error('first hero')
+picker.selectedIndex=heroIds.indexOf('evgeniy');picker.onchange()
 document.querySelector('#arsenalOpen').click()
 renderer.setSize(480,300)
 const list=document.querySelector('#weaponList')
 if([...list.options].some(o=>o.value==='crypto'))throw Error('personal weapon leaked')
-if(list.value!=='desk'||heroName!=='Євгеній'||picker.selectedIndex!==0)throw Error('first hero')
+if(list.value!=='desk'||heroName!=='Євгеній'||picker.selectedIndex!==0)throw Error('desk selection')
 for(let k=0;k<36;k++)showroom.advance(k*50,.05)
 if(!deskMode.seated||battle.damageByWeapon.desk!==4)throw Error('desk demo')
 // Target the two sector boundaries and the area immediately outside them.
@@ -50,9 +52,27 @@ menu(false)
  if(deskMode.active)throw Error('desk while jumping')
 }
 menu(true)
+picker.selectedIndex=heroIds.indexOf('maksim');picker.onchange()
+document.querySelector('#arsenalOpen').click()
+if(list.value!=='guitar'||classes[0]!=='Музикант')throw Error('guitar selection')
+{
+ let high=-1,low=1,flight=false
+ for(let k=0;k<23;k++){
+  showroom.advance(k*50,.05)
+  const hand=guitar.stroke().y
+  high=Math.max(high,hand);low=Math.min(low,hand)
+  if(guitar.wave.visible){
+   if(!casting.current?.fired||battle.damageByWeapon.guitar)throw Error('early guitar hit')
+   flight=true
+  }
+  if(k===8){document.querySelector('#changeView').click();showroom.step(k*50,0)}
+ }
+ if(!flight||high-low<.16||battle.damageByWeapon.guitar!==4)throw Error('strum or wave')
+}
+document.querySelector('#closeArsenal').click()
 picker.selectedIndex=heroIds.indexOf('yoda');picker.onchange()
 document.querySelector('#arsenalOpen').click()
-if([...list.options].some(o=>o.value==='desk'))throw Error('desk leaked')
+if([...list.options].some(o=>o.value==='desk'||o.value==='guitar'))throw Error('desk leaked')
 if(list.value!=='crypto')throw Error('wrong Yoda preview')
 for(const {value:id} of list.options){
  list.value=id;list.onchange()
@@ -141,9 +161,8 @@ renderer.setSize(480,300)
  for(const m of mobs){m.body.visible=false;m.delay=999}
  battle.items=[{id:'revo',rank:1,time:0,bar:document.createElement('i')}]
  yaw=0
- const loss=(damage,armor,shield=0)=>{
-  battle.traits.armor=armor
-  battle.immune=0;battle.hp=100;battle.shield=shield
+ const loss=damage=>{
+  battle.immune=0;battle.hp=100
   battle.contact(damage)
   battle.immune=99
   return 100-battle.hp
@@ -156,13 +175,13 @@ renderer.setSize(480,300)
  }
  setup()
  const original=wardrobe[0].coat.material
- const before=loss(11,2)
+ const before=loss(11)
  const frame=i=>simulateRun(i*50,.05,false,true)
  frame(0)
- if(revo.active||!revo.can.visible||loss(10,0)!==10)throw Error('drink protected')
+ if(revo.active||!revo.can.visible||loss(10)!==10)throw Error('drink protected')
  for(let i=1;i<=17;i++)frame(i)
  if(!revo.active||revo.can.visible||wardrobe[0].coat.material===original)throw Error('rage missing')
- if(loss(10,0)!==5||loss(11,2)!==before/2||loss(11,0,2)!==3.5)throw Error('REVO reduction')
+ if(loss(10)!==5||loss(11)!==before/2)throw Error('REVO reduction')
  const angle=yaw
  onmousemove({buttons:1,movementX:150,movementY:85})
  onkeydown({code:'Space'});onkeydown({code:'KeyQ'})
@@ -174,7 +193,7 @@ renderer.setSize(480,300)
  for(let i=31;i<=70;i++)frame(i)
  if(far.hp>=1000||!revo.active)throw Error('retarget')
  for(let i=71;i<=99;i++)frame(i)
- if(revo.active||wardrobe[0].coat.material!==original||loss(10,0)!==10)throw Error('rage expired')
+ if(revo.active||wardrobe[0].coat.material!==original||loss(10)!==10)throw Error('rage expired')
  onkeydown({code:'Space'})
  if(!battle.jumps)throw Error('controls not restored')
  keys={}

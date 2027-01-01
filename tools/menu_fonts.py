@@ -2,6 +2,9 @@
 import base64
 
 def embed_menu_fonts(page, src):
+    for art in sorted((src/'assets/ui').glob('*.png')):
+        data = base64.b64encode(art.read_bytes()).decode('ascii')
+        page = page.replace('assets/ui/' + art.name, 'data:image/png;base64,' + data)
     fonts = src / 'fonts'
     for font in sorted(fonts.glob('*.woff2')):
         data = base64.b64encode(font.read_bytes()).decode('ascii')

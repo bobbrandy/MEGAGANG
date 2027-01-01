@@ -1,9 +1,10 @@
 // One city per server. Each runner simulates their wave, including navigation
 // and rewards. Other runners can hit the same spawn until its owner retires it.
 const {randomBytes}=require('node:crypto')
+const {validHome,rivals}=require('../maps/homes.js')
 const players=new Map()
 const range=new Map(Object.entries({
- desk:5,iqos:14,cheburek:3.5,revo:10,shawarma:5,jug:6,mud:16,spit:9,
+ guitar:18,desk:5,iqos:14,cheburek:3.5,revo:10,shawarma:5,jug:6,mud:16,spit:9,
  beer:18,voice:21,camera:5,paint:23
 }))
 let serial=0
@@ -12,7 +13,7 @@ const bounded=(n,max)=>Number.isFinite(n)&&Math.abs(n)<=max
 const pose=p=>p&&bounded(p.x,20000)&&bounded(p.z,20000)&&bounded(p.y,2000)&&bounded(p.angle,1000000)
 const index=(n,count)=>Number.isInteger(n)&&n>=0&&n<count
 const actions=new Set([...range.keys(),'phone','coffee','crypto'])
-const shots=new Set(['beer','paint','voice','mud','spit','cheburek'])
+const shots=new Set(['guitar','beer','paint','voice','mud','spit','cheburek'])
 function point(v,p,r){
  return Array.isArray(v)&&v.length===3&&v.every(n=>bounded(n,20000))&&Math.hypot(v[0]-p.x,v[1]-p.y,v[2]-p.z)<=r
 }
@@ -40,7 +41,7 @@ function expire(){
 }
 setInterval(expire,2000).unref()
 
-module.exports=function exchange(input,send){
+module.exports=function exchange(input,send,account){
  const {key,runner,mobs,hits,ack}=input
  let player=players.get(key)
  if(input.leave){
@@ -53,7 +54,7 @@ module.exports=function exchange(input,send){
   return send(200,{online:players.size})
  }
  if(!runner)return send(200,{online:players.size})
- if(!pose(runner)||!index(runner.hero,5)||!index(runner.style,3)||!bounded(runner.life,1)||runner.life<=0||
+ if(!pose(runner)||!index(runner.hero,7)||!index(runner.style,3)||!bounded(runner.life,1)||runner.life<=0||
     !Array.isArray(mobs)||mobs.length>11||!Array.isArray(hits)||hits.length>32)return send(400)
  const wave=[]
  for(const m of mobs){
@@ -64,13 +65,15 @@ module.exports=function exchange(input,send){
  if(!player){
   if(key)return send(410)
   if(players.size>=256)return send(503)
-  player={id:++serial,key:randomBytes(24).toString('hex'),pending:[],seq:0,ready:Date.now()+3000,attacks:new Map()}
+  player={home:validHome(input.home)?input.home:null,id:++serial,key:randomBytes(24).toString('hex'),pending:[],seq:0,ready:Date.now()+3000,attacks:new Map()}
+  player.account=account??player.key
+  player.hasPeak=!!input.hasPeak
   players.set(player.key,player)
  }
  if(player.state&&Date.now()-player.last<40)return send(429)
  const {x,y,z,angle,hero,life,style}=runner
  const now=Date.now()
- player.state={id:player.id,x,y,z,angle,hero,life,style,paused:!!runner.paused,safe:now<player.ready}
+ player.state={home:player.home,id:player.id,x,y,z,angle,hero,life,style,paused:!!runner.paused,safe:now<player.ready}
  player.last=Date.now()
  player.wave=runner.paused?[]:wave
  player.attack=runner.paused?undefined:attack(input.attack,runner)
@@ -87,6 +90,7 @@ module.exports=function exchange(input,send){
    const reach=range.get(hit.weapon)
    if(!reach||other.pending.length>=64)continue
    if(hit.slot===-1){
+    if(!rivals(player.home,other.home))continue
     if(now<other.ready||now<player.ready||distance(runner,other.state)>reach+2||Math.abs(y-other.state.y)>5)continue
     const previous=player.attacks.get(other.id)||0
     if(now-previous<250)continue
@@ -100,5 +104,6 @@ module.exports=function exchange(input,send){
    other.pending.push({seq:++other.seq,slot:target.slot,spawn:target.spawn,damage:Math.min(100,hit.damage)})
   }
  }
- return send(200,{key:player.key,id:player.id,online:players.size,safe:player.state.safe,peers,hits:player.pending})
+ const raid=require("./park-raid.cjs").update(players,player,hits,range,now)
+ return send(200,{raid,key:player.key,id:player.id,online:players.size,safe:player.state.safe,peers,hits:player.pending})
 }

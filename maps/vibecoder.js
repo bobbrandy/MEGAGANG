@@ -113,7 +113,7 @@ const deskMode=(()=>{
   if(!aura.visible)return
   fitGround()
   const interval=battle.cooldown('desk')
-  phase+=dt*(1+.09*districtRun.stat('tempo'))/interval
+  phase+=dt/interval
   if(phase>=1){
    phase-=1
    battle.hp=Math.min(battle.maxHp,battle.hp+3)
