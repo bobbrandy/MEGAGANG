@@ -78,7 +78,7 @@ const gameAccount=(()=>{
  open.onclick=()=>{label();panel.showModal()}
  get('.heading button').onclick=()=>panel.close()
  // Старые профили не имели пароля. Оставляем ник для первой регистрации.
- const prefix='megagang.locked.'
+ const {prefix,persist,localAccount}=profileStorage
  if(!online){
   try{
    for(const key of Object.keys(localStorage)){
@@ -90,39 +90,6 @@ const gameAccount=(()=>{
    }
    localStorage.removeItem('megagang.active')
   }catch{ /* Доступность хранилища проверяется и при входе. */ }
- }
- const bytes=new TextEncoder()
- const random=n=>crypto.getRandomValues(new Uint8Array(n))
- async function persist(profile,progress){
-  const iv=random(12)
-  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},profile.key,bytes.encode(JSON.stringify(progress)))
-  const next=JSON.stringify({salt:profile.salt,iv:[...iv],data:[...new Uint8Array(cipher)]})
-  await navigator.locks.request(profile.id,()=>{
-   if(localStorage.getItem(profile.id)!==profile.record)throw 409
-   localStorage.setItem(profile.id,next)
-   profile.record=next
-  })
- }
- async function localAccount(action,name,password){
-  if(action==='logout')return null
-  if(!crypto.subtle||!navigator.locks)throw 503
-  const id=prefix+name.toLowerCase(),record=localStorage.getItem(id)
-  const fresh=!record||record==='pending'
-  if(action==='register'&&!fresh)throw 409
-  if(action==='login'&&fresh)throw record==='pending'?428:401
-  const box=fresh?{salt:[...random(16)]}:JSON.parse(record)
-  const base=await crypto.subtle.importKey('raw',bytes.encode(password),'PBKDF2',false,['deriveKey'])
-  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array(box.salt),iterations:600000,hash:'SHA-256'},
-   base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
-  const profile={name,id,record,key,salt:box.salt,progress:{}}
-  if(fresh){profile.progress.home=home.value;await persist(profile,profile.progress)}
-  else{
-   try{
-    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(box.iv)},key,new Uint8Array(box.data))
-    profile.progress=JSON.parse(new TextDecoder().decode(plain))
-   }catch{throw 401}
-  }
-  return profile
  }
  async function api(action,data={}){
   if(user)data.session=user.session
@@ -167,7 +134,7 @@ const gameAccount=(()=>{
   if(action==='logout')return api(action)
   if(action==='login'){
    try{return await api('login',{name,password})}
-   catch(code){if(code!==401)throw code}
+   catch(code){if(code===428)return profileStorage.claimOwner(name,password,(data,path)=>api(path,data));if(code!==401)throw code}
    let record
    try{record=localStorage.getItem(prefix+name.toLowerCase())}catch{}
    if(!record||record==='pending')throw 401
@@ -196,10 +163,10 @@ const gameAccount=(()=>{
    const password=form.elements.password.value
    if(action!=='logout'&&(password.length<10||password.length>128))throw 400
    if(action==='register'&&!validHome(home.value))throw 422
-   const result=online?await serverAccount(action,name,password):await localAccount(action,name,password)
+   const result=online?await serverAccount(action,name,password):await localAccount(action,name,password,home.value)
    enter(action==='logout'?null:result)
   }catch(code){
-   error=({412:'Потрібен код власника сервера.',423:'Реєстрацію закрито.',403:'Акаунт заблоковано.',422:'Обери рідний район для реєстрації.',400:'Перевір нікнейм і довжину пароля.',401:'Невірний нікнейм або пароль.',409:'Цей нікнейм уже зайнятий.',428:'Задай пароль і натисни «Реєстрація».',503:'Для захисту профілю відкрий гру через HTTPS у Chrome.',429:'Забагато спроб. Зачекай хвилину.'})[code]||'Не вдалося відкрити профіль. Спробуй ще раз.'
+   error=profileStorage.errors[code]||({412:'Потрібен код власника сервера.',423:'Реєстрацію закрито.',403:'Акаунт заблоковано.',422:'Обери рідний район для реєстрації.',400:'Перевір нікнейм і довжину пароля.',401:'Невірний нікнейм або пароль.',409:'Цей нікнейм уже зайнятий.',428:'Задай пароль і натисни «Реєстрація».',503:'Для захисту профілю відкрий гру через HTTPS у Chrome.',429:'Забагато спроб. Зачекай хвилину.'})[code]||'Не вдалося відкрити профіль. Спробуй ще раз.'
    label()
   }finally{panel.inert=false}
  }

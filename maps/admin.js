@@ -9,13 +9,19 @@ async function api(data,path='admin'){
 }
 const thread=supportChat(chat,api)
 function fail(code){
- notice.textContent=({401:'Увійди знову',403:'Немає доступу',409:'Забіг уже завершено',429:'Забагато спроб'})[code]||'Дані не оновлено. Перевір з’єднання.'
+ notice.textContent=profileStorage.errors[code]||({400:'Перевір нікнейм та пароль (10–128 символів)',401:'Невірний нікнейм або пароль',422:'У профілі не обрано район',503:'Перевір доступ браузера до сховища',403:'Немає доступу',409:'Забіг уже завершено',429:'Забагато спроб'})[code]||'Дані не оновлено. Перевір з’єднання.'
  if(session&&code===401)location.reload()
 }
 login.onsubmit=async e=>{
  e.preventDefault()
  try{
-  const result=await api({name:login.elements.nick.value.trim(),password:login.elements.password.value,admin:true},'login')
+  const name=login.elements.nick.value.trim(),password=login.elements.password.value
+  let result
+  try{result=await api({name,password,admin:true},'login')}
+  catch(code){
+   if(code!==428)throw code
+   result=await profileStorage.claimOwner(name,password,api)
+  }
   session=result.session
   login.reset();login.hidden=true
   el('board').hidden=el('exit').hidden=registration.hidden=false

@@ -100,6 +100,8 @@ async function handle(req,res){
   attempts.set(ip,tries+1)
   const find=db.prepare('SELECT * FROM players WHERE id=?')
   const player=find.get(id)
+  if(!register&&!player&&id===support.admin&&invite)return send(428)
+  if(register&&input.admin&&id!==support.admin)return send(403)
   if(register&&!player&&id===support.admin&&(!invite||typeof input.invite!=='string'||
    !timingSafeEqual(Buffer.from(digest(input.invite)),Buffer.from(digest(invite)))))return send(412)
   const salt=player?.salt||token()
