@@ -199,3 +199,10 @@ bobbrandy · bobbrandy/city-audit. Запуск tools/apelsin.py через Pyth
 
 В Chrome на M4 при ширине 1152 проверены четыре подхода, этажность, ограда и изгородь. В трёх ракурсах около 60 FPS, p95 до 18,2 мс.
 bobbrandy · bobbrandy/city-audit. Запуск tools/soborna11.py в Python с bpy сохраняет models/soborna11-95929867.blend и maps/assets/soborna11Site.js. Изменены center.html, district.js, environment.js, scale.js, survey и tools/city-inventory.py. Повторить sh tools/check-js.sh и на свежей сборке CITY_CHECK_URL=http://127.0.0.1:18858/ python tools/city-check.py --facades --osm 95929867.
+
+### Соборная площадь, 11-А · 141950580
+
+По панорамам [со стороны площади](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113646%2C49.792388&panorama%5Bdirection%5D=155%2C4&panorama%5Bfull%5D=true) и [с проспекта](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113382%2C49.792029&panorama%5Bdirection%5D=55%2C4&panorama%5Bfull%5D=true) в Blender восстановлен одноэтажный павильон с двумя арочными навесами, опорами, витринами, деревянной оградой и мощением. [Справочник](https://misto.biz.ua/bila-tserkva/company/eva-2/) подтверждает адрес EVA. Современная фотография, конфигурация крыши, положение вывески и отделка со стороны проезда требуют проверки.
+
+Chrome на M4, ширина 1152, три точки около 60 FPS, p95 до 18,4 мс. Проверены подходы к обеим дверям, коллизии опор и ограды, проход к №11. Кадры на SSD в review/city/eva0 и review/city/eva2.
+bobbrandy · bobbrandy/city-audit. Запуск tools/soborna11a.py через Python с bpy создаёт models/soborna11a-141950580.blend и maps/assets/soborna11aSite.js. Изменены center.html, district.js, scale.js, survey и tools/city-inventory.py. Повторить sh tools/check-js.sh и на свежей сборке CITY_CHECK_URL=http://127.0.0.1:18858/ python tools/city-check.py --facades --osm 141950580.

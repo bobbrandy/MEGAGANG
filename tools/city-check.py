@@ -70,6 +70,20 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='141950580' for row in views):
+        assert tab.evaluate('''()=>{
+          if(buildingScales.find(b=>b.id===141950580)?.count!==1)return false
+          const entrances=pavilionFrames()
+          for(const [f,t] of entrances){
+            for(const s of [-1,1])if(free(...f.at(t+s*2.57,2.36)))return false
+            for(const dx of [-.61,0,.61])for(let j=0;j<=28;j++){
+              const [x,z]=f.at(t+dx,1+j*.25)
+              if(!free(x,z)||treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<.8))return false
+            }
+          }
+          for(let j=0;j<=96;j++)if(!free(635+j*.05,574+j*.25))return false
+          return !free(...entrances[0][0].at(4.18,3.16))
+        }'''), 'Soborna 11A entrances, posts, screen or lane'
     if views and any(row['osm']=='95929867' for row in views):
         assert tab.evaluate('''()=>{
           const f=parkFrame(682.51,581.32,soborna11Angle)

@@ -108,7 +108,7 @@ const profiles={
 
  95928822:[3,'#faf4e1','#973b3c'],95928819:[2,'#ede7d7','#756e62'],
  98662985:[5,'#c7ae8d','#666870'],98663061:[5,'#e1dacf','#666870'],
- 95929867:[3,'#c89c78','#767570'],95928821:[4,'#53b2b1'],95928823:[5,'#ded4bf'],95928944:[5,'#cfc7b8','#666870'],108639473:[2,'#cac9bd'],
+ 141950580:[1,'#af9582','#777d80'],95929867:[3,'#c89c78','#767570'],95928821:[4,'#53b2b1'],95928823:[5,'#ded4bf'],95928944:[5,'#cfc7b8','#666870'],108639473:[2,'#cac9bd'],
  491969493:[3,'#e4e6df'],1571745905:[2,'#e4e6df'],1571745906:[1,'#4e5053'],
  108639471:[5,'#c69879'],108637774:[4,'#d4ad8e','#72483c'],
  132151376:[3,'#e3ae6d','#686660'],132151437:[2,'#f3d9a1','#57736e'],
@@ -550,6 +550,7 @@ function apartmentBalcony(e,t,y,key,top){
  }
 }
 function details(id,kind,points,h,roof,heights){
+ if(id===141950580)return sobornaPavilion()
  if(id===95929867)return sobornaEleven()
  if(id===95928822)return councilHouse()
  if(id===95928819)return mudrohoFour()
@@ -1017,7 +1018,7 @@ function mudrohoTen(){
 
 // D3. Street directions from mapped fronts. Cornices, opening rhythm and
 // door surrounds are reconstruction details pending contemporary street photos.
-const precinctRoofs=new Set([132151223,95928819,95928944,95929665,96712810,96712813,96712817,141950580])
+const precinctRoofs=new Set([132151223,95928819,95928944,95929665,96712810,96712813,96712817])
 function precinctFacade(id,edges,ys){
  if(id===96712817){
   const front=edges[4],{boxAt:b,bays:{n,step}}=front
@@ -1029,19 +1030,14 @@ function precinctFacade(id,edges,ys){
   }
  }
  if(id===95929665)mlynovaEight(edges[0],ys[1])
- const h=ys.at(-1),shop=id===141950580
- const trim=shop?'#d8d0bc':'#eee5cd'
+ const h=ys.at(-1),trim='#eee5cd'
  const long=edges.reduce((a,b)=>a.l>b.l?a:b)
  const entrance=edges.find(e=>e.l>long.l*.94&&(id===95928944||id===132151223?e.dx>0:e.dx<0))||long
  for(const e of edges){
   const {boxAt:b,l}=e
   if(l<3)continue
-  if(shop&&l>18){
-   b(l/2,.07,.155,l,.31,.17,'#817971')
-  }else{
-   b(l/2,.095,.34,l,.68,.27,'#817971')
-   b(l/2,.16,.71,l,.096,.32,'#b3aa99')
-  }
+  b(l/2,.095,.34,l,.68,.27,'#817971')
+  b(l/2,.16,.71,l,.096,.32,'#b3aa99')
   b(l/2,.12,h-.45,l,.22,.33,trim)
   b(l/2,.18,h-.23,l+.17,.13,.51,trim)
   if(id===95928944)continue
@@ -1049,19 +1045,6 @@ function precinctFacade(id,edges,ys){
    if(id===96712813){
     for(let i=0;i<Math.floor((h-1.11)/.42);i++)b(t,.12,.93+i*.42,.89,.38,.31,trim)
    }else b(t,.11,h/2,.52,h-.62,.26,trim)
-  }
-  if(shop&&l>18){
-   b(l/2,.055,1.81,l-.78,3.54,.11,'#746e65')
-   const count=Math.floor(l/3.5)
-   for(let j=0;j<count;j++){
-    const t=(j+.5)*l/count,w=l/count-.4
-    b(t,.126,1.52,w,2.38,.074,'#354c5a')
-    b(t,.16,.41,w,.11,.08,'#4e4b46')
-    for(const k of [-1,0,1])b(t+k*w/2,.151,1.53,.08,2.41,.054,'#514f4c')
-    b(t,.15,2.23,w,.07,.057,'#514f4c')
-    b(t,.15,.3,w+.19,.12,.29,'#c7c0b3')
-   }
-   b(l/2,.34,3.54,l,.13,.8,'#565956')
   }
  }
  if(!frontages.has(id)){
@@ -1436,5 +1419,28 @@ function sobornaEleven(){
  const [,name,,,color]=businesses.find(([id])=>id===95929867)
  const [x,z]=f.at(Math.hypot(36.8,8.3)-20.3,-14.97)
  letters(name,8.15,.72,color,x,3.36,z,soborna11Angle+Math.PI)
+ displayedBusinesses.push([name,x,z])
+}
+
+function pavilionFrames(){
+ return [
+  [parkFrame(627.71,576.92,-Math.atan2(.1,-13.61)),Math.hypot(13.61,.1)*.7],
+  [parkFrame(608.5,587.02,-Math.atan2(17.6,19.71)),Math.hypot(17.6,19.71)/2]
+ ]
+}
+function sobornaPavilion(){
+ Object.assign(cityKit,soborna11aSite)
+ facadePart('soborna11aShop',620,0,590)
+ cityAdditions.push(['soborna11aForecourt',620,0,590,0,1,1,true])
+ const entrances=pavilionFrames()
+ for(const [f,t] of entrances){
+  for(const s of [-1,1])f.solid(t+s*2.57,2.36,.24,.24)
+ }
+ entrances[0][0].solid(4.18,3.16,5.86,.75)
+ const [f,t]=entrances[1]
+ for(const s of [-1,1])f.solid(t+s*3.57,1.21,.56,.56)
+ const [,name,,,color]=businesses.find(([id])=>id===141950580)
+ const [x,z]=f.at(t,.61)
+ letters(name,4.59,.84,color,x,3.54,z,-Math.atan2(17.6,19.71))
  displayedBusinesses.push([name,x,z])
 }
