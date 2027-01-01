@@ -427,3 +427,22 @@ function groRow(id,front){
   for(const [t,h,w] of [[6.7,1.53,1.76],[8.18,2.52,2.47],[10.22,1.9,2.07],[13.93,1.25,1.55],[15.39,1.79,1.72]])bush(...front.at(t,.86),h,w)
  }
 }
+
+function groBend(id,edges){
+ const loft=id===284291885,kit=loft?gro14Kit:gro11Kit
+ const [edge,setback]=eastHomes[id],front=edges[edge],{x,z,A,l}=front,uDoor=loft?4.9:8.1
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
+ yardApproaches.push({id,front,uDoor,setback,walk:setback-(loft?3.7:2.06)})
+ squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42,n:1,rise:.115,base:pad})
+ const f=parkFrame(x,z,A)
+ if(loft){
+  f.solid(l+1.16,2.36,.1,12)
+  for(const t of [0,l])f.solid(t,-3.46,.34,.34)
+  for(let i=0;i<7;i++)bush(...front.at(l+1.64,3-i*1.35),1.04+.26*Math.cos(i),1.67)
+ }else{
+  for(const [a,b] of [[0,uDoor-1.42],[uDoor+1.42,l]])f.solid((a+b)/2,-2.16,b-a,.16)
+  for(const t of [4.56,11.12])f.solid(t,-1.16,.08,.08)
+  for(const t of [5.36,10.17,12.25,13.85])bush(...front.at(t,1.22),1.89+.45*Math.sin(t),1.87)
+ }
+}

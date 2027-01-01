@@ -94,6 +94,9 @@ function westBank(id,edges,h,roof){
 
 // Mapped boundaries from OSM 132151019, 107842680, 297347326, 819827463 and 819827480.
 function paintWestBank(){
+ // Grodzynskykh 14/2. Keep the apron inside the posts and meet the sidewalk.
+ paint(new Path2D('M78.86,132.89 71.44,138.34 76.72,145.53 84.14,140.08Z'),'#a9a092')
+ paint(new Path2D('M75.13,135.62 80.4,142.8'),null,'#bdb3a2',1.68)
  paint(new Path2D('M224,445 244,431 250,440 230,454Z'),'#b3aa99')
  paint(new Path2D('M235,439 249,459'),null,'#b3aa99',3.65)
  paint(new Path2D('M196,447 206,438 215,449 202,460Z'),'#b6a48c')
@@ -133,6 +136,8 @@ function paintWestBank(){
  g.restore()
 }
 function westBankGround(){
+ // No. 11, inside the fence and clear of the canopy.
+ plantTree(57.19,173.04,1,7.86,.75)
  chaletBoundary()
  // Keep the walk along the avenue and the northeast court open.
  for(const [x,z,h] of [[85,833,8.4],[94,844,11.3],[99,849,8.8],

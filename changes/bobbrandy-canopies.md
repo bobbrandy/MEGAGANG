@@ -676,3 +676,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Исходники models/gro7-284464253.blend и models/gro9-284464254.blend. Пересборка через tools/hrodzynsky-row.py с bpy по ID. Проверка при экспорте исключает разворот корпуса на улицу, обнаруженный при сравнении игровых кадров. При слиянии сохранить загрузку gro7Kit и gro9Kit в maps/center.html, этажность в district.js и scale.js, обработчик groRow в boulevard.js, привязки в tools/city-inventory.py и survey.
 
 Пройдены sh tools/check-js.sh и tools/route-check.py. Проверены подходы к входам, ограды, пристройка и проезд перед воротами. После добавления кустов tools/centre-walks.py дал прежний результат по 94 806 точкам на 284 путях. В шести точках tools/city-check.py --facades --osm 284464253,284464254 показал 59,98–60,01 FPS в Chrome на M4 при ширине 1152 пикселей.
+
+## Академиков Гродзинских, 11 и 14/2
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+У [углового дома](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=32.157284%2C4&panorama%5Bfull%5D=true) по двум ракурсам восстановлены ломаные скаты, торец из блоков, пятисекционное остекление и деревянная ограда. [Вид с улицы](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105950%2C49.796080&panorama%5Bdirection%5D=51.696730%2C4&panorama%5Bfull%5D=true) показывает красноватую боковую стену. Расположение двух ворот и входа на ней предположительное. В OSM указан № 14/2, на панораме № 14. У [дома № 11](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105950%2C49.796080&panorama%5Bdirection%5D=182.409442%2C4&panorama%5Bfull%5D=true) видны тёмная крыша с трубой, навес, зелёное ограждение и дерево. Дворы, расположение входов, граница с № 9, год съёмки и независимые фото требуют проверки.
+
+Сцены models/gro11-284464255.blend и models/gro14-284291885.blend собираются через tools/hrodzynsky-bend.py с bpy по ID. При слиянии сохранить gro11Kit и gro14Kit в maps/center.html, обработчики в district.js, boulevard.js и scale.js, мощение и дерево в west-bank.js, привязки в tools/city-inventory.py и survey.
+
+Пройдены sh tools/check-js.sh и tools/route-check.py, включая проходы у двух дверей, вдоль оград и проверку опоры навеса. tools/centre-walks.py дал прежний результат по 94 806 точкам на 284 путях. В шести точках tools/city-check.py --facades --osm 284291885,284464255 показал 59,99–60,02 FPS в Chrome на M4 при ширине 1152 пикселей.
