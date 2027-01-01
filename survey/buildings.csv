@@ -323,7 +323,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 98661539,-870.2,-1536.62,49.8113108,30.0929702,-1/-2,,,yes,2506.41,,,,game,,base,,
 98661541,-1014.76,-1610.18,49.8119722,30.0909625,-2/-2,Олександрійський бульвар,,yes,1904.4,,,,game,https://wikimapia.org/1800405/uk/Критий-ринок,base,,
 98661731,-739.4,-1584.66,49.8117427,30.0947868,-1/-2,,,yes,738.64,,,,game,,base,,
-98662830,714.46,309.64,49.7947115,30.1149785,0/0,вулиця Ярослава Мудрого,7,apartments,718.76,5,,,game,https://ua.m2bomber.com/building/48951725-7/view/bilocerkivskii-raion-aroslava-mudrogo-vulica-7,mudryi,estimated,tested
+98662830,714.46,309.64,49.7947115,30.1149785,0/0,вулиця Ярослава Мудрого,7,apartments,718.76,5,,,game,https://ua.m2bomber.com/building/48951725-7/view/bilocerkivskii-raion-aroslava-mudrogo-vulica-7,mint7,disputed,tested
 98662985,998.24,105.17,49.7965499,30.1189198,0/0,вулиця Ярослава Мудрого,26,apartments,939.73,5,,,game,https://ua.m2bomber.com/obj/1398086998/view/flat-sell/bilocerkivskii-raion-11-11913383/prodaz-1k-kvartiri-29-kv-m-na-vul-aroslava-mudrogo-26-id-34757059,mudroho26,partial,tested
 98662986,897.03,252.27,49.7952273,30.117514,0/0,,,yes,214.1,,,,game,,base,,
 98662987,1095.57,31.62,49.7972111,30.1202715,1/0,вулиця Ярослава Мудрого,36,yes,1200.23,,,,game,,base,,
@@ -1560,7 +1560,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 223287530,579.18,-121.94,49.7985917,30.1130996,0/-1,вулиця Богдана Хмельницького,9,commercial,654.03,4,,,game,,base,,
 223287531,551.99,66.49,49.7968976,30.1127221,0/0,вулиця Героїв Небесної Сотні,29/1,commercial,338.53,,,,game,https://bazaelectriki.prom.ua/ua/contacts,sotni29,estimated,tested
 223287532,604.02,-96.76,49.7983653,30.1134447,0/-1,вулиця Богдана Хмельницького,7,apartments,313.39,1,,,game,,cottage,,
-223289437,752.76,282.47,49.7949558,30.1155104,0/0,вулиця Ярослава Мудрого,11-А,commercial,131.32,,,,game,,base,,
+223289437,752.76,282.47,49.7949558,30.1155104,0/0,вулиця Ярослава Мудрого,11-А,commercial,131.32,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.115712%2C49.794883&panorama%5Bdirection%5D=315%2C4&panorama%5Bfull%5D=true,cup11,partial,tested
 223289438,585.37,209.96,49.7956077,30.1131856,0/0,вулиця Леся Курбаса,6,commercial,470.95,,,,game,https://ukraine-streets.openalfa.com/streets/klubnyi-lane-bila-tserkva-kyiv-oblast,kurbasa,estimated,tested
 223292447,862.21,-6.54,49.7975542,30.1170304,0/-1,Торгова площа,17,apartments,112.42,2,,,game,https://dom.ria.com/uk/realty-dolgosrochnaya-arenda-ofisnye-pomescheniya-belaya-tserkov-torgovaya-ploschad-35251636.html,tradeSquare,estimated,tested
 223296893,870.54,-108.35,49.7984696,30.1171462,0/-1,Театральна вулиця,10,apartments,255.5,5,,,game,,lowrise,,
@@ -14282,7 +14282,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 1058021521,609.09,244.44,49.7952976,30.1135151,0/0,,,yes,123.47,,,,game,,kurbasa,estimated,tested
 1058021522,636.76,273.47,49.7950367,30.1138994,0/0,,,yes,41.49,,,,game,,base,,
 1058021525,717.85,247.88,49.7952668,30.1150256,0/0,,,garages,873.57,,,,game,,garageRow,estimated,tested
-1058021526,754.23,270.29,49.7950653,30.1155309,0/0,,,yes,143.39,,,,game,,base,,
+1058021526,754.23,270.29,49.7950653,30.1155309,0/0,,,yes,143.39,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.115919%2C49.795009&panorama%5Bdirection%5D=268%2C4&panorama%5Bfull%5D=true,cupWing,partial,tested
 1058021527,729.65,238.61,49.7953501,30.1151895,0/0,,,garages,190.61,,,,game,,garageRow,estimated,tested
 1058021528,715.28,216.06,49.7955528,30.1149898,0/0,,,yes,64.94,,,,game,,base,,
 1058023684,404.76,545.65,49.7925895,30.1106773,0/0,,,garages,449.29,,,,game,,garageRow,estimated,tested

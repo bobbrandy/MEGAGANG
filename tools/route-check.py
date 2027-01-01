@@ -688,6 +688,15 @@ function checkLotAccess(lots){return Object.entries(lots).map(([id,[num,i,j,h,le
 })
 }
 test.smoliana=checkLotAccess(smoliana)
+test.coffeeRow=Object.entries(coffeeRow).map(([id,[i,j,h,levels,doors]])=>{
+ const pts=data.find(r=>r[4]==id)[1].slice(1).split(' ').map(pair=>pair.split(',').map(Number))
+ const [x,z]=pts[i],[u,v]=pts[j],f=parkFrame(x,z,-Math.atan2(v-z,u-x))
+ const scale=buildingScales.find(s=>s.id==id)
+ let blocked=0
+ for(const t of doors)for(const s of [-.35,0,.35])for(let b=.8;b<4.4;b+=.15)
+  if(!free(...f.at(t+s,-b)))blocked++
+ return [id,blocked,scale.count===levels&&Math.abs(scale.wall-h)<.01,id!=='1058021526'||!free(...f.at(-4,-.23))]
+})
 test.squareCorners=[96712815,96712880].every(id=>{
  const bank=id===96712815
  const [x,z,u,v]=bank?[799.31,282.65,842.41,328.66]:[861.92,242.84,846.82,257.55]
@@ -1552,6 +1561,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
+ assert len(results["coffeeRow"])==3 and all(r[1:]==[0,True,True] for r in results["coffeeRow"]),results["coffeeRow"]
  assert results["squareCorners"]
  assert sorted(results["sholomRow"])==[[i,0,True,True] for i in [4,6,7,8,10]]
  assert results["mlynova"]==[[3,0,True,True]]
