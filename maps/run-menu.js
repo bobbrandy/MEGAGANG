@@ -73,7 +73,7 @@ const resumeButton=runMenu.querySelector('#resumeRun')
 const confirmButton=runMenu.querySelector('#confirmRun')
 const autoLabel=document.createElement('label')
 autoLabel.id='autoChoice'
-autoLabel.innerHTML='<input type="checkbox"> Автовибір поліпшень із наступного рівня'
+autoLabel.innerHTML='<input type="checkbox"> Автовибір із наступного рівня зброї'
 resumeButton.before(autoLabel)
 const autoChoice=autoLabel.querySelector('input')
 let pendingRunAction=null,animationSleeping=false,pausedAt=0,pausedDuration=0
@@ -97,8 +97,8 @@ function pauseRun(action=null){
  const t=Math.floor(battle.elapsed)
  runMenu.querySelector('small').textContent=heroName+' · '+classes[subclass]
  runMenu.querySelector('h2').textContent=action==='restart'?'Почати заново?':action==='leave'?'Вийти із забігу?':'Пауза'
- runMenu.querySelector('p').textContent=action?'Ти втратиш прогрес цього забігу.':
-  'Рівень '+battle.level+'　·　'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'　·　Здоров’я '+battle.hp
+ runMenu.querySelector('p').textContent=action?(tutorial.active||career.isGuest?'Ти втратиш прогрес цього забігу.':'Досвід героя залишиться. Зброя забігу скинеться.'):
+  'Рівень героя '+battle.heroLevel+'　·　'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'　·　Здоров’я '+battle.hp
  resumeButton.textContent=action?'Скасувати':'Продовжити'
  confirmButton.hidden=!action
  confirmButton.textContent=action==='restart'?'Почати новий забіг':'До вибору героя'
