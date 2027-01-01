@@ -678,7 +678,6 @@ function details(id,kind,points,h,roof,heights){
  if(id===1571745906)return parkRestaurant(edges,h)
  if(id===1571745905)return parkSideRoof(edges,h)
  if(id===98645515)return cultureHall(edges,h)
- if(id===98662989)return lepsza(edges,h)
  if(id===284493400)return centralHotel(edges,heights,roof,hotelPodium(points))
  if(id===132151667)return brigadeBank(edges,h,roof)
  if(westBlocks.has(id))return westBlock(id,edges,heights,roof)
@@ -693,20 +692,6 @@ function details(id,kind,points,h,roof,heights){
  if(id===1058017112)return centralParkFront(edges,heights)
  if(id===1058017110||id===132563008)return parkKiosks(id,edges,h)
  if(westSheds.has(id)||westVenues.has(id))return westBank(id,edges,h,roof)
- if(id===1058024647){
-  pitchedRoof(id,h,roof,edges)
-  if(id===1058024647)return courtService(id,edges,h)
-  const {boxAt:b,l}=edges[5]
-  b(l/2,.095,.34,l,.68,.26,'#71655c')
-  b(l/2,.16,h-.16,l,.24,.46,'#ded4be')
-  for(let i=0;i<5;i++){
-   const t=l*(i+.5)/5
-   boulevardPane(b,t,0,1.81,1.72,1.83,'#e3daca',3)
-   b(t,.18,2.88,2.13,.14,.42,'#e8dcc5')
-  }
-  for(const t of [.22,l-.22])b(t,.13,1.71,.42,3.42,.35,'#e0d4be')
-  return
- }
  if(courtServices.has(id))return courtService(id,edges,h)
  if(kind==='university'){
   campus(id,edges,heights)

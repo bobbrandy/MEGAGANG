@@ -115,3 +115,13 @@ bobbrandy · `bobbrandy/centre-houses`
 В Chrome проверить с (855, 309) оба здания, с (869, 320) входы ресторана, с (889, 328) боковое крыло. На M4 при ширине 1152 девять замеров дали 59,99–60,01 FPS без кадров дольше 50 мс. После первой проверки исправлены ориентация кровли крыла и площадки перед дверями. В tools/route-check.py добавлены три прохода и проверка высоты каждой ступени.
 
 Пройдены sh tools/check-js.sh и tools/route-check.py, включая все 68 лестниц в этой проверке.
+
+## Шевченка, 7 и служебный двор
+
+bobbrandy · `bobbrandy/centre-houses`
+
+[Гостиница, снимок 4](https://snap.com.ua/rests/lepsza-sadyba-bila-tserkva), [стена со двора](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118048%2C49.794564&panorama%5Bdirection%5D=318%2C5&panorama%5Bfull%5D=true) и [ограждение](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118048%2C49.794564&panorama%5Bdirection%5D=0%2C5&panorama%5Bfull%5D=true). Для главного фасада принят вид с семью слуховыми окнами после ремонта. На старой панораме видны кирпичная стена с трубами, ворота и жёлтая труба вдоль ограды. Современный вид тыла, точная линия ограды и закрытые фасады корпуса 1058024647 требуют подтверждения. Не считать его отдельным адресом гостиницы.
+
+Запустить tools/shevchenko-seven.py с bpy по очереди с аргументами 98662989 и 1058024647. В моделях lepsza и serviceYard сверены вершины и индексы Blender с maps/assets. Изменены maps/center.html, district.js, scale.js и shevchenko.js, реестры survey, tools/city-inventory.py и CITY_PROGRESS.md. При интеграции сохранить привязку ограды и проезда к высоте земли.
+
+В Chrome смотреть на гостиницу из (886, 347), во двор из (936, 326). Пройдены sh tools/check-js.sh и tools/route-check.py с проверкой лестницы, оград и свободного прохода по трём линиям вдоль проезда. После проверки укорочено только покрытие проезда, повторно осмотрено сверху в Chrome. Замеры приведены в survey/facade-performance.csv.

@@ -677,6 +677,15 @@ test.sotni68=(()=>{
   return true
  }))
 })()
+test.hotelCourt=(()=>{
+ const f=parkFrame(926.32,301.06,-Math.atan2(10.8,-11.3))
+ if([[9.09,4.2],[17.99,3.55],[20.25,10]].some(([t,d])=>free(...f.at(t,-d))))return false
+ for(const t of [17,18,19])for(let d=4.5;d<=23;d+=.2)if(!free(...f.at(t,-d)))return false
+ const door=squareStairs.find(({e})=>e.x===913.52)
+ if(!door)return false
+ for(let d=1.3;d<6;d+=.12)if(!free(...door.e.at(door.centre,d)))return false
+ return true
+})()
 test.squareShopsOpen=squareStairs.filter(({e})=>e.x===867.82||e.x===895.92).map(({e,centre,d})=>{
  for(const s of [-.48,0,.48])for(let t=.8;t<d+2.6;t+=.1)if(!free(...e.at(centre+s,t)))return false
  return true
@@ -1518,6 +1527,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
+ assert results["hotelCourt"]
  assert results["squareShopsOpen"]==[True]*3
  assert results["squareDoors"]==[True]*68
  assert all(results["eastStreets"])

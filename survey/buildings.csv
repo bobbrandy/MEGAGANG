@@ -327,7 +327,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 98662985,998.24,105.17,49.7965499,30.1189198,0/0,вулиця Ярослава Мудрого,26,apartments,939.73,5,,,game,https://ua.m2bomber.com/obj/1398086998/view/flat-sell/bilocerkivskii-raion-11-11913383/prodaz-1k-kvartiri-29-kv-m-na-vul-aroslava-mudrogo-26-id-34757059,mudroho26,partial,tested
 98662986,897.03,252.27,49.7952273,30.117514,0/0,,,yes,214.1,,,,game,,base,,
 98662987,1095.57,31.62,49.7972111,30.1202715,1/0,вулиця Ярослава Мудрого,36,yes,1200.23,,,,game,,base,,
-98662989,909.31,326.55,49.7945594,30.1176846,0/0,вулиця Шевченка,7,yes,351.33,,,,game,,base,,
+98662989,909.31,326.55,49.7945594,30.1176846,0/0,вулиця Шевченка,7,yes,351.33,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118048%2C49.794564&panorama%5Bdirection%5D=318%2C5&panorama%5Bfull%5D=true,lepsza,partial,tested
 98663057,1120.84,-9.72,49.7975828,30.1206225,1/-1,вулиця Ярослава Мудрого,38/14,yes,652.77,,,,game,,base,,
 98663058,1073.16,168.59,49.7959797,30.1199602,1/0,вулиця Ярослава Мудрого,30,apartments,757.19,5,,,game,,lowrise,,
 98663059,1219.87,75.01,49.796821,30.1219978,1/0,вулиця Гоголя,18,apartments,548.2,3,,,game,,lowrise,,
@@ -14288,7 +14288,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 1058023684,404.76,545.65,49.7925895,30.1106773,0/0,,,garages,449.29,,,,game,,garageRow,estimated,tested
 1058023685,367.61,567.86,49.7923898,30.1101613,0/0,,,garages,257.09,,,,game,,garageRow,estimated,tested
 1058024646,899.31,310.91,49.7947001,30.1175457,0/0,,,yes,185.06,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116938%2C49.794716&panorama%5Bdirection%5D=125%2C4&panorama%5Bfull%5D=true,radonWing,partial,tested
-1058024647,917.23,302.32,49.7947773,30.1177947,0/0,,,yes,164.42,,,,game,,base,,
+1058024647,917.23,302.32,49.7947773,30.1177947,0/0,,,yes,164.42,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118048%2C49.794564&panorama%5Bdirection%5D=0%2C5&panorama%5Bfull%5D=true,serviceYard,partial,tested
 1058025692,361.22,-649.54,49.8033353,30.1100726,0/-1,,,garages,328.39,,,,game,,garageRow,estimated,
 1058025693,387.25,-507.3,49.8020564,30.1104341,0/-1,Нова вулиця,12,house,269.64,,,,game,,base,,
 1058025695,342.67,-711.95,49.8038964,30.109815,0/-1,,,yes,85.17,,,,game,,base,,
