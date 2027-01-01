@@ -17,41 +17,46 @@ function poll(p,home='center',hits=[],paused=false){
 }
 const first=poll(a).raid
 const blow={id:0,slot:-2,spawn:first.spawn,weapon:'desk',damage:100}
+assert(first.ready)
+now+=200
+assert.equal(poll(a,'center',[blow]).raid.hp,11900)
 poll(b);poll(duplicate);poll(enemy,'levan');poll(guest,null)
 now+=3100
 const hit=q=>({id:q.id,slot:-1,damage:12,weapon:'desk'})
-assert.equal(poll(a,'levan',[blow,hit(b),hit(enemy),hit(guest)]).raid.hp,first.hp)
+poll(a,'levan',[hit(b),hit(enemy),hit(guest)])
 assert.equal(poll(b).hits.length,0)
-assert.equal(poll(guest).hits.length,0)
-assert.equal(poll(enemy).hits[0].slot,-1)
-poll(duplicate,'center',[],true)
-assert.equal(poll(c).raid.ready,true)
+assert.equal(poll(guest,null,[blow]).raid.ready,false)
+const rival=poll(enemy,'levan',[blow])
+assert.equal(rival.hits[0].slot,-1)
+assert.equal(rival.raid.hp,11800)
+assert.equal(poll(duplicate).raid.count,3)
 now+=200
-assert.equal(poll(a,'center',[blow]).raid.hp,11900)
-poll(b,'center',[blow])
-poll(c,'center',[],true)
-now+=200
-assert.equal(poll(a,'center',[blow]).raid.hp,11800)
-poll(c)
-let last
-for(let i=0;i<60;i++){
+assert.equal(poll(b,'center',[blow],true).raid.hp,11800)
+for(let i=0;i<58;i++){
  now+=200
- last=poll(a,'center',[blow])
- poll(b,'center',[blow]);poll(c)
+ poll(a,'center',[blow])
+ poll(enemy,'levan',[blow])
 }
-assert.equal(last.raid.hp,1)
 now+=200
-const won=poll(c,'center',[blow])
+assert.equal(poll(a,'center',[blow]).raid.hp,100)
+const won=poll(enemy,'levan',[blow])
 assert.equal(won.raid.remaining,1800000)
-const awards=[won,poll(a),poll(b)].map(r=>r.hits.find(h=>h.raidWin))
+now+=200
+const awards=[won,poll(a)].map(r=>r.hits.find(h=>h.raidWin))
 assert.equal(awards.filter(h=>h.loot).length,1)
 assert.equal(new Set(awards.map(h=>h.winner)).size,1)
-assert.equal(awards[0].winner,[c,a,b][awards.findIndex(h=>h.loot)].id)
-now+=1799999
+assert.equal(awards[0].winner,[enemy,a][awards.findIndex(h=>h.loot)].id)
+assert(!poll(b).hits.some(h=>h.raidWin))
+now+=1799799
 assert.equal(poll(c).raid.remaining,1)
 now+=100
 const next=poll(a).raid
 assert.equal(next.hp,12000)
 assert.notEqual(next.spawn,first.spawn)
-assert.equal(poll(b).raid.spawn,next.spawn)
-console.log('District PvP, friendly fire, duplicate accounts, quorum, shared HP, loot and respawn passed')
+now+=3000
+for(let i=0;i<120;i++){
+ now+=200
+ const r=poll(a,'center',[{...blow,spawn:next.spawn}])
+ if(i===119)assert(r.hits.some(h=>h.raidWin))
+}
+console.log('District PvP, solo attack and kill, mixed raid, shared HP, single drop and respawn passed')

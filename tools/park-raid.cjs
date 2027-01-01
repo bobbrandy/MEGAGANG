@@ -12,10 +12,10 @@ function update(players,p,hits,range,now){
  if(now<next)return {remaining:next-now}
  if(!hp){hp=maxHp;spawn=now}
  const pos=parkPose(now)
- const active=q=>q.home===p.home&&p.home&&!q.state.paused&&now-q.last<2500&&distance(q.state,pos)<=35
+ const active=q=>!!q.home&&!q.state.paused&&now-q.last<2500&&distance(q.state,pos)<=35
  const team=new Map()
  for(const q of players.values())if(active(q))team.set(q.account,q)
- const ready=active(p)&&team.size>=3
+ const ready=active(p)
  if(ready){
   team.set(p.account,p)
   for(const h of hits){
@@ -24,7 +24,7 @@ function update(players,p,hits,range,now){
    if(!reach||distance(p.state,pos)>reach+4||now-(p.raidHit||0)<180)continue
    p.raidHit=now;p.raidSpawn=spawn
    const fighters=[...team.values()].filter(q=>q.raidSpawn===spawn)
-   hp=Math.max(fighters.length>=3?0:1,hp-Math.min(100,h.damage))
+   hp=Math.max(0,hp-Math.min(100,h.damage))
    if(!hp){
     next=now+delay
     if(file){
