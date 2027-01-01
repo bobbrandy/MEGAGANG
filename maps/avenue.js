@@ -106,9 +106,20 @@ function createAvenue(){
     .map(([u,v])=>bandery207Point(u,v))
    indexWall(path(outline.flat(),true),outline)
   }else indexWall(m,points)
+  if(house[0]===91230519){
+   for(const [x,z] of germesSupports){
+    const post=new Path2D()
+    post.rect(x-.19,z-.19,.38,.38)
+    indexWall(post,[[x,z]],.2)
+   }
+   const [,u,,v,a]=germesKitLayout.find(([name])=>name==='germesCycles')
+   const corners=[[-2.71,-.5],[2.71,-.5],[2.71,.5],[-2.71,.5]].map(([t,d])=>
+    [1227+u+t*Math.cos(a)+d*Math.sin(a),-45+v-t*Math.sin(a)+d*Math.cos(a)])
+   indexWall(path(corners.flat(),true),corners)
+  }
   // Register canopy supports once, independently of streaming mesh lifetime.
   const plan=neighbourhoods[house[0]]
-  if(plan?.[6]&&lobby(house[1],plan)){
+  if(house[0]!==91230519&&plan?.[6]&&lobby(house[1],plan)){
    const sign=Math.sign(points.reduce((sum,[x,z],i)=>{
     const [u,v]=points[(i+1)%points.length]
     return sum+x*v-z*u

@@ -1,7 +1,7 @@
 """Germes, Yaroslava Mudroho 40. Dimensions except footprint estimated."""
-import json
-from math import hypot,atan2
-from mesh_kit import bm,bar
+import bpy,json
+from math import hypot,atan2,cos,sin
+from mesh_kit import bm,bar,rod
 from site_export import root,scene,finish,export
 from square_kit import face,rotate
 
@@ -63,13 +63,19 @@ for t in [30,39,48]:bar(t,.21,19.3,.14,.16,2.8,graphite)
 bar(39,.21,20,18,.15,.13,graphite)
 rotate(before,a,x,y)
 finish('germesHouse','building')
-for i,t,width in [(10,49,21),(7,2.4,5)]:
+supports=[]
+# Door nodes 5228885942 and 5228885943 are vertices 11 and 7.
+for i,canopy,width in [(10,49,21),(7,0,6.6)]:
     x,y,a,l=edge(i)
     before=set(bm.verts)
-    bar(t,1.38,4.77,width,3,.33,graphite)
-    bar(t,2.87,4.76,width,.14,.51,'d68b2a')
+    t=l if i==10 else 0
+    bar(canopy,1.38,4.77,width,3,.33,graphite)
+    bar(canopy,2.87,4.76,width,.14,.51,'d68b2a')
     for s in [-1,1]:
-        bar(t+s*(width/2-.24),2.48,1.52,.38,.38,6,gold)
+        along=canopy+s*(width/2-.24)
+        bar(along,2.48,1.52,.38,.38,6,gold)
+        supports.append([round(1227+x+along*cos(a)-2.48*sin(a),3),
+                         round(-45-y-along*sin(a)-2.48*cos(a),3)])
     for k in (-1,1):
         bar(t+k*2.7,.32,1.51,.25,.58,5.75,graphite)
         bar(t+k*1.12,.56,1.38,.092,.16,2.77,'f2d896')
@@ -80,4 +86,20 @@ for i,t,width in [(10,49,21),(7,2.4,5)]:
     bar(t,.49,3.16,5.28,.13,.16,silver)
     rotate(before,a,x,y)
 finish('germesSite','site')
-export('germes-91230519.blend','germesKit')
+# Nine uncovered bicycle spaces at OSM node 5228877861, parallel to the facade.
+for y in [-.46,.46]:
+    bar(0,y,.051,5.42,.09,.102,'41484d')
+for j in range(9):
+    t=(j-4)*.60
+    for side in (-1,1):
+        x=t+side*.079
+        for y in (-.46,.46):
+            rod((x,y,.054),(x,y*.68,.71),.029,'aeb9bd',n=6)
+        rod((x,-.313,.71),(x,.313,.71),.029,'aeb9bd',n=6)
+finish('germesCycles','site')
+rack=bpy.data.objects['germesCycles']
+rack.location=(-43,17.7,0)
+rack.rotation_euler.z=edge(10)[2]
+export('germes-91230519.blend','germesKit',layout=True)
+with (root/'maps/assets/germesKit.js').open('a') as f:
+    f.write('const germesSupports='+json.dumps(supports)+'\n')

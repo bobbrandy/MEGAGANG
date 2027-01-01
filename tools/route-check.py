@@ -558,6 +558,19 @@ test.hetmanOdd=(()=>{
   return true
  })
 })()
+test.germesAccess=(()=>{
+ if(germesSupports.length!==4||!germesSupports.every(([x,z])=>!free(x,z)))return false
+ for(const t of [-2,0,2]){
+  if(free(1184+.73*t,-62.7-.684*t))return false
+  if(!free(1184+.73*t-1.1,-62.7-.684*t-1.17))return false
+ }
+ for(const [x,z,c,s] of [[1203,-74.4,.73,-.684],[1200.6,-21.7,-.678,-.735]]){
+  for(const u of [-.65,0,.65])for(let d=1;d<8;d+=.15){
+   if(!free(x+u*c+d*s,z+u*s-d*c))return false
+  }
+ }
+ return true
+})()
 test.hetmanNorth=(()=>{
  const yard=yardApproaches.find(({id})=>id===284255053)
  if(!yard)return false
@@ -1469,6 +1482,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["sotni47"]
  assert results["hetmanEdge"]
  assert results["hetmanOdd"]
+ assert results["germesAccess"]
  assert results["hetmanNorth"]
  assert results["hetmanCorner"]
  assert results["sotni72"]

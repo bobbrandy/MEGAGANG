@@ -143,8 +143,10 @@ function districtTile(group,material){
  }
  function landmark(id,y){
   if(id===91230519){
-   put('germesHouse',1227,y,-45,0)
-   put('germesSite',1227,y,-45,0)
+   for(const [name,u,h,v,angle] of germesKitLayout){
+    const x=1227+u,z=-45+v
+    put(name,x,(name==='germesCycles'?terrainHeight(x,z):y)+h,z,angle)
+   }
    const a=Math.atan2(48.1,51.2)
    sign('Гермес',1191.54,y+19.81,-63.7,a,.49,29,3.54,'#b32641')
    sign('ТОРГОВО-РОЗВАЖАЛЬНИЙ ЦЕНТР',1191.54,y+16.9,-63.7,a,.42,26,1.14,'#932640')
