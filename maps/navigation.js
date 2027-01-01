@@ -61,6 +61,9 @@ function renderNav(){
   ctx.beginPath();ctx.arc(X(q.x),Y(q.z),m.boss?10:m.elite?8:5,0,Math.PI*2)
   ctx.fillStyle=m.boss?'#711aba':m.elite?'#ff8b00':'#bc2037';ctx.fill()
  }
+ const vegaBoss=vegaRaid.state
+ if(vegaBoss?.hp)label('◆ Атлант Шепель · Вега',X(vegaBoss.x),Y(vegaBoss.z),expanded?22:14,'#22578a')
+ else if(expanded&&vegaBoss?.remaining)label('Атлант · '+Math.ceil(vegaBoss.remaining/60000)+' хв',X(897),Y(-371),18,'#22578a')
  const marketBoss=marketRaid.state
  if(marketBoss?.hp)label('◆ Наташа',X(marketBoss.x),Y(marketBoss.z),expanded?22:14,'#932454')
  else if(expanded&&marketBoss?.remaining)label('Наташа · '+Math.ceil(marketBoss.remaining/60000)+' хв',X(-1033),Y(-1574),18,'#932454')

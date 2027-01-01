@@ -76,6 +76,7 @@ module.exports=function exchange(input,send,account){
  const now=Date.now()
  // Only relay unlocked cosmetics. The cut is visual and never awards stats.
  const worn=Array.isArray(runner.worn)?[...player.inventory].filter(id=>runner.worn.includes(id)):[]
+ if(worn.includes('atlantChain')&&worn.includes('chain'))worn.splice(worn.indexOf('chain'),1)
  if(worn.includes('peak')&&worn.includes('cap'))worn.splice(worn.indexOf('cap'),1)
  const cut=Array.isArray(runner.cut)?[...new Set(runner.cut.slice(0,15).filter(n=>index(n,15)))]:[]
  player.state={worn,cut,home:player.home,id:player.id,x,y,z,angle,hero,life,style,paused:!!runner.paused,safe:now<player.ready}
@@ -114,5 +115,6 @@ module.exports=function exchange(input,send,account){
  const raids=require('./park-raid.cjs')
  const raid=raids.park.update(players,player,hits,range,now)
  const market=raids.market.update(players,player,hits,range,now)
- return send(200,{raid,market,key:player.key,id:player.id,online:players.size,safe:player.state.safe,peers,hits:player.pending})
+ const vega=raids.vega.update(players,player,hits,range,now)
+ return send(200,{raid,market,vega,key:player.key,id:player.id,online:players.size,safe:player.state.safe,peers,hits:player.pending})
 }

@@ -1,6 +1,6 @@
 // Run in a separate process. Advance server time without waiting half an hour.
 const assert=require('node:assert/strict')
-const {parkPose,marketPose,accountInventory}=require('../maps/homes.js')
+const {parkPose,marketPose,vegaPose,accountInventory}=require('../maps/homes.js')
 let now=100000
 Date.now=()=>now
 const exchange=require('./world.cjs')
@@ -8,7 +8,7 @@ const a={},b={},c={},enemy={},guest={},duplicate={}
 function poll(p,home='center',hits=[],paused=false,route=parkPose){
  const runner={...route(now),y:1,life:1,hero:5,style:0,paused}
  let result
- exchange({runner,key:p.key,home,hits,mobs:[],ack:p.ack},(status,data)=>{
+ exchange({runner,inventory:p.inventory,key:p.key,home,hits,mobs:[],ack:p.ack},(status,data)=>{
   assert.equal(status,200)
   result=data
   p.key=data.key;p.id=data.id;p.ack=data.hits.at(-1)?.seq??p.ack
@@ -79,3 +79,43 @@ const after=market()
 assert.equal(after.raid.hp,12000)
 assert(after.market.remaining>0)
 console.log('Shared inventory and independent market raid passed')
+
+function vega(hits=[]){
+ now+=200
+ return poll(a,'center',hits,false,vegaPose)
+}
+const titan=vega().vega
+assert.equal(titan.hp,12000)
+assert.equal(vega([{...blow,spawn:titan.spawn}]).vega.hp,12000)
+for(let i=0;i<120;i++){
+ const r=vega([{...blow,slot:-4,spawn:titan.spawn}])
+ if(i===119){
+  assert(r.hits.some(h=>h.raidWin&&h.reward==='atlantChain'&&h.loot))
+  assert.equal(r.vega.remaining,1800000)
+  assert.equal(r.market.hp,12000)
+ }
+}
+now+=1800000
+assert.notEqual(vega().vega.spawn,titan.spawn)
+assert.equal(accountInventory({inventory:['atlantChain','atlantChain']}).filter(x=>x==='atlantChain').length,1)
+a.inventory=['atlantChain']
+a.key=undefined
+const secondVega=vega().vega
+for(let i=0;i<120;i++){
+ const r=vega([{...blow,slot:-4,spawn:secondVega.spawn}])
+ if(i===119)assert(r.hits.some(h=>h.raidWin&&!h.loot))
+}
+console.log('Vega raid passed')
+now+=1800000
+const pair=[{},{}]
+const attack={...blow,slot:-4,spawn:vega().vega.spawn}
+for(let i=0;i<120;i++){
+ now+=200
+ const r=poll(pair[i%2],'center',[attack],false,vegaPose)
+ if(i===119){
+  const winners=[r,poll(pair[0],'center',[],false,vegaPose)].flatMap(x=>x.hits.filter(h=>h.raidWin))
+  assert.equal(winners.length,2)
+  assert(winners.every(h=>h.reward==='atlantChain'))
+  assert.equal(winners.filter(h=>h.loot).length,1)
+ }
+}

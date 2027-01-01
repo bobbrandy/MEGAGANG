@@ -13,6 +13,21 @@ with sync_playwright() as pw:
       const check=(v,msg)=>{if(!v)throw Error(heroName+' '+msg)}
       const click=q=>document.querySelector(q).click()
       check(heroIds.length===8 && picker.length===8 && !picker.disabled,'picker')
+      const profiles=new Set()
+      for(const id of heroIds){
+       const hair=new T.Group()
+       for(let n=1;n<=5;n++){
+        const ids=Array.from({length:15},(_,i)=>i).filter(i=>i%5<n)
+        talents.style(hair,ids,id)
+        check(hair.children.length===3,'missing hair zone '+id)
+        for(const part of hair.children){
+         const pos=part.geometry.attributes.position
+         check(pos.count>0&&pos.array.every(Number.isFinite),'invalid hair '+id)
+        }
+       }
+       profiles.add(hair.children.map(m=>m.geometry.attributes.position.array.slice(-12).join()).join())
+      }
+      check(profiles.size===8,'identical hairstyles')
       let saved
       career.load({inventory:['peak','shades']},data=>saved=structuredClone(data))
       for(let j=0;j<8;j++){

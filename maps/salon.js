@@ -53,7 +53,7 @@
   })
   get('.mirror strong').textContent=talents.lengths(draft).map((n,i)=>paths[i]+' '+n+'/5').join(' · ')
   studio.dress(draft)
-  talents.style(studio.hair,draft)
+  talents.style(studio.hair,draft,heroIds[picker.selectedIndex])
   describe(focus)
  }
  buttons.forEach((b,i)=>{

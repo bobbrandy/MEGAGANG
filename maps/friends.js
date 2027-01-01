@@ -174,6 +174,7 @@ const friendLook=(()=>{
  const curls=guitar.mesh(model,musicianModel.curls)
  make(curls,new T.TorusGeometry(.014,.003,6,20),dark,.1,-.047,-.019)
  const shortCurls=guitar.mesh(model,guitaristModel.locks)
+ runnerFaces.hats.push(cap,bandana)
  runnerFaces.hair=new Set([locks,cap,bandana,blond,curls,shortCurls,...runnerFaces.hats])
  const portraits={yoda:3,evgeniy:4,yarik:5,maksim:6,guitarist:7}
  const lookFor=(id,i)=>id==='bogdanchik'?i:portraits[id]??-1

@@ -256,7 +256,7 @@ const onlineCity=(()=>{
    }
    const hair=group(rig.head,0,0,0)
    hair.rotation.y=Math.PI
-   talents.style(hair,hat?ids.filter(n=>n<5):ids)
+   talents.style(hair,hat?ids.filter(n=>n<5):ids,heroIds[p.hero])
    equipmentRoom.dressPeer(rig,worn)
    rig.jacket.color.setHex([0xe5ddd4,0x356479,0x793537,0x41465e,0x26282a,0xffcf08,0xe3d3b9,0x15151a][p.hero])
    lightActor(rig.body)
@@ -335,12 +335,14 @@ const onlineCity=(()=>{
   defeat=0
   for(const event of inbox){
    if(event.raidWin){
-    const item=event.reward==='shades'?'shades':'peak'
-    const name=item==='shades'?'Окуляри Наташі':'Фуражка Максимки'
+    const item=event.reward
+    const reward=equipmentRoom.reward(item)
+    if(!reward)continue
+    const {name,bonus}=reward
     if(event.loot){
      if(!career.data.inventory.includes(item))career.data.inventory.push(item)
      career.save()
-     districtRun.say('У рюкзаку · '+name+(item==='shades'?' · +5% захисту':' · +10% шкоди'))
+     districtRun.say('У рюкзаку · '+name+' · '+bonus)
     }else districtRun.say(event.winner?name+' · Гравець #'+event.winner:'Боса здолано')
     continue
    }
@@ -450,6 +452,7 @@ const onlineCity=(()=>{
     }
     for(const event of data.hits)if(event.seq>ack){inbox.push(event);ack=event.seq}
     parkRaid.sync(data.raid,!paused())
+    vegaRaid.sync(data.vega,!paused())
     marketRaid.sync(data.market,!paused())
     sync(data.peers)
    }

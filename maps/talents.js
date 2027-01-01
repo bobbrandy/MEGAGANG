@@ -49,16 +49,16 @@ const talents=(()=>{
   if(id==='nikita')return [head.children.find(o=>o.material===portrait),locks,...(i===1?[glasses]:[])]
   return runnerFaces.friend(id,i)
  }
- const haircut=ids=>ids.some(n=>n>=5)
+ const haircut=ids=>ids.some(n=>n>=10)
  function base(id,i,ids,hat,shades){
-  return sources(id,i).filter(o=>!(runnerFaces.hair.has(o)&&(hat||haircut(ids)))&&!(o===glasses&&shades))
+  return sources(id,i).filter(o=>!(runnerFaces.hair.has(o)&&(hat||haircut(ids)||(ids.some(n=>n>=5)&&runnerFaces.hats.includes(o))))&&!(o===glasses&&shades))
  }
  function equip(h){
   const id=heroIds[picker.selectedIndex]
   const slot=subclass
   const visible=base(id,slot,h.talents,h.worn[0],h.worn.includes('shades'))
   for(const part of sources(id,slot))if(runnerFaces.hair.has(part)||part===glasses)part.visible=visible.includes(part)
-  style(hair,h.talents)
+  style(hair,h.talents,id)
  }
  const lengths=ids=>paths.map((_,i)=>ids.filter(n=>Math.floor(n/5)===i).length)
  let covered=false
@@ -66,18 +66,19 @@ const talents=(()=>{
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.82,side:T.DoubleSide})
  const cache=new Map()
  const bytes=data=>Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer
- function style(parent,ids){
+ function style(parent,ids,id){
+  const profile=id==='yarik'?yarikHair:heroHair[id]
   parent.clear()
   lengths(ids).forEach((level,i)=>{
    if(!level)return
-   const key=i*10+level
+   const key=id+":"+i+":"+level
    if(!cache.has(key)){
-    const zone=yarikHair.zones[i]
+    const zone=profile.zones[i]
     const positions=Float32Array.from(new Int16Array(bytes(zone.poses[level-1])),n=>n/50000)
     const colors=new Float32Array(positions.length)
     const verticesPerLock=positions.length/3/zone.colors.length
     zone.colors.forEach((tone,j)=>{
-     const color=new T.Color('#'+yarikHair.tones[tone])
+     const color=new T.Color('#'+profile.tones[tone])
      for(let k=0;k<verticesPerLock;k++)color.toArray(colors,3*(verticesPerLock*j+k))
     })
     const geo=new T.BufferGeometry()

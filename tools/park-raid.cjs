@@ -1,4 +1,4 @@
-const {parkPose,marketPose}=require('../maps/homes.js')
+const {parkPose,marketPose,vegaPose}=require('../maps/homes.js')
 const fs=require('node:fs')
 const {randomInt}=require('node:crypto')
 const maxHp=12000,delay=30*60*1000
@@ -51,4 +51,5 @@ function createRaid(pose,slot,reward,filename){
 }
 const park=createRaid(parkPose,-2,'peak','park-respawn.json')
 const market=createRaid(marketPose,-3,'shades','market-respawn.json')
-module.exports={park,market,persist(directory){park.persist(directory);market.persist(directory)}}
+const vega=createRaid(vegaPose,-4,'atlantChain','vega-respawn.json')
+module.exports={park,market,vega,persist(directory){park.persist(directory);market.persist(directory);vega.persist(directory)}}
