@@ -153,8 +153,57 @@ for i in range(16):
     t=round(-24+2.48*i,2)
     if abs(t-5.4)<2.7 or abs(t-12)<2.2:continue
     place(bpy.data.objects.new('Kerb rail',rail),site,t,10.85,0,True)
+# Yard viewed through the trees. Door offsets and landing depth are estimates.
+side(-.35,31.9,6.73,38.9,13.55,.66,'d3c3a9')
+side(-.71,31.9,10.36,38.9,2.2,.09,'744b39')
+side(-.72,31.9,.45,38.9,.98,.12,'746957')
+side(-.6,31.9,13.65,38.98,.37,.53,'434447')
+for i in range(1,23):
+    side(-.688,31.9,.56*i,38.87,.022,.023,'bcae96')
+for d in (14,29,49):
+    rod((-.81,d,.17),(-.81,d,13.47),.081,'847d71',n=8)
+side(-.81,34,1.77,3.55,3.08,.14,'484541')
+for sign in (-1,1):
+    side(-.91,34+sign*.833,1.76,1.62,2.86,.09,'48869a')
+    for i in range(5):
+        side(-.97,34+sign*(.26+.29*i),1.75,.026,2.8,.032,'6099a7')
+    side(-1,34+sign*.12,1.45,.045,.36,.078,'383f43')
+side(-1.43,34,3.41,4.1,.13,1.6,'646767')
+box(-14.35,-12.1,3.35,28.14,6.78,1.49,'b69f88')
+box(-14.35,-12.94,6.63,28.23,.31,.32,'69584d')
+box(-14.35,-12.92,.36,28.2,.8,.21,'766759')
+box(-9,-13.06,1.35,1.64,2.68,.16,'50453e')
+box(-9,-13.16,1.34,1.43,2.5,.1,'814a36')
+box(-9.48,-13.24,1.19,.18,.04,.12,'c5bca4')
+finish('cinemaWest',building)
+for i in range(3):
+    side(-1.9+i*.18,34,.05+i*.1,3.95,.1,2.45-i*.36,'a49c90')
+box(-9,-13.7,.075,2.1,.15,1.27,'a79e92')
+finish('cinemaService',site)
+trees=[[929,49,0,13,.4],[927,56,0,14.4,2],[931,55,0,12.7,4],[936,65,0,14,1],[941,71,0,11.8,5]]
+green=group('108643516 planting')
+with bpy.data.libraries.load(str(root/'models/city-kit.blend')) as (_,dst):
+    dst.meshes=['tree0_1']
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2)
+proxy=bpy.context.object
+crown=proxy.data
+bpy.data.objects.remove(proxy,do_unlink=True)
+leaf=bpy.data.materials.new('Crown proxy')
+leaf.diffuse_color=(.11,.26,.08,1)
+crown.materials.append(leaf)
+a=scene['yaw']
+for x,z,v,h,r in trees:
+    t=math.cos(a)*(x-972.13)-math.sin(a)*(z-75.78)
+    d=math.sin(a)*(x-972.13)+math.cos(a)*(z-75.78)
+    for mesh,name,y,scale in [(dst.meshes[0],'Trunk',0,(h*.1,)*3),(crown,'Crown',h*.66,(h*.21,h*.21,h*.34))]:
+        ob=bpy.data.objects.new(name,mesh)
+        green.objects.link(ob)
+        ob.location=(t,-d,y)
+        ob.scale=scale
+        ob.rotation_euler.z=r-a
+        ob['tree']=[float(k) for k in (x,z,v,h,r)]
 bm.free()
-assert len(site.objects)>10 and len(building.objects)==14
+assert len(site.objects)>10 and len(building.objects)==15
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'models/cinema-108643516.blend'),compress=True)
-data={'meshes':kit,'placements':instances,'anchor':list(scene['anchor_xz']),'yaw':scene['yaw']}
+data={'trees':trees,'meshes':kit,'placements':instances,'anchor':list(scene['anchor_xz']),'yaw':scene['yaw']}
 (root/'maps/assets/cinemaSite.js').write_text('const cinemaSite='+json.dumps(data,separators=(',',':'))+'\n')

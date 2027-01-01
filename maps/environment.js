@@ -272,6 +272,9 @@ function groundCover(){
   if(lawn(x,z)&&free(x,z)){plantTree(x,z,0,9+random()*4,x);bush(x,z,1.2)}
  }
  fitCentreGreen(lawn)
+ for(const [x,z,type,h,turn] of cinemaSite.trees){
+  if(lawn(x,z)&&free(x,z)&&!treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<2.5))plantTree(x,z,type,h,turn)
+ }
  for(const mesh of extraShrubs){
   mesh.userData.total=mesh.count
   groundBatch(mesh,18,4)()

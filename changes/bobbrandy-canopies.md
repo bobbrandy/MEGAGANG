@@ -63,3 +63,9 @@
 ## Театральная · bobbrandy · bobbrandy/city-audit
 
 Обновлены tools/cinema-site.py, models/cinema-108643516.blend, maps/assets/cinemaSite.js, maps/east-square.js и maps/center.html. Проверены 28 объектов через tools/cinema-site-check.py, sh tools/check-js.sh, сборка, семь видов в Chrome и tools/city-check.py --facades --osm 108643516. На M4 при ширине 1152 получено 60 FPS. Ссылки и ограничения в CITY_PROGRESS.md, состояние и измерения в survey/building-review.csv и survey/facade-performance.csv. Западная стена и часть двора не подтверждены.
+
+## Служебный двор кинотеатра · bobbrandy · bobbrandy/city-audit
+
+В tools/cinema-site.py добавлены западная стена, входы, ступени и пять посадок с макетами крон. Исходник models/cinema-108643516.blend и экспорт maps/assets/cinemaSite.js проверяет tools/cinema-site-check.py. В maps/center.html и maps/environment.js добавлены дорожки и посадки. Пропорции закрытых деревьями участков приблизительны. Статус частичный.
+
+Проверка — запустить оба скрипта по порядку с bpy, затем sh tools/check-js.sh. В Chrome проверить проход с запада и вход со стороны площади через tools/city-check.py --facades --osm 108643516. Результаты в CITY_PROGRESS.md и survey/facade-performance.csv.

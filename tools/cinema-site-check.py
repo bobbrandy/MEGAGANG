@@ -32,3 +32,5 @@ for group in ('108643516 building','108643516 site'):
         seen.append((mesh.name,round(x,4),round(-y,4),round(z,4),bool(ob['follow_terrain'])))
 assert Counter(seen)==Counter(map(tuple,data['placements']))
 print('Verified',len(seen),'placements')
+plants=bpy.data.collections['108643516 planting'].objects
+assert Counter(tuple(ob['tree']) for ob in plants)==Counter(map(tuple,data['trees']*2))
