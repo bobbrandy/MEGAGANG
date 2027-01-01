@@ -1,6 +1,6 @@
-"""Covered walks and fountain of BRUM. Axis origin at the courtyard centre."""
-import bpy,json
-from math import cos,sin,pi
+"""BRUM market hall, galleries, entrances and courtyard. Axis origin at the courtyard centre."""
+import ast,bpy,json,re
+from math import cos,sin,pi,atan2,hypot,sqrt,floor
 from mesh_kit import Matrix,Vector,bar,rod,bm,slot_for
 from site_export import root,scene,finish,export
 
@@ -351,6 +351,152 @@ wall(0,.96,34.21,.27,.078,.045,'4e4c40')
 wall(0,.88,34.25,.075,.11,.06,'968460')
 finish('brumCellar','building')
 
+# Main portico and the upper vault crossing the gallery.
+iron='414840'
+def light(x,h,d):
+    wall(x,h+.12,d,.114,.35,.08,iron)
+    rod((x,-d,h+.28),(x,-d-.335,h+.28),.024,iron,n=6)
+    rod((x,-d,h+.049),(x,-d-.262,h+.28),.016,iron,n=6)
+    for y,a,b,height,c in ((0,.107,.163,.323,'dfd5bc'),(.212,.209,.052,.113,iron),(-.199,.061,.122,.084,iron)):
+        rod((x,-d-.335,h+y-height/2),(x,-d-.335,h+y+height/2),a,c,r2=b,n=6)
+    for i in range(6):
+        u,v=sin(i*pi/3),cos(i*pi/3)
+        rod((x+.164*u,-d-.335-.164*v,h+.16),(x+.11*u,-d-.335-.11*v,h-.16),.012,iron,n=5)
+
+prism([(-4.5,5.84)]+[(2.39*cos(i*pi/28),5.84+2.2*sin(i*pi/28)) for i in range(28,-1,-1)]
+      +[(4.5,5.84),(4.5,9.16),(-4.5,9.16)],29.65,36.05,plaster)
+for s in (-1,1):
+    wall(s*4,5.14,36.19,.81,6.61,.39,trim)
+    wall(s*4,8.39,36.23,1.05,.26,.63,trim)
+    wall(s*4,3.04,36.33,.96,.2,.65,trim)
+    wall(s*4,7.99,36.21,.9,.09,.47,'d7cdb5')
+    wall(s*3.54,1.19,36.4,2.4,3.54,1.1)
+    rod((s*2.58,-36.48,2.715),(s*2.58,-36.48,8.225),.28,trim,n=20)
+    wall(s*2.58,8.29,36.48,.78,.2,.77,trim)
+    wall(s*2.58,2.52,36.48,.78,.65,.77,'cfc4aa')
+    for j in (7,10.5,14):
+        x=s*j
+        wall(x,1.65,15.8,2.8,3.3,.18,pine)
+        wall(x,1.92,15.65,2.51,2.34,.09,'465e61')
+        wall(x,1.7,15.57,.08,3.16,.08,trim)
+        wall(x,2.6,15.57,2.54,.08,.08,trim)
+wall(0,8.85,36.17,9.58,.48,.8,trim)
+wall(0,9.14,36.24,9.73,.11,.86,'dfd5bc')
+prism([(-4.65,9.09),(4.65,9.09),(0,12.36)],24.26,36.26,plaster)
+finish('brumPortico','building')
+
+for s in (-1,1):
+    x=s*3.54
+    wall(x,3.37,36.97,1.29,2.34,.1,'39362e')
+    for j in range(-3,4):wall(x+j*.16,3.34,37.04,.15,2.26,.06,pine)
+    wall(x,4.61,37.05,1.54,.12,.25,trim)
+    wall(x,3.3,37.1,.24,.08,.08,'a38756')
+    light(s*3.47,5.15,36.18)
+    bar(s*2.28,-36.313,10.64,5.52,.19,.146,trim,s*.615)
+finish('brumLevelEntry','building')
+
+# Exposed basement bays. The plain side has only a drip course.
+for kind in ('Plain','Grille','Jambs'):
+    wall(0,2.053,34.156,5.348,.067,.135,'b3a995')
+    if kind!='Plain':
+        for row in range(2):
+            n=6+row
+            for k in range(n):
+                left=5.36*(k/n-.5)
+                right=left+5.36/n
+                if kind=='Jambs':
+                    if left<0:right=min(right,-.818)
+                    else:left=max(left,.818)
+                if right-left>.05:
+                    wall((left+right)/2,.107+row*.185,34.132,right-left-.018,.175,.057,
+                         ('857e73','928879','acaa99')[(k+row)%3])
+    if kind=='Grille':
+        wall(0,.98,34.141,1.38,.83,.078,'b3a995')
+        wall(0,.98,34.187,1.22,.66,.056,'273b32')
+        for k in range(-4,5):wall(k*.132,.98,34.23,.023,.69,.031,iron)
+        wall(0,.98,34.248,1.25,.04,.027,iron)
+        wall(0,.564,34.222,1.49,.09,.26,'857e73')
+    if kind=='Jambs':
+        for s in (-1,1):wall(s*.881,1.01,34.148,.132,2.02,.108,'dcd3bd')
+    finish('brumBase'+kind,'building')
+light(0,1.69,34.156)
+finish('brumSconce','building')
+
+# Use the game's outline for the two skewed walls flanking the stair.
+rows=json.loads((root/'maps/center.html').read_text().split('const data=\n')[1].splitlines()[0])
+outline=next(r[1] for r in rows if len(r)>4 and r[4]==95850098)
+points=[tuple(map(float,p.split(','))) for p in outline.split(' M')[0][1:].split()]
+wing=[((x-776+z-56)/sqrt(2),(776-x+z-56)/sqrt(2)) for x,z in points if x<755 and 75<z<89]
+assert len(wing)==6
+(u,v),(U,V)=wing[2:4]
+angle=atan2(V-v,U-u)
+span=hypot(U-u,V-v)
+for s in (-1,1):
+    t=s*2.15
+    inside=[(t,v+(t-u)*(V-v)/(U-u)),(t,34.2)]
+    poly=wing[:3]+inside if s<0 else inside[::-1]+wing[3:]
+    if sum(poly[i-1][0]*d-poly[i-1][1]*x for i,(x,d) in enumerate(poly))>0:poly.reverse()
+    for lo,hi,c in ((-1,2.83,plaster),(2.83,2.96,'b3a995'),(2.96,3.10,seam)):
+        for y,path in ((lo,poly[::-1]),(hi,poly)):
+            panel([(x,y,d) for x,d in path],c)
+        for i,(x,d) in enumerate(poly):
+            a,b=poly[i-1]
+            panel([(a,lo,b),(x,lo,d),(x,hi,d),(a,hi,b)],c)
+
+def tilted(x,y,d,w,h,b,col,yaw=0,pitch=0):
+    before=set(bm.verts)
+    bar(0,0,0,w,b,h,col)
+    rotation=Matrix.Rotation(yaw,3,'Z') @ Matrix.Rotation(pitch,3,'X')
+    for vertex in set(bm.verts)-before:
+        vertex.co=rotation @ vertex.co+Vector((x,-d,y))
+
+tx,tz=wing[0]
+turn=atan2(u-tx,v-tz)
+def recess(t,y,d,w,h,b,c):
+    tilted(tx+t*sin(turn)-d*cos(turn),y,tz+t*cos(turn)+d*sin(turn),b,h,w,c,turn)
+recess(4.44,1.05,.034,2.96,2.14,.083,'b3a995')
+recess(4.44,1.01,.094,2.73,1.94,.054,'232a24')
+recess(4.44,2.16,.11,3.2,.11,.31,trim)
+recess(4.44,.09,.19,2.87,.14,.42,'827c71')
+for j in range(9):recess(4.48+.155*j,1.04,.148,.148,1.81,.062,'325842' if j%2 else '395c46')
+for y in (.34,1.73):recess(5.1,y,.193,1.35,.065,.037,'274835')
+recess(4.59,1.04,.21,.076,.25,.056,iron)
+def front(t,y,d,w,h,b,c):
+    tilted(u+t*cos(angle)-d*sin(angle),y,v+t*sin(angle)+d*cos(angle),w,h,b,c,-angle)
+for t,w in ((span-.92,1.12),(1.38,1.38),(3.56,1.35)):
+    front(t,1.04,.074,w+.32,2.26,.15,trim)
+    front(t,1.01,.16,w+.12,2.11,.07,'26322c')
+    for k in range(7):front(t+w*((k+.5)/7-.5),1,.21,w/7-.012,2,.047,pine if k%3 else '386349')
+    for h in (.29,1.72):front(t,h,.24,w,.056,.04,'274835')
+    front(t,1,.28,.19,.09,.055,iron)
+    front(t,2.2,.13,w+.45,.12,.33,'b3a995')
+tilted(U-.92,2.57,V+.68-.92*sin(angle),1.96,.11,1.36,'376354',-angle,.29)
+for t in (.15,1.7):rod((U-t,-V-.12,2.04),(U-t,-V-1.06,2.42),.035,iron,n=6)
+for j in range(13):
+    d,h=42.1-(j+.5)*.34,(j+1)*.17
+    wall(0,h/2-.15,d,4.32,h+.3,.34,'9b8a76')
+    wall(0,h-.027,d+.012,4.31,.054,.36,'bbad98')
+wall(0,1.005,36.84,4.83,2.41,1.68,'b0a390')
+tilted(0,1.015,23.56,4.9,.18,hypot(15.12,2.21),'b2a898',pitch=-atan2(2.21,15.12))
+wall(0,2.12,33.56,4.9,.18,4.88,'b2a898')
+finish('brumStair','building')
+
+# The directory in district.js also supplies the dynamic lettering in Chrome.
+# Give each backing board a stable mesh name matching its shop colour.
+directory=(root/'maps/district.js').read_text()
+boards=[]
+for item in re.findall(r'\[95850098,[^\]]+\]',directory):
+    _,label,x,z,color=ast.literal_eval(item)
+    if label=='Б Р У М':continue
+    wing=floor(atan2(x-776,z-56)*2/pi+4)%4
+    slot=sum(1 for side,_,_ in boards if side==wing)
+    dx=(-1 if slot%2==0 else 1)*(9.97+slot//2*4.2)
+    name='brumBoard'+color[1:]
+    wall(0,0,0,6.2,.83,.15,color[1:])
+    finish(name,'building')
+    boards.append((wing,dx,name))
+assert len(boards)==5
+
 # Bring existing Blender details into the editable scene, but reference their
 # original cityKit buffers in the game to avoid shipping duplicate geometry.
 shared=('arch','pediment','brCafe','brOpen','brLamp','shutter')
@@ -388,15 +534,24 @@ for side in range(4):
     angle=pi/4+side*pi/2
     place('brumRoofWing',angle)
     place('brumMasonry',angle)
+    place('brumPortico',angle)
+    place('brumStair' if side==3 else 'brumLevelEntry',angle)
     place('arch',angle,0,36.09,5.84)
     place('pediment',angle,0,36.5,9.16)
-    for s in (-1,1):place('shutter',angle,s*3.54,37.105,2.2)
+    if side!=3:
+        for s in (-1,1):place('shutter',angle,s*3.54,37.105,2.2)
+    for wing,dx,name in boards:
+        if wing==side:place(name,angle,dx,15.76,4.28)
     for sign in (-1,1):
         for j in range(6):
             x=sign*(4.5+5.36*j+(2.68 if j<5 else 1.4))
             place('brumBay' if j<5 else 'brumEndBay',angle,x)
             if j==5:continue
             place('brLamp',angle,x,32.18,6.26)
+            if side==3 or (j==4 and (side,sign) in ((0,-1),(2,1))):
+                kind='Plain' if side==3 and sign<0 else ('Grille' if j%2 else 'Jambs')
+                place('brumBase'+kind,angle,x)
+                if kind=='Jambs':place('brumSconce',angle,x+sign*1.17)
             if side==0 and sign>0 and j<4:
                 place('brOpen',angle,x,30.99,2.22)
                 place('brCafe',angle,x,33.21,2.222)
@@ -414,8 +569,25 @@ for side in range(4):
 export('brum-gallery-95850098.blend','brumGallerySite',layout=True,shared=shared)
 
 # Verify linked objects after reopening, including the orientation of every wing.
-assert len(expected)==185 and len(bpy.context.scene.objects)==188
+assert len(expected)==213 and len(bpy.context.scene.objects)==216
 for key,mesh,position,yaw in expected:
     ob=bpy.context.scene.objects[key]
     assert ob.data==bpy.data.meshes[mesh]
     assert tuple(ob.location)==position and ob.rotation_euler.z==yaw
+
+# Cross-check the browser's Y-up layout against Blender world coordinates.
+from math import dist
+parts,layout=[json.loads(line.split('=',1)[1]) for line in
+              (root/'maps/assets/brumGallerySite.js').read_text().splitlines()]
+library.update(parts)
+objects=bpy.context.scene.objects
+assert len(objects)==len(layout)
+for ob,(key,x,h,z,yaw) in zip(objects,layout):
+    assert ob.data.name==key and ob['osm']=='95850098'
+    coords=library[key][0]
+    assert len(ob.data.vertices)*3==len(coords)
+    c,s=cos(yaw),sin(yaw)
+    for i,vertex in enumerate(ob.data.vertices):
+        u,y,d=coords[i*3:i*3+3]
+        position=(x+c*u+s*d,-z+s*u-c*d,h+y)
+        assert dist(ob.matrix_world @ vertex.co,position)<.00003

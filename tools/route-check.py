@@ -58,6 +58,25 @@ const waveReady=()=>mobs.filter(m=>m.body.visible).length===battle.wave.count&&m
 })
 test.waveStart=waveReady()
 const southwest=parkFrame(776,56,-Math.PI/4)
+// Compare all tread tops from the exported Blender mesh with collision heights.
+const [stairVertices,stairGroups]=brumGallerySite.brumStair
+const stairPose=brumGallerySiteLayout.find(([name])=>name==='brumStair')
+const stairFrame=parkFrame(776+stairPose[1],56+stairPose[3],stairPose[4])
+const tops=new Map()
+for(const i of stairGroups['#bbad98']){
+ const y=stairVertices[3*i+1],d=stairVertices[3*i+2]
+ if(!tops.has(y))tops.set(y,new Set())
+ tops.get(y).add(d)
+}
+test.stairTreads=Array.from({length:13},(_,i)=>{
+ const h=+(.17*(i+1)).toFixed(2),edges=tops.get(h)
+ if(!edges||edges.size!==2)return false
+ const d=(Math.min(...edges)+Math.max(...edges))/2
+ return [-1.4,0,1.4].every(t=>{
+  const p=stairFrame.at(t,d)
+  return free(...p)&&Math.abs(footHeight(...p)-marketBase-h-stairPose[2])<.001
+ })
+})
 test.annex=[-5,3].every(t=>!free(...southwest.at(t,40))&&free(...southwest.at(t,43)))
 test.stairRoutes=[-1.4,0,1.4].every(t=>{
  const walk=Array.from({length:561},(_,i)=>southwest.at(t,15+i*.05))
@@ -695,6 +714,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  up,down=results["workshopRuns"]
  assert up[0]>9 and down[0]>9 and abs(up[1]-4.498)<.01 and abs(down[1])<.1 and max(up[2],down[2])<.35
  assert all(d>32 and abs(h-2.21)<.01 for d,h in results["marketRuns"])
+ assert all(results["stairTreads"]) and len(results["stairTreads"])==13
  assert results["stairRoutes"] and results["annex"] and results["beds"]
  assert all(abs(w["rise"]-2.12)<.02 and w["maxSlope"]<.26 for w in results["marketGrade"])
  assert len(results["galleryLoops"])==2 and all(r["reached"]==4 and 258<r["distance"]<259 and r["step"]<.16 for r in results["galleryLoops"])

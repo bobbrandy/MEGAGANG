@@ -11,39 +11,22 @@ function marketFloor(x,z){
  return marketBase+(d<=36?2.21*Math.min(1,(d-16)/15.12):Math.min(13,1+Math.floor((42.1-d)/.34))*.17)
 }
 function marketHall(outline){
- const plaster='#f3efe4',trim='#fffaf1',seam='#748087',pine='#305b43',iron='#414840'
  // Circular stone basin and turned pedestal visible in BRUM_inside_3.
  marketBase=pad
  const pool=new Path2D()
  pool.arc(776,56,2.18,0,Math.PI*2)
  indexWall(pool,[[776,56]],2.2);marketWalls.push(pool)
  Object.assign(cityKit,brumGallerySite)
- for(const [name,x,y,z,a] of brumGallerySiteLayout)facadePart(name,776+x,y,56+z,a)
+ for(const [name,x,y,z,a] of brumGallerySiteLayout){
+  facadePart(name,776+x,y,56+z,a)
+  if(name.startsWith('brumBoard')){
+   const store=businesses.find(b=>b[0]===95850098&&'brumBoard'+b[4].slice(1)===name)
+   if(store)letters(store[1],6.15,.8,store[4],776+x-.1*Math.sin(a),y,56+z-.1*Math.cos(a),a+Math.PI)
+  }
+ }
  const W=34.1,finish=limePlinth()
  for(let side=0;side<4;side++){
   const a=Math.PI/4+side*Math.PI/2,c=Math.cos(a),s=Math.sin(a)
-  function put(geo,col,x,y,z){
-   batch(geo,col,776+x*c+z*s,y,56-x*s+z*c,a)
-  }
-  function box(x,y,z,w,h,d,col){put(new T.BoxGeometry(w,h,d),col,x,y,z)}
-  function bar(x,y,z,u,v,b,r,col){
-   const start=new T.Vector3(x,y,z),end=new T.Vector3(u,v,b),delta=end.sub(start)
-   const geo=new T.CylinderGeometry(r,r,delta.length(),6)
-   geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize()))
-   put(geo,col,(x+u)/2,(y+v)/2,(z+b)/2)
-  }
-  function sconce(u,y,z){
-   box(u,y+.12,z,.114,.35,.08,iron)
-   bar(u,y+.28,z,u,y+.28,z+.335,.024,iron)
-   bar(u,y+.049,z,u,y+.28,z+.262,.016,iron)
-   put(new T.CylinderGeometry(.163,.107,.323,6),'#dfd5bc',u,y,z+.335)
-   put(new T.CylinderGeometry(.052,.209,.113,6),iron,u,y+.212,z+.335)
-   put(new T.CylinderGeometry(.122,.061,.084,6),iron,u,y-.199,z+.335)
-   for(let j=0;j<6;j++){
-    const x=Math.sin(j*Math.PI/3),v=Math.cos(j*Math.PI/3)
-    bar(u+.164*x,y+.16,z+.335+.164*v,u+.11*x,y-.16,z+.335+.11*v,.012,iron)
-   }
-  }
   const stair=side===3
   const gap=2.45
   // The same oriented rectangles define masonry, projectile occlusion and navigation.
@@ -82,76 +65,16 @@ function marketHall(outline){
       barrier(pillar-.22,pillar+.22,33.34,34.14)
      }
     }
-    if((stair||downhill&&j>=4)&&j<5){
-     // Stone skirt with staggered joints and a narrow drip course.
-     if(!stair||sign>0)for(let row=0;row<2;row++)for(let k=0;k<6+row;k++){
-      const n=6+row
-      let left=w*(k/n-.5),right=left+w/n
-      if(j%2===0){
-       if(left<0)right=Math.min(right,-.818)
-       else left=Math.max(left,.818)
-      }
-      if(right-left<.05)continue
-      box(x+(left+right)/2,.107+row*.185,34.132,right-left-.018,.175,.057,
-       ['#857e73','#928879','#acaa99'][(j+k+side+row)%3])
-     }
-     box(x,2.053,34.156,w-.012,.067,.135,'#b3a995')
-     // The photographed left wing has uninterrupted plaster between cellar doors.
-     const plain=stair&&sign<0
-     if(!plain&&j%2){
-      box(x,.98,34.141,1.38,.83,.078,'#b3a995')
-      box(x,.98,34.187,1.22,.66,.056,'#273b32')
-      for(let k=-4;k<=4;k++)box(x+k*.132,.98,34.23,.023,.69,.031,iron)
-      box(x,.98,34.248,1.25,.04,.027,iron)
-      box(x,.564,34.222,1.49,.09,.26,'#857e73')
-     }else if(!plain){
-      sconce(x+sign*1.17,1.69,34.156)
-      for(const d of [-1,1])box(x+d*.881,1.01,34.148,.132,2.02,.108,'#dcd3bd')
-     }
-    }
     start+=w
    }
   }
   // The Blender portal piers flank a transverse walk at depth 32.31.
   for(const dir of [-1,1])barrier(dir*gap,dir*4.55,33.5,37)
-  {
-   const arch=new T.Shape()
-   arch.moveTo(-4.5,5.84);arch.lineTo(-2.39,5.84)
-   arch.absellipse(0,5.84,2.39,2.2,Math.PI,0,true,0)
-   arch.lineTo(4.5,5.84);arch.lineTo(4.5,9.16);arch.lineTo(-4.5,9.16);arch.closePath()
-   put(new T.ExtrudeGeometry(arch,{depth:6.4,bevelEnabled:false}),plaster,0,0,29.65)
-  }
-  for(const t of [-4,4])box(t,5.14,36.19,.81,6.61,.39,trim)
-  for(const dir of [-1,1]){
-   box(dir*4,8.39,36.23,1.05,.26,.63,trim)
-   box(dir*4,3.04,36.33,.96,.2,.65,trim)
-   box(dir*4,7.99,36.21,.9,.09,.47,'#d7cdb5')
-  }
-  box(0,8.85,36.17,9.58,.48,.8,trim)
-  box(0,9.14,36.24,9.73,.11,.86,'#dfd5bc')
-  const pediment=new T.Shape()
-  pediment.moveTo(-4.65,0);pediment.lineTo(4.65,0);pediment.lineTo(0,3.27);pediment.closePath()
-  put(new T.ExtrudeGeometry(pediment,{depth:12,bevelEnabled:false}),plaster,0,9.09,24.26)
-  for(const t of [-1,1]){
-   box(t*3.54,1.19,36.4,2.4,3.54,1.1,plaster)
-  }
-  if(!stair){
-   for(const d of [-1,1]){
-    put(new T.CylinderGeometry(.28,.28,5.51,16),trim,d*2.58,5.47,36.48)
-    box(d*2.58,8.29,36.48,.78,.2,.77,trim)
-    box(d*2.58,2.52,36.48,.78,.65,.77,'#cfc4aa')
-    box(d*3.54,3.37,36.97,1.29,2.34,.1,'#39362e')
-    for(let j=-3;j<=3;j++)box(d*3.54+j*.16,3.34,37.04,.15,2.26,.06,pine)
-    box(d*3.54,4.61,37.05,1.54,.12,.25,trim)
-    box(d*3.54,3.3,37.1,.24,.08,.08,'#a38756')
-    sconce(d*3.47,5.15,36.18)
-    put(new T.BoxGeometry(5.52,.146,.19).rotateZ(-d*.615),trim,d*2.28,10.64,36.313)
-   }
-  }else{
+  if(stair){
    // Southwest projection of way 95850098. Keep its slight skew on the map.
    const wing=outline.filter(([x,z])=>x<755&&z>75&&z<89)
    const local=wing.map(([x,z])=>[(x-776)*c-(z-56)*s,(x-776)*s+(z-56)*c])
-   const [u,v]=local[2],[U,V]=local[3],angle=Math.atan2(V-v,U-u),span=Math.hypot(U-u,V-v)
+   const [u,v]=local[2],[U,V]=local[3]
    const slope=(V-v)/(U-u),edge=t=>v+(t-u)*slope
    for(const dir of [-1,1]){
     const inner=dir*2.15
@@ -162,71 +85,14 @@ function marketHall(outline){
      const q=[776+t*c+d*s,56-t*s+d*c];corners.push(q);path.lineTo(...q)
     }
     path.closePath();indexWall(path,corners);marketWalls.push(path)
-    const plan=new T.Shape(points.map(([x,z])=>new T.Vector2(x,-z)))
-    for(const [y,h,col] of [[-1,3.83,plaster],[2.83,.13,'#b3a995'],[2.96,.14,seam]]){
-     const shell=new T.ExtrudeGeometry(plan,{depth:h,bevelEnabled:false})
-     put(shell.rotateX(-Math.PI/2),col,0,y,0)
-    }
-    put(new T.CylinderGeometry(.28,.28,5.51,16),trim,dir*2.58,5.47,36.48)
-    box(dir*2.58,8.29,36.48,.78,.2,.77,trim)
-    box(dir*2.58,2.52,36.48,.78,.65,.77,'#cfc4aa')
    }
-   // Recess on the photographed end of the stair terrace. The exterior
-   // remains solid. Align the frame to the slight skew of the outer wall.
-   const [tx,tz]=local[0],turn=Math.atan2(u-tx,v-tz)
-   const recess=(t,y,d,w,h,b,col)=>{
-    put(new T.BoxGeometry(b,h,w).rotateY(turn),col,tx+t*Math.sin(turn)-d*Math.cos(turn),y,tz+t*Math.cos(turn)+d*Math.sin(turn))
-   }
-   recess(4.44,1.05,.034,2.96,2.14,.083,'#b3a995')
-   recess(4.44,1.01,.094,2.73,1.94,.054,'#232a24')
-   recess(4.44,2.16,.11,3.2,.11,.31,trim)
-   recess(4.44,.09,.19,2.87,.14,.42,'#827c71')
-   for(let j=0;j<9;j++)recess(4.48+.155*j,1.04,.148,.148,1.81,.062,j%2?'#325842':'#395c46')
-   for(const y of [.34,1.73])recess(5.1,y,.193,1.35,.065,.037,'#274835')
-   recess(4.59,1.04,.21,.076,.25,.056,iron)
-   for(let j=0;j<13;j++){
-    const d=42.1-(j+.5)*.34,y=(j+1)*.17
-    box(0,y/2-.15,d,4.32,y+.3,.34,'#9b8a76')
-    box(0,y-.027,d+.012,4.31,.054,.36,'#bbad98')
-   }
-   box(0,1.005,36.84,4.83,2.41,1.68,'#b0a390')
-   const pitch=Math.atan(2.21/15.12)
-   put(new T.BoxGeometry(4.9,.18,Math.hypot(15.12,2.21)).rotateX(-pitch),'#b2a898',0,1.015,23.56)
-   box(0,2.12,33.56,4.9,.18,4.88,'#b2a898')
-   function front(t,y,d,w,h,b,col){
-    const X=u+t*Math.cos(angle)-d*Math.sin(angle),Z=v+t*Math.sin(angle)+d*Math.cos(angle)
-    put(new T.BoxGeometry(w,h,b).rotateY(-angle),col,X,y,Z)
-   }
-   for(const [t,w] of [[span-.92,1.12],[1.38,1.38],[3.56,1.35]]){
-    front(t,1.04,.074,w+.32,2.26,.15,trim)
-    front(t,1.01,.16,w+.12,2.11,.07,'#26322c')
-    const n=w>2?16:7
-    for(let k=0;k<n;k++)front(t+w*((k+.5)/n-.5),1,.21,w/n-.012,2,.047,k%3?pine:'#386349')
-    for(const y of [.29,1.72])front(t,y,.24,w,.056,.04,'#274835')
-    front(t,1,.28,.19,.09,.055,iron)
-    front(t,2.2,.13,w+.45,.12,.33,'#b3a995')
-   }
-   const awning=new T.BoxGeometry(1.96,.11,1.36).rotateX(.29).rotateY(-angle)
-   put(awning,'#376354',U-.92,2.57,V+.68-.92*Math.sin(angle))
-   for(const t of [.15,1.7])bar(U-t,2.04,V+.12,U-t,2.42,V+1.06,.035,iron)
   }
   // The larger terrace occupies the corner shared by wings 3 and 0.
   const deck=side===3
   for(const z of deck?[7.64,11.64]:[11.64])for(const x of [7.95,12.28]){
    barrier(x-1.32,x+1.32,z-.67,z+.67)
   }
-  const stores=businesses.filter(b=>b[0]===95850098&&b[1]!=='Б Р У М'&&Math.round(Math.atan2(b[2]-776,b[3]-56)*2/Math.PI+3.5)%4===side)
-  stores.forEach(([,name,,,color],i)=>{
-   const dx=(i%2===0?-1:1)*(9.97+Math.floor(i/2)*4.2)
-   box(dx,4.28,15.76,6.2,.83,.15,color)
-   letters(name,6.15,.8,color,776+dx*c+15.66*s,4.28,56-dx*s+15.66*c,a+Math.PI)
-  })
-  for(let j=-14;j<=14;j+=3.5)if(Math.abs(j)>=7){
-   box(j,1.65,15.8,2.8,3.3,.18,pine)
-   box(j,1.92,15.65,2.51,2.34,.09,'#465e61')
-   box(j,1.7,15.57,.08,3.16,.08,trim)
-   box(j,2.6,15.57,2.54,.08,.08,trim)
-  }
+
  }
 }
 

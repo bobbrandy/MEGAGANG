@@ -322,3 +322,13 @@ bobbrandy · bobbrandy/city-audit. Запуск tools/brum-gallery.py с bpy с�
 На M4 при ширине 1152 пикселя в трёх точках около 60 FPS, p95 до 17,9 мс.
 
 bobbrandy · bobbrandy/city-audit. Запуск tools/brum-gallery.py с bpy собирает models/brum-gallery-95850098.blend и maps/assets/brumGallerySite.js. В tools/site_export.py добавлены ссылки на общие модели. При обновлении city-kit.blend сверять с maps/assets/cityKit.js перед сборкой. В maps/arcade.js оставлены коллизии и убрана повторная генерация арок. Выполнены sh tools/check-js.sh, сборка, tools/route-check.py, tools/sector-progress.py и tools/city-check.py --facades --osm 95850098. Замеры в survey/facade-performance.csv.
+
+### БРУМ · порталы, лестница и проверка экспорта
+
+В модели 95850098 четыре наружных портала с фронтонами и колоннами, лестничная площадка и пандус, цоколь с фонарями и решётками, витрины и основания вывесок. Убраны лишние рамы на площадке. Скос боковых стен лестницы повторяет контур way 95850098. На стороне лестницы оставлена сплошная штукатурка между дверями слева, как на [осеннем снимке](https://commons.wikimedia.org/wiki/File:БРУМ_восени.jpg). В браузере по-прежнему формируются надписи, следы износа, коллизии и посадки за границей здания.
+
+Экспорт проверен для 190 объектов здания и 26 объектов участка. После открытия сцены сверены координаты 115 814 вершин с учётом поворотов и переносов. Максимальное расхождение менее 0,01 мм. Повторный экспорт идентичен. В Chrome высоты 13 ступеней совпали с игровой поверхностью на трёх линиях с допуском 1 мм. Персонаж прошёл по 34 м в обе стороны через лестницу и пандус. Снимки в review/city/gate2. Экспорт учтён в счётчике. Для полной приёмки нужны сверка сторон, высот и подходов, уточнение различий между крыльями и проверка окружающих построек.
+
+На M4 при ширине 1152 пикселя в трёх точках около 60 FPS, p95 до 19,1 мс.
+
+bobbrandy · bobbrandy/city-audit. Запуск tools/brum-gallery.py с bpy собирает models/brum-gallery-95850098.blend и maps/assets/brumGallerySite.js. После изменения контура в maps/center.html или списка магазинов в maps/district.js пересобрать сцену. В maps/arcade.js положение вывесок привязано к основаниям в Blender. Выполнены sh tools/check-js.sh, сборка, tools/route-check.py, tools/sector-progress.py и tools/city-check.py --facades --osm 95850098. В survey обновлены building-review.csv, district-progress.csv и facade-performance.csv.
