@@ -55,3 +55,7 @@
 ## Счётчик по районам · bobbrandy · bobbrandy/city-audit
 
 В AGENTS.md добавлена обязательная работа в Blender над зданием вместе с участком. Общая проверка tools/building_review.py используется в tools/sector-progress.py и tools/centre-audit.py. Источники подсчёта — survey/building-review.csv и survey/district-points.csv. Результат в CITY_PROGRESS.md и survey/district-progress.csv. Центр сохраняет сектор 0/0, остальные районы сгруппированы приблизительно по ближайшим точкам OSM. Проверены повторная генерация без изменений, суммы по 15 460 объектам и отсутствие дублей. До полной приёмки здания остаются в графе «Осталось».
+
+## Сцена кинотеатра и участок · bobbrandy · bobbrandy/city-audit
+
+Файл models/cinema-108643516.blend и maps/assets/cinemaSite.js собирает tools/cinema-site.py. Проверка через tools/cinema-site-check.py сопоставила 25 объектов с веб-версией, включая вершины, индексы, цвета и размещение. В maps/center.html и maps/east-square.js подключена геометрия Blender. Результаты в CITY_PROGRESS.md, survey/building-review.csv и survey/facade-performance.csv. Проверены sh tools/check-js.sh, сборка, пять игровых ракурсов и 180 кадров у входа. На M4 60,03 FPS. Окружение частично проверено, тыл требует сверки.
