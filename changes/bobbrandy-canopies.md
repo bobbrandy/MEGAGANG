@@ -796,3 +796,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Сборка tools/halchusa9.py с bpy. Сохранить models/hal9-284291879.blend вместе с maps/assets/hal9Kit.js, подключением в maps/center.html, district.js, boulevard.js и scale.js и записями tools/city-inventory.py и survey. Проверять из точки (18, 73) в сторону (43, 56), затем из двора и со стороны улицы. При сравнении кадров исправлены сторона дымохода и смещение окна.
 
 Проверены sh tools/check-js.sh, tools/route-check.py (вход, задний проход, ограды и высота), tools/centre-walks.py (94 806 точек на 284 путях без изменений) и tools/hrodzynsky-verify.py (25 сцен, 125 303 треугольника). В трёх точках Chrome на M4 при ширине 1152 показал 59,99–60,02 FPS.
+
+## Гальчуса · северные участки № 11, 13 и 15
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+На [виде в сторону № 11](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=30.982092%2C4&panorama%5Bfull%5D=true) и [в сторону № 13 и 15](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.104836%2C49.797097&panorama%5Bdirection%5D=70.942262%2C4&panorama%5Bfull%5D=true) видны участки за соседней застройкой и деревьями. Оба обзора 2011 года с Миняйла. Прямых видов с Гальчуса и независимых фотографий нет. Не переносить на № 15 белый дом с рыжей крышей на переднем плане, он отмечен № 12 на соседней улице. Очертания оснований взяты из карты. Высота, материалы, окна, кровля и оформление участков предварительные.
+
+Для воспроизведения запустить tools/halchusa-north.py с bpy по ID 284291877, 284291878 и 284291875. В maps/boulevard.js таблица halNorth нужна генератору и игре. Сохранить модели models/hal11, hal13, hal15, их экспорты в maps/assets, подключение в maps/center.html, district.js и scale.js вместе с tools/city-inventory.py и реестрами survey. Сравнить каждое здание с улицы, с угла и со двора по survey/facade-views.csv.
+
+Пройдены sh tools/check-js.sh, tools/route-check.py и tools/centre-walks.py (94 806 точек на 284 путях без изменений). tools/hrodzynsky-verify.py сверил 28 сцен и 134 321 треугольник. В девяти точках Chrome на M4 при ширине 1152 показал 59,97–60,01 FPS без кадров дольше 50 мс.
