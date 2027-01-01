@@ -422,8 +422,9 @@ function groundCover(){
   const patch=Math.floor(p.x/2)+Math.floor(p.z/2)*1024
   if(patch!==shrubCell){updateSward(p);updateBushes(p);shrubCell=patch}
   const cx=Math.floor(p.x/8),cz=Math.floor(p.z/8),key=cx+cz*256
+  updateTrunks(p)
   if(key===lastCell)return
-  updateTrunks(p);scatter(p)
+  scatter(p)
   lastCell=key;grass.count=0
   for(let i=cx-3;i<=cx+3;i++)for(let j=cz-3;j<=cz+3;j++){
    tallPatches.append(i,j,generateTall)
