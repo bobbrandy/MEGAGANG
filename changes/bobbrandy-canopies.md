@@ -592,3 +592,15 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Исходник models/sotni-72-284135116.blend и maps/assets/sotni72Kit.js пересобираются запуском tools/sotni72.py с bpy. В maps/center.html, district.js, city.js и scale.js выделена отдельная модель. При слиянии сохранить регистрацию ступени и ограды в boulevard.js. Проверить через sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py и tools/city-check.py --facades --osm 284135116. Источник зарегистрирован в tools/city-inventory.py и survey, три ракурса замера записаны в facade-views.csv.
 
 В Chrome на M4 при ширине 1152 пикселей получено 59,98–60,00 FPS. Три линии прохода к двери и четыре точки у ограды прошли проверку. По 94 806 пробам пешеходных путей изменений нет.
+
+## Гетманская, 8 и угловой дом на Героев Небесной Сотни
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+У [№8](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108089%2C49.796637&panorama%5Bdirection%5D=44%2C4&panorama%5Bfull%5D=true) смоделированы мансарда с парным окном, низкое крыло гаража, рольставни и красные секции между каменными столбами. У [углового дома](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108320%2C49.796462&panorama%5Bdirection%5D=87.804878%2C4&panorama%5Bfull%5D=true) видны светлая обшивка, кирпич, две трубы и зелёное ограждение. [Вид с переулка](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108844%2C49.796456&panorama%5Bdirection%5D=300%2C4&panorama%5Bfull%5D=true) показывает глухой серый забор. В OSM дом обозначен №74, на панораме рядом есть метка 6. Адрес оставлен по OSM до уточнения.
+
+Год панорам и независимые фотографии не подтверждены. Задние стены, вход углового дома, глубина участков и высоты оценочные. Постройки дальше по переулку закрыты домом №72 и деревьями. Переход на панораму у 284135120 вернул точку на перекрёстке. С этих кадров нельзя подтвердить детали 284135118, 284135119 и 284135120.
+
+Пересборка через tools/hetman-corner.py с bpy по очереди для 284255046 и 284255050. Исходники models/sotni74-284255046.blend и models/hetman8-284255050.blend, экспорты в maps/assets. При слиянии сохранить ранний вызов в maps/center.html и district.js перед eastHouse, регистрацию в scale.js и границы в boulevard.js. Реестр обновляется через tools/city-inventory.py и survey. Проверки через sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py и tools/city-check.py --facades --osm 284255046,284255050.
+
+После расширения калитки №8 проверены по 11 линий подхода к обоим входам, столкновения с оградами и 284 пешеходных маршрута. На M4 при ширине 1152 пикселей в шести точках получено 59,97–60,02 FPS.

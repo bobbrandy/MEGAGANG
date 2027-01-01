@@ -286,3 +286,19 @@ function sotni72(e){
  const f=parkFrame(e.x,e.z,e.A)
  f.solid(-3.895,-.16,7.78,.45)
 }
+
+function hetmanCorner(id,e){
+ const villa=id===284255050,kit=villa?hetman8Kit:sotni74Kit
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,e.x,0,e.z,e.A)
+ squareStairs.push({e,centre:villa?5.94:2.45,width:2.12,d:1.54,n:1,rise:.129,base:pad})
+ const f=parkFrame(e.x,e.z,e.A)
+ if(villa){
+  f.solid(2.02,-5,5.38,.47)
+  f.solid(9.805,-5,5.27,.47)
+ }else{
+  f.solid(-2.93,-3.04,8.14,.16)
+  f.solid(10.88,-3.04,14.24,.16)
+  f.solid(-7,2.96,.15,12)
+ }
+}
