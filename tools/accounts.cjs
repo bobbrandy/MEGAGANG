@@ -23,7 +23,6 @@ CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, player TEXT, expire
 const token=()=>randomBytes(32).toString('hex')
 const digest=s=>createHash('sha256').update(s).digest('hex')
 const ttl=30*86400
-const cookie=process.env.PUBLIC_ORIGIN?'__Host-megagang':'megagang'
 const attempts=new Map()
 let busy=0
 setInterval(()=>{
@@ -60,11 +59,6 @@ async function handle(req,res){
  try{input=JSON.parse(raw)}catch{return send(400)}
  if(!input||typeof input!=='object')return send(400)
  if(path==='/api/world')return exchange(input,send)
- const sid=digest((req.headers.cookie||'').split('; ').find(s=>s.startsWith(cookie+'='))?.split('=')[1]||'')
- const setCookie=value=>{
-  res.setHeader('Set-Cookie',cookie+'='+value+'; Path=/; HttpOnly; SameSite=Lax; Max-Age='+(value?ttl:0)+(process.env.PUBLIC_ORIGIN?'; Secure':''))
-  db.prepare('DELETE FROM sessions WHERE token=?').run(sid)
- }
  const profile=p=>({name:p.name,version:p.version,progress:JSON.parse(p.progress)})
  if(path==='/api/register'||path==='/api/login'){
   const {name,password}=input
@@ -85,14 +79,17 @@ async function handle(req,res){
    if(!db.prepare('INSERT OR IGNORE INTO players(id,name,salt,hash) VALUES(?,?,?,?)').run(id,name,salt,hash).changes)return send(409)
   }else if(!player||!timingSafeEqual(hash,player.hash))return send(401)
   const value=token()
-  setCookie(value)
   db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(digest(value),id,Date.now()+ttl*1000)
-  return send(200,profile(find.get(id)))
+  return send(200,{...profile(find.get(id)),session:value})
  }
- if(path==='/api/logout'){setCookie('');return send(200)}
+ if(path!=='/api/save'&&path!=='/api/logout')return send(404)
+ if(typeof input.session!=='string')return send(401)
+ const sid=digest(input.session)
+ if(path==='/api/logout'){
+  db.prepare('DELETE FROM sessions WHERE token=?').run(sid)
+  return send(200)
+ }
  const player=db.prepare('SELECT * FROM players JOIN sessions ON player=id WHERE token=? AND expires>?').get(sid,Date.now())
- if(path==='/api/session')return send(200,player?profile(player):null)
- if(path!=='/api/save')return send(404)
  if(!player||input.name!==player.name)return send(401)
  if(!Number.isSafeInteger(input.version)||!input.progress||typeof input.progress!=='object')return send(400)
  const result=db.prepare('UPDATE players SET progress=?,version=version+1 WHERE id=? AND version=?')

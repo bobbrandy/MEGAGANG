@@ -1,7 +1,8 @@
 // Permanent unlocks are awarded once at the end of each district.
 const heroIds=['evgeniy','nikita','bogdan','bogdanchik','yoda']
 const career=(()=>{
- const guestKey='megagang.career.1'
+ const guestKey='megagang.career.2'
+ try{localStorage.removeItem('megagang.career.1')}catch{}
  const count=n=>Number.isSafeInteger(n)&&n>=0?n:0
  const tier=x=>Math.min(5,Math.floor(x/25))
  const prices=[4,8,12,16,20]
