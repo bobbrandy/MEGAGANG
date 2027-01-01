@@ -686,3 +686,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Сцены models/gro11-284464255.blend и models/gro14-284291885.blend собираются через tools/hrodzynsky-bend.py с bpy по ID. При слиянии сохранить gro11Kit и gro14Kit в maps/center.html, обработчики в district.js, boulevard.js и scale.js, мощение и дерево в west-bank.js, привязки в tools/city-inventory.py и survey.
 
 Пройдены sh tools/check-js.sh и tools/route-check.py, включая проходы у двух дверей, вдоль оград и проверку опоры навеса. tools/centre-walks.py дал прежний результат по 94 806 точкам на 284 путях. В шести точках tools/city-check.py --facades --osm 284291885,284464255 показал 59,99–60,02 FPS в Chrome на M4 при ширине 1152 пикселей.
+
+## Академиков Гродзинских, 16/1 и 18
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+У [углового участка](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105950%2C49.796080&panorama%5Bdirection%5D=317.068664%2C4&panorama%5Bfull%5D=true) видны красная кладка, ограда из досок и густые посадки. [Постройка с ломаной крышей](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105950%2C49.796080&panorama%5Bdirection%5D=276.004803%2C4&panorama%5Bfull%5D=true) в промежутке между контурами включена в участок 16/1 без отдельного зачёта. У [соседнего дома](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105410%2C49.795781&panorama%5Bdirection%5D=32.411381%2C4&panorama%5Bfull%5D=true) восстановлены красная двускатная крыша, светлый фронтон, узорная ограда и [два гаражных въезда](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105410%2C49.795781&panorama%5Bdirection%5D=324%2C4&panorama%5Bfull%5D=true). На панораме видны метки 5 и 18, привязка к № 18 по контуру предварительная. Размеры дополнительных построек, их принадлежность, дворы, входы, год съёмки и независимые фото требуют проверки.
+
+Сцены models/gro16-284303712.blend и models/gro18-284303749.blend собираются через tools/hrodzynsky-west.py с bpy по ID. При слиянии сохранить gro16Kit и gro18Kit в maps/center.html, обработчики в district.js, boulevard.js и scale.js, мощение в west-bank.js, привязки в tools/city-inventory.py и survey.
+
+Пройдены sh tools/check-js.sh, tools/route-check.py и tools/centre-walks.py. Проверены подходы к входам, ограды, проходы перед гаражами и мансардой. После упрощения швов кладки объём двух скриптов сократился с 1 081 818 до 641 484 байт, число треугольников с 37 838 до 18 638. Повторный замер tools/city-check.py --facades --osm 284303712,284303749 в шести точках показал 59,97–60,03 FPS в Chrome на M4 при ширине 1152 пикселей.

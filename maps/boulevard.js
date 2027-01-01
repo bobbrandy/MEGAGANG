@@ -446,3 +446,26 @@ function groBend(id,edges){
   for(const t of [5.36,10.17,12.25,13.85])bush(...front.at(t,1.22),1.89+.45*Math.sin(t),1.87)
  }
 }
+
+function groWest(id,edges){
+ const corner=id===284303712,kit=corner?gro16Kit:gro18Kit
+ const [edge,setback]=eastHomes[id],front=edges[edge],{x,z,A}=front,uDoor=corner?2:1.44
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
+ yardApproaches.push({id,front,uDoor,setback,walk:setback-3.55})
+ squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42,n:1,rise:.115,base:pad})
+ const f=parkFrame(x,z,A)
+ if(corner){
+  f.solid(18.9,-.61,4.8,6.82)
+  for(const [a,b] of [[-.6,.59],[3.41,17.42],[20.36,23.1]])f.solid((a+b)/2,-6,b-a,.14)
+  for(const t of [4.67,6.01,8.52,10.36,13.66,15.46])bush(...front.at(t,5.17),1.83+.47*Math.cos(t),2.33)
+  plantTree(...front.at(7.46,3.83),0,7.88,1.3)
+ }else{
+  f.solid(16.18,.57,3.54,6.08)
+  f.solid(20.13,.18,4.36,6.08)
+  f.solid(12.43,-2.99,3.78,.13)
+  f.solid(6.7,-3.03,7.65,.12)
+  f.solid(-1.68,-3.03,3.22,.09)
+  for(const t of [3.92,5.11,9.37])bush(...front.at(t,2.17),1.64,1.81)
+ }
+}

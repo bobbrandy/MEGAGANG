@@ -94,6 +94,9 @@ function westBank(id,edges,h,roof){
 
 // Mapped boundaries from OSM 132151019, 107842680, 297347326, 819827463 and 819827480.
 function paintWestBank(){
+ // Walks through the two gates at 16/1 and the garage apron at 18.
+ paint(new Path2D('M57.78,149.42 63.18,156.62 M46.66,162.78 49.66,166.78'),null,'#b3a68f',1.64)
+ paint(new Path2D('M29.62,180.13 22.88,185.26 24.9,187.92 31.64,182.79Z'),'#a49e94')
  // Grodzynskykh 14/2. Keep the apron inside the posts and meet the sidewalk.
  paint(new Path2D('M78.86,132.89 71.44,138.34 76.72,145.53 84.14,140.08Z'),'#a9a092')
  paint(new Path2D('M75.13,135.62 80.4,142.8'),null,'#bdb3a2',1.68)
