@@ -31,3 +31,11 @@ bobbrandy · `bobbrandy/centre-houses`
 Запустить `tools/hetman-twelve.py` с bpy, проверить `models/hetman12-284255053.blend` и `maps/assets/hetman12Kit.js`. Дом и участок дают 1586 и 684 треугольника. Сверены вершины и индексы экспорта. Подключены center.html, boulevard.js, district.js и scale.js в maps. Обновлены tools/city-inventory.py, реестры survey и CITY_PROGRESS.md.
 
 Пройдены sh tools/check-js.sh, tools/route-check.py с пробами прохода и ограды, tools/centre-walks.py на 94 806 точках. Chrome на M4 в трёх ракурсах по survey/facade-views.csv показал 59,99–60 FPS при ширине 1152, без кадров дольше 50 мс.
+
+## Участок 284275902 у Гальчуса
+
+bobbrandy · `bobbrandy/centre-houses`
+
+[Обзор с Гродзинских](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=339%2C3&panorama%5Bfull%5D=true) перекрыт деревьями. Номер 2А с соседнего участка не перенесён. Контур по карте, фасад и ограда предварительные.
+
+Для сборки запустить tools/halchusa-north.py 284275902 с bpy. Подключены models/halCourt-284275902.blend и maps/assets/halCourtKit.js через center.html, boulevard.js и scale.js. Обновлены tools/city-inventory.py, survey и CITY_PROGRESS.md. Пройдены tools/hrodzynsky-verify.py для 35 домов, sh tools/check-js.sh, tools/route-check.py и tools/centre-walks.py. В Chrome на M4 при ширине 1152 в трёх ракурсах 60–60,04 FPS, без кадров дольше 50 мс.

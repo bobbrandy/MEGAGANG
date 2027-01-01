@@ -333,7 +333,7 @@ const bakeryWalk=parkFrame(864.02,223.94,-Math.atan2(26,25.5))
 test.bakeryFront=Array.from({length:136},(_,i)=>free(...bakeryWalk.at(1+i*.25,-2.16))).every(Boolean)
 test.halOdd=(()=>{
  const sites=yardApproaches.filter(({id})=>halOdd[id])
- return sites.length===9&&sites.every(({front:e,id,uDoor,walk})=>{
+ return sites.length===10&&sites.every(({front:e,id,uDoor,walk})=>{
   const d=halOdd[id][2]
   for(let t=.5;t<e.l;t+=.2){
    const fenced=id===284291882?Math.abs(t-uDoor)>1.42:uDoor<3?t>uDoor+1.42:t<uDoor-1.42
@@ -1475,7 +1475,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
- assert results["squareDoors"]==[True]*64
+ assert results["squareDoors"]==[True]*65
  assert all(results["eastStreets"])
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
  assert results["terrace"] and results["terraceWalk"]
