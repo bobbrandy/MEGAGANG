@@ -108,80 +108,16 @@ function exchangeHouse(edges,levels){
  }
 }
 
-// No. 68/8. The south elevation follows the frontal listing photo.
-// Side window spacing and the back of the parapet are reconstructed.
-function ornateCorner(edges,h,roof){
- const cream='#f1ebdc',sand='#d9b786',clay='#a45743',slate='#505456',glass='#35464e'
- pitchedRoof(108637079,h,roof,edges)
- for(const e of edges){
-  const {boxAt:b,l}=e,m=l/2,front=e.dx<-.9,side=e.dz<-.9
-  function put(g,t,d,y,c){
-   const [x,z]=e.at(t,d)
-   batch(g,c,x,y,z,e.A)
-  }
-  function round(t,d,y,r,w,c){
-   put(new T.TorusGeometry(r,w,6,36),t,d,y,c)
-  }
-  function curve(path,d,c,r){
-   const points=path.map(([t,y])=>new T.Vector3(t,y,0))
-   put(new T.TubeGeometry(new T.CatmullRomCurve3(points),24,r,6,false),0,d,0,c)
-  }
-  b(m,.08,.42,l,.84,.21,slate)
-  for(const [y,w] of [[.93,.19],[5.3,.16],[h-1.11,.12],[h-.19,.28],[h+.13,.21]])
-   b(m,.19,y,l+.34,w,.49,cream)
-  for(const t of front?[.4,m-3.13,m+3.13,l-.4]:[.4,l-.4]){
-   b(t,.18,h/2,.67,h,.43,cream)
-   b(t,.41,5,.54,.88,.13,sand)
-   b(t,.18,h+.65,.57,1.31,.53,clay)
-   b(t,.18,h+1.29,.43,.28,.4,clay)
-  }
-  const axes=front?[-8.37,-6.17,-3.97,3.97,6.17,8.37].map(a=>m+a):
-   Array.from({length:8},(_,j)=>l*(j+.5)/8)
-  for(const t of axes){
-   for(const y of [2.98,7.67]){
-    if(side&&y<4&&t===axes[4]){
-     boulevardPane(b,t,0,1.92,1.92,3.48,cream,2)
-     continue
-    }
-    const w=front?1.27:1.43
-    boulevardPane(b,t,.06,y,w,2.38,cream,3)
-    for(const s of [-1,1])b(t+s*(w/2+.102),.24,y,.13,2.53,.16,cream)
-    if(!front&&!side)continue
-    curve([[t-.84,y+1.1],[t-.67,y+1.37],[t,y+1.51],[t+.67,y+1.37],[t+.84,y+1.1]],.25,cream,.103)
-    for(let i=0;i<4;i++)b(t,.18,y-1.36-i*.13,1.74-.32*i,.14,.29,cream)
-    if(y>4)round(t,.32,y-1.74,.19,.05,clay)
-   }
-  }
-  if(!front&&!side)continue
-  for(let i=0;i<Math.floor(l/.78);i++){
-   const t=.52+i*.78
-   b(t,.27,h-.65,.18,.79,.27,cream)
-   b(t,.31,h-.4,.31,.25,.36,cream)
-   b(t,.25,h+.6,.04,.62,.045,slate)
-  }
-  b(m,.25,h+.87,l,.06,.062,slate)
-  if(!front)continue
-  b(m,.23,5.08,5.92,.66,.54,cream)
-  b(m,.23,2.61,5.55,3.86,.52,cream)
-  boulevardPane(b,m,.51,2.98,3.28,3.46,cream,4)
-  for(const s of [-1,1])b(m+.84*s,.76,1.94,1.38,1.65,.11,cream)
-  squareSteps(e,m,5.65,2.88,6,.17)
-  put(new T.CircleGeometry(1.19,40).rotateY(Math.PI),m,.21,7.66,glass)
-  round(m,.28,7.66,1.25,.148,cream)
-  round(m,.26,7.66,1.49,.044,cream)
-  for(const i of [-1,0,1])b(m+i*.62,.29,7.66,.064,i?2.02:2.33,.07,cream)
-  const crest=[[-2.95,0],[-2.8,.89],[-1.95,1.34],[-.83,1.52],[0,2.25],[.83,1.52],[1.95,1.34],[2.8,.89],[2.95,0]]
-  const path=new T.Shape(crest.map(([x,y])=>new T.Vector2(x,y)))
-  put(new T.ExtrudeGeometry(path,{depth:.38,bevelEnabled:false}),m,.32,h,sand)
-  curve(crest.map(([x,y])=>[m+x,y+h]),.4,cream,.119)
-  for(const s of [-1,1]){
-   const fan=new T.Shape([new T.Vector2(0,0),new T.Vector2(s*1.14,0),new T.Vector2(s*.6,1.19)])
-   put(new T.ExtrudeGeometry(fan,{depth:.055,bevelEnabled:false}),m,.42,h+.09,glass)
-   curve([[m+s*1.26,h],[m+s*.61,h+1.26],[m,h+.1]],.5,cream,.082)
-   curve([[m+s*1.23,h+.1],[m+s*1.89,h+.97],[m+s*2.85,h+.8]],.43,cream,.081)
-  }
-  round(m,.46,h+1.72,.24,.082,cream)
- }
+// The front and rear stairs are meshes in the Blender site collection.
+function ornateCorner(edges){
+ const front=edges[1],rear=edges[3]
+ Object.assign(cityKit,sotni68Kit)
+ for(const name of Object.keys(sotni68Kit))facadePart(name,front.x,0,front.z,front.A)
+ squareStairs.push({e:front,centre:front.l/2,width:5.65,d:2.88,n:6,rise:.17,base:pad},
+                   {e:rear,centre:10.43,width:3.25,d:2.64,n:6,rise:.17,base:pad})
+ const f=parkFrame(rear.x,rear.z,rear.A)
+ f.solid(17.02,-1.16,6.04,2.41)
+ for(const t of [8.14,12.72])f.solid(t,-1.67,.41,.41)
 }
 
 // Holubyna 11. The four-storey bay follows the factory courtyard photograph.

@@ -552,3 +552,11 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Для пересборки трёх отдельных файлов запустить tools/sotni-west.py с bpy по очереди с аргументами 62, 64 и 66. При слиянии сохранить вызов sotniWest в maps/center.html и исключение из шаблонов maps/east-houses.js и maps/club-lane.js. Проверить через check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 288204931,288204929,288204928.
 
 Все три входа включены в yardApproaches. Проверены 11 подходов без препятствий и девять ракурсов в Chrome при ширине 1152 пикселя, 59,98–60,01 FPS.
+
+## Героев Небесной Сотни, 68/8 · 108637079
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+В реестре OSM дом №68. [Панорама главного фасада](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110143%2C49.796515&panorama%5Bdirection%5D=355%2C4&panorama%5Bfull%5D=true) и [объявление](https://www.olx.ua/d/obyavlenie/termnovo-prodatsya-nezhitlova-dvopoverhova-budvlya-v-m-bla-tserkva-IDVsWts.html?reason=hp%7Cpromoted) дают адрес 68/8. Сохранены круглое окно, три оконные оси с каждой стороны и арочный фриз. На [западной стене](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109873%2C49.796664&panorama%5Bdirection%5D=68.414507%2C21.798576&panorama%5Bfull%5D=true) второй фигурный фронтон и парные окна. На [северной стороне](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109851%2C49.797002&panorama%5Bdirection%5D=156.459061%2C4&panorama%5Bfull%5D=true) видны балкон, две колонны, вход и пристройка с четырьмя окнами. Восточный фасад, глубина пристройки и параметры ступеней оценочные. Независимую фотографию проверить не удалось.
+
+Для пересборки models/sotni-68-108637079.blend и maps/assets/sotni68Kit.js запустить tools/sotni-68.py с bpy. При слиянии сохранить подключение в maps/center.html и регистрацию двух лестниц в maps/boulevard.js. Проверки через check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 108637079.

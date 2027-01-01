@@ -331,6 +331,22 @@ const dynFront=parkFrame(1001.82,192.13,-Math.atan2(37.51,-41.50))
 test.dynastiaDoors=[9.5,10.5].every(n=>Array.from({length:20},(_,i)=>free(...dynFront.at(n*Math.hypot(41.5,37.51)/16,.8+i*.2))).every(Boolean))
 const bakeryWalk=parkFrame(864.02,223.94,-Math.atan2(26,25.5))
 test.bakeryFront=Array.from({length:136},(_,i)=>free(...bakeryWalk.at(1+i*.25,-2.16))).every(Boolean)
+test.sotni68=(()=>{
+ const stairs=squareStairs.filter(({e})=>e.x===384.09&&e.z===91.01||e.x===361.29&&e.z===71.9)
+ if(stairs.length!==2)return false
+ const rear=stairs.find(({e})=>e.x===361.29).e
+ if([[17.02,1.16],[8.14,1.67],[12.72,1.67]].some(p=>free(...rear.at(...p))))return false
+ return stairs.every(({e,centre,base,d})=>[-.65,0,.65].every(s=>{
+  let prev=null
+  for(let j=0;j<=81;j++){
+   const p=e.at(centre+s,.85+j*.04),h=footHeight(...p)
+   if(!free(...p)||prev!==null&&Math.abs(h-prev)>.171)return false
+   if(j===0&&Math.abs(h-base-1.02)>.001)return false
+   prev=h
+  }
+  return true
+ }))
+})()
 test.squareDoors=squareStairs.map(({e,centre,base,d,n,rise})=>Array.from({length:n},(_,i)=>{
  const [x,z]=e.at(centre,d-.16-.32*i)
  return free(x,z)&&Math.abs(footHeight(x,z)-base-rise*(i+1))<.001
@@ -1141,7 +1157,8 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["dynWalks"]) and results["dynPavement"]
  assert results["dynastiaCorner"] and results["dynastiaArcade"] and results["dynastiaDoors"]
  assert results["bakeryFront"]
- assert results["squareDoors"]==[True]*9
+ assert results["sotni68"]
+ assert results["squareDoors"]==[True]*10
  assert all(results["eastStreets"])
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
  assert results["terrace"] and results["terraceWalk"]

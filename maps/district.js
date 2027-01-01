@@ -618,7 +618,7 @@ function details(id,kind,points,h,roof,heights){
  if(id===132197979||id===132197980)return breadWorks(id,edges,heights)
  if([288074895,288074905,287953616].includes(id))return pekarskaShops(id,edges,h,roof)
  if(id===284909396)return oldMill(edges,h,roof)
- if(id===108637079)return ornateCorner(edges,h,roof)
+ if(id===108637079)return ornateCorner(edges)
  if(id===95930361)return exchangeHouse(edges,heights)
  if(id===108637777)return instituteHall(edges,heights)
  if(id===154283279){
