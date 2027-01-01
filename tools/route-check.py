@@ -985,6 +985,9 @@ test.museumYardPaths=[[[368,582],[373,580],[385,565],[381,555],[375,548]],[[388,
  const [u,v]=path[i]
  return Array.from({length:91},(_,j)=>yardClear(u+(x-u)*j/90,v+(z-v)*j/90)).every(Boolean)
 }))
+const cafeFrame=parkFrame(511.5,280.35,-Math.atan2(13.7,-19.1))
+test.catDoor=[-.45,0,.45].every(s=>[1,2,3,4,5,6].every(d=>yardClear(...cafeFrame.at(3.8+s,-d))))&&
+ [8,11,15,20].every(t=>!free(...cafeFrame.at(t,-2.01)))
 test.pavilionAccess=[.1,.9].map(k=>Array.from({length:36},(_,j)=>{
  const d=1+.19*j
  return yardClear(525.1-2.3*k-.99*d,368.87+16.3*k-.14*d)
@@ -1491,6 +1494,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["linkSides"]) and all(results["annexPath"])
  assert results["pitchRun"] and results["hallLanding"] and results["pitchPosts"]==[True]*4
  assert all(results["museumYardGates"]) and all(results["museumYardPaths"])
+ assert results["catDoor"]
  assert results["pavilionAccess"]==[True,True]
  assert results["brigadeWalks"]==[True,True]
  assert all(clear and solid and step<.19 for clear,solid,step in results["brigadeBankDoors"])

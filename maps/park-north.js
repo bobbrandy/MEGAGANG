@@ -102,40 +102,24 @@ function centralParkFront(edges,heights){
   }
  }
 }
-function parkKiosks(id,edges,h){
- if(id===132563008)return pathPavilion(edges,h)
- const cafe=id===1058017110
- for(const {l,boxAt:box} of edges){
-  box(l/2,.19,h-.15,l+.47,.34,.86,'#55483f')
-  if(l<3.2)continue
-  const n=Math.max(1,Math.floor(l/3.3)),w=l/n
-  for(let j=0;j<n;j++){
-   const t=(j+.5)*w
-   if(cafe){
-    const entrance=(l>20&&j===3)||(l>7.3&&l<7.5&&j===0)
-    const wood='#604536',trim='#bc9565'
-    box(t,.16,1.57,w-.08,2.95,.28,wood)
-    for(const side of [-1,1]){
-     const u=t+side*w*.24
-     box(u,.314,2.61,w*.45,.45,.05,'#65797a')
-     box(u,.318,entrance?1.24:1.55,w*.45,entrance?2.12:1.52,.055,'#3e555a')
-     box(u,.351,2.35,w*.47,.065,.055,trim)
-     if(entrance)box(t+side*.12,.391,1.06,.044,.48,.085,trim)
-     else for(let k=0;k<4;k++)box(u,.33,.2+k*.148,w*.46,.113,.07,'#936947')
-    }
-    if(!entrance)box(t,.42,.76,w-.04,.087,.5,trim)
-    continue
-   }
-   if(j%3===0){
-    box(t,.12,1.15,1.48,2.31,.27,'#655447')
-    box(t+.52,.29,1.13,.052,.25,.07,'#c4b391')
-   }else{
-    box(t,.15,1.63,w-.21,2.56,.31,'#4e473c')
-    for(const s of [-1,1])box(t+s*w*.23,.34,1.64,w*.43,2.38,.085,'#495f64')
-    box(t,.47,.42,w-.13,.15,.41,'#877968')
-   }
+function parkKiosks(id,points){
+ const cat=id===1058017110,[x,z]=points[0]
+ openParkKit(cat?'whiteCat':'pathCafe',cat?whiteCatKit:pathCafeKit,x,z,0)
+ if(!cat){
+  // The planting pass reads the terrain mask, not the Blender paving.
+  const [u,v]=points[1],f=parkFrame(x,z,-Math.atan2(v-z,u-x))
+  g.save();g.scale(3,3)
+  for(const k of [.1,.9]){
+   const t=k*Math.hypot(u-x,v-z)
+   paint(new Path2D('M'+f.at(t,.1).join(',')+' L'+f.at(t,7.8).join(',')),null,'#b3a896',2.1)
   }
+  g.restore()
+  return
  }
+ const [u,v]=points[3],[r,w]=points[4],a=-Math.atan2(w-v,r-u),f=parkFrame(u,v,a)
+ const [X,Z]=f.at(3.8,-.59)
+ letters('Білий Кіт   Lounge Café',6.82,.86,'#833d36',X,3.57,Z,a+Math.PI)
+ f.solid(14.7,-2.01,14.4,.32)
 }
 
 // Yard geometry follows the two OSM leisure outlines. Equipment is estimated.
@@ -372,43 +356,6 @@ function danceCourt(){
 }
 
 // Roof sections visible through trees. Entrances assumed on the path side.
-function pathPavilion(edges,h){
- const frame=parkFrame(527.35,377.52,-Math.atan2(16.3,-2.3))
- const timber='#6b5142',trim='#e1d3b6'
- for(const [t,length,rise,color] of [[-5.8,5.63,1.04,'#737d80'],[5.8,5.63,1.04,'#828787'],[0,7.44,1.65,'#667579']]){
-  const y=h+(t?.38:.66)
-  frame.box(t,y-.16,0,length,.32,7.51,t?timber:trim)
-  const g=new T.CylinderGeometry(.02,1,rise,4,1,false,Math.PI/4).scale(length/Math.SQRT2,1,7.51/Math.SQRT2)
-  frame.put(g,t,y+rise/2,0,color)
- }
- for(const [i,e] of edges.entries()){
-  const b=e.boxAt
-  b(e.l/2,.08,.23,e.l,.46,.23,'#837767')
-  b(e.l/2,.09,h-.03,e.l+.22,.22,.33,timber)
-  if(i===2)continue
-  const n=i===0?5:2,span=e.l/n
-  for(let k=0;k<n;k++){
-   const t=(k+.5)*span,door=i===0&&(k===0||k===4)
-   const w=door?1.38:span-.37,y=door?1.29:1.75,height=door?2.54:1.79
-   b(t,.13,y,w+.2,height+.2,.19,timber)
-   b(t,.26,y,w,height,.09,'#607880')
-   b(t,.33,2.19,w,.072,.07,trim)
-   if(door){
-    b(t,.35,.47,w,.84,.12,timber)
-    b(t+.48,.43,1.19,.052,.39,.07,trim)
-    b(t,.55,2.85,2.15,.13,1.18,timber)
-    g.save();g.scale(3,3)
-    const [x,z]=e.at(t,.1)
-    paint(new Path2D('M'+x+','+z+' L'+e.at(t,7.8).join(',')),null,'#b3a896',2.1)
-    g.restore()
-   }else{
-    for(const s of [-1,1])b(t+s*w/6,.33,y,.061,height,.061,trim)
-    b(t,.31,.79,w+.3,.1,.48,trim)
-   }
-  }
- }
-}
-
 // Western park edge. The two roof finishes follow the aerial view.
 // Openings, uses and heights are estimates pending street photography.
 const parkYardDoors=[]

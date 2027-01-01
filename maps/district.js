@@ -701,7 +701,6 @@ function details(id,kind,points,h,roof,heights){
  if(precinctRoofs.has(id))precinctFacade(id,edges,heights)
  if(id===95928823)mudrohoTen()
  if(id===1058017112)return centralParkFront(edges,heights)
- if(id===1058017110||id===132563008)return parkKiosks(id,edges,h)
  if(westSheds.has(id)||westVenues.has(id))return westBank(id,edges,h,roof)
  if(courtServices.has(id))return courtService(id,edges,h)
  if(kind==='university'){
