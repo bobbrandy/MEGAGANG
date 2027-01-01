@@ -559,6 +559,12 @@ test.hetmanOdd=(()=>{
  })
 })()
 test.germesAccess=(()=>{
+ const gate=germesKitLayout.find(([name])=>name==='germesGate')
+ if(!gate||free(1227+gate[1],-45+gate[3]))return false
+ // Sample a clear corridor through the barrier, independently of the export.
+ for(const u of [-.85,0,.85])for(let d=-4;d<=4;d+=.1){
+  if(!free(1234.65+.378*u+.926*d,-100.77-.926*u+.378*d))return false
+ }
  if(germesSupports.length!==4||!germesSupports.every(([x,z])=>!free(x,z)))return false
  for(const t of [-2,0,2]){
   if(free(1184+.73*t,-62.7-.684*t))return false

@@ -112,10 +112,13 @@ function createAvenue(){
     post.rect(x-.19,z-.19,.38,.38)
     indexWall(post,[[x,z]],.2)
    }
-   const [,u,,v,a]=germesKitLayout.find(([name])=>name==='germesCycles')
-   const corners=[[-2.71,-.5],[2.71,-.5],[2.71,.5],[-2.71,.5]].map(([t,d])=>
-    [1227+u+t*Math.cos(a)+d*Math.sin(a),-45+v-t*Math.sin(a)+d*Math.cos(a)])
-   indexWall(path(corners.flat(),true),corners)
+   for(const [name,u,,v,a] of germesKitLayout){
+    if(name!=='germesCycles'&&name!=='germesGate')continue
+    const [w,lo,hi]=name==='germesGate'?[.325,-.58,.395]:[2.71,-.5,.5]
+    const corners=[[-w,lo],[w,lo],[w,hi],[-w,hi]].map(([t,d])=>
+     [1227+u+t*Math.cos(a)+d*Math.sin(a),-45+v-t*Math.sin(a)+d*Math.cos(a)])
+    indexWall(path(corners.flat(),true),corners)
+   }
   }
   // Register canopy supports once, independently of streaming mesh lifetime.
   const plan=neighbourhoods[house[0]]

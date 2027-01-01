@@ -145,7 +145,7 @@ function districtTile(group,material){
   if(id===91230519){
    for(const [name,u,h,v,angle] of germesKitLayout){
     const x=1227+u,z=-45+v
-    put(name,x,(name==='germesCycles'?terrainHeight(x,z):y)+h,z,angle)
+    put(name,x,(name==='germesCycles'||name==='germesGate'?terrainHeight(x,z):y)+h,z,angle)
    }
    const a=Math.atan2(48.1,51.2)
    sign('Гермес',1191.54,y+19.81,-63.7,a,.49,29,3.54,'#b32641')

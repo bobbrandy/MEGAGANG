@@ -100,6 +100,33 @@ finish('germesCycles','site')
 rack=bpy.data.objects['germesCycles']
 rack.location=(-43,17.7,0)
 rack.rotation_euler.z=edge(10)[2]
+# OSM 7598656637 on the 3.7 m access lane. Keep the arm raised.
+gate_x,gate_z=1234.65,-100.77
+gate_angle=atan2(1246.76-1228.7,-96.01+103.38)
+white,signal,dark='f4f3ea','dc3023','30353a'
+bar(0,0,-.076,.65,.79,.32,'97978e')
+bar(0,0,.62,.42,.49,1.14,signal)
+bar(0,0,1.22,.46,.54,.11,dark)
+bar(0,.255,.625,.32,.022,.86,'bf241b')
+for h in (.28,.34,.40):
+    bar(0,.279,h,.22,.025,.023,dark)
+for y in (-.287,.31):
+    rod((0,0,1.055),(0,y,1.055),.135,dark,n=12)
+bar(0,0,1.31,.24,.25,.07,'f3ae26')
+# Box segments rotate about their shared hinge axis (local Y).
+angle=1.36
+for j in range(13):
+    d=(j+.5)*.291
+    bar(d*cos(angle),-.33,1.055+d*sin(angle),.291,.092,.128,
+        signal if j%2==0 else white,-angle)
+bar(.0,.47,.65,.115,.115,1.26,dark)
+bar(.0,.47,1.32,.27,.19,.38,graphite)
+bar(.0,.575,1.35,.2,.03,.19,'16313e')
+bar(.0,.6,1.39,.133,.024,.028,'92dfb2')
+finish('germesGate','site')
+gate=bpy.data.objects['germesGate']
+gate.location=(gate_x-1227-2.08*cos(gate_angle),-45-gate_z-2.08*sin(gate_angle),0)
+gate.rotation_euler.z=gate_angle
 export('germes-91230519.blend','germesKit',layout=True)
 with (root/'maps/assets/germesKit.js').open('a') as f:
     f.write('const germesSupports='+json.dumps(supports)+'\n')
