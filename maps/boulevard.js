@@ -507,3 +507,17 @@ function groGardens(id,edges){
   for(const t of [-13,-9,-5,2])bush(...front.at(t,3.29),1.57,2.08)
  }
 }
+
+function groCourt(id,front){
+ const small=id===284275899,kit=small?gro4Kit:gro6Kit
+ const {x,z,A,l}=front,uDoor=small?1.58:5.21,setback=eastHomes[id][1]
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
+ yardApproaches.push({id,front,uDoor,setback,walk:setback-3.55})
+ squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42,n:1,rise:.115,base:pad})
+ const f=parkFrame(x,z,A)
+ for(const [a,b] of small?[[3.02,l]]:[[0,3.77],[6.65,l]]){
+  f.solid((a+b)/2,small?-2.91:-3.25,b-a+.28,.33)
+  for(const t of [a+.87,b-.91])bush(...front.at(t,small?1.92:2.18),1.23+.36*Math.sin(t),1.68)
+ }
+}

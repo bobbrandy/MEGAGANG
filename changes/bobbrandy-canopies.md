@@ -716,3 +716,15 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Пересборка через tools/hrodzynsky-gardens.py с bpy по ID 284464261, 284464256 и 284464260. Сцены models/gro13-284464261.blend, models/gro15-284464256.blend, models/gro17-284464260.blend. При слиянии сохранить загрузку gro13Kit, gro15Kit и gro17Kit в maps/center.html, обработчики в district.js, boulevard.js и scale.js, дорожки в west-bank.js, реестры в tools/city-inventory.py и survey.
 
 Пройдены sh tools/check-js.sh, tools/route-check.py и tools/centre-walks.py. Проверены подходы к дверям, гаражи, ограждения и повороты дорожки к № 17. Результат по 94 806 точкам на 284 путях не изменился. Замер tools/city-check.py --facades --osm 284464261,284464256,284464260 в девяти точках дал 59,97–60,04 FPS в Chrome на M4 при ширине 1152 пикселей.
+
+## Академиков Гродзинских, 4 и 6 · тупик
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+Обе модели предварительные. [Северный обзор](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=264.888025%2C4&panorama%5Bfull%5D=true) перекрыт застройкой Гетманской. [Вид с юга](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=355%2C4&panorama%5Bfull%5D=true) показывает обшитый верхний этаж с меткой 2А. Привязка этого объёма к № 6 не установлена. Светлая кладка № 4, крыши, окна и оба двора оценочные. Для приёмки нужны прямые виды, независимые фотографии, проверка года и номеров домов.
+
+Сцены models/gro4-284275899.blend и models/gro6-284275901.blend собираются через tools/hrodzynsky-court.py с bpy по ID. При слиянии сохранить gro4Kit и gro6Kit в maps/center.html, обработчики в district.js, boulevard.js и scale.js, дорожки в west-bank.js, реестры в tools/city-inventory.py и survey.
+
+Проверка tools/hrodzynsky-verify.py с bpy повторно открыла все 16 сцен улицы в центре, сверила две коллекции каждого дома с экспортом, координаты, материалы и индексы 90 703 треугольников. Все углы контуров карты совпали с вершинами оснований в пределах 2 см. Это допуск сопоставления игровых файлов, точность натурных размеров неизвестна.
+
+Пройдены sh tools/check-js.sh, tools/route-check.py и tools/centre-walks.py. Обе дорожки проходимы. Результат по 94 806 точкам на 284 путях не изменился. Замер tools/city-check.py --facades --osm 284275899,284275901 в шести точках дал 59,96–60,04 FPS в Chrome на M4 при ширине 1152 пикселей.
