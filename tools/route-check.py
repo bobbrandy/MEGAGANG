@@ -331,6 +331,24 @@ const dynFront=parkFrame(1001.82,192.13,-Math.atan2(37.51,-41.50))
 test.dynastiaDoors=[9.5,10.5].every(n=>Array.from({length:20},(_,i)=>free(...dynFront.at(n*Math.hypot(41.5,37.51)/16,.8+i*.2))).every(Boolean))
 const bakeryWalk=parkFrame(864.02,223.94,-Math.atan2(26,25.5))
 test.bakeryFront=Array.from({length:136},(_,i)=>free(...bakeryWalk.at(1+i*.25,-2.16))).every(Boolean)
+test.yardTurns=(()=>{
+ const line=[[5.33,253.18],[10.1,249.8],[2.4,238.7],[-5.6,228.5],[-12,222]]
+ for(let j=1;j<line.length;j++){
+  const [x,z]=line[j-1],[u,v]=line[j]
+  for(let k=0;k<=100;k++)if(!free(x+(u-x)*k/100,z+(v-z)*k/100))return false
+ }
+ return true
+})()
+test.groGardens=(()=>{
+ const sites=yardApproaches.filter(({id})=>[284464261,284464256,284464260].includes(id))
+ return sites.length===3&&sites.every(({front:e,id,uDoor,walk,porch})=>{
+  const [garage,d,gate]=id===284464261?[11.16,18.55,1]:id===284464256?[-.28,17.84,3.41]:[-17.2,4.26,1]
+  if(free(...e.at(garage,d-.7))||!free(...e.at(garage,d+1.24))||free(...e.at(gate,d)))return false
+  if(porch&&free(...e.at(uDoor,1)))return false
+  for(const s of [-.54,0,.54])for(let b=porch+.83;b<=walk;b+=.11)if(!free(...e.at(uDoor+s,b)))return false
+  return true
+ })
+})()
 test.groTen=(()=>{
  const site=yardApproaches.find(({id})=>id===284275898)
  if(!site)return false
@@ -1162,11 +1180,11 @@ test.castleGates={clear:0,blocked:[]}
 test.riverGates={clear:0,blocked:[]}
 test.clubGates={clear:0,blocked:[]}
 test.southEastGates={clear:0,blocked:[]}
-for(const {id,front,uDoor,setback} of yardApproaches){
+for(const {id,front,uDoor,setback,porch=0} of yardApproaches){
  const gates=front.z>550?(front.x<235?test.riverGates:front.x<600?test.castleGates:test.southEastGates):front.x>390?test.clubGates:test.westGates
  let state='clear'
  // No. 8 has a 1.34 m enclosed porch in front of the mapped wall.
- for(let d=id===284275897?2.06:.8;d<=Math.max(1.3,Math.min(5.3,setback-1));d+=.25){
+ for(let d=id===284275897?2.06:porch+.8;d<=Math.max(1.3,Math.min(5.3,setback-1));d+=.25){
   const [x,z]=front.at(uDoor,d)
   if(!free(x,z)){state='blocked';break}
  }
@@ -1326,6 +1344,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["dynWalks"]) and results["dynPavement"]
  assert results["dynastiaCorner"] and results["dynastiaArcade"] and results["dynastiaDoors"]
  assert results["bakeryFront"]
+ assert results["yardTurns"] and results["groGardens"]
  assert results["groTen"]
  assert results["groWest"]
  assert results["groBend"]
@@ -1341,7 +1360,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
- assert results["squareDoors"]==[True]*40
+ assert results["squareDoors"]==[True]*43
  assert all(results["eastStreets"])
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
  assert results["terrace"] and results["terraceWalk"]

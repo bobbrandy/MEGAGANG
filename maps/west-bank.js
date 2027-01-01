@@ -94,6 +94,8 @@ function westBank(id,edges,h,roof){
 
 // Mapped boundaries from OSM 132151019, 107842680, 297347326, 819827463 and 819827480.
 function paintWestBank(){
+ // Walks through the long yards at 13 and 15 and the turn towards 17.
+ paint(new Path2D('M28.88,219.79 15.58,204.1 M20.21,226.06 6.61,211.23 M4.59,253.7 10.1,249.8 2.4,238.7 -5.6,228.5 -12,222'),null,'#ae9f87',1.45)
  // Walks through the two gates at 16/1 and the garage apron at 18.
  paint(new Path2D('M57.78,149.42 63.18,156.62 M46.66,162.78 49.66,166.78'),null,'#b3a68f',1.64)
  paint(new Path2D('M29.62,180.13 22.88,185.26 24.9,187.92 31.64,182.79Z'),'#a49e94')

@@ -150,6 +150,7 @@ function design(id,kind,levels,points){
  const footprint=Math.abs(points.slice(1).reduce((a,[x,z],i)=>a+points[i][0]*z-points[i][1]*x,0))/2
  const estimate=footprint<210?1:footprint>=950&&houseNumbers[id]?3:2
  if(id===284493402)return [2,'#d7cbb4','#979993']
+ if(id===284464261)return [2,'#e4a599','#42454f']
  if(id===284275898)return [2,'#c27d56','#77756e']
  if(id===284464253)return [2,'#d6d1c5','#585759']
  if(typeof eastHomes!=='undefined'&&eastHomes[id])return [1,'#'+eastHomes[id][3],'#'+eastHomes[id][2]]
@@ -620,6 +621,7 @@ function details(id,kind,points,h,roof,heights){
  if(id===132197979||id===132197980)return breadWorks(id,edges,heights)
  if([288074895,288074905,287953616].includes(id))return pekarskaShops(id,edges,h,roof)
  if(id===284909396)return oldMill(edges,h,roof)
+ if(id===284464261||id===284464256||id===284464260)return groGardens(id,edges)
  if(id===284275898)return groTen(edges[1])
  if(id===284303712||id===284303749)return groWest(id,edges)
  if(id===284291885||id===284464255)return groBend(id,edges)

@@ -482,3 +482,28 @@ function groTen(front){
  f.solid(l+.49,-1.75,.15,5.39)
  for(const t of [1.32,3.54,5.85,10.94,12.12])bush(...front.at(t,3.46),1.52+.41*Math.sin(t),1.86)
 }
+
+function groGardens(id,edges){
+ const [edge,setback]=eastHomes[id],front=edges[edge],{x,z,A}=front
+ const [kit,uDoor,porch]=id===284464261?[gro13Kit,3.8,1.65]:id===284464256?[gro15Kit,5.74,0]:[gro17Kit,7.44,0]
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
+ yardApproaches.push({id,front,uDoor,setback,walk:setback-3.55,porch})
+ squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42+porch,n:1,rise:.115,base:pad})
+ const f=parkFrame(x,z,A)
+ if(id===284464261){
+  f.solid(3.8,-.81,3.32,1.63)
+  f.solid(16.4,-18.51,5.97,.15)
+  f.solid(11.16,-15.49,4.55,6.42)
+  for(const [a,b] of [[-2,2.45],[5.15,8.85]])f.solid((a+b)/2,-18.48,b-a+.39,.39)
+  for(const t of [1.32,6.81,8.15])bush(...front.at(t,4.09),1.72,1.93)
+ }else if(id===284464256){
+  f.solid(-.28,-15.18,4.79,5.72)
+  f.solid(3.41,-10.17,.22,17.55)
+  for(const [t,d,h] of [[.33,4.78,6.9],[1.33,9.12,6.15],[-4.34,13.07,7.71],[9.2,12.41,6.46]])plantTree(...front.at(t,d),0,h,d*.27)
+ }else{
+  f.solid(-17.2,-1.13,4.06,6.67)
+  for(const [a,b] of [[-14.9,6.04],[8.84,10.24]])f.solid((a+b)/2,-4.25,b-a,.15)
+  for(const t of [-13,-9,-5,2])bush(...front.at(t,3.29),1.57,2.08)
+ }
+}

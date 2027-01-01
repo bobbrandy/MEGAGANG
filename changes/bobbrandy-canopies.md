@@ -706,3 +706,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Модель models/gro10-284275898.blend и maps/assets/gro10Kit.js собираются через tools/gro10.py с bpy. Код швов кладки вынесен из tools/hrodzynsky-west.py в tools/brick_courses.py. При слиянии сохранить регистрацию в maps/center.html, этажность в district.js и scale.js, обработчик groTen в boulevard.js, привязки в tools/city-inventory.py и survey.
 
 Проверены sh tools/check-js.sh, tools/route-check.py, проход у пристройки и калитки на итоговой сборке и 94 806 точек на 284 путях через tools/centre-walks.py. Замер tools/city-check.py --facades --osm 284275898 в трёх точках дал 59,99–60,01 FPS в Chrome на M4 при ширине 1152 пикселей.
+
+## Академиков Гродзинских, 13, 15 и 17 · длинные дворы
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+Сопоставлены [гараж с голубым фронтоном](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105410%2C49.795781&panorama%5Bdirection%5D=167%2C4&panorama%5Bfull%5D=true), [кирпичные столбы и тёмные секции](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105410%2C49.795781&panorama%5Bdirection%5D=197.798622%2C4&panorama%5Bfull%5D=true), [розовый и белый дома](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.104931%2C49.795516&panorama%5Bdirection%5D=107%2C4&panorama%5Bfull%5D=true) и [деревья, металлический гараж и крыша с тремя окнами](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.104931%2C49.795516&panorama%5Bdirection%5D=177.136931%2C4&panorama%5Bfull%5D=true). В игре по контурам приняты № 13 с выступающим входом, № 15 с деревянным фронтоном и № 17 с мансардными окнами. Привязка предварительная. Деревья и гаражи закрывают часть фасадов, особенно у № 17. Распределение построек по адресам, входы, размеры, независимые снимки и год панорамы требуют проверки. Гаражи входят в сцены участков без отдельного зачёта.
+
+Пересборка через tools/hrodzynsky-gardens.py с bpy по ID 284464261, 284464256 и 284464260. Сцены models/gro13-284464261.blend, models/gro15-284464256.blend, models/gro17-284464260.blend. При слиянии сохранить загрузку gro13Kit, gro15Kit и gro17Kit в maps/center.html, обработчики в district.js, boulevard.js и scale.js, дорожки в west-bank.js, реестры в tools/city-inventory.py и survey.
+
+Пройдены sh tools/check-js.sh, tools/route-check.py и tools/centre-walks.py. Проверены подходы к дверям, гаражи, ограждения и повороты дорожки к № 17. Результат по 94 806 точкам на 284 путях не изменился. Замер tools/city-check.py --facades --osm 284464261,284464256,284464260 в девяти точках дал 59,97–60,04 FPS в Chrome на M4 при ширине 1152 пикселей.

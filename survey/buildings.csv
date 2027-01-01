@@ -6081,12 +6081,12 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284464253,106.98,142.88,49.7962108,30.1065416,0/0,вулиця Академіків Гродзинських,7,detached,293.91,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=198.514798%2C4&panorama%5Bfull%5D=true,gro7,estimated,tested
 284464254,76.61,163.15,49.7960285,30.1061198,0/0,вулиця Академіків Гродзинських,9,detached,220.59,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=143%2C4&panorama%5Bfull%5D=true,gro9,estimated,tested
 284464255,57.6,180.58,49.7958718,30.1058558,0/0,вулиця Академіків Гродзинських,11,detached,148.82,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105950%2C49.796080&panorama%5Bdirection%5D=182.409442%2C4&panorama%5Bfull%5D=true,gro11,estimated,tested
-284464256,23.36,231.92,49.7954102,30.1053803,0/0,вулиця Академіків Гродзинських,15,detached,104.36,,,,game,,base,,
+284464256,23.36,231.92,49.7954102,30.1053803,0/0,вулиця Академіків Гродзинських,15,detached,104.36,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.104931%2C49.795516&panorama%5Bdirection%5D=140%2C4&panorama%5Bfull%5D=true,gro15,estimated,tested
 284464257,-30.59,286.39,49.7949205,30.104631,-1/0,вулиця Академіків Гродзинських,21,detached,184.46,,,,game,,base,,
 284464258,-62.19,302.7,49.7947739,30.1041922,-1/0,вулиця Академіків Гродзинських,23,detached,124.61,,,,game,,base,,
 284464259,-18.5,267.32,49.7950919,30.1047989,-1/0,вулиця Академіків Гродзинських,19,detached,206.6,,,,game,,base,,
-284464260,0.11,253.84,49.7952132,30.1050574,0/0,вулиця Академіків Гродзинських,17,detached,73.59,,,,game,,base,,
-284464261,33.07,224.12,49.7954804,30.1055151,0/0,вулиця Академіків Гродзинських,13,detached,102.4,,,,game,,base,,
+284464260,0.11,253.84,49.7952132,30.1050574,0/0,вулиця Академіків Гродзинських,17,detached,73.59,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.104931%2C49.795516&panorama%5Bdirection%5D=177.136931%2C4&panorama%5Bfull%5D=true,gro17,estimated,tested
+284464261,33.07,224.12,49.7954804,30.1055151,0/0,вулиця Академіків Гродзинських,13,detached,102.4,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105410%2C49.795781&panorama%5Bdirection%5D=197.798622%2C4&panorama%5Bfull%5D=true,gro13,estimated,tested
 284493398,-14.88,299.11,49.7948062,30.1048492,-1/0,Росева вулиця,,detached,190.33,,,,game,,base,,
 284493400,318.87,224.11,49.7954804,30.1094844,0/0,вулиця Героїв 72-ї Бригади,15,office,281.6,,,,game,,base,,
 284493402,237.64,289.8,49.7948899,30.1083562,0/0,Росева вулиця,6,yes,150.28,,,,game,,base,,
