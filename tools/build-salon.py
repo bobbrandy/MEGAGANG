@@ -21,6 +21,13 @@ def mat(name,color,metal=0):
     m.diffuse_color=[(v/255)**2.2 for v in bytes.fromhex(color)]+[1]
     m.metallic=metal
     m.roughness=.36 if metal else .64
+    m.use_nodes=True
+    shader=m.node_tree.nodes.get('Principled BSDF')
+    shader.inputs['Base Color'].default_value=m.diffuse_color
+    shader.inputs['Metallic'].default_value=metal
+    if name=='Opal light':
+        shader.inputs['Emission Color'].default_value=m.diffuse_color
+        shader.inputs['Emission Strength'].default_value=4
     palette[name]=[color,metal]
     return m
 
@@ -97,7 +104,89 @@ def rod(name,parent,m,pos,r,h):
     return surface(name,parent,m,[(-h/2,0,0),(-h/2,r*.92,r*.92),(-h*.46,r,r),(h*.46,r,r),(h/2,r*.92,r*.92),(h/2,0,0)],pos,20)
 
 salon=empty('Salon')
-surface('Interior',salon,room,[(-4.6,4,4),(4.6,4,4)],n=128).rotation_euler.z=pi*.50
+# Individual brick courses, oak cabinets, mirror recesses and lamps.
+oak=mat('Oiled oak','a96535')
+wood=mat('Walnut','694028')
+grout=mat('Grout','29242a')
+bricks=[mat('Brick'+str(i),c) for i,c in enumerate(['4f3832','654740','4e3937','533f3d','62473a'])]
+lamp=mat('Opal light','ffecd0')
+teal=mat('Teal glass','146368',.25)
+amber=mat('Amber glass','8e411e',.23)
+def box(name,p,d,m,parent=salon,b=.004):
+    x,y,z=[v*.5 for v in d]
+    mesh=bpy.data.meshes.new(name)
+    mesh.from_pydata([(i*x,j*y,k*z) for k in (-1,1) for j in (-1,1) for i in (-1,1)],[],
+                     [(0,2,3,1),(4,5,7,6),(0,1,5,4),(2,6,7,3),(0,4,6,2),(1,3,7,5)])
+    mesh.update()
+    o=bpy.data.objects.new(name,mesh);scene.collection.objects.link(o)
+    o.location=p;o.parent=parent;mesh.materials.append(m)
+    if b:
+        mod=o.modifiers.new('Soft edges','BEVEL');mod.width=b;mod.segments=1
+    return o
+def mirror(parent,x):
+    box('Mirror backing',(x,0,.24),(1.6,.088,1.58),wood,parent)
+    # The reflected far wall is a recessed textured plane behind the frame.
+    mesh=bpy.data.meshes.new('Reflection')
+    mesh.from_pydata([(-.73,0,-.715),(.73,0,-.715),(.73,0,.715),(-.73,0,.715)],[],[(0,1,2,3)])
+    mesh.update()
+    uv=mesh.uv_layers.new()
+    for i,pt in enumerate([(.054,.36),(.262,.36),(.262,.78),(.054,.78)]):uv.data[i].uv=pt
+    o=bpy.data.objects.new('Reflection',mesh);scene.collection.objects.link(o)
+    o.parent=parent;o.location=(x,.052,.24);mesh.materials.append(room)
+    for s in (-1,1):
+        box('Oak stile',(x+s*.759,.07,.24),(.078,.105,1.6),oak,parent,.009)
+        box('Inlay',(x+s*.72,.115,.24),(.008,.015,1.48),brass,parent)
+        box('Rail',(x,.07,.24+s*.758),(1.48,.105,.08),oak,parent,.007)
+        box('Vanity strip',(x+s*.67,.06,.24),(.013,.012,1.32),lamp,parent)
+    for j in range(6):
+        a=j*pi/3
+        bar=box('Hexagon reflection',(x+.335*sin(a),.068,.43+.14*cos(a)),(.388,.009,.014),lamp,parent,.002)
+        bar.rotation_euler.y=math.atan2(.14*sin(a),.335*cos(a))
+        bar.scale.x=(cos(a)**2+.175*sin(a)**2)**.5
+    box('Worktop',(x,.291,-.458),(2.18,.59,.071),oak,parent,.012)
+    box('Trim',(x,.565,-.494),(2.16,.025,.014),brass,parent)
+    for side in (-1,1):
+        u=x+side*.738
+        box('Pedestal',(u,.265,-.917),(.622,.492,.84),wood,parent)
+        for i in range(4):
+            h=-.607-i*.195
+            box('Drawer',(u,.515,h),(.594,.032,.178),oak,parent,.008)
+            box('Pull',(u,.556,h),(.174,.043,.027),black,parent,.009)
+        for j in range(5):
+            h=.106+.045*((j*3+side)%4)
+            radius=.032+.009*(j%2)
+            u=x+side*(.35+.132*j)
+            y=.311+.09*sin(8*j+side)
+            color=[teal,black,paper,amber,black][j]
+            surface('Pomade',parent,color,[(0,0,0),(.004,radius,radius),(h*.82,radius,radius),(h*.94,radius*.92,radius*.92),(h,radius*.52,radius*.52)],(u,y,-.422),16)
+            rod('Label',parent,paper if j!=2 else black,(u,y,-.422+h*.48),radius+.0008,h*.28)
+            rod('Cap',parent,brass if j%2 else black,(u,y,-.411+h),radius*.58,.028)
+            if j%2:
+                rod('Pump',parent,black,(u,y,-.379+h),.006,.046)
+                box('Spout',(u+.016,y,-.352+h),(.052,.012,.008),black,parent,.002)
+for side in range(4):
+    bank=empty('Station row',salon)
+    bank.rotation_euler.z=side*pi/2
+    back=empty('Brickwork',bank,(0,-3.56,0))
+    box('Mortar',(0,-.06,.04),(7.22,.08,3.2),grout,back)
+    for j in range(19):
+        for i in range(17):
+            x=-3.59+i*.444+.222*(j%2);z=-1.24+j*.157
+            if -.57<z<1.01 and min(abs(x-c) for c in [-2.32,0,2.32])<.54:continue
+            box('Brick',(x,0,z),(.435,.062+.007*sin(i*j),.149),bricks[(i*3+j*j+i*j)%5],back,.006)
+    for x in [-2.32,0,2.32]:mirror(back,x)
+    for x in [-1.16,1.16,-3.28,3.28]:
+        box('Sconce',(x,.082,.16),(.122,.091,.47),black,back)
+        rod('Glass',back,lamp,(x,.163,.16),.046,.317)
+        for z in [-.013,.333]:rod('Brass end',back,brass,(x,.163,z),.055,.046)
+for j in range(18):
+    box('Floorboard',(-3.4+.4*j,0,-1.336),(.396,7.3,.048),wood if j%2 else oak)
+box('Ceiling',(0,0,1.57),(7.4,7.4,.12),black)
+for j in range(6):
+    a=j*pi/3
+    bar=box('Suspended light',(1.13*sin(a),1.13*cos(a),1.209),(1.313,.044,.036),lamp)
+    bar.rotation_euler.z=-a
+
 seat=empty('Chair',salon)
 for z,r,h,m in [(-1.28,.376,.05,steel),(-1.22,.19,.085,black),(-.98,.082,.48,steel),(-.78,.23,.09,black)]:
     rod('Hydraulics',seat,m,(0,0,z),r,h)
@@ -217,22 +306,48 @@ scene.frame_set(1)
 bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'models/salon.blend'),compress=True)
 data={'palette':palette,'tracks':tracks,'objects':[]}
+deps=bpy.context.evaluated_depsgraph_get()
 def export(o):
     if o.type=='LIGHT':return
     q=o.rotation_euler.to_quaternion()
     rec={'name':o.name,'parent':o.parent.name if o.parent else None,
          'pose':list(o.location)+list(q)[1:]+[q.w]+list(o.scale)}
     if o.type=='MESH':
-        mesh=o.data
+        mesh=o.evaluated_get(deps).data
         mesh.calc_loop_triangles()
         rec.update(material=mesh.materials[0].name,xyz=[v for p in mesh.vertices for v in p.co],
                    index=[v for tri in mesh.loop_triangles for v in tri.vertices])
         uv=[None]*len(mesh.vertices)
-        for loop in mesh.loops:uv[loop.vertex_index]=list(mesh.uv_layers.active.data[loop.index].uv)
+        if mesh.uv_layers.active:
+            for loop in mesh.loops:uv[loop.vertex_index]=list(mesh.uv_layers.active.data[loop.index].uv)
+        else:
+            uv=[[0,0]]*len(mesh.vertices)
         rec['uv']=[v for pair in uv for v in pair]
     data['objects'].append(rec)
     for child in o.children:export(child)
 export(salon);export(cam)
+# Batch static room geometry by material, keeping independent editable objects in Blender.
+def ancestors(ob):
+    while ob.parent:
+        ob=ob.parent
+        yield ob.name
+fixed={}
+kept=[]
+for rec in data['objects']:
+    ob=bpy.data.objects[rec['name']]
+    if ob.type!='MESH' or 'Chair' in ancestors(ob) or 'Walk' in ancestors(ob):
+        kept.append(rec)
+        continue
+    batch=fixed.setdefault(rec['material'],dict(name='Room '+rec['material'],parent='Salon',material=rec['material'],
+        pose=[0,0,0,0,0,0,1,1,1,1],xyz=[],index=[],uv=[]))
+    base=len(batch['xyz'])//3
+    coords=rec['xyz']
+    world=ob.matrix_world
+    for i in range(0,len(coords),3):
+        batch['xyz'].extend(world@Vector(coords[i:i+3]))
+    batch['index'].extend(base+i for i in rec['index'])
+    batch['uv'].extend(rec['uv'])
+data['objects']=kept+list(fixed.values())
 def compact(a):
     if isinstance(a,float):return round(a,5)
     if isinstance(a,list):return [compact(x) for x in a]

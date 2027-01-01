@@ -105,7 +105,8 @@
    const w=canvas.clientWidth,h=canvas.clientHeight
    if(view.getPixelRatio()!==Math.min(2,devicePixelRatio))view.setPixelRatio(Math.min(2,devicePixelRatio))
    if(canvas.width!==Math.floor(w*view.getPixelRatio())||canvas.height!==Math.floor(h*view.getPixelRatio()))view.setSize(w,h,false)
-   eye.aspect=w/h;eye.updateProjectionMatrix()
+   if(w>h)eye.setViewOffset(w,h,-.259*w,0,w,h)
+   else eye.setViewOffset(w,h*.36,0,0,w,h)
    const now=performance.now()
    if(started==null){started=previous=now;orbit=manualUntil=0}
    const t=(now-started)/1000

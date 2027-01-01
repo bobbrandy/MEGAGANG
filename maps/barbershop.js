@@ -6,6 +6,7 @@ function buildBarbershop(scene,face){
  for(const [name,[color,metalness]] of Object.entries(palette)){
   materials[name]=new T.MeshStandardMaterial({color:'#'+color,metalness,roughness:metalness ? .36 : .64,side:T.DoubleSide})
  }
+ materials['Opal light']=new T.MeshBasicMaterial({color:0xfff3d9})
  materials.Panorama=new T.MeshBasicMaterial({map:photo(wall),side:T.DoubleSide})
  // Portrait shading expects a Y-up head with its nose along positive Z.
  materials.Barber=streetPortrait

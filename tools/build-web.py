@@ -57,7 +57,7 @@ page=page.split('<script')[0].replace('<title>', '<link rel="icon" href="data:,"
 page=re.sub(r'<link rel="stylesheet" href="([^"]+)">',lambda m:'<style>'+sources[m[1]].decode()+'</style>',page)
 preloads=''.join(f'<link rel="preload" as="script" href="{script}">' for script in [three,game])
 page=page.replace('<body', preloads+''.join(f'<link rel="preload" as="image" crossorigin="anonymous" href="{img}">' for img in images)+'<body')
-page+='<div id="waitWeb" style="position:fixed;inset:0;display:grid;place-items:center;background:#171428;color:#ffdc43;font:bold 22px system-ui;z-index:9999">MEGAGANG · Загрузка города…</div>'
+page+='<div id="waitWeb" style="position:fixed;inset:0;display:grid;place-items:center;background:#171428;color:#ffdc43;font:bold 22px system-ui;z-index:9999">МІСТО ДОБРА · Загрузка города…</div>'
 loading=asset((root/'tools/web-loading.js').read_bytes(),'js')
 page+=f'<script src="{loading}"></script><script defer src="{three}"></script><script defer src="{game}"></script>'
 page=embed_menu_fonts(page,src)
