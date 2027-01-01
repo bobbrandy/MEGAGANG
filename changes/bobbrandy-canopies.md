@@ -534,3 +534,11 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 [№58 на панораме](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.111932%2C49.796723&panorama%5Bdirection%5D=320%2C4&panorama%5Bfull%5D=true) имеет светлый фасад с тёмными наличниками, длинный навес и центральное крыльцо с деревянными перилами. У входа добавлены посадки и два дерева. [Пункт выдачи](https://delengine.com/uk/bila-tserkva-10476/novaposhta/129723) подтверждает почтомат №39974 у магазина. Его положение приблизительное. Для обоих домов остаются неподтверждёнными задние фасады, дворы и современное оформление витрин.
 
 Для пересборки запустить tools/sotni-shops.py с bpy по отдельности с аргументами 56 и 58. При объединении сохранить оба подключения в maps/center.html, обработку ступеней в maps/castle-hill.js и коллизии в maps/club-lane.js. Проверки через check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 288204932,288154265.
+
+## Героев Небесной Сотни, 50 и 52 · 288204933 и 288154267
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+[Вид на №50](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112970%2C49.797296&panorama%5Bdirection%5D=320%2C4&panorama%5Bfull%5D=true) показывает второй этаж под синей двускатной крышей, треугольное остекление и округлое крыльцо с перилами. [Справочник парикмахерских](https://dovidka.city/bila-tserkva/perukarni/) подтверждает адрес. У [№52](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112761%2C49.797166&panorama%5Bdirection%5D=4.683020%2C4&panorama%5Bfull%5D=true) восстановлены белая стена с кирпичной вставкой, две пристройки, зелёная ограда и киоск. [Карточка организации](https://asbek.com.ua/kompaniia/519938-mahazyn-helevykh-kulok-vitold-studio/) указывает на другой бизнес по этому адресу. Старую рекламу не переносили. Дворы, боковые фасады и современный вид витрин требуют дополнительных фото.
+
+Для пересборки запустить tools/sotni-crossing.py с bpy по отдельности с аргументами 50 и 52. При объединении сохранить подключения в maps/center.html, этажность в maps/district.js, высоты в maps/scale.js и обработку ступеней в maps/castle-hill.js. Проверки через check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 288154267,288204933.

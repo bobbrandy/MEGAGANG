@@ -798,6 +798,26 @@ test.saksahansky=(()=>{
   walk:traverse(31,56,4.99,.17)
  }
 })()
+test.sotniCrossing=(()=>{
+ const f=sotni50Frame,g=sotni52Frame
+ return {
+  rails:[.85,3.69].every(t=>!free(...f.at(t,-1.47))),
+  kiosk:[2.1,7.34,10.75,14.6].every(t=>!free(...g.at(t,-1.76))),
+  gate:[4.28,12.48].every(t=>!free(...g.at(t,-2.49))),
+  entrance:[1.99,2.1,2.41,14.27,14.6,14.92].every(t=>free(...g.at(t,-2.79))),
+  steps:[1.66,2.27,2.88].every(t=>[1,-1].every(dir=>{
+   let prev=null
+   for(let j=0;j<=65;j++){
+    const d=.87+.05*(dir>0?j:65-j),p=f.at(t,-d),y=footHeight(...p)
+    if(!free(...p)||prev!==null&&Math.abs(y-prev)>.17)return false
+    if(d<1.6&&Math.abs(y-sotni50Base-.408)>.002)return false
+    prev=y
+   }
+   return true
+  })),
+  walk:Array.from({length:157},(_,i)=>free(...g.at(.6+.1*i,-4.04))).every(Boolean)
+ }
+})()
 test.sotniShops=(()=>{
  const f=sotni58Frame,g=sotni56Frame
  return {
@@ -1059,6 +1079,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["kurbasaAnnex"].values()),results["kurbasaAnnex"]
  assert all(all(entry.values()) for side in results["kurbasaSeven"] for entry in side),results["kurbasaSeven"]
  assert all(results["saksahansky"].values()),results["saksahansky"]
+ assert all(results["sotniCrossing"].values()),results["sotniCrossing"]
  assert all(results["sotniShops"].values()),results["sotniShops"]
  assert all(results["sotni54"].values()),results["sotni54"]
  assert all(results["sotni29"].values()),results["sotni29"]

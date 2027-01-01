@@ -5,10 +5,10 @@ const clubFronts=new Map([
 ])
 function clubLane(id,edges,h){
  const institution=clubFronts.get(id)
- if(!institution&&![108637775,288204933,1058013869].includes(id))return
+ if(!institution&&![108637775,1058013869].includes(id))return
  const targets={
   108637775:[421,117],
-  288204933:[566,8],1058013869:[565,159]
+  1058013869:[565,159]
  }
  const [x,z,title,ink]=institution||targets[id]
  const score=e=>Math.hypot(e.x+e.dx*e.l/2-x,e.z+e.dz*e.l/2-z)
@@ -60,8 +60,6 @@ function clubLane(id,edges,h){
    for(let j=-7;j<=7;j++)box(t+j*.47,2.12,2.92,.47,.37,.14,j%2?'#77382e':'#dfc392')
    for(const s of [-1,1])box(t+s*3.31,1.94,1.5,.1,3,.1,'#37292c')
   }
- }else{
-  box(m,.66,3.52,l,.16,1.42,'#743b5a')
  }
 }
 
@@ -69,7 +67,6 @@ function clubLane(id,edges,h){
 const clubRows={
  98649724:[5,3.54,'#58636b'],
  288092139:[3,3.4,'#52605c'],288092140:[6,4.25,'#63574f'],
- 288154267:[1,3.28,'#665244'],
  288154268:[2,3.7,'#515453'],288154272:[3,3.23,'#735e51'],
  288204929:[1,3.41,'#494744'],288204939:[2,4.1,'#646057']
 }
@@ -290,4 +287,31 @@ function sotniShop(id){
   sign(5.1,1.31,1.94,2.77,.24,'ПОШТОМАТ №39974','#b72626')
   sign(12.16,1.58,3.23,3.96,.6,'АЛКОМ ПЛЮС','#612832')
  }
+}
+
+const sotni50Angle=-Math.atan2(3.2,-3.5),sotni52Angle=-Math.atan2(10.1,-13.6)
+const sotni50Frame=parkFrame(567.2,6.49,sotni50Angle),sotni52Frame=parkFrame(560.6,14.39,sotni52Angle)
+let sotni50Base
+function sotni50Steps(x,z){
+ const t=(x-567.2)*Math.cos(sotni50Angle)-(z-6.49)*Math.sin(sotni50Angle)
+ const d=-(x-567.2)*Math.sin(sotni50Angle)-(z-6.49)*Math.cos(sotni50Angle)
+ const r=Math.hypot(t-2.27,Math.max(0,d-.32))
+ if(d<0||r>2.21)return null
+ return sotni50Base+(r<=1.53?.408:r<=1.87?.272:.136)
+}
+function sotni50(){
+ sotni50Base=pad
+ Object.assign(cityKit,sotni50Kit)
+ for(const name of Object.keys(sotni50Kit))facadePart(name,567.2,0,6.49,sotni50Angle)
+ for(const t of [.85,3.69])sotni50Frame.solid(t,-1.18,.08,1.76)
+ const [x,z]=sotni50Frame.at(2.37,-1.09)
+ letters('ПЕРУКАРНЯ',4.15,.36,'#657499',x,3.46,z,sotni50Angle+Math.PI)
+ const [u,v]=sotni50Frame.at(.83,-.2)
+ letters('Жасмін',.83,.41,'#555568',u,5.04,v,sotni50Angle+Math.PI)
+ displayedBusinesses.push(['Жасмін',x,z])
+}
+function sotni52(){
+ Object.assign(cityKit,sotni52Kit)
+ for(const name of Object.keys(sotni52Kit))facadePart(name,560.6,0,14.39,sotni52Angle)
+ for(const [t,d,w,b] of [[2.1,.76,3.16,1.52],[14.6,.955,4.64,1.91],[7.34,1.04,4.71,2.01],[10.75,1.91,2.02,.96],[4.28,2.49,1.32,.1],[12.48,2.49,1.21,.1],[13.46,2.59,.05,1.23],[15.74,2.59,.05,1.23]])sotni52Frame.solid(t,-d,w,b)
 }
