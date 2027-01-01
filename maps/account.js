@@ -126,7 +126,8 @@ const gameAccount=(()=>{
  })
  function enter(profile){
   user=profile;error=''
-  if(!user)career.local()
+  onlineCity.setProfile(user)
+  if(!user)career.guest()
   else career.load(user.progress,save)
   form.reset();label()
   choice.value=''

@@ -1,12 +1,13 @@
 // The accounts server also hosts the city. File and static builds remain playable.
 const onlineCity=(()=>{
- const enabled=!!document.querySelector('meta[name="megagang-accounts"],meta[name="megagang-world"]')
+ let enabled=false
+ const available=!!document.querySelector('meta[name="megagang-accounts"],meta[name="megagang-world"]')
  const badge=document.getElementById('online')
  const actors=new Map(),pool=new Map()
  let key=null,ack=0,generation=0,timer,controller,safe=false
  let defeat=0,score=0
  let peers=[],targets=[],outbox=[],inbox=[]
- const active=()=>!selecting&&!battle.demo&&!tutorial.active&&battle.hp>0
+ const active=()=>enabled&&!selecting&&!battle.demo&&!tutorial.active&&battle.hp>0
  const paused=()=>runMenu.open||expanded||battle.paused||transport.locked||document.hidden
  const hostile=p=>rivals(career.data.home,p.home)
  const district=p=>homeDistricts[p.home]||'Гість'
@@ -399,6 +400,12 @@ const onlineCity=(()=>{
   if(key)fetch(url,{method:'POST',headers,body:JSON.stringify({key,leave:true,defeat:battle.hp?0:defeat}),keepalive:true}).catch(()=>{})
   key=null;ack=0;safe=false;defeat=score=0;outbox=[];inbox=[];launches=[];clear()
  }
+ function setProfile(profile){
+  leave()
+  enabled=available&&!!profile
+  if(!profile)badge.textContent='PvE'
+  else if(enabled)timer=setTimeout(exchange,0)
+ }
  function restart(){
   if(!enabled)return
   leave()
@@ -445,5 +452,5 @@ const onlineCity=(()=>{
  }
  addEventListener('pagehide',leave)
  addEventListener('pageshow',e=>{if(e.persisted)restart()})
- return {step,hit,launch,restart,tint,district,shoulder,spawnScale,get targets(){return targets},get peers(){return peers}}
+ return {step,hit,launch,restart,setProfile,tint,district,shoulder,spawnScale,get targets(){return targets},get peers(){return peers}}
 })()

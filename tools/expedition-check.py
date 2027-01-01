@@ -5,6 +5,7 @@ root=Path(__file__).resolve().parents[1]
 chrome=os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 tests="""
 scene.requestPointerLock=()=>{}
+career.load(JSON.parse(localStorage.getItem('test.hero')),data=>localStorage.setItem('test.hero',JSON.stringify(data)))
 function check(value,msg){if(!value)throw Error(msg)}
 check(!document.querySelector('#marketOpen,#market,#careerOpen'),'no item shops')
 check(arsenal.weapons.coffee&&arsenal.weapons.phone&&arsenal.weapons.revo,'weapon effects retained')

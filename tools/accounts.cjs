@@ -65,7 +65,7 @@ async function handle(req,res){
   let account
   if(input.runner&&!input.key){
    const player=typeof input.session==='string'&&db.prepare('SELECT id,progress FROM players JOIN sessions ON player=id WHERE token=? AND expires>?').get(digest(input.session),Date.now())
-   if(input.session&&!player)return send(401)
+   if(!player)return send(401)
    account=player?.id
    const progress=player?JSON.parse(player.progress):{}
    input.home=progress.home??null

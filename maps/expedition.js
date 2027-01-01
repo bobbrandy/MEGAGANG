@@ -1,7 +1,6 @@
 // Save character progress at each boss and on death.
 const heroIds=['evgeniy','nikita','bogdan','bogdanchik','yoda','yarik','maksim']
 const career=(()=>{
- const guestKey='megagang.career.2'
  try{localStorage.removeItem('megagang.career.1')}catch{}
  const count=n=>Number.isSafeInteger(n)&&n>=0?n:0
  let data,saved,store
@@ -23,12 +22,9 @@ const career=(()=>{
   talents.equip(data.heroes.yarik.talents)
   equipmentRoom.wear(data.heroes.yarik)
  }
- function local(key=guestKey){
-  try{load(JSON.parse(localStorage.getItem(key)),value=>localStorage.setItem(key,JSON.stringify(value)))}
-  catch{load(null,null);saved=false}
- }
+ function guest(){load(null,null)}
  function save(){
-  try{store(data);saved=true}catch{saved=false}
+  try{store?.(data);saved=true}catch{saved=false}
  }
  function settle(s,won=false){
   if(tutorial.active||s.settled)return
@@ -41,8 +37,8 @@ const career=(()=>{
   if(won)hero.bosses++
   save()
  }
- local()
- return {save,settle,load,local,get data(){return data},get saved(){return saved}}
+ guest()
+ return {save,settle,load,guest,get isGuest(){return !store},get data(){return data},get saved(){return saved}}
 })()
 
 const districtRun=(()=>{

@@ -24,14 +24,31 @@ const parkRaid=(()=>{
   return [(107+w*u*(u<0?81:65))/204,1-(122-y*(y<0?1040:706))/272]
  },(y,u,v,z)=>v<=0?z:z-facialRelief(u*.098,y)-.021*u*u*v)
  face.scale.set(1.86,1.69,1.69);face.position.y=.209
- const lines=paniniVoice.map(src=>new Audio(src))
- let last=-1,until=0
+ // Decode embedded clips locally. The deployed page only accepts same-origin media URLs.
+ let context,volume,voice,last=-1,until=0
+ const lines=[]
+ function prepareVoice(){
+  if(!window.AudioContext)return
+  if(!context){
+   context=new AudioContext()
+   volume=context.createGain()
+   volume.gain.value=.74
+   volume.connect(context.destination)
+   for(const src of paniniVoice){
+    const bytes=Uint8Array.from(atob(src.split(',')[1]),c=>c.charCodeAt(0))
+    context.decodeAudioData(bytes.buffer).then(buffer=>lines.push(buffer)).catch(()=>{})
+   }
+  }
+  if(context.state==='suspended')context.resume().catch(()=>{})
+ }
+ document.querySelector('#start').addEventListener('click',prepareVoice)
  function speak(){
-  if(performance.now()<until||Math.random()>.48)return
+  if(!lines.length||performance.now()<until||Math.random()>.48)return
   last=(last+1+Math.floor(Math.random()*(lines.length-1)))%lines.length
-  const sound=lines[last]
-  sound.volume=.74;sound.currentTime=0
-  sound.play().catch(()=>{})
+  voice=context.createBufferSource()
+  voice.buffer=lines[last]
+  voice.connect(volume)
+  voice.start()
   until=performance.now()+7600
  }
  const bar=document.createElement('div')
@@ -53,7 +70,7 @@ const parkRaid=(()=>{
  let state=null,stamp=0,clock=0
  function sync(data){
   state=data;stamp=performance.now()
-  if(!data?.hp){bar.hidden=true;for(const sound of lines)sound.pause();body.visible=target.canHit=false;return}
+  if(!data?.hp){bar.hidden=true;voice?.stop();voice=null;body.visible=target.canHit=false;return}
   Object.assign(target,{hp:data.hp,spawn:data.spawn,canHit:data.ready})
   step(0);display()
  }
