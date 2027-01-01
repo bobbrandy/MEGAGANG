@@ -508,3 +508,11 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Пересборка через tools/sotni-31.py с bpy создаёт models/sotni-31-288092138.blend и maps/assets/sotni31Kit.js. При объединении сохранить вызов sotni31 в maps/center.html и высоты в maps/scale.js. Там же исправлена высота верхних этажей общежития № 2 для согласования с экспортом Blender.
 
 Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 288092138. Проверены подходы к двум дверям, опоры навеса и 29 м тротуара. На 94 806 точках пешеходных маршрутов центра результаты прежние. Chrome на Apple M4 при ширине 1152 px на трёх точках показал около 60 FPS, p95 17,4–17,9 мс.
+
+## Героев Небесной Сотни, 29/1 · 223287531
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+По [виду с улицы](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112561%2C49.797045&panorama%5Bdirection%5D=140%2C4&panorama%5Bfull%5D=true) и [с угла](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112362%2C49.796924&panorama%5Bdirection%5D=100%2C4&panorama%5Bfull%5D=true) собраны синие и белые панели, оконные решётки, навес, ступени и мощение. [Страница магазина](https://bazaelectriki.prom.ua/ua/contacts) подтверждает адрес. Задний фасад и участок требуют проверки, независимого фото нет.
+
+Для пересборки models/sotni-29-223287531.blend и maps/assets/sotni29Kit.js запустить tools/sotni-29.py с bpy. При слиянии сохранить подключение в maps/center.html и обработку входа в maps/club-lane.js. Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 223287531. Три точки дали 59,99–60,01 FPS при ширине 1152 пикселя.

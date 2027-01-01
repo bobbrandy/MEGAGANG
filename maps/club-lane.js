@@ -5,9 +5,9 @@ const clubFronts=new Map([
 ])
 function clubLane(id,edges,h){
  const institution=clubFronts.get(id)
- if(!institution&&![108637775,223287531,288204932,288154265,288204933,1058013869].includes(id))return
+ if(!institution&&![108637775,288204932,288154265,288204933,1058013869].includes(id))return
  const targets={
-  108637775:[421,117],223287531:[546,60],288204932:[507,64],
+  108637775:[421,117],288204932:[507,64],
   288154265:[490,73],288204933:[566,8],1058013869:[565,159]
  }
  const [x,z,title,ink]=institution||targets[id]
@@ -59,13 +59,6 @@ function clubLane(id,edges,h){
    box(t,1.04,3.09,7.19,.21,2.32,'#583b33')
    for(let j=-7;j<=7;j++)box(t+j*.47,2.12,2.92,.47,.37,.14,j%2?'#77382e':'#dfc392')
    for(const s of [-1,1])box(t+s*3.31,1.94,1.5,.1,3,.1,'#37292c')
-  }
- }else if(id===223287531){
-  box(m,.32,h-.08,l,.74,.72,'#33383c')
-  for(const s of [-1,1]){
-   box(m+s*6,.31,1.56,4.54,2.99,.53,'#383a3c')
-   for(let j=-1;j<=1;j++)box(m+s*6+j*1.42,.61,1.58,1.32,2.67,.09,'#52636d')
-   box(m+s*6,.73,3.19,4.69,.2,1.25,'#e3ac37')
   }
  }else if(id===288154265){
   // Parcel locker, number from the delivery point listing.
@@ -236,4 +229,28 @@ function sotni31(){
  }
  const [x,z]=f.at(27.5,-.35)
  letters('31/2',.74,.29,'#275385',x,4.99,z,sotni31Angle+Math.PI)
+}
+
+const sotni29Angle=-Math.atan2(-14.4,14.7)
+const sotni29Frame=parkFrame(538.6,67.6,sotni29Angle)
+let sotni29Base
+function sotni29Steps(x,z){
+ const t=(x-538.6)*Math.cos(sotni29Angle)-(z-67.6)*Math.sin(sotni29Angle)
+ const d=-(x-538.6)*Math.sin(sotni29Angle)-(z-67.6)*Math.cos(sotni29Angle)
+ if(d<0||d>2.28||Math.abs(t-8.37)>1.225)return null
+ return sotni29Base+(d<=1.6?.402:d<=1.94?.268:.134)
+}
+function sotni29(){
+ sotni29Base=pad
+ Object.assign(cityKit,sotni29Kit)
+ for(const name of Object.keys(sotni29Kit))facadePart(name,538.6,0,67.6,sotni29Angle)
+ const f=sotni29Frame
+ for(const s of [-1,1])f.solid(8.37+s*1.34,-1.76,.11,2.63)
+ for(const t of [2.88,16.11]){
+  const [x,z]=f.at(t,-2.14)
+  if(free(x,z))plantTree(x,z,1,7.6+.7*Math.cos(t),t)
+ }
+ const [x,z]=f.at(8.37,-.35)
+ letters('БАЗА ЕЛЕКТРИКИ',6.9,.68,'#2c3032',x,4.13,z,sotni29Angle+Math.PI)
+ displayedBusinesses.push(['БАЗА ЕЛЕКТРИКИ',x,z])
 }

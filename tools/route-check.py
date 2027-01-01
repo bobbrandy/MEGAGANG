@@ -798,6 +798,23 @@ test.saksahansky=(()=>{
   walk:traverse(31,56,4.99,.17)
  }
 })()
+test.sotni29=(()=>{
+ const f=sotni29Frame
+ return {
+  steps:[-.57,0,.57].every(t=>[1,-1].every(dir=>{
+   let prev=null
+   for(let j=0;j<=65;j++){
+    const d=.87+.05*(dir>0?j:65-j),p=f.at(8.37+t,-d),y=footHeight(...p)
+    if(!free(...p)||prev!==null&&Math.abs(y-prev)>.17)return false
+    if(d<1.6&&Math.abs(y-sotni29Base-.402)>.002)return false
+    prev=y
+   }
+   return true
+  })),
+  posts:[-1,1].every(s=>!free(...f.at(8.37+s*1.34,-2.91))),
+  walk:Array.from({length:191},(_,i)=>free(...f.at(.8+.1*i,-4.21))).every(Boolean)
+ }
+})()
 test.sotni31=(()=>{
  const f=sotni31Frame
  return {
@@ -1014,6 +1031,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["kurbasaAnnex"].values()),results["kurbasaAnnex"]
  assert all(all(entry.values()) for side in results["kurbasaSeven"] for entry in side),results["kurbasaSeven"]
  assert all(results["saksahansky"].values()),results["saksahansky"]
+ assert all(results["sotni29"].values()),results["sotni29"]
  assert all(results["sotni31"].values()),results["sotni31"]
  assert all(all(side.values()) for side in results["clubDorm"]),results["clubDorm"]
  assert all(results["clubThreeSite"].values()),results["clubThreeSite"]

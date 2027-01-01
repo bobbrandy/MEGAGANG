@@ -1558,7 +1558,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 223287528,699.33,-195.5,49.7992531,30.1147684,0/-1,Верхня вулиця,1/13,detached,144.52,,,,game,,base,,
 223287529,600.58,-161.44,49.7989468,30.1133969,0/-1,вулиця Богдана Хмельницького,14,apartments,414.08,2,,,game,,lowrise,,
 223287530,579.18,-121.94,49.7985917,30.1130996,0/-1,вулиця Богдана Хмельницького,9,commercial,654.03,4,,,game,,base,,
-223287531,551.99,66.49,49.7968976,30.1127221,0/0,вулиця Героїв Небесної Сотні,29/1,commercial,338.53,,,,game,,base,,
+223287531,551.99,66.49,49.7968976,30.1127221,0/0,вулиця Героїв Небесної Сотні,29/1,commercial,338.53,,,,game,https://bazaelectriki.prom.ua/ua/contacts,sotni29,estimated,tested
 223287532,604.02,-96.76,49.7983653,30.1134447,0/-1,вулиця Богдана Хмельницького,7,apartments,313.39,1,,,game,,cottage,,
 223289437,752.76,282.47,49.7949558,30.1155104,0/0,вулиця Ярослава Мудрого,11-А,commercial,131.32,,,,game,,base,,
 223289438,585.37,209.96,49.7956077,30.1131856,0/0,вулиця Леся Курбаса,6,commercial,470.95,,,,game,https://ukraine-streets.openalfa.com/streets/klubnyi-lane-bila-tserkva-kyiv-oblast,kurbasa,estimated,tested
