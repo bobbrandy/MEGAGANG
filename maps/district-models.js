@@ -58,7 +58,10 @@ function installSurvey(){
   m.toArray(batches.get(name),batches.get(name).length)
  }
  // Shear the section with the slope. Posts stay vertical on both ends.
- for(const [,name,h,parts] of districtSurvey.lines)for(const p of parts){
+ for(const [id,name,h,parts] of districtSurvey.lines)for(const p of parts){
+  // Museum railings replace these generic concrete panels. Keep the
+  // separate sections beyond the stairs and the bridge untouched.
+  if((id===498237784&&p[0]===348.86)||(id===498237785&&p[0]===389.22))continue
   for(let i=2;i<p.length;i+=2){
    const x=p[i-2],z=p[i-1],dx=p[i]-x,dz=p[i+1]-z,l=Math.hypot(dx,dz)
    if(l<.05)continue

@@ -183,6 +183,8 @@ function plantCard(m,x,y,z,w,h,angle,tint){
 function plantTree(x,z,type,h,turn){
  if(z>930&&z<995&&southPaths.some(path=>g.isPointInPath(path,x,z)))return
  if(railClearance(x,z))return
+ // Keep the museum street balustrade and its footway clear of tree trunks.
+ if(x>=356&&x<=390&&z>=635&&z<=664&&Math.abs((x-389.22)*26.62+(z-636.05)*32.92)<48)return
  // Soborna 11. Keep the two shop approaches and the east wall clear.
  if(x>640&&x<687&&z>560&&z<595){
   const c=Math.cos(soborna11Angle),s=Math.sin(soborna11Angle)

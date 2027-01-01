@@ -211,87 +211,14 @@ function hillChurch(id,block,points){
 const museumAngle=Math.atan2(25.9,28.5)
 const museumFrame=parkFrame(336.29,646.43,museumAngle)
 let museumFloor=()=>null
-function hillMuseum(points,block){
- const {at,box,put,solid}=museumFrame
- const render='#ece9dd',white='#f6f5ee',base='#a58c77',metal='#5c676c',glass='#334856'
- block(-2,2.77,base)
- block(.77,10.95,render)
- block(11.72,.21,metal)
- // Set back the upper hall from the two sloping roof strips.
- box(19.8,13.55,-16.94,28.52,3.55,24.94,white)
- box(19.8,15.42,-16.94,28.87,.23,25.22,metal)
- for(const [x,z,width,depth] of [[11.7,-2.16,23.5,4.35],[2.67,-16.9,5.46,25.3]]){
-  const across=width>depth,run=across?depth:width
-  const incline=Math.atan2(3.43,run),span=Math.hypot(run,3.43)
-  const n=Math.ceil((across?width:depth)/1.92),step=(across?width:depth)/n
-  for(let i=0;i<n;i++){
-   const off=(i+.5-n/2)*step
-   const sheet=new T.BoxGeometry(across?step:span,.13,across?span:step)
-   if(across)sheet.rotateX(incline)
-   else sheet.rotateZ(incline)
-   put(sheet,x+(across?off:0),13.65,z+(across?0:off),i%3?'#acb8bb':'#b9c3c4')
-   const rib=new T.BoxGeometry(across?.052:span,.13,across?span:.052)
-   if(across)rib.rotateX(incline)
-   else rib.rotateZ(incline)
-   put(rib,x+(across?off-step/2:0),13.76,z+(across?0:off-step/2),metal)
-  }
- }
- const end=new T.Shape()
- end.moveTo(0,0);end.lineTo(4.4,0);end.lineTo(4.4,3.47);end.closePath()
- put(new T.ExtrudeGeometry(end,{depth:.13,bevelEnabled:false}).rotateY(Math.PI/2),23.31,11.91,0,render)
- // High glazing behind the lower drum. No street windows in the exhibition wall.
- box(28.2,13.17,-4.32,9.5,2.84,.3,glass)
- for(let i=0;i<=7;i++)box(23.62+i*1.32,13.17,-4.13,.066,2.91,.083,metal)
- box(28.36,14.97,-4.29,9.92,.93,.54,white)
- box(11.68,11.76,.11,23.4,.31,.52,metal)
- box(11.7,6.12,.025,23.34,10.92,.08,'#e1ddcb')
- for(let j=0;j<12;j++)box(.54+j*1.98,6.09,.075,.025,10.93,.017,'#cbc7ba')
- // Curved terminal wall and the strip of clerestory glazing along the return.
- box(36.06,13.71,-14.08,4.91,3.64,22.87,white)
- box(38.56,14.26,-14.2,.09,1.58,20.72,glass)
- for(let j=0;j<=13;j++)box(38.62,14.26,-3.87-j*1.59,.07,1.63,.064,metal)
- const drum=(t,d,r,y,H,col)=>put(new T.CylinderGeometry(r,r,H,48),t,y+H/2,d,col)
- drum(35.19,-1.69,3.61,-.94,16.58,white)
- drum(35.19,-1.69,3.67,15.64,.11,metal)
+function hillMuseum(block){
+ const {at,put,solid}=museumFrame,door=28.74
+ block(-2,2,'#a58c77')
+ Object.assign(cityKit,hillMuseumSite)
+ for(const name of ['hillMuseumHall','hillMuseumEntry'])facadePart(name,336.29,0,646.43,museumAngle)
  const arc=new Path2D(),center=at(35.19,-1.69)
  arc.arc(...center,3.61,0,Math.PI*2);indexWall(arc,[center],3.61)
- // Four dark ribbons recessed between the white spandrels above the vestibule.
- const door=28.74
- drum(door,-.86,3.96,3.22,9.26,white)
- for(let i=0;i<4;i++){
-  const y=4.27+i*1.9
-  drum(door,-.86,4.009,y,.83,glass)
-  for(let j=-4;j<=4;j++){
-   const a=j*.276
-   box(door+4.02*Math.sin(a),y+.416,-.86+4.02*Math.cos(a),.048,.86,.05,metal)
-  }
-  drum(door,-.86,4.054,y,.057,metal)
- }
- box(door,1.61,.39,6.7,3.24,.91,white)
  solid(door,.41,6.7,.86)
- box(door,1.54,.87,4.74,2.91,.16,glass)
- for(let j=-3;j<=3;j++)box(door+j*.77,1.58,.99,.063,2.94,.13,white)
- for(const y of [.23,2.49,2.94])box(door,y,1,4.73,.078,.13,white)
- for(const d of [-1,1])box(door+d*.11,1.28,1.09,.041,.5,.08,'#c9b380')
- box(door,3.21,1.57,8.26,.19,3.53,metal)
- for(let i=0;i<8;i++)box(door+(i-3.5)*.98,3.078,1.82,.05,.083,2.98,white)
- for(const d of [-1,1]){
-  box(door+1.97*d,.66,1.02,.58,.55,.09,'#c7c7bb')
-  box(door+1.97*d,1.25,1.02,.58,.55,.09,'#879896')
-  box(door+d*.77,1.32,1.056,.087,2.39,.075,white)
- }
- box(door,.042,1.64,6.47,.16,1.75,'#b3aea2')
- // Narrow service lights on the unphotographed rear elevations.
- for(const i of [1,3,6]){
-  const [x,z]=points[i-1],[u,v]=points[i],len=Math.hypot(u-x,v-z)
-  const rear=parkFrame(x,z,-Math.atan2(v-z,u-x))
-  for(let j=2;j<len-1.6;j+=3.21){
-   rear.box(j,9.4,-.08,2.16,1.31,.16,glass)
-   rear.box(j,9.4,-.18,.058,1.34,.08,white)
-   rear.box(j,8.7,-.21,2.42,.12,.49,white)
-  }
- }
- batch(new T.CylinderGeometry(2.69,2.69,12.58,32),render,342.47,5.68,593.35)
  // OSM 98649874 follows the descending pavement parallel to the street.
  const levels=[],run=16/6,fall=.078
  for(let i=0;i<6;i++){
@@ -313,49 +240,23 @@ function hillMuseum(points,block){
   if(Math.abs(t-door)<3.235&&d>=.765&&d<=2.515)return floor
   return null
  }
- // A stepped white balustrade follows the descending pavement.
- const iron='#42494a',stone='#897b6c'
  for(let i=0;i<8;i++){
-  const t=-1.24+3.38*i,d=9.95+t*.045
-  const y=elevation(...at(t,d))-pad
-  solid(t,d,3.37,.37)
-  box(t,y-.21,d,3.37,.83,.44,stone)
-  box(t,y+.26,d,3.37,.15,.46,white)
-  box(t,y+1.09,d,3.38,.14,.41,white)
-  box(t-1.6,y+.69,d,.31,1.22,.42,white)
-  box(t-1.6,y+1.34,d,.44,.11,.52,white)
-  for(let j=0;j<10;j++){
-   const u=t-1.3+j*.294
-   put(new T.CylinderGeometry(.076,.097,.76,8),u,y+.68,d,white)
-   put(new T.CylinderGeometry(.119,.078,.2,8),u,y+.89,d,white)
-  }
+  const t=-1.24+3.38*i
+  solid(t,9.95+t*.045,3.37,.37)
  }
- const endY=elevation(...at(24.1,11))-pad
- box(24.1,endY+.61,11,.47,1.58,.47,white)
  solid(24.1,11,.47,.47)
- // Low fieldstone wall and iron fence to the right of the entrance.
  for(let i=0;i<5;i++){
-  const t=33.65+i*2.9,d=12.8+(t-33)*.08
-  const y=elevation(...at(t,d))-pad
-  solid(t,d,2.9,.54)
-  box(t,y+.21,d,2.91,1.68,.54,'#696156')
-  for(let r=0;r<5;r++){
-   const n=5+(i+r)%2,w=2.9/n
-   for(let j=0;j<n;j++)
-    box(t-1.45+(j+.5)*w,y+.91-r*.27,d+.29,w-.021,.25,.12,
-     ['#837666','#938779','#71685f','#84796d','#756754'][(j*3+i+r*2)%5])
-  }
-  box(t,y+1.09,d,2.94,.13,.69,white)
-  box(t,y+1.53,d,2.92,.048,.06,iron)
-  for(let j=0;j<19;j++)box(t+(j-9)*.153,y+1.43,d,.026,.64,.03,iron)
+  const t=33.65+i*2.9
+  solid(t,12.8+(t-33)*.08,2.9,.54)
  }
- // Entry lights stand clear of both approaches.
- for(const t of [24.5,32.4]){
-  const d=5.1,y=elevation(...at(t,d))-pad
-  put(new T.CylinderGeometry(.045,.079,4.14,10),t,y+2.07,d,iron)
-  put(new T.CylinderGeometry(.29,.16,.63,6),t,y+4.38,d,'#d9cdb6')
-  put(new T.ConeGeometry(.38,.34,6),t,y+4.86,d,iron)
-  solid(t,d,.16,.16)
+ for(const t of [24.5,32.4])solid(t,5.1,.16,.16)
+ // OSM 498237785 across the road. Stop at the existing stair opening.
+ const dx=356.3-389.22,dz=662.67-636.05
+ const span=Math.hypot(dx,dz),a=-Math.atan2(dz,dx),n=14
+ parkFrame(389.22,636.05,a).solid(span/2,0,span,.41)
+ for(let j=0;j<n;j++){
+  const u=(j+.5)/n,x=389.22+dx*u,z=636.05+dz*u
+  cityAdditions.push(['hillMuseumRail',x,elevation(x,z),z,a,span/(3*n),1,false,1])
  }
  for(const [t,h,k] of [[4,10.8,0],[12.2,10.7,2],[15.1,11.3,2],[18,10.4,2]]){
   const [X,Z]=at(t,3.38)

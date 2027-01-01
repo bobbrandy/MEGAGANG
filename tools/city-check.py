@@ -70,6 +70,17 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='98649867' for row in views):
+        assert tab.evaluate('''()=>{
+          for(const t of [27.24,28.74,30.24]){
+            for(let d=1.58;d<=18.78;d+=.1)if(!free(...museumFrame.at(t,d)))return false
+          }
+          for(let i=0;i<14;i++){
+            const t=(i+.5)/14,x=389.22-32.92*t,z=636.05+26.62*t
+            if(free(x,z)||treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<1.1))return false
+          }
+          return free(355.1,663.65)&&!free(...museumFrame.at(24.5,5.1))
+        }'''), 'Museum gate, lighting or street railings'
     if views and any(row['osm']=='132151376' for row in views):
         assert tab.evaluate('''()=>{
           const f=parkFrame(462.9,551.41,socialAngle),l=socialLength
