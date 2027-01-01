@@ -798,6 +798,15 @@ test.saksahansky=(()=>{
   walk:traverse(31,56,4.99,.17)
  }
 })()
+test.sotni31=(()=>{
+ const f=sotni31Frame
+ return {
+  door:[-.87,0,.87].every(t=>Array.from({length:64},(_,i)=>free(...f.at(15.2+t,-.86-.05*i))).every(Boolean)),
+  posts:[-1,1].every(s=>!free(...f.at(15.2+s*1.79,-1.69))),
+  walk:Array.from({length:291},(_,i)=>free(...f.at(.8+.1*i,-3.22))).every(Boolean),
+  side:Array.from({length:61},(_,i)=>free(...parkFrame(528.7,76.5,-Math.atan2(17.91,15.8)).at(5.91,-.9-.04*i))).every(Boolean)
+ }
+})()
 test.clubDorm=dormTwoFaces.map(({f,mid})=>({
  steps:[-.68,0,.68].every(s=>[1,-1].every(dir=>{
   let prev=null
@@ -1005,6 +1014,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["kurbasaAnnex"].values()),results["kurbasaAnnex"]
  assert all(all(entry.values()) for side in results["kurbasaSeven"] for entry in side),results["kurbasaSeven"]
  assert all(results["saksahansky"].values()),results["saksahansky"]
+ assert all(results["sotni31"].values()),results["sotni31"]
  assert all(all(side.values()) for side in results["clubDorm"]),results["clubDorm"]
  assert all(results["clubThreeSite"].values()),results["clubThreeSite"]
  assert all(results["kurbasaFiveSite"].values()),results["kurbasaFiveSite"]

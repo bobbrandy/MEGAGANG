@@ -498,3 +498,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Пересборка через tools/club-dorm.py с bpy создаёт models/club-dorm-108637779.blend и maps/assets/clubDormKit.js. При объединении сохранить вызов cityWall перед clubDorm для прежней последовательности окон и привязку крылец к dormTwoSteps в maps/castle-hill.js.
 
 Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 108637779. Обе лестницы пройдены в двух направлениях, проверены боковые ограничители и тротуары. На 94 806 точках пешеходных маршрутов центра результаты прежние. Chrome на Apple M4 при ширине 1152 px на трёх точках показал около 60 FPS, p95 17,6–18 мс.
+
+## Героев Небесной Сотни, 31/2 · 288092138
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+На [прямом ракурсе](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112153%2C49.796811&panorama%5Bdirection%5D=150%2C4&panorama%5Bfull%5D=true) видны низкие окна цоколя с решётками и тёмный навес. [Вид на угол](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112362%2C49.796924&panorama%5Bdirection%5D=178%2C4&panorama%5Bfull%5D=true) и [другой конец фасада](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.111932%2C49.796723&panorama%5Bdirection%5D=107%2C4&panorama%5Bfull%5D=true) уточняют голубой участок, фронтоны и кровлю. Независимой фотографии не найдено. Боковая дверь, двор, размеры и озеленение оценочные.
+
+Пересборка через tools/sotni-31.py с bpy создаёт models/sotni-31-288092138.blend и maps/assets/sotni31Kit.js. При объединении сохранить вызов sotni31 в maps/center.html и высоты в maps/scale.js. Там же исправлена высота верхних этажей общежития № 2 для согласования с экспортом Blender.
+
+Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 288092138. Проверены подходы к двум дверям, опоры навеса и 29 м тротуара. На 94 806 точках пешеходных маршрутов центра результаты прежние. Chrome на Apple M4 при ширине 1152 px на трёх точках показал около 60 FPS, p95 17,4–17,9 мс.

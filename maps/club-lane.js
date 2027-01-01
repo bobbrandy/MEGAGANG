@@ -82,7 +82,6 @@ function clubLane(id,edges,h){
 // follows the named OSM business. Other shop occupancy is unknown.
 const clubRows={
  98649724:[5,3.54,'#58636b'],
- 288092138:[0,4.2,'#645549'],
  288092139:[3,3.4,'#52605c'],288092140:[6,4.25,'#63574f'],
  288154266:[1,3.92,'#415961'],288154267:[1,3.28,'#665244'],
  288154268:[2,3.7,'#515453'],288154272:[3,3.23,'#735e51'],
@@ -90,7 +89,7 @@ const clubRows={
 }
 function clubRow(id,edges,levels,roof){
  const [face,spacing,trim]=clubRows[id],front=edges[face],h=levels.at(-1)
- const shop=[288154266,288204929,288092138].includes(id)
+ const shop=[288154266,288204929].includes(id)
  const light='#eee5cd',stone='#83776d'
  pitchedRoof(id,h,roof,edges)
  for(const e of edges){
@@ -135,8 +134,6 @@ function clubRow(id,edges,levels,roof){
     boulevardPane(b,t,.035,y,Math.min(w-.9,1.92),1.81,frame,3)
     if(street){
      b(t,.22,y+1.11,2.26,.15,.46,light)
-     if(id===288092138)for(const s of [-1,1])
-      b(t+s*.96,.17,y,.2,2.06,.36,light)
     }
    }
   }
@@ -224,4 +221,19 @@ function clubDorm(){
  const [x,z]=f.at(mid+2.32,-.31)
  letters('ГУРТОЖИТОК №2',1.35,.27,'#2e4765',x,2.71,z,a+Math.PI)
  letters('2/35',.74,.22,'#2e4765',x,2.39,z,a+Math.PI)
+}
+
+const sotni31Angle=-Math.atan2(-20.11,23)
+const sotni31Frame=parkFrame(505.7,96.61,sotni31Angle)
+function sotni31(){
+ Object.assign(cityKit,sotni31Kit)
+ for(const name of Object.keys(sotni31Kit))facadePart(name,505.7,0,96.61,sotni31Angle)
+ const f=sotni31Frame
+ for(const s of [-1,1])f.solid(15.2+s*1.79,-1.08,.088,1.31)
+ for(const t of [7.1,22.58]){
+  const [x,z]=f.at(t,-1.12)
+  if(free(x,z))plantTree(x,z,1,6.4+.88*Math.cos(t),t)
+ }
+ const [x,z]=f.at(27.5,-.35)
+ letters('31/2',.74,.29,'#275385',x,4.99,z,sotni31Angle+Math.PI)
 }
