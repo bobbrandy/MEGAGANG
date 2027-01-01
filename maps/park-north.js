@@ -274,41 +274,11 @@ function parkYardDoor(e,t,w,tint){
  b(t,.45,2.88,w+.52,.115,1.03,'#535352')
  parkYardDoors.push({e,t})
 }
-function parkTwinRoof(edges,h,roof){
- laneRoof(1070812859,edges,h,roof,'#d4ad8e',[0,.277])
- const trim='#ede2cf'
- for(const [i,e] of edges.entries()){
-  if(i===2)continue
-  const {boxAt:b,l}=e
-  b(l/2,.08,.28,l,.56,.2,'#73675d')
-  b(l/2,.11,h-.21,l,.21,.37,trim)
-  for(const t of [.21,l-.21])b(t,.12,h/2,.4,h,.24,trim)
-  for(let j=0;j<5;j++){
-   const t=l*(j+.5)/5
-   if((i===1&&j===2)||(i===0&&j===1))parkYardDoor(e,t,1.86,'#67594b')
-   else boulevardPane(b,t,.02,i===3?2.16:1.75,2.08,i===3?.92:1.87,'#62554a',3,'#607880')
-  }
- }
- const e=edges[2],m=e.l/2,d=14.85,w=e.l-.54
- e.boxAt(m,d/2,.76,w,4.72,d,'#c8c0af')
- e.boxAt(m,d/2,.31,w+.1,.62,d+.1,'#716960')
- e.boxAt(m,d/2,3.14,w+.42,.21,d+.48,'#676760')
- e.boxAt(m,d/2,3.29,w+.46,.12,d+.52,'#a6a59c')
- for(let j=0;j<18;j++)e.boxAt(m+(j-8.5)*w/18,d/2,3.37,.042,.054,d+.51,'#858983')
- parkFrame(...e.at(m,d/2),e.A).solid(0,0,w,d)
- for(const i of [1,3]){
-  const side=edges[i],sign=i===1?1:-1
-  const offset=i===1?side.l:0
-  const at=(t,n)=>side.at(offset+sign*t,n-.27)
-  const boxAt=(t,n,...args)=>side.boxAt(offset+sign*t,n-.27,...args)
-  for(let j=0;j<4;j++){
-   const t=(j+.5)*d/4
-   if(i===3&&j===2)parkYardDoor({at,boxAt},t,2.85,'#777c74')
-   else boulevardPane(boxAt,t,0,2.12,2.28,.92,'#ccc7bb',3,'#607880')
-   boxAt(j*d/4+.13,.066,1.55,.23,3.1,.17,'#aba392')
-  }
- }
- for(const t of [2.4,6.45,10.48,14.53])boulevardPane(e.boxAt,t,d,2.16,2.04,.92,'#c6c3b6',3,'#607880')
+function parkTwinAccess(edges){
+ const [east,south,west,north]=edges
+ parkYardDoors.push({e:east,t:east.l*.3},{e:south,t:south.l/2},
+  {e:{at:(t,n)=>north.at(-t,n-.27)},t:14.85*2.5/4})
+ parkFrame(...west.at(west.l/2,14.85/2),west.A).solid(0,0,west.l-.54,14.85)
 }
 function parkServiceCourt(edges,h,roof){
  pitchedRoof(284496272,h,roof,edges)

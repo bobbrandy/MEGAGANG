@@ -892,6 +892,9 @@ test.orbitSpokes=[[[270.09,420.48],[270.09,424.58],[269.49,429.28],[269.79,433.8
  }
  return clear
 })
+const house17=parkFrame(300.94,356.52,Math.atan2(-11.3,-29.7))
+test.house17=[-.95,0,.95].every(t=>!free(...house17.at(t,.8))&&
+ Array.from({length:31},(_,i)=>free(...house17.at(t,-.85-i*.1))).every(Boolean))
 test.parkYardDoors=parkYardDoors.map(({e,t})=>{
  const samples=Array.from({length:31},(_,i)=>e.at(t,.78+.1*i))
  const ys=samples.map(p=>footHeight(...p))
@@ -1575,6 +1578,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert len(results['palacePaths'])==3 and all(ok and step<.16 for ok,step,_,_ in results['palacePaths'])
  assert results['palacePosts']==[True]*4 and results['palaceHedges']==[True]*2
  assert results['orbitStone'] and results['orbitRing']==[True]*3 and results['orbitSpokes']==[True]*3
+ assert results['house17']
  assert len(results['parkYardDoors'])==14 and all(ok and step<.05 for ok,step in results['parkYardDoors'])
  assert len(results['parkYardGap'])==3 and all(r['samples']>900 and not r['blocked'] and not r['trees'] for r in results['parkYardGap'])
  assert len(results['rosePaths'])==3
