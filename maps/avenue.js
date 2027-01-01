@@ -711,6 +711,7 @@ function createAvenue(){
     return Math.abs(dx*c-dz*s)<l/2+2&&Math.abs(dx*s+dz*c)<w/2+2
    }))continue
    if(cell.mappedTrees?.some(([,u,v])=>Math.hypot(X-u,Z-v)<3.15))continue
+   if(X>700&&X<725&&Z>=1000&&Z<1082&&millHeight(X,Z)!==null)continue
    if(underCanopy(cell,X,Z))continue
    if(cell.furniture?.some(([,,u,v])=>Math.hypot(X-u,Z-v)<2.57))continue
    if(districtSurvey.markers.some(([,u,v,name])=>Math.hypot(u-X,v-Z)<(name==='plane'?17:5)))continue

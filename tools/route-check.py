@@ -586,11 +586,18 @@ for(const {id,front,uDoor,setback} of yardApproaches){
  if(state==='clear')gates.clear++
  else gates[state].push(id)
 }
+test.crossingEnds=millDecks.filter(d=>d.crossing).map(d=>{
+ const at=t=>[d.x+t*d.dx,d.z+t*d.dz]
+ return d.l>129&&[-.25,d.l+.25].every(t=>{
+  const edge=t<0?0:d.l
+  return free(...at(t))&&Math.abs(footHeight(...at(t))-footHeight(...at(edge)))<.17
+ })&&[-1,1].every(s=>!free(at(78)[0]+s*1.25*d.dz,at(78)[1]-s*1.25*d.dx))
+})
 test.millWalks=millDecks.map(d=>{
  let delta=0,blocked=0,prev=d.y
  for(let i=1;i<d.l*10;i++){
   const x=d.x+i*.1*d.dx,z=d.z+i*.1*d.dz
-  if(z>996.9)break
+  if(d.crossing&&(!free(x+.44*d.dz,z-.44*d.dx)||!free(x-.44*d.dz,z+.44*d.dx)))blocked++
   if(!free(x,z))blocked++
   const y=footHeight(x,z)
   delta=Math.max(delta,Math.abs(y-prev));prev=y
@@ -679,6 +686,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert len(results["laneDoors"])==5 and all(ok for _,ok in results["laneDoors"])
  assert results["westGates"]=={"clear":57,"blocked":[]}
  assert results["southEastGates"]=={"clear":60,"blocked":[]}
+ assert results["crossingEnds"]==[True]
  assert len(results["millWalks"])==3 and all(not d["blocked"] and d["delta"]<.07 for d in results["millWalks"])
  assert results['palaceGarden']
  assert results['palaceDrive']==[0,0,0] and results['palaceLights']==[True,True]

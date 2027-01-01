@@ -41,7 +41,8 @@ with sync_playwright() as pw:
     tab.on('pageerror',lambda e: errors.append(str(e)))
     tab.goto(os.environ.get('CITY_CHECK_URL','http://127.0.0.1:18791/'),timeout=120000)
     tab.wait_for_selector('#waitWeb',state='detached',timeout=90000)
-    paths=tab.evaluate('()=>data.filter(r=>r[0]===3).map(r=>r[1])')
+    paths=tab.evaluate('''()=>data.filter(r=>r[0]===3).map(r=>r[1]).concat(
+        millDecks.map(d=>'M'+d.x+','+d.z+' '+(d.x+d.l*d.dx)+','+(d.z+d.l*d.dz)))''')
     axes=union_all([LineString([tuple(map(float,p.split(','))) for p in path[1:].split()])
                     for path in paths if 'M' not in path[1:] and 'Z' not in path and ' ' in path])
     mapped=axes.buffer(.12)
