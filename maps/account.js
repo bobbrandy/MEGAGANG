@@ -46,7 +46,7 @@
    ${meter(h.kills,125)}
    <p>Здолано ${h.kills} ворогів　·　Ватажків ${h.bosses}　·　Рекорд ${h.best} рів.</p>
    <p>За кожні 25 перемог отримуєш +5 здоров’я та −2% часу перезаряджання екіпірованої зброї. Прогрес зберігається після етапу або поразки. Бонуси діють з наступного забігу.</p>
-   <div class="weapons">${Object.entries(h.weapons).filter(([id])=>(id!=='crypto'||heroIds[selected]==='yoda')&&(id!=='desk'||heroIds[selected]==='evgeniy')).sort((a,b)=>b[1]-a[1]).map(([id,x])=>
+   <div class="weapons">${Object.entries(h.weapons).filter(([id])=>(id!=='crypto'||heroIds[selected]==='yoda')&&personalWeaponAllowed(id,heroIds[selected])).sort((a,b)=>b[1]-a[1]).map(([id,x])=>
     `<article>${arsenal.weapons[id][0]}<span>${Math.min(x,125)}/125 · −${career.tier(x)*2}%</span>${meter(x,125)}</article>`).join('')}</div>`
   get('section').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{selected=i;render()})
  }

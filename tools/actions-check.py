@@ -6,11 +6,13 @@ chrome=os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Go
 code="""
 scene.requestPointerLock=()=>{}
 document.querySelector('#enterGuest').click()
+if(heroName!=='Ярік'||startingWeapons()[0]!=='beer')throw Error('first hero')
+picker.selectedIndex=heroIds.indexOf('evgeniy');picker.onchange()
 document.querySelector('#arsenalOpen').click()
 renderer.setSize(480,300)
 const list=document.querySelector('#weaponList')
 if([...list.options].some(o=>o.value==='crypto'))throw Error('personal weapon leaked')
-if(list.value!=='desk'||heroName!=='Євгеній'||picker.selectedIndex!==0)throw Error('first hero')
+if(list.value!=='desk'||heroName!=='Євгеній'||picker.selectedIndex!==0)throw Error('desk selection')
 for(let k=0;k<36;k++)showroom.advance(k*50,.05)
 if(!deskMode.seated||battle.damageByWeapon.desk!==4)throw Error('desk demo')
 // Target the two sector boundaries and the area immediately outside them.
@@ -50,9 +52,27 @@ menu(false)
  if(deskMode.active)throw Error('desk while jumping')
 }
 menu(true)
+picker.selectedIndex=heroIds.indexOf('maksim');picker.onchange()
+document.querySelector('#arsenalOpen').click()
+if(list.value!=='guitar'||classes[0]!=='Музикант')throw Error('guitar selection')
+{
+ let high=-1,low=1,flight=false
+ for(let k=0;k<23;k++){
+  showroom.advance(k*50,.05)
+  const hand=guitar.stroke().y
+  high=Math.max(high,hand);low=Math.min(low,hand)
+  if(guitar.wave.visible){
+   if(!casting.current?.fired||battle.damageByWeapon.guitar)throw Error('early guitar hit')
+   flight=true
+  }
+  if(k===8){document.querySelector('#changeView').click();showroom.step(k*50,0)}
+ }
+ if(!flight||high-low<.16||battle.damageByWeapon.guitar!==4)throw Error('strum or wave')
+}
+document.querySelector('#closeArsenal').click()
 picker.selectedIndex=heroIds.indexOf('yoda');picker.onchange()
 document.querySelector('#arsenalOpen').click()
-if([...list.options].some(o=>o.value==='desk'))throw Error('desk leaked')
+if([...list.options].some(o=>o.value==='desk'||o.value==='guitar'))throw Error('desk leaked')
 if(list.value!=='crypto')throw Error('wrong Yoda preview')
 for(const {value:id} of list.options){
  list.value=id;list.onchange()

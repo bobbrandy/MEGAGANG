@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 url='http://127.0.0.1:'+os.getenv('PORT','18792')+'/'
 errors=[]
 
-def visit():
+def visit(name=None):
     page=browser.new_page(viewport={'width':960,'height':600})
     page.on('pageerror',lambda e: errors.append(str(e)))
     page.on('console',lambda msg: print(msg.text[:240]) if msg.type in ('warning','error') else None)
@@ -14,8 +14,10 @@ def visit():
     page.goto(url)
     page.wait_for_selector('#waitWeb',state='detached',timeout=90000)
     page.click('#enterGuest')
-    page.evaluate("""()=>{
+    if name: page.select_option('#character',label=name)
+    page.evaluate("""async()=>{
       window.frozen=true
+      await new Promise(resolve=>requestAnimationFrame(resolve))
       scene.requestPointerLock=()=>{}
       document.querySelector('#start').click()
     }""")
@@ -23,9 +25,10 @@ def visit():
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',args=['--disable-background-timer-throttling','--disable-renderer-backgrounding'])
-    a=visit()
+    a=visit('Євгеній')
     a.wait_for_function('onlineCity.peers.length===0 && document.querySelector("#online").textContent==="Онлайн · 1"')
     b=visit()
+    a.wait_for_function("onlineCity.peers[0]?.hero===5 && onlineCity.targets.some(t=>t.slot===-1 && t.rig.jacket.color.getHex()===0xffcf08)")
     for page in [a,b]:
         page.wait_for_function('onlineCity.targets.some(t=>t.slot===-1)')
         assert page.inner_text('#online')=='Онлайн · 2'
@@ -108,7 +111,7 @@ with sync_playwright() as pw:
     }""")
     print('Movement, desk aura and PvP passed')
     b.evaluate("""()=>{
-      battle.items[0].id='paint';battle.items[0].time=0
+      casting.reset();battle.items[0].id='paint';battle.items[0].time=0
       for(let i=0;i<6;i++)simulateRun(500+i*50,.05,false,true)
     }""")
     a.wait_for_function("onlineCity.peers[0].attack?.id==='paint'&&onlineCity.peers[0].launches.length>0")
@@ -167,6 +170,20 @@ with sync_playwright() as pw:
     a.evaluate('menu(false,true)')
     a.wait_for_timeout(500)
     assert b.evaluate('onlineCity.peers.length===0')
+    a.evaluate("""()=>{
+      menu(true);picker.value='Максім';selectHero();menu(false)
+      combat(.05)
+      const origin=guitar.instrument.localToWorld(new V(0,0,-.05))
+      onlineCity.launch('guitar',origin,origin.clone().add(new V(0,0,-7)),0)
+    }""")
+    b.wait_for_function("onlineCity.peers[0]?.hero===6 && onlineCity.peers[0].attack?.id==='guitar'")
+    b.wait_for_function("world.getObjectByName('remote/guitar')?.visible")
+    b.wait_for_function("onlineCity.targets.some(t=>t.slot===-1)")
+    assert b.evaluate("""()=>{
+      const rig=onlineCity.targets.find(t=>t.slot===-1).rig
+      return !!rig.chest.getObjectByProperty('geometry',guitar.instrument.children[0].geometry)
+    }""")
+    print('Musician, guitar and wave passed')
     browser.close()
     assert not errors,errors
     print('Map, leave and tutorial passed')

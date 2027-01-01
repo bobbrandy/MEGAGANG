@@ -30,7 +30,7 @@ function portraitSurface(map,short,actor=short?'street':'nikita'){
   Object.assign(s.uniforms,{speech,faceTime,eyeCenter:{value:eyeCenter},eyeUV:{value:eyeUV}})
   s.uniforms.hairSheet={value:hairSheet}
   s.vertexShader='uniform float speech; varying vec3 localHead;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-   localHead=position*vec3(1.,1.,${short?'1.':'-1.'});
+   localHead=position*vec3(1.,1.,${short&&actor!=='yarik'?'1.':'-1.'});
    ${actor==='nikita'?`
     float jaw=speech*smoothstep(.066,.083,-position.y)*smoothstep(.0,.08,-position.z);
     transformed.y-=jaw*.012;
@@ -38,7 +38,7 @@ function portraitSurface(map,short,actor=short?'street':'nikita'){
   s.fragmentShader='varying vec3 localHead; uniform sampler2D hairSheet; uniform float faceTime,speech; uniform vec2 eyeCenter,eyeUV;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
    vec3 p=localHead;
    float eyeSeed=${actor==='street'?'floor(vMapUv.x*2.)*2.7+floor(vMapUv.y*2.)*4.6':actor==='bogdan'?'3.3':'0.'};
-   ${actor==='friend'||actor==='blond'?'':lidsGLSL}
+   ${actor==='friend'||actor==='blond'||actor==='yarik'?'':lidsGLSL}
    ${actor==='nikita'?`
     vec2 lips=vec2(p.x/.023,(p.y+.073+.001*speech)/(.001+.004*speech));
     float inner=(1.-smoothstep(.78,1.04,length(lips)))*smoothstep(.0,.3,speech)*step(.064,p.z);
@@ -56,6 +56,10 @@ function portraitSurface(map,short,actor=short?'street':'nikita'){
     float hairline=mix(.018,.069,smoothstep(.97,2.1,side));
     mask=max(1.-smoothstep(-.009,.025,p.z),smoothstep(hairline,.097,p.y)*(1.-smoothstep(1.7,2.65,side)));
     scalp=mix(vec3(.29,.145,.092),scalp,low);
+    ${actor==='yarik'?`
+     scalp=mix(vec3(.28,.155,.1),vec3(.055,.032,.018)+scalp*.54,smoothstep(-.072,.022,p.y));
+     mask=1.-smoothstep(.012,.062,p.z);
+    `:''}
    `:`
     vec3 nape=texture2D(hairSheet,atlasUV+vec2(0.,.5)).rgb;
     vec3 temples=texture2D(hairSheet,vec2(.52+.215*(2.14-abs(2.14-side)),.5+.49*hairV)).rgb;

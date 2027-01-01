@@ -5,6 +5,10 @@ function createViewHand(){
  const key=new T.DirectionalLight(0xffefd6,2.4)
  key.position.set(-2,3,1)
  stage.add(key,new T.HemisphereLight(0xfffaff,0x939fa9,1.9))
+ const strings=guitar.instrument.clone()
+ stage.add(strings)
+ strings.rotation.set(.85,Math.PI,.17,'YXZ')
+ strings.scale.setScalar(.68)
  const pivot=group(stage,0,0,0)
  const items=heldModels
  const models=items.map(item=>{
@@ -39,6 +43,7 @@ function createViewHand(){
  const wrist=new V(),up=new V(0,1,0),elbow=new V()
  let stride=0,sway=0
  return (t,dt,speed)=>{
+  strings.visible=guitar.instrument.visible
   const slot=items.findIndex(item=>item.visible)
   models.forEach((m,i)=>m.visible=i===slot)
   drink.visible=revo.can.visible
@@ -70,6 +75,7 @@ function createViewHand(){
      if(betting)pivot.position.z-=Math.max(0,.26/camera.aspect-.39)
      break
     }
+    case 'guitar':break
     case 'revo':
      move(.022,-.077,-.155,lift)
      pivot.rotation.x=.12+1.6*lift
@@ -91,6 +97,10 @@ function createViewHand(){
    pivot.position.z+=(slot===7?.115:slot===8?.064:0)*rest
    pivot.position.x-=.034*rest
    if(slot===4)pivot.rotateY(-.04*rest)
+  }
+  if(strings.visible){
+   strings.position.set(x*.68,-.236+.008*Math.sin(stride)*sway,-.51)
+   pivot.position.copy(guitar.stroke()).multiplyScalar(.68).applyQuaternion(strings.quaternion).add(strings.position)
   }
   wrist.set(betting?.134:slot===0?.066:.014,gripY,.035).applyQuaternion(pivot.quaternion)
   cuff.position.copy(pivot.position).add(wrist)

@@ -42,7 +42,7 @@ function renderNav(){
  ctx.drawImage(atlas,X(0),Y(0),1000*k,1000*k)
  ctx.textAlign='center';ctx.lineJoin='round'
  function label(str,x,y,sz,color){
-  ctx.font='bold '+sz+'px system-ui';ctx.lineWidth=sz*.23;ctx.strokeStyle='#ffffffed';ctx.strokeText(str,x,y)
+  ctx.font='bold '+sz+'px StreetOswald, system-ui';ctx.lineWidth=sz*.23;ctx.strokeStyle='#ffffffed';ctx.strokeText(str,x,y)
   ctx.fillStyle=color;ctx.fillText(str,x,y)
  }
  
