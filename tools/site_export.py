@@ -17,7 +17,7 @@ def finish(name,section):
     col.objects.link(ob)
     ob['osm']=scene['osm']
 
-def export(filename,asset,*,layout=False):
+def export(filename,asset,*,layout=False,shared=()):
     osm=scene["osm"]
     bm.free()
     path=root/'models'/filename
@@ -36,7 +36,7 @@ def export(filename,asset,*,layout=False):
     if layout:
         parts=[]
         for ob in bpy.context.scene.objects:
-            assert ob['osm']==osm and ob.data.name in kit and ob.parent is None
+            assert ob['osm']==osm and (ob.data.name in kit or ob.data.name in shared) and ob.parent is None
             assert tuple(ob.scale)==(1,1,1) and not any(ob.rotation_euler[:2])
             x,y,z=ob.location
             parts.append([ob.data.name,x,z,-y,ob.rotation_euler.z])

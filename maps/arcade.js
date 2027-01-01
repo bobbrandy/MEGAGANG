@@ -22,11 +22,6 @@ function marketHall(outline){
  const W=34.1,finish=limePlinth()
  for(let side=0;side<4;side++){
   const a=Math.PI/4+side*Math.PI/2,c=Math.cos(a),s=Math.sin(a)
-  function ornament(name,x,y,z){
-   facadePart(name,776+x*c+z*s,y,56-x*s+z*c,a)
-  }
-  ornament('pediment',0,9.16,36.5)
-  ornament('arch',0,5.84,36.09)
   function put(geo,col,x,y,z){
    batch(geo,col,776+x*c+z*s,y,56-x*s+z*c,a)
   }
@@ -36,28 +31,6 @@ function marketHall(outline){
    const geo=new T.CylinderGeometry(r,r,delta.length(),6)
    geo.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize()))
    put(geo,col,(x+u)/2,(y+v)/2,(z+b)/2)
-  }
-  // Projecting limestone surround, with radial joints and a deeper keystone.
-  function archTrim(x,r,base,rise){
-   const count=r<1?11:19
-   for(let k=0;k<count;k++){
-    const key=k===(count-1)/2
-    const a=k*Math.PI/count+.003,b=(k+1)*Math.PI/count-.003
-    const outer=key?.29:.174,inner=key?-.06:.012
-    const shape=new T.Shape();shape.moveTo((r+inner)*Math.cos(a),(rise+inner)*Math.sin(a))
-    for(const [t,h] of [[a,inner],[a,outer],[(a+b)/2,outer],[b,outer],[b,inner],[(a+b)/2,inner]])
-     shape.lineTo((r+h)*Math.cos(t),(rise+h)*Math.sin(t))
-    shape.closePath()
-    put(new T.ExtrudeGeometry(shape,{depth:key?.164:.073,bevelEnabled:false}),
-     key?trim:['#dcd3bd','#dfd5bc','#d7cdb5'][(k+side)%3],x,base,34.065)
-   }
-   for(const d of [-1,1]){
-    const u=x+d*(r+.18)
-    box(u,4.015,34.093,.439,.061,.16,'#b3a995')
-    box(u,2.553,34.094,.436,.079,.157,'#dfd5bc')
-    box(u,3.291,34.077,.29,1.359,.044,'#d7cdb5')
-    box(u,3.291,34.102,.239,1.299,.022,trim)
-   }
   }
   function sconce(u,y,z){
    box(u,y+.12,z,.114,.35,.08,iron)
@@ -100,7 +73,7 @@ function marketHall(outline){
    skin.receiveShadow=true;world.add(skin)
    let start=4.5
    for(const [j,w] of widths.entries()){
-    const x=sign*(start+w/2),r=(w-.88)/2,base=4.13,rise=j===5?1.32:1.88
+    const x=sign*(start+w/2),r=(w-.88)/2
     const downhill=side===3||side===0&&sign<0&&j>=1||side===2&&sign>0&&j>=1
     if(downhill)barrier(x-w/2,x+w/2,33.34,34.2)
     else{
@@ -109,7 +82,6 @@ function marketHall(outline){
       barrier(pillar-.22,pillar+.22,33.34,34.14)
      }
     }
-    archTrim(x,r,base,rise)
     if((stair||downhill&&j>=4)&&j<5){
      // Stone skirt with staggered joints and a narrow drip course.
      if(!stair||sign>0)for(let row=0;row<2;row++)for(let k=0;k<6+row;k++){
@@ -135,74 +107,6 @@ function marketHall(outline){
      }else if(!plain){
       sconce(x+sign*1.17,1.69,34.156)
       for(const d of [-1,1])box(x+d*.881,1.01,34.148,.132,2.02,.108,'#dcd3bd')
-     }
-    }
-    // Extrude the masonry around a real opening, leaving a deep shaded walkway.
-    const arch=new T.Shape()
-    arch.moveTo(-w/2,2.21);arch.lineTo(-r,2.21);arch.lineTo(-r,base)
-    arch.absellipse(0,base,r,rise,Math.PI,0,true,0)
-    arch.lineTo(r,2.21);arch.lineTo(w/2,2.21);arch.lineTo(w/2,6.45);arch.lineTo(-w/2,6.45);arch.closePath()
-    put(new T.ExtrudeGeometry(arch,{depth:.67,bevelEnabled:false,curveSegments:12}),plaster,x,0,33.4)
-    for(const dir of [-1,1]){
-     box(x+dir*(r+.18),base,33.74,.47,.16,.85,trim)
-     box(x+dir*(r+.18),2.37,33.74,.44,.28,.8,'#dcd3bd')
-    }
-    if(j<5)ornament('brLamp',x,6.26,32.18)
-    if(side===0&&sign===1&&j<4)ornament('brCafe',x,2.222,33.21)
-    if(j<5){
-     if(side===0&&sign===1&&j<4){
-      ornament('brOpen',x,2.22,30.99)
-     }else{
-     const shutter=stair&&sign<0
-     if(!shutter)box(x,3.54,30.9,1.58,2.7,.14,'#32332b')
-     box(x,3.49,30.99,1.4,2.53,.08,pine)
-     box(x,3.54,31.05,.036,2.53,.05,iron)
-     // Recessed painted panels, transom glazing, brass pulls and stone sills.
-     function doorDetail(y,z,h){
-      box(x,y-h/2+.03,z,1.66,.08,.28,'#857e73')
-      box(x,y+h/2,z,1.63,.085,.16,'#44483e')
-      for(const d of [-1,1]){
-       const t=x+d*.355
-       box(t,y+.17*h,z,.57,.51*h,.04,'#465e61')
-       box(t,y+.17*h,z+.03,.032,.51*h,.04,pine)
-       box(t,y+.23*h,z+.03,.58,.046,.04,pine)
-       box(t,y-.3*h,z,.54,.27*h,.04,'#243b33')
-       box(t,y-.3*h,z+.024,.47,.23*h,.024,'#365441')
-       box(x+d*.069,y-.06,z+.058,.035,.23,.054,'#af9464')
-       box(x+d*.76,y,z,.076,h,.12,'#44483e')
-      }
-     }
-     if(downhill&&!shutter)doorDetail(3.49,31.05,2.52)
-     else{
-      const leaf=new T.Shape()
-      leaf.moveTo(-.77,0);leaf.lineTo(.77,0);leaf.lineTo(.77,2.36)
-      leaf.absellipse(0,2.36,.77,.34,0,Math.PI,false,0)
-      leaf.closePath()
-      put(new T.ExtrudeGeometry(leaf,{depth:.052,bevelEnabled:false,curveSegments:8}),shutter?'#336046':pine,x,2.22,31.04)
-      box(x,3.54,31.103,.026,2.64,.036,'#23392c')
-      for(const d of [-1,1]){
-       for(let row=0;row<2;row++){
-        const y=2.84+row*1.16
-        box(x+d*.38,y-.57,31.117,.73,.041,.045,'#284533')
-        for(const slope of [-1,1])bar(x+d*.052,y-slope*.54,31.12,x+d*.71,y+slope*.54,31.12,.017,'#264232')
-        for(const u of [.09,.68])for(const v of [-.49,.49])
-         box(x+d*u,y+v,31.143,.044,.044,.036,'#736c54')
-       }
-       box(x+d*.081,3.37,31.18,.042,.26,.092,'#aa8c59')
-      }
-     }
-     }
-     if((stair||downhill&&j>=4)&&j%2===0){
-      // Painted timber basement leaves, with the jambs in front of the boards.
-      box(x,.98,34.14,1.52,2.08,.04,'#273b32')
-      for(let k=0;k<10;k++)box(x+(k-4.5)*.143,.98,34.17,.138,2.01,.035,
-       ['#355e47','#3a614a','#365943','#3e634b'][(k+j+side)%4])
-      for(const d of [-1,1]){
-       box(x+d*.77,1,34.2,.09,2.1,.14,'#53604c')
-       for(const y of [.29,1.69])box(x+d*.59,y,34.21,.26,.05,.035,iron)
-      }
-      box(x,.96,34.21,.27,.078,.045,'#4e4c40')
-      box(x,.88,34.25,.075,.11,.06,'#968460')
      }
     }
     start+=w
@@ -236,7 +140,6 @@ function marketHall(outline){
     put(new T.CylinderGeometry(.28,.28,5.51,16),trim,d*2.58,5.47,36.48)
     box(d*2.58,8.29,36.48,.78,.2,.77,trim)
     box(d*2.58,2.52,36.48,.78,.65,.77,'#cfc4aa')
-    ornament('shutter',d*3.54,2.2,37.105)
     box(d*3.54,3.37,36.97,1.29,2.34,.1,'#39362e')
     for(let j=-3;j<=3;j++)box(d*3.54+j*.16,3.34,37.04,.15,2.26,.06,pine)
     box(d*3.54,4.61,37.05,1.54,.12,.25,trim)

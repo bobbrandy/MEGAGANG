@@ -1,8 +1,8 @@
 """Covered walks and fountain of BRUM. Axis origin at the courtyard centre."""
-import bpy
+import bpy,json
 from math import cos,sin,pi
 from mesh_kit import Matrix,Vector,bar,rod,bm,slot_for
-from site_export import scene,finish,export
+from site_export import root,scene,finish,export
 
 scene['osm']='95850098'
 def tile(x,y,z,w,d,c):
@@ -289,6 +289,87 @@ wall(0,7.68,14.74,11.57,.14,2.99,'cabfae')
 prism([(-5.68,7.74),(5.68,7.74),(0,11.12)],13.76,23.51,plaster)
 finish('brumMasonry','building')
 
+# The arcade is limewashed, with a continuous projecting band (BRUM.jpg).
+# Keep the short end openings distinct from the five full spans on each half.
+for name,width,rise in (('brumBay',5.36,1.88),('brumEndBay',2.8,1.32)):
+    r=width/2-.44
+    def curve(offset):
+        return [((r+offset)*cos(i*pi/24),4.13+(rise+offset)*sin(i*pi/24)) for i in range(25)]
+    prism([(-width/2,2.21),(-r,2.21)]+curve(0)[::-1]+
+          [(r,2.21),(width/2,2.21),(width/2,6.45),(-width/2,6.45)],33.4,34.07,plaster)
+    for inner,outer,depth,c in ((.008,.175,34.119,'e6dfce'),(.135,.183,34.146,trim)):
+        prism(curve(outer)+curve(inner)[::-1],34.068 if inner<.01 else 34.118,depth,c)
+    for s in (-1,1):
+        u=s*(r+.18)
+        wall(u,4.13,33.74,.47,.16,.85,trim)
+        wall(u,2.37,33.74,.44,.28,.8,'dcd3bd')
+        wall(u,4.015,34.093,.439,.061,.16,'b3a995')
+        wall(u,2.553,34.094,.436,.079,.157,'dfd5bc')
+        wall(u,3.291,34.077,.29,1.359,.044,'d7cdb5')
+        wall(u,3.291,34.102,.239,1.299,.022,trim)
+    finish(name,'building')
+
+# Timber double leaves with diagonal straps, square rivets and paired handles.
+pine='305b43'
+for glazed in (False,True):
+    wall(0,3.49,30.99,1.4,2.53,.08,pine)
+    if glazed:
+        wall(0,3.54,30.9,1.58,2.7,.14,'32332b')
+        wall(0,3.54,31.05,.036,2.53,.05,'414840')
+        wall(0,2.26,31.05,1.66,.08,.28,'857e73')
+        wall(0,4.75,31.05,1.63,.085,.16,'44483e')
+        for s in (-1,1):
+            t=s*.355
+            wall(t,3.9184,31.05,.57,1.2852,.04,'465e61')
+            wall(t,3.9184,31.08,.032,1.2852,.04,pine)
+            wall(t,4.0696,31.08,.58,.046,.04,pine)
+            wall(t,2.734,31.05,.54,.6804,.04,'243b33')
+            wall(t,2.734,31.074,.47,.5796,.024,'365441')
+            wall(s*.069,3.43,31.108,.035,.23,.054,'af9464')
+            wall(s*.76,3.49,31.05,.076,2.52,.12,'44483e')
+    else:
+        prism([(-.77,2.22),(.77,2.22)]+[(.77*cos(i*pi/16),4.58+.34*sin(i*pi/16))
+              for i in range(17)],30.96,31.092,pine)
+        wall(0,3.54,31.103,.026,2.64,.036,'23392c')
+        for s in (-1,1):
+            for h in (2.84,4):
+                wall(s*.38,h-.57,31.117,.73,.041,.045,'284533')
+                for slope in (-1,1):
+                    rod((s*.052,-31.12,h-slope*.54),(s*.71,-31.12,h+slope*.54),.017,'264232',n=6)
+                for u in (.09,.68):
+                    for v in (-.49,.49):wall(s*u,h+v,31.143,.044,.044,.036,'736c54')
+            wall(s*.081,3.37,31.18,.042,.26,.092,'aa8c59')
+    finish('brumGlazed' if glazed else 'brumShutters','building')
+
+wall(0,.98,34.14,1.52,2.08,.04,'273b32')
+for k in range(10):
+    wall((k-4.5)*.143,.98,34.17,.138,2.01,.035,('355e47','3a614a','365943','3e634b')[k%4])
+for s in (-1,1):
+    wall(s*.77,1,34.2,.09,2.1,.14,'53604c')
+    for h in (.29,1.69):wall(s*.59,h,34.21,.26,.05,.035,'414840')
+wall(0,.96,34.21,.27,.078,.045,'4e4c40')
+wall(0,.88,34.25,.075,.11,.06,'968460')
+finish('brumCellar','building')
+
+# Bring existing Blender details into the editable scene, but reference their
+# original cityKit buffers in the game to avoid shipping duplicate geometry.
+shared=('arch','pediment','brCafe','brOpen','brLamp','shutter')
+library=json.loads((root/'maps/assets/cityKit.js').read_text().split('=',1)[1])
+with bpy.data.libraries.load(str(root/'models/city-kit.blend')) as (_,dst):
+    dst.objects=list(shared)
+for ob in dst.objects:
+    assert ob.name==ob.data.name and ob.name in shared
+    coords,groups=library[ob.name]
+    assert coords==[round(c,5) for v in ob.data.vertices for c in (v.co.x,v.co.z,-v.co.y)]
+    actual={}
+    for tri in ob.data.loop_triangles:
+        color=ob.data.materials[tri.material_index].name.split('.')[0]
+        actual.setdefault('#'+color,[]).extend(tri.vertices)
+    assert groups==actual
+    ob['osm']=scene['osm']
+    section='site' if ob.name=='brCafe' else 'building'
+    scene.collection.children[scene['osm']+' '+section].objects.link(ob)
+
 # Linked meshes keep the layout editable without duplicating vertex buffers.
 placed=set()
 expected=[]
@@ -307,16 +388,33 @@ for side in range(4):
     angle=pi/4+side*pi/2
     place('brumRoofWing',angle)
     place('brumMasonry',angle)
+    place('arch',angle,0,36.09,5.84)
+    place('pediment',angle,0,36.5,9.16)
+    for s in (-1,1):place('shutter',angle,s*3.54,37.105,2.2)
+    for sign in (-1,1):
+        for j in range(6):
+            x=sign*(4.5+5.36*j+(2.68 if j<5 else 1.4))
+            place('brumBay' if j<5 else 'brumEndBay',angle,x)
+            if j==5:continue
+            place('brLamp',angle,x,32.18,6.26)
+            if side==0 and sign>0 and j<4:
+                place('brOpen',angle,x,30.99,2.22)
+                place('brCafe',angle,x,33.21,2.222)
+                continue
+            if (side==3 and j%2==0) or (j==4 and (side,sign) in ((0,-1),(2,1))):
+                place('brumCellar',angle,x)
+            glazed=(side==3 and sign>0) or (j>=1 and (side,sign) in ((0,-1),(2,1)))
+            place('brumGlazed' if glazed else 'brumShutters',angle,x)
     deck=side==3
     if deck:place('brumDeck',angle,10.115,9.64)
     for d in ((7.64,11.64) if deck else (11.64,)):
         for x in (7.95,12.28):
             for name in ('brumSeatsBlue' if side in (2,3) else 'brumSeatsWood','brumParasol'):
                 place(name,angle,x,d,.076 if deck else 0)
-export('brum-gallery-95850098.blend','brumGallerySite',layout=True)
+export('brum-gallery-95850098.blend','brumGallerySite',layout=True,shared=shared)
 
 # Verify linked objects after reopening, including the orientation of every wing.
-assert len(expected)==29 and len(bpy.context.scene.objects)==32
+assert len(expected)==185 and len(bpy.context.scene.objects)==188
 for key,mesh,position,yaw in expected:
     ob=bpy.context.scene.objects[key]
     assert ob.data==bpy.data.meshes[mesh]

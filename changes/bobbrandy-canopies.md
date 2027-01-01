@@ -312,3 +312,13 @@ bobbrandy · bobbrandy/city-audit. Запуск tools/brum-gallery.py с bpy с�
 После повторного открытия Blender проверены 32 объекта на девяти общих сетках, координаты и повороты 29 размещённых экземпляров. При повторной сборке контрольная сумма игрового экспорта совпала. В Chrome проверены входы, галерея, двор и тоннель. Кадры на SSD в review/city/asm1. Два обхода по 258,4 м, проходы между столиками свободны. На M4 при ширине 1152 пикселя в трёх точках около 60 FPS, p95 до 18,2 мс.
 
 bobbrandy · bobbrandy/city-audit. Запуск tools/brum-gallery.py с bpy собирает models/brum-gallery-95850098.blend. В tools/site_export.py режим layout добавляет расположение связанных объектов в maps/assets/brumGallerySite.js. В maps/arcade.js координаты берутся из этого файла. Коллизии по-прежнему задаются отдельно, при изменении планировки проверить маршруты. Выполнены sh tools/check-js.sh, сборка, tools/route-check.py, tools/sector-progress.py и tools/city-check.py --facades --osm 95850098. Замеры в survey/facade-performance.csv.
+
+### БРУМ · наружные аркады
+
+Сверены [угол галереи](https://commons.wikimedia.org/wiki/File:BRUM.jpg), [крыло с цоколем](https://commons.wikimedia.org/wiki/File:БРУМ_восени.jpg) и [окна кафе](https://commons.wikimedia.org/wiki/File:BRUM_inside_6.jpg). В Blender собраны 40 основных и 8 узких проёмов с непрерывной светлой отделкой. На уровне галереи 23 закрытые пары ставен, 13 застеклённых дверей и 4 окна с открытыми ставнями. На цоколе восемь дощатых дверей. Эти числа описывают игровую модель. Точное распределение по фасадам, оттенки и размеры остаются оценочными.
+
+В сцене 188 объектов. Шесть общих моделей взяты из models/city-kit.blend. В игру переданы их позиции без повторной загрузки геометрии. После повторной сборки контрольная сумма экспорта совпала. В Chrome проверены входы и углы, два обхода по 258,4 м и проходы между столиками. Кадры на SSD в review/city/arc0 и arc2. Основной наружный портал, лестница и часть цоколя ещё формируются в браузере.
+
+На M4 при ширине 1152 пикселя в трёх точках около 60 FPS, p95 до 17,9 мс.
+
+bobbrandy · bobbrandy/city-audit. Запуск tools/brum-gallery.py с bpy собирает models/brum-gallery-95850098.blend и maps/assets/brumGallerySite.js. В tools/site_export.py добавлены ссылки на общие модели. При обновлении city-kit.blend сверять с maps/assets/cityKit.js перед сборкой. В maps/arcade.js оставлены коллизии и убрана повторная генерация арок. Выполнены sh tools/check-js.sh, сборка, tools/route-check.py, tools/sector-progress.py и tools/city-check.py --facades --osm 95850098. Замеры в survey/facade-performance.csv.
