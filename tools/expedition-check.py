@@ -5,6 +5,7 @@ root=Path(__file__).resolve().parents[1]
 chrome=os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 tests="""
 scene.requestPointerLock=()=>{}
+career.load(JSON.parse(localStorage.getItem('test.career')),data=>localStorage.setItem('test.career',JSON.stringify(data)))
 picker.selectedIndex=heroIds.indexOf('nikita');selectHero()
 function check(value,msg){if(!value)throw Error(msg)}
 if(location.hash==='#reload'){

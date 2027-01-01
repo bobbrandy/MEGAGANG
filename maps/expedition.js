@@ -1,7 +1,6 @@
 // Permanent unlocks are awarded once at the end of each district.
 const heroIds=['evgeniy','nikita','bogdan','bogdanchik','yoda']
 const career=(()=>{
- const guestKey='megagang.career.2'
  try{localStorage.removeItem('megagang.career.1')}catch{}
  const count=n=>Number.isSafeInteger(n)&&n>=0?n:0
  const tier=x=>Math.min(5,Math.floor(x/25))
@@ -28,10 +27,7 @@ const career=(()=>{
   saved=true
   refresh()
  }
- function local(key=guestKey){
-  try{load(JSON.parse(localStorage.getItem(key)),value=>localStorage.setItem(key,JSON.stringify(value)))}
-  catch{load(null,null);saved=false;refresh()}
- }
+ function guest(){load(null,null)}
  const stock=[
   ['Запасний вибір','kills',20,8,'Здолати 20 ворогів','+1 заміна карток'],
   ['Зв’язки','kills',40,8,'Здолати 40 ворогів','+1 пропуск карток'],
@@ -57,11 +53,11 @@ const career=(()=>{
   const close=document.createElement('button');close.textContent='Назад';close.onclick=()=>shop.close();shop.append(close)
  }
  function save(){
-  try{store(data);saved=true}catch{saved=false}
+  try{store?.(data);saved=true}catch{saved=false}
   refresh()
  }
  function settle(s,won=false){
-  if(tutorial.active)return 0
+  if(tutorial.active||!store)return s.payout=0
   if(s.settled)return s.payout
   s.settled=true
   s.payout=s.trash+Math.min(10,Math.floor((s.kills-s.previousKills)/8))+(won?10:0)
@@ -74,8 +70,8 @@ const career=(()=>{
   for(const w of s.items)hero.weapons[w.id]+=s.kills-Math.max(s.previousKills,w.equippedAt??0)
   save();return s.payout
  }
- open.onclick=()=>shop.showModal();local()
- return {prices,discount,upgrade,has,settle,load,local,tier,stock,get data(){return data},get saved(){return saved}}
+ open.onclick=()=>shop.showModal();guest()
+ return {prices,discount,upgrade,has,settle,load,guest,get isGuest(){return !store},tier,stock,get data(){return data},get saved(){return saved}}
 })()
 
 const districtRun=(()=>{

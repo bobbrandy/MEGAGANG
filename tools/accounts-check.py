@@ -79,9 +79,26 @@ with sync_playwright() as pw:
         assert page.evaluate('career.data.kills===0')
         auth(page,'login')
         page.reload()
+        calls=[]
+        page.on('request',lambda r: calls.append(r.url) if r.url.endswith('/api/world') else None)
+        page.evaluate('''localStorage.setItem("megagang.career.2",'{"silver":77}')''')
         page.click('#enterGuest')
         page.wait_for_selector('#character')
-        assert page.evaluate('career.data.kills===0&&!career.has(0)')
+        assert page.evaluate('''()=>{
+          if(career.data.silver||career.data.kills||career.has(0))return false
+          scene.requestPointerLock=()=>{}
+          menu(false)
+          battle.kills=80
+          career.settle(battle,true)
+          return !career.data.kills&&!career.data.silver&&onlineCity.targets.length===0
+        }''')
+        page.wait_for_timeout(500)
+        assert not calls and page.inner_text('#online')=='PvE'
+        assert page.evaluate('''()=>{
+          career.data.silver=40
+          menu(true)
+          return career.data.silver===0&&JSON.parse(localStorage.getItem('megagang.career.2')).silver===77
+        }''')
         page.reload()
         page.click('#enterAccount')
         page.wait_for_selector('#account form')
@@ -103,6 +120,7 @@ with sync_playwright() as pw:
       const post=async(path,data)=>fetch('/api/'+path,{method:'POST',
         headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
       const {session,version}=await (await post('login',{name,password})).json()
+      if((await post('world',{runner:{}})).status!==401)return false
       if((await post('session',{})).status!==404)return false
       if((await post('save',{name,version,progress:{}})).status!==401)return false
       return (await post('save',{session,name,version:version-1,progress:{}})).status===409
