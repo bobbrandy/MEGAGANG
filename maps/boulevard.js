@@ -377,3 +377,17 @@ function sotni47(e){
  f.solid(32.44,3.72,.27,12)
  for(const depth of [2.83,6.1])plantTree(...f.at(34.48,depth),0,7.3+depth*.26,depth)
 }
+
+function hrodzynsky(id,edges){
+ const large=id===284464250,kit=large?gro3Kit:gro8Kit,front=edges[large?3:2]
+ const {x,z,A,l}=front,f=parkFrame(x,z,A),uDoor=large?l/2:6.91
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
+ if(!large){
+  const setback=eastHomes[id][1]
+  yardApproaches.push({id,front,uDoor,setback,walk:setback-3.55})
+  f.solid(8,-.67,4.9,1.34)
+ }
+ squareStairs.push({e:front,centre:uDoor,width:2.13,d:large?1.42:2.45,n:1,rise:.115,base:pad})
+ for(const [a,b] of [[0,uDoor-1.42],[uDoor+1.42,l]])f.solid((a+b)/2,large?-3.12:-4.12,b-a,.15)
+}

@@ -331,6 +331,15 @@ const dynFront=parkFrame(1001.82,192.13,-Math.atan2(37.51,-41.50))
 test.dynastiaDoors=[9.5,10.5].every(n=>Array.from({length:20},(_,i)=>free(...dynFront.at(n*Math.hypot(41.5,37.51)/16,.8+i*.2))).every(Boolean))
 const bakeryWalk=parkFrame(864.02,223.94,-Math.atan2(26,25.5))
 test.bakeryFront=Array.from({length:136},(_,i)=>free(...bakeryWalk.at(1+i*.25,-2.16))).every(Boolean)
+test.hrodzynsky=(()=>{
+ const doors=squareStairs.filter(({e})=>e.x===145.08&&e.z===111.41||e.x===153.38&&e.z===84.81)
+ return doors.length===2&&doors.every(({e,centre})=>{
+  const large=e.x===145.08,d=large?3.12:4.12
+  if([2,e.l-2].some(t=>free(...e.at(t,d))))return false
+  for(const s of [-.54,0,.54])for(let t=large?.83:2.06;t<d+1.3;t+=.1)if(!free(...e.at(centre+s,t)))return false
+  return large||!free(...e.at(8,1))
+ })
+})()
 test.sotni47=(()=>{
  const doors=squareStairs.filter(({e})=>e.x===202.79&&e.z===91.41)
  if(doors.length!==2)return false
@@ -1090,7 +1099,8 @@ test.southEastGates={clear:0,blocked:[]}
 for(const {id,front,uDoor,setback} of yardApproaches){
  const gates=front.z>550?(front.x<235?test.riverGates:front.x<600?test.castleGates:test.southEastGates):front.x>390?test.clubGates:test.westGates
  let state='clear'
- for(let d=.8;d<=Math.max(1.3,Math.min(5.3,setback-1));d+=.25){
+ // No. 8 has a 1.34 m enclosed porch in front of the mapped wall.
+ for(let d=id===284275897?2.06:.8;d<=Math.max(1.3,Math.min(5.3,setback-1));d+=.25){
   const [x,z]=front.at(uDoor,d)
   if(!free(x,z)){state='blocked';break}
  }
@@ -1250,6 +1260,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["dynWalks"]) and results["dynPavement"]
  assert results["dynastiaCorner"] and results["dynastiaArcade"] and results["dynastiaDoors"]
  assert results["bakeryFront"]
+ assert results["hrodzynsky"]
  assert results["sotni47"]
  assert results["hetmanEdge"]
  assert results["hetmanOdd"]
@@ -1259,7 +1270,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
- assert results["squareDoors"]==[True]*29
+ assert results["squareDoors"]==[True]*31
  assert all(results["eastStreets"])
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
  assert results["terrace"] and results["terraceWalk"]

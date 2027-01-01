@@ -646,3 +646,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Пересборка через tools/sotni47.py с bpy. Сцена models/sotni47-284275895.blend и экспорт maps/assets/sotni47Kit.js. При слиянии сохранить регистрацию в maps/center.html и district.js, высоту в scale.js, обработку старого числа этажей для последовательности случайных чисел в city.js, исключение из типовой отделки в mudroho.js и коллизии в boulevard.js. Реестры в tools/city-inventory.py и survey. Проверки через sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py и tools/city-check.py --facades --osm 284275895.
 
 Проверены оба входа, столкновения с верандой и четырьмя участками ограды и проход вдоль 33 метров фасада. Обход 94 806 точек на 284 маршрутах совпал с предыдущей версией. Chrome на M4 при ширине 1152 пикселей показал 60,00–60,01 FPS в трёх точках.
+
+## Академиков Гродзинских, 3 и 8
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+У № 3 сверены [левое крыло](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107146%2C49.796640&panorama%5Bdirection%5D=149%2C4&panorama%5Bfull%5D=true) и [вход с лестничным окном](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107146%2C49.796640&panorama%5Bdirection%5D=199.240348%2C4&panorama%5Bfull%5D=true). В каждом крыле пять осей окон. [Перечень ЖЭК](https://bczhek1.com.ua/perelik-neobhidnyh-kapitalnyh-robit-po-budynkah/) подтверждает адрес. У [дома напротив](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107146%2C49.796640&panorama%5Bdirection%5D=322.693645%2C4&panorama%5Bfull%5D=true) видны красные стены, белый карниз, светлая пристройка и зелёный штакетник. Привязка к № 8 по контуру, положение двери и калитки примерные. Год съёмки не подтверждён. Для обоих домов нужны независимые фото, уточнение высот, дворов, торцов и посадок. Метка № 5 попадает на правое крыло № 3, поэтому отдельный контур № 5 оставлен на проверке.
+
+Пересборка через tools/hrodzynsky.py с bpy по ID 284464250 и 284275897. Исходники models/gro*.blend, экспорт maps/assets/gro*Kit.js. При слиянии сохранить подключение в maps/center.html, выбор фасада в district.js, высоты в scale.js и коллизии в boulevard.js. Реестры в tools/city-inventory.py и survey.
+
+Пройдены sh tools/check-js.sh и tools/route-check.py, включая проход через обе ограды и проверку ступеней. tools/centre-walks.py дал прежний результат по 94 806 точкам на 284 путях. В шести точках tools/city-check.py --facades --osm 284464250,284275897 показал 59,98–60,03 FPS в Chrome на M4 при ширине 1152 пикселей.
