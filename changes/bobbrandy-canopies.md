@@ -153,3 +153,9 @@ tools/culture-hall.py создаёт models/culture-98645515.blend и maps/asset
 Генератор tools/mudroho26.py добавляет крышу по плану roof-data.js, торцы, дворовую стену и киоск в models/mudroho26-98662985.blend и maps/assets/mudroho26Site.js. В maps/center.html, maps/district.js и maps/mudroho.js отключены дубли. Для maps/city-kit.js и maps/avenue.js вынесен общий расчёт рельефа в maps/avenue-height.js. Раньше на границе тротуар перекрывал киоск. Положение дворовых входов и вентиляции приблизительное.
 
 Проверки — запуск с bpy, sh tools/check-js.sh и tools/city-check.py --facades --osm 98662985 в Chrome. Со стороны кинотеатра посмотреть на киоск, подойти к прилавку, проверить открытые проходы. Проверены коллизия киоска, совпадение высот в 350 точках и три замера по 180 кадров. Кадров дольше 50 мс не было.
+
+### bobbrandy · bobbrandy/city-audit · City Park Hotel, Ярослава Мудрого, 14
+
+Генератор tools/citypark14.py сохраняет models/citypark-96712814.blend и maps/assets/cityPark14Site.js. В maps/center.html и maps/district.js заменена прежняя модель, в maps/castle-hill.js учтены уровни ступеней и террасы. База survey и счётчик обновлены. На панораме стройка, для главного фасада и летней площадки использованы фотографии отеля. Двор, торцы и крыша требуют проверки.
+
+Для воспроизведения запустить генератор с bpy, sh tools/check-js.sh и tools/city-check.py --facades --osm 96712814 в Chrome. Подойти от тротуара к центральной двери, подняться по четырём ступеням и обойти стол со стороны входа. Проверяются проход, высота площадки и коллизии ограды и мебели.

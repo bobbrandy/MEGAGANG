@@ -70,6 +70,19 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='96712814' for row in views):
+        assert tab.evaluate('''()=>{
+          const f=parkFrame(776.31,307.26,hotel14Angle)
+          for(let j=0;j<4;j++){
+            const [x,z]=f.at(18.84,6.55-(j+.5)*.39)
+            if(!free(x,z)||Math.abs(footHeight(x,z)-hotel14Base-.12*(j+1))>.002)return false
+          }
+          for(let j=0;j<=16;j++){
+            const [x,z]=f.at(18.84,4.9-j*.23)
+            if(!free(x,z)||Math.abs(footHeight(x,z)-hotel14Base-.48)>.002)return false
+          }
+          return !free(...f.at(24,2.8))&&!free(...f.at(8,4.96))&&free(...f.at(20.8,2.8))
+        }''')
     if views and any(row['osm']=='98662985' for row in views):
         assert tab.evaluate('''()=>{
           const f=parkFrame(1018.92,77,m26Angle)

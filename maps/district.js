@@ -246,6 +246,8 @@ function letters(title,w,h,bg,x,y,z,angle){
   line(title,C,96,176,W*.49,'bold @ Georgia','#739339',6)
   line('готель',W*.15,117,72,W*.25,'bold @ Georgia','#739339')
   line('ресторан',W*.84,117,67,W*.27,'bold @ Georgia','#739339')
+ }else if(title==='CITY PARK HOTEL'){
+  line(title,C,96,164,W*.98,'bold @ Arial','#fffdfa',4)
  }else if(cinema){
   line(title,C,96,158,W*.98,'bold @ Arial',bg,36)
  }else if(roof){
@@ -430,7 +432,7 @@ function letters(title,w,h,bg,x,y,z,angle){
  }
  const raised=plain||!!bankPanels[title]||/Віденська Кава|Моцарт|Філіжанка|Каштан|Мар'яна|Coffe Point/.test(title)||/^(EVA|ROZETKA|ПриватБанк|ОЩАДБАНК|А-Банк|ПУМБ|sense bank|АТБ|ОН Клінік|Подорожник|ЧЕРВОНИЙ МАРКЕТ)$/.test(title)
  const depth=roof?.185:raised?h*.087:Math.min(.045,h*.046)
- if(raised)channelLetters(c,w,h,depth,roof?'#7e3825':title==='CITY PARK HOTEL'?'#846847':'#525352',x,y,z,angle)
+ if(raised)channelLetters(c,w,h,depth,roof?'#7e3825':title==='CITY PARK HOTEL'?'#e1d9d4':'#525352',x,y,z,angle)
  mount(c,depth,true)
 }
 // The front edge of the slab is measured outwards from the wall.
@@ -548,6 +550,7 @@ function apartmentBalcony(e,t,y,key,top){
  }
 }
 function details(id,kind,points,h,roof,heights){
+ if(id===96712814)return cityParkFacade()
  const area=points.slice(1).reduce((a,[x,z],i)=>a+points[i][0]*z-points[i][1]*x,0)
  const edges=[]
  for(let i=1;i<points.length;i++){
@@ -675,7 +678,7 @@ function details(id,kind,points,h,roof,heights){
   pitchedRoof(id,h,roof,edges)
   return
  }
- if(id===96712814)cityParkFacade(edges.find(e=>e.l>25&&e.dz<0),heights)
+
  clubLane(id,edges,h)
  eastSquare(id,edges)
  if(id===96712970||id===287358269)return
@@ -987,42 +990,28 @@ function landmarks(){
  pad=null
 }
 
-// Yaroslav Mudry St. The bay spacing and storey count are reconstructed.
-function cityParkFacade(e,levels){
- if(!e)return
- const {l,boxAt:box}=e,h=levels.at(-1),bay=l/8
- box(l/2,.27,h/2,l,h,.32,'#444549')
- for(let i=0;i<8;i++){
-  const t=(i+.5)*bay
-  for(let j=0;j<levels.length-1;j++){
-   const y=levels[j],dy=levels[j+1]-y
-   const frame=i===0||i===5||i===6?'#cc612e':'#888b8d'
-   box(t,.47,y+dy/2,bay-.04,dy-.04,.16,frame)
-   const top=y+dy-.46,bottom=y+(j?.79:.14),mid=(top+bottom)/2,w=bay-(j?.92:.22)
-   box(t,.59,mid,w,top-bottom,.13,'#232a31')
-   box(t,.67,mid,w-.18,top-bottom-.18,.05,['#516576','#374550','#576777'][(i+j)%3])
-   if(j===0||i%3!==j){
-    for(const side of [-1,1])for(let q=0;q<4;q++){
-     box(t+side*(w/2-.16-q*.095),.706,mid,.096,top-bottom-.23,.016,q%2?'#a29887':'#817c74')
-    }
-   }
-   box(t,.72,mid,.074,top-bottom,.08,'#24262b')
-   box(t,.72,top-.46,w,.065,.08,'#24262b')
-   box(t,.7,bottom,w+.12,.095,.35,'#c8c8be')
-  }
- }
- box(l/2,.45,h+.26,l,.88,.69,'#34363b')
- const [x,z]=e.at(l/2,.83)
- letters('CITY PARK HOTEL',10,.84,'#34363b',x,h+.26,z,e.A+Math.PI)
- box(4*bay,.82,1.52,2.95,2.89,.38,'#1c2026')
- for(const side of [-1,1]){
-  box(4*bay+side*.66,1.03,1.46,1.22,2.48,.08,'#374953')
-  box(4*bay+side*.13,1.14,1.26,.043,.86,.07,'#decfae')
-  box(4*bay+side*2.35,.86,2.24,.21,.56,.22,'#ffdea2')
- }
- box(4*bay,1.53,3.04,7.4,.23,2.45,'#333639')
- for(const t of [3*bay,5*bay])box(t,2.56,1.48,.13,2.96,.13,'#42464a')
- box(4*bay,1.5,-.35,7.54,.9,2.62,'#959185')
+const hotel14Angle=-Math.atan2(19.4,-20.8)
+let hotel14Base
+function cityParkFacade(){
+ hotel14Base=pad
+ const f=parkFrame(776.31,307.26,hotel14Angle)
+ Object.assign(cityKit,cityPark14Site)
+ for(const name of Object.keys(cityPark14Site))facadePart(name,776.31,0,307.26,hotel14Angle)
+ const [x,z]=f.at(13,1.15)
+ letters('CITY PARK HOTEL',9.4,.85,'#ea7638',x,4.15,z,hotel14Angle)
+ for(const [t,d,w,r] of [[9.37,4.96,13.15,.06],[24,4.96,4.58,.06],[24,2.8,4,2.29],[16.06,.78,.54,.73]])f.solid(t,d,w,r)
+ for(const t of [5,7.6,10.2,12.8])f.solid(t,4.24,.66,.66)
+ pavedEntrances.push([...f.at(18.84,8.35),Math.cos(hotel14Angle),-Math.sin(hotel14Angle),2.87])
+ for(const d of [1.73,4.92])pavedEntrances.push([...f.at(14.55,d),Math.cos(hotel14Angle),-Math.sin(hotel14Angle),11.75])
+}
+function hotel14Level(x,z){
+ const c=Math.cos(hotel14Angle),s=Math.sin(hotel14Angle)
+ const t=(x-776.31)*c-(z-307.26)*s,d=(x-776.31)*s+(z-307.26)*c
+ if(Math.abs(t-18.84)<=2.87&&d>6.55&&d<=10.12)return Math.max(elevation(x,z),hotel14Base-.07*(d-6.55))
+ if(t>=2.8&&t<=26.3&&d>=0&&d<=4.99)return hotel14Base+.48
+ if(Math.abs(t-18.84)<=2.87&&d>4.99&&d<=6.55)
+  return hotel14Base+.12*Math.min(4,1+Math.floor((6.55-d)/.39))
+ return null
 }
 
 // No. 10. Roof division inferred from overhead imagery. Balcony infill is estimated.
