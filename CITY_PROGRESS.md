@@ -1193,3 +1193,15 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Для воспроизведения запустить tools/halchusa-north.py с bpy по ID 284291877, 284291878 и 284291875. В maps/boulevard.js таблица halNorth нужна генератору и игре. Сохранить модели models/hal11, hal13, hal15, их экспорты в maps/assets, подключение в maps/center.html, district.js и scale.js вместе с tools/city-inventory.py и реестрами survey. Сравнить каждое здание с улицы, с угла и со двора по survey/facade-views.csv.
 
 Пройдены sh tools/check-js.sh, tools/route-check.py и tools/centre-walks.py (94 806 точек на 284 путях без изменений). tools/hrodzynsky-verify.py сверил 28 сцен и 134 321 треугольник. В девяти точках Chrome на M4 при ширине 1152 показал 59,97–60,01 FPS без кадров дольше 50 мс.
+
+## Миняйла, 2А · исправление адресной привязки
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+На [прямом виде 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105695%2C49.796500&panorama%5Bdirection%5D=86.241888%2C4&panorama%5Bfull%5D=true) видна табличка 2А. На [соседнем ракурсе](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105695%2C49.796500&panorama%5Bdirection%5D=116.737514%2C4&panorama%5Bfull%5D=true) зелёный дом отмечен номером 2. Предыдущая оценка цвета и этажности 2А была ошибочной. Метка 5 за входом относится к другому плану, этот вид не подтверждает фасад Гальчуса, 5.
+
+У № 2А сделаны светлая штукатурка, полувальмовая крыша, две мансардные рамы, четыре нижних окна с кольцами на решётках, вход под навесом и секционная ограда. Высота 6,37 м до верхней кромки фронтона оценочная. Табличка передана цветом и формой. Независимая фотография, торцы и задний двор ещё требуют сверки. Число экспортов не изменилось.
+
+Для сборки запустить tools/miniaila.py 284291887 с bpy и модулем tools/miniaila_attic.py. При слиянии сохранить models/min2a-284291887.blend, maps/assets/min2aKit.js, колонну в maps/boulevard.js, высоты в district.js и scale.js и источники в tools/city-inventory.py и survey. Проверять со стороны Миняйла из (46,111) и с дорожки у двери. Экспорт соседнего № 3 при повторной сборке совпал побайтно. Пройдены sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py (94 806 точек на 284 путях без изменений) и tools/hrodzynsky-verify.py (28 сцен, 136 405 треугольников).
+
+В трёх точках Chrome на M4 при ширине 1152 показал 59,95–60,01 FPS без кадров дольше 50 мс.

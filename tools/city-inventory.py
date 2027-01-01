@@ -138,7 +138,7 @@ sources['284464260']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panor
 sources['284275899']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=264.888025%2C4&panorama%5Bfull%5D=true')
 sources['284275901']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=355%2C4&panorama%5Bfull%5D=true')
 sources['284303713']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=318%2C4&panorama%5Bfull%5D=true')
-sources['284291887']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=357.793167%2C4&panorama%5Bfull%5D=true')
+sources['284291887']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105695%2C49.796500&panorama%5Bdirection%5D=86.241888%2C4&panorama%5Bfull%5D=true')
 sources['284291888']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=145%2C4&panorama%5Bfull%5D=true')
 sources['284291889']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=75.492756%2C4&panorama%5Bfull%5D=true')
 sources['284291890']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=3.630274%2C4&panorama%5Bfull%5D=true')

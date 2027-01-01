@@ -549,7 +549,8 @@ function miniaila(id,front){
  miniailaWalk(id,front,uDoor,setback)
  squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42,n:1,rise:.115,base:pad})
  const f=parkFrame(x,z,A),length=uDoor-1.42
- f.solid(length/2,brick?-3.62:-3.14,length+.16,.17)
+ f.solid(length/2,brick?-3.62:-3.17,length+.16,brick?.17:.23)
+ if(!brick)f.solid(front.l-.35,-1.34,.51,.51)
  for(const t of [1.73,5.22]){
   for(const s of [-1,0,1])bush(...front.at(t+s*.71,1.69),.71+.21*Math.cos(t+s),1.05)
  }

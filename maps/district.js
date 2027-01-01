@@ -150,6 +150,7 @@ function design(id,kind,levels,points){
  const footprint=Math.abs(points.slice(1).reduce((a,[x,z],i)=>a+points[i][0]*z-points[i][1]*x,0))/2
  const estimate=footprint<210?1:footprint>=950&&houseNumbers[id]?3:2
  if(id===284493402)return [2,'#d7cbb4','#979993']
+ if(id===284291887)return [2,'#e2c9a7','#41454c']
  if(halNorth[id])return [1,'#'+halNorth[id][3],'#'+halNorth[id][4]]
  if(id===284291879)return [2,'#e2ded1','#54535a']
  if(minNorth[id]){

@@ -403,8 +403,10 @@ test.minNorth=(()=>{
  })
 })()
 test.miniaila=(()=>{
+ if(!buildingScales.some(s=>s.id===284291887&&s.count===2&&Math.abs(s.wall-6.37)<.01))return false
  const sites=yardApproaches.filter(({id})=>id===284303713||id===284291887)
  return sites.length===2&&sites.every(({front:e,id,uDoor,walk})=>{
+  if(id===284291887&&free(...e.at(e.l-.35,1.34)))return false
   const d=id===284303713?3.62:3.14
   for(let t=.5;t<e.l;t+=.2){
    if(t<uDoor-1.42&&free(...e.at(t,d)))return false
