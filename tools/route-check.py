@@ -559,6 +559,14 @@ test.hetmanOdd=(()=>{
  })
 })()
 test.hetmanNorth=(()=>{
+ const yard=yardApproaches.find(({id})=>id===284255053)
+ if(!yard)return false
+ for(const t of [1,3,4.5,8,10]){
+  if(free(...yard.front.at(t,6.37))||!free(...yard.front.at(t,7.61)))return false
+ }
+ for(const s of [-.54,0,.54])for(let b=.83;b<=yard.walk;b+=.11){
+  if(!free(...yard.front.at(yard.uDoor+s,b)))return false
+ }
  const doors=squareStairs.filter(({e})=>e.x===199.59&&e.z===43.4||e.x===174.49&&e.z===32.49)
  if(doors.length!==2)return false
  const f=parkFrame(209.19,70.9,-Math.atan2(-18.3,-18.7))
@@ -1467,7 +1475,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
- assert results["squareDoors"]==[True]*63
+ assert results["squareDoors"]==[True]*64
  assert all(results["eastStreets"])
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
  assert results["terrace"] and results["terraceWalk"]

@@ -21,3 +21,13 @@ bobbrandy · `bobbrandy/centre-houses`
 Сверены [вход с запада](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=344%2C4&panorama%5Bfull%5D=true), [решётки](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=86%2C4&panorama%5Bfull%5D=true) и [торец с юга](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107787%2C49.796871&panorama%5Bdirection%5D=344%2C4&panorama%5Bfull%5D=true). Вход с одной филёнчатой дверью и боковым остеклением, светлый козырёк с опорами, вентиляционные решётки, два нижних окна на торце. Виды 2011 года. Размеры оценочные, двор и современное состояние требуют независимой фотографии. Не использовать тот же серый фасад для № 12.
 
 Запустить `tools/hetman-north.py 284255054` с bpy. Сверены координаты и индексы треугольников в `models/hetman14-284255054.blend` и `maps/assets/hetman14Kit.js`. Проверены JS и четыре ракурса в Chrome, в том числе крупный план от (162, 29) к (167, 23). Три замера в `survey/facade-performance.csv`. Дом уже учтён в экспорте.
+
+## Гетьманська, 12
+
+bobbrandy · `bobbrandy/centre-houses`
+
+[Вид с юга](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107787%2C49.796871&panorama%5Bdirection%5D=349%2C2&panorama%5Bfull%5D=true) показывает соседние дома, штакетник и дерево. Границы участка, этажность, материалы и проёмы № 12 требуют проверки. Прямой фотографии дома не найдено. Пока использованы контур и форма кровли из данных проекта. В реестре сохранена оценка estimated.
+
+Запустить `tools/hetman-twelve.py` с bpy, проверить `models/hetman12-284255053.blend` и `maps/assets/hetman12Kit.js`. Дом и участок дают 1586 и 684 треугольника. Сверены вершины и индексы экспорта. Подключены center.html, boulevard.js, district.js и scale.js в maps. Обновлены tools/city-inventory.py, реестры survey и CITY_PROGRESS.md.
+
+Пройдены sh tools/check-js.sh, tools/route-check.py с пробами прохода и ограды, tools/centre-walks.py на 94 806 точках. Chrome на M4 в трёх ракурсах по survey/facade-views.csv показал 59,99–60 FPS при ширине 1152, без кадров дольше 50 мс.

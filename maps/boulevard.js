@@ -303,6 +303,20 @@ function hetmanCorner(id,e){
  }
 }
 
+function hetmanTwelve(e){
+ const f=parkFrame(e.x,e.z,e.A),uDoor=6.28
+ Object.assign(cityKit,hetman12Kit)
+ for(const name of Object.keys(hetman12Kit))facadePart(name,e.x,0,e.z,e.A)
+ yardApproaches.push({id:284255053,front:e,uDoor,setback:12.1,walk:8.55})
+ squareStairs.push({e,centre:uDoor,width:2.18,d:1.42,n:1,rise:.115,base:pad})
+ for(const [a,b] of [[0,uDoor-1.42],[uDoor+1.42,e.l]]){
+  f.solid((a+b)/2,-6.37,b-a+.17,.18)
+  for(const t of [a+.72,b-.72])bush(...e.at(t,2.4),1.23)
+ }
+ plantTree(...e.at(2.4,4.64),0,5.84,12)
+ g.save();g.scale(3,3);g.beginPath();g.moveTo(...e.at(uDoor,.04));g.lineTo(...e.at(uDoor,8.55))
+ g.lineWidth=1.48;g.strokeStyle='#b9ac99';g.stroke();g.restore()
+}
 function hetmanNorth(id,edges){
  const ten=id===284255048,kit=ten?hetman10Kit:hetman14Kit
  const e=edges[ten?1:2],f=parkFrame(e.x,e.z,e.A)

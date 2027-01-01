@@ -5931,7 +5931,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284255046,250.64,101.65,49.7965815,30.1085369,0/0,вулиця Героїв Небесної Сотні,74,house,133.65,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108320%2C49.796462&panorama%5Bdirection%5D=87.804878%2C4&panorama%5Bfull%5D=true,sotni74,estimated,tested
 284255048,204.4,57.17,49.7969814,30.1078946,0/0,Гетьманська вулиця,10,apartments,339.96,2,,,game,https://zp.asnu.net/objects/83704/,hetman10,estimated,tested
 284255050,225.66,75.17,49.7968195,30.1081899,0/0,Гетьманська вулиця,8,house,127.71,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108089%2C49.796637&panorama%5Bdirection%5D=44%2C4&panorama%5Bfull%5D=true,hetman8,estimated,tested
-284255053,186.93,33.14,49.7971974,30.107652,0/0,Гетьманська вулиця,12,house,112.9,,,,game,,base,,
+284255053,186.93,33.14,49.7971974,30.107652,0/0,Гетьманська вулиця,12,house,112.9,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107787%2C49.796871&panorama%5Bdirection%5D=349%2C2&panorama%5Bfull%5D=true,hetman12,estimated,tested
 284255054,174.06,25.32,49.7972677,30.1074732,0/0,Гетьманська вулиця,14,house,94.35,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=59%2C4&panorama%5Bfull%5D=true,hetman14,estimated,tested
 284255056,156.84,4.54,49.7974545,30.1072341,0/0,Гетьманська вулиця,18,yes,158.06,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106992%2C49.797538&panorama%5Bdirection%5D=118%2C4&panorama%5Bfull%5D=true,hetman18,estimated,tested
 284255061,131.69,-37.81,49.7978353,30.1068848,0/-1,Гетьманська вулиця,96,detached,266.97,,,,game,,base,,
