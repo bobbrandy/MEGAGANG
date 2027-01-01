@@ -13,3 +13,11 @@
 3. Собрать браузерную версию через `tools/build-web.py`. В Chrome проверить по три ракурса из `survey/facade-views.csv` на каждый дом. Результаты замеров и реестры находятся в `survey`, правила учёта в `tools/city-inventory.py`, сводка в `CITY_PROGRESS.md`.
 
 Проверены 34 пары исходников и экспортов, пройдены проверка JS, маршрут с 5016 позициями без расхождений и 94 806 проб на 284 путях центра. На M4 при ширине 1152 в Chrome девять ракурсов дали 60,00–60,02 FPS без кадров дольше 50 мс. По кадрам исправлена высота чердачного окна № 8.
+
+## Гетьманська, 14
+
+bobbrandy · `bobbrandy/centre-houses`
+
+Сверены [вход с запада](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=344%2C4&panorama%5Bfull%5D=true), [решётки](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=86%2C4&panorama%5Bfull%5D=true) и [торец с юга](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107787%2C49.796871&panorama%5Bdirection%5D=344%2C4&panorama%5Bfull%5D=true). Вход с одной филёнчатой дверью и боковым остеклением, светлый козырёк с опорами, вентиляционные решётки, два нижних окна на торце. Виды 2011 года. Размеры оценочные, двор и современное состояние требуют независимой фотографии. Не использовать тот же серый фасад для № 12.
+
+Запустить `tools/hetman-north.py 284255054` с bpy. Сверены координаты и индексы треугольников в `models/hetman14-284255054.blend` и `maps/assets/hetman14Kit.js`. Проверены JS и четыре ракурса в Chrome, в том числе крупный план от (162, 29) к (167, 23). Три замера в `survey/facade-performance.csv`. Дом уже учтён в экспорте.
