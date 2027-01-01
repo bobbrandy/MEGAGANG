@@ -20,6 +20,32 @@ const gameAccount=(()=>{
   <nav><button id="signOut">Вийти</button><button id="retrySave">Повторити збереження</button></nav>`
  const get=q=>panel.querySelector(q)
  const form=get('form'),logout=get('#signOut'),retry=get('#retrySave'),status=get('[role=status]')
+ const write=document.createElement('button'),chat=document.createElement('div')
+ write.id='writeAdmin'
+ const caption='Написати адміністратору'
+ write.textContent=caption
+ chat.className='support'
+ chat.hidden=true
+ logout.parentNode.before(write,chat)
+ const thread=supportChat(chat,data=>api('support',data))
+ write.onclick=()=>{
+  chat.hidden=!chat.hidden
+  thread(chat.hidden?null:user.name)
+  if(!chat.hidden){write.textContent=caption;chat.querySelector('input').focus()}
+ }
+ async function presence(){
+  if(!online||!user)return
+  const current=user
+  try{
+   const {unread}=await api('support',{action:'ping'})
+   if(user!==current)return
+   write.textContent=caption+(unread?' · '+unread:'')
+   open.title=unread?'Нових повідомлень · '+unread:''
+   if(unread!==waiting){waiting=unread;label()}
+  }catch(code){if(code===401&&current===user)location.reload()}
+ }
+ let waiting=0
+ if(online)setInterval(presence,5000)
  const home=form.elements.home
  for(const [id,title] of Object.entries(homeDistricts))home.add(new Option(title,id))
  const legacy=document.createElement('div')
@@ -40,6 +66,8 @@ const gameAccount=(()=>{
   open.textContent='Кабінет　·　'+name+(error?'　⚠':dirty||saving?'　…':'')
   legacy.hidden=!user||!!career.data.home
   form.hidden=!!user
+  write.hidden=!online||!user
+  if(waiting)open.textContent+=' · +'+waiting
   logout.hidden=!user
   logout.disabled=dirty||saving
   retry.hidden=!dirty||saving
@@ -126,6 +154,8 @@ const gameAccount=(()=>{
  })
  function enter(profile){
   user=profile;error=''
+  waiting=0;chat.hidden=true;thread(null);write.textContent=caption;open.title=''
+  presence()
   onlineCity.setProfile(user)
   if(!user)career.guest()
   else career.load(user.progress,save)
@@ -144,7 +174,7 @@ const gameAccount=(()=>{
    const result=online?await api(action,action==='logout'?{}:{name,password,home:home.value}):await localAccount(action,name,password)
    enter(action==='logout'?null:result)
   }catch(code){
-   error=({422:'Обери рідний район для реєстрації.',400:'Перевір нікнейм і довжину пароля.',401:'Невірний нікнейм або пароль.',409:'Цей нікнейм уже зайнятий.',428:'Задай пароль і натисни «Реєстрація».',503:'Для захисту профілю відкрий гру через HTTPS у Chrome.',429:'Забагато спроб. Зачекай хвилину.'})[code]||'Не вдалося відкрити профіль. Спробуй ще раз.'
+   error=({423:'Реєстрацію закрито.',403:'Акаунт заблоковано.',422:'Обери рідний район для реєстрації.',400:'Перевір нікнейм і довжину пароля.',401:'Невірний нікнейм або пароль.',409:'Цей нікнейм уже зайнятий.',428:'Задай пароль і натисни «Реєстрація».',503:'Для захисту профілю відкрий гру через HTTPS у Chrome.',429:'Забагато спроб. Зачекай хвилину.'})[code]||'Не вдалося відкрити профіль. Спробуй ще раз.'
    label()
   }finally{panel.inert=false}
  }

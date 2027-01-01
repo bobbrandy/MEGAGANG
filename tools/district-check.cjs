@@ -19,7 +19,7 @@ const first=poll(a).raid
 const blow={id:0,slot:-2,spawn:first.spawn,weapon:'desk',damage:100}
 assert(first.ready)
 now+=200
-assert.equal(poll(a,'center',[blow]).raid.hp,11900)
+assert.equal(poll(a,'center',[blow]).raid.hp,59900)
 poll(b);poll(duplicate);poll(enemy,'levan');poll(guest,null)
 now+=3100
 const hit=q=>({id:q.id,slot:-1,damage:12,weapon:'desk'})
@@ -28,11 +28,11 @@ assert.equal(poll(b).hits.length,0)
 assert.equal(poll(guest,null,[blow]).raid.ready,false)
 const rival=poll(enemy,'levan',[blow])
 assert.equal(rival.hits[0].slot,-1)
-assert.equal(rival.raid.hp,11800)
+assert.equal(rival.raid.hp,59800)
 assert.equal(poll(duplicate).raid.count,3)
 now+=200
-assert.equal(poll(b,'center',[blow],true).raid.hp,11800)
-for(let i=0;i<58;i++){
+assert.equal(poll(b,'center',[blow],true).raid.hp,59800)
+for(let i=0;i<298;i++){
  now+=200
  poll(a,'center',[blow])
  poll(enemy,'levan',[blow])
@@ -51,13 +51,13 @@ now+=1799799
 assert.equal(poll(c).raid.remaining,1)
 now+=100
 const next=poll(a).raid
-assert.equal(next.hp,12000)
+assert.equal(next.hp,60000)
 assert.notEqual(next.spawn,first.spawn)
 now+=3000
-for(let i=0;i<120;i++){
+for(let i=0;i<600;i++){
  now+=200
  const r=poll(a,'center',[{...blow,spawn:next.spawn}])
- if(i===119)assert(r.hits.some(h=>h.raidWin))
+ if(i===599)assert(r.hits.some(h=>h.raidWin))
 }
 console.log('District PvP, solo attack and kill, mixed raid, shared HP, single drop and respawn passed')
 
@@ -68,15 +68,15 @@ function market(hits=[]){
 }
 const m=market()
 assert(m.raid.remaining>0)
-assert.equal(m.market.hp,12000)
-assert.equal(market([{...blow,spawn:m.market.spawn}]).market.hp,12000)
-for(let i=0;i<120;i++){
+assert.equal(m.market.hp,60000)
+assert.equal(market([{...blow,spawn:m.market.spawn}]).market.hp,60000)
+for(let i=0;i<600;i++){
  const r=market([{...blow,slot:-3,spawn:m.market.spawn}])
- if(i===119)assert(r.hits.some(h=>h.raidWin&&h.reward==='shades'&&h.loot))
+ if(i===599)assert(r.hits.some(h=>h.raidWin&&h.reward==='shades'&&h.loot))
 }
 now+=1790000
 const after=market()
-assert.equal(after.raid.hp,12000)
+assert.equal(after.raid.hp,60000)
 assert(after.market.remaining>0)
 console.log('Shared inventory and independent market raid passed')
 
@@ -85,14 +85,14 @@ function vega(hits=[]){
  return poll(a,'center',hits,false,vegaPose)
 }
 const titan=vega().vega
-assert.equal(titan.hp,12000)
-assert.equal(vega([{...blow,spawn:titan.spawn}]).vega.hp,12000)
-for(let i=0;i<120;i++){
+assert.equal(titan.hp,60000)
+assert.equal(vega([{...blow,spawn:titan.spawn}]).vega.hp,60000)
+for(let i=0;i<600;i++){
  const r=vega([{...blow,slot:-4,spawn:titan.spawn}])
- if(i===119){
+ if(i===599){
   assert(r.hits.some(h=>h.raidWin&&h.reward==='atlantChain'&&h.loot))
   assert.equal(r.vega.remaining,1800000)
-  assert.equal(r.market.hp,12000)
+  assert.equal(r.market.hp,60000)
  }
 }
 now+=1800000
@@ -101,18 +101,18 @@ assert.equal(accountInventory({inventory:['atlantChain','atlantChain']}).filter(
 a.inventory=['atlantChain']
 a.key=undefined
 const secondVega=vega().vega
-for(let i=0;i<120;i++){
+for(let i=0;i<600;i++){
  const r=vega([{...blow,slot:-4,spawn:secondVega.spawn}])
- if(i===119)assert(r.hits.some(h=>h.raidWin&&!h.loot))
+ if(i===599)assert(r.hits.some(h=>h.raidWin&&!h.loot))
 }
 console.log('Vega raid passed')
 now+=1800000
 const pair=[{},{}]
 const attack={...blow,slot:-4,spawn:vega().vega.spawn}
-for(let i=0;i<120;i++){
+for(let i=0;i<600;i++){
  now+=200
  const r=poll(pair[i%2],'center',[attack],false,vegaPose)
- if(i===119){
+ if(i===599){
   const winners=[r,poll(pair[0],'center',[],false,vegaPose)].flatMap(x=>x.hits.filter(h=>h.raidWin))
   assert.equal(winners.length,2)
   assert(winners.every(h=>h.reward==='atlantChain'))

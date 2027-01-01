@@ -82,7 +82,7 @@ function createCityRaid({market=false,vega=false,model,portrait,clips,loudness,r
  const jacket=vega?mats.skin:market?mats.ink:mats.grey
  const target={body,id:0,slot,remote:true,boss:true,skin:{material:jacket},stain(){},canHit:false}
  const base=jacket.color.clone()
- const offline={hp:12000,maxHp:12000,count:0,ready:false}
+ const offline={hp:60000,maxHp:60000,count:0,ready:false}
  let state=null,stamp=0,clock=0
  function sync(data,audible=false){
   const previous=state

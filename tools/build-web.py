@@ -30,6 +30,9 @@ page=(src/'center.html').read_text()
 sources={f:(src/f).read_bytes() for f in re.findall(r'(?:src|href)="([^"]+\.(?:js|css))"',page)}
 if page!=(src/'center.html').read_text() or any((src/f).read_bytes()!=data for f,data in sources.items()):
     raise RuntimeError('Source changed during snapshot. Rebuild.')
+def admin_art(css):
+    return re.sub(r'assets/admin-[a-z]+.png',lambda m:'data:image/png;base64,'+base64.b64encode((src/m[0]).read_bytes()).decode(),css)
+sources['support.css']=admin_art(sources['support.css'].decode()).encode()
 scripts=[]
 for path,inline in re.findall(r'<script(?: src="([^"]+)")?>(.*?)</script>',page,re.S):
     if path=='three.min.js':
@@ -64,3 +67,6 @@ page=embed_menu_fonts(page,src)
 page+='<!--\n'+(src/'LICENSE-three.txt').read_text()+'\n-->'
 (out/'index.html').write_text(page)
 print(len(images),'textures',game)
+admin=admin_art((src/'admin.html').read_text()).replace('/*shared*/',sources['support.css'].decode())
+admin=admin.replace('/*code*/',(src/'support.js').read_text()+'\n'+(src/'admin.js').read_text())
+(out/'admin.html').write_text(admin)

@@ -401,7 +401,7 @@ const onlineCity=(()=>{
   const profile=career.data.heroes[battle.heroId]
   return {key,ack,inventory:key?undefined:career.data.inventory,home:key?undefined:career.data.home,session:key?undefined:gameAccount.session,attack:attack(),launches,runner:{...pose(hero),hero:picker.selectedIndex,style:subclass,
    worn:profile.worn.filter(Boolean),cut:profile.talents,
-   life:Math.min(1,battle.hp/battle.maxHp),paused:paused()},mobs:wave,hits:outbox.splice(0)}
+   maxHp:battle.maxHp,life:Math.min(1,battle.hp/battle.maxHp),paused:paused()},mobs:wave,hits:outbox.splice(0)}
  }
  const url='api/world',headers={'Content-Type':'application/json'}
  function leave(){
@@ -432,6 +432,16 @@ const onlineCity=(()=>{
    const response=await fetch(url,{method:'POST',headers,signal:request.signal,
     body:JSON.stringify(playing?snapshot():{})})
    if(version!==generation)return
+   if(playing&&(response.status===403||response.status===401)){
+    const {reason}=await response.json()
+    if(version!==generation)return
+    if(reason==='kill'){
+     restart()
+     battle.hp=0
+     battle.update(0)
+    }else location.reload()
+    return
+   }
    if(response.status===410){key=null;ack=0;inbox=[]}
    if(!response.ok)throw Error('World unavailable')
    const data=await response.json()

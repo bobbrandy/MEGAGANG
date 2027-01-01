@@ -22,6 +22,8 @@ db.exec(`CREATE TABLE IF NOT EXISTS players (
  id TEXT PRIMARY KEY, name TEXT, salt TEXT, hash BLOB, progress TEXT DEFAULT '{}', version INTEGER DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, player TEXT, expires INTEGER);`)
+const support=require('./support.cjs')(db,exchange)
+const adminPage=readFileSync(join(web,'admin.html'))
 const token=()=>randomBytes(32).toString('hex')
 const digest=s=>createHash('sha256').update(s).digest('hex')
 const ttl=30*86400
@@ -43,6 +45,10 @@ async function handle(req,res){
  if(req.method==='GET' && (path==='/'||path==='/index.html')){
   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'})
   return res.end(page)
+ }
+ if(req.method==='GET'&&path==='/admin'){
+  res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'})
+  return res.end(adminPage)
  }
  const asset=path.match(/^\/([0-9a-f]{24}\.(js|webp))$/)
  if(req.method==='GET'&&asset){
@@ -92,11 +98,18 @@ async function handle(req,res){
   try{hash=await derive(password,salt,64,{N:32768,r:8,p:3,maxmem:64*1024*1024})}
   finally{busy--}
   if(register){
+   if(support.closed())return send(423)
    if(!db.prepare('INSERT OR IGNORE INTO players(id,name,salt,hash,progress) VALUES(?,?,?,?,?)').run(id,name,salt,hash,JSON.stringify({home:input.home})).changes)return send(409)
   }else if(!player||!timingSafeEqual(hash,player.hash))return send(401)
+  if(support.banned(id)||input.admin&&support.admin!==id)return send(403)
   const value=token()
   db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(digest(value),id,Date.now()+ttl*1000)
   return send(200,{...profile(find.get(id)),session:value})
+ }
+ if(path==='/api/support'||path==='/api/admin'){
+  const session=typeof input.session==='string'&&db.prepare('SELECT player FROM sessions WHERE token=? AND expires>?').get(digest(input.session),Date.now())
+  if(!session)return send(401)
+  return support.handle(path,input,session.player,send)
  }
  if(path!=='/api/save'&&path!=='/api/logout')return send(404)
  if(typeof input.session!=='string')return send(401)
