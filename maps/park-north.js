@@ -18,98 +18,31 @@ function parkFrame(x,z,a){
  }
  return {put,box,solid,at}
 }
+function openParkKit(key,kit,x,z,a){
+ Object.assign(cityKit,kit)
+ facadePart(key+'House',x,0,z,a)
+ cityAdditions.push([key+'Site',x,0,z,a,1,1,true])
+ return parkFrame(x,z,a)
+}
 function parkGate(){
- const {put,box,solid}=parkFrame(532.7,295.36,-.861)
- const stone='#bdb2a2',band='#cc9169',light='#e5dcc9'
+ const f=openParkKit('parkArches',parkArchesKit,532.7,295.36,-.861)
  for(const t of [-7.93,-2.8,2.8,7.93]){
-  box(t,1.48,0,1.09,3.98,1.64,stone)
-  box(t,.37,0,1.66,1.05,2.04,'#928476')
-  solid(t,0,1.66,2.04)
-  for(const [h,w,d,col] of [[.91,1.54,.21,light],[1.13,1.29,.17,band],[3.16,1.27,.14,band],[3.38,1.49,.23,light]]){
-   box(t,h,0,w,d,w+.56,col)
-  }
-  for(let j=0;j<7;j++)box(t,1.37+.245*j,0,1.11,.037,1.67,'#a29785')
- }
- for(const t of [-5.365,0,5.365]){
-  const r=t?2.02:2.255
-  function arch(inner,outer,depth,col){
-   const shape=new T.Shape()
-   shape.absarc(0,0,outer,0,Math.PI,false)
-   shape.absarc(0,0,inner,Math.PI,0,true)
-   shape.closePath()
-   put(new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false,curveSegments:26}),t,3.48,-depth/2,col)
-  }
-  arch(r,r+.55,1.56,stone)
-  arch(r+.03,r+.14,1.67,band)
-  arch(r+.49,r+.63,1.78,light)
-  for(let j=1;j<16;j++){
-   const angle=j*Math.PI/16
-   put(new T.BoxGeometry(.37,.036,1.592).rotateZ(angle),t+(r+.315)*Math.cos(angle),3.48+(r+.315)*Math.sin(angle),0,'#98897c')
-  }
-  box(t,3.48+r+.32,0,.37,.78,1.81,band)
+  f.solid(t,0,1.66,2.04)
+  if(Math.abs(t)>5)f.solid(t,1.49,.58,.58)
  }
 }
 function parkCanopy(){
  const x=490.78,z=272.1
- const steel='#455a54'
- for(let i=0;i<16;i++){
-  const a=i*Math.PI/8,{put,box,solid}=parkFrame(x,z,a)
-  put(new T.CylinderGeometry(1.42,10.82,2.12,5,1,true,-Math.PI/16,Math.PI/8),0,4.42,0,i%2?'#e4d7b8':'#89999c')
-  // The mesh batch is front-sided. Reverse winding for the canvas lining.
-  put(new T.CylinderGeometry(1.42,10.82,2.12,5,1,true,-Math.PI/16,Math.PI/8).scale(-1,1,1),0,4.38,0,i%2?'#ded2b6':'#abb9b7')
-  put(new T.BoxGeometry(.09,.13,9.61).rotateX(.222),0,4.27,6.08,steel)
-  if(i%2){
-   box(0,3.75,7,.035,.61,.035,steel)
-   put(new T.SphereGeometry(.16,10,6),0,3.4,7,'#fff0c1')
-  }
-  box(0,3.32,10.53,4.23,.26,.23,steel)
-  if(i%2===0&&i!==6){
-   put(new T.CylinderGeometry(.102,.133,4.13,10),0,1.38,9.81,steel)
-   solid(0,9.81,.26,.26)
-
-  }
- }
- batch(new T.CylinderGeometry(1.47,1.47,.16,32),steel,x,5.41,z)
- batch(new T.CylinderGeometry(.69,1.54,.87,16),steel,x,5.77,z)
- batch(new T.CylinderGeometry(.24,.36,5.65,14),steel,x,2.72,z)
- parkFrame(x,z,0).solid(0,0,.74,.74)
+ openParkKit('parkTent',parkTentKit,x,z,0).solid(0,0,.74,.74)
+ for(let i=0;i<16;i+=2)if(i!==6)parkFrame(x,z,i*Math.PI/8).solid(0,9.81,.42,.42)
 }
 function parkPavilion(){
- const {put,box,solid}=parkFrame(475.4,288.85,-.076)
- const iron='#604a41',red='#934847'
- // Reconstructed track. Keep the two central bays passable on both sides.
- box(0,-.045,0,24.24,.15,12.12,'#51575b')
- for(let i=-5;i<=5;i++)box(i*2,.032,0,.022,.006,11.86,'#343c40')
- for(let i=-11;i<=11;i++)box(i,3.54,0,.018,.024,11.8,'#443a35')
- for(let i=-5;i<=5;i++)box(0,3.55,i,23.8,.018,.018,'#443a35')
- function rail(t,d,w,b){
-  box(t,.19,d,w,.36,b,'#303134')
-  box(t,.39,d,w,.06,b,'#e1ac53')
-  solid(t,d,w,b)
- }
- for(const side of [-1,1]){
-  rail(side*11.85,0,.36,11.86)
-  for(const end of [-1,1])rail(end*6.66,side*5.82,10.06,.36)
-  for(let i=-12;i<=12;i++){
-   box(i,4.07,side*6.84,.96,.29,.05,i%2?'#b74436':'#eec576')
-   put(new T.SphereGeometry(.077,6,4),i,4.07,side*6.89,'#fff0c1')
-  }
- }
- for(const side of [-1,1]){
-  put(new T.BoxGeometry(26.38,.22,7.14).rotateX(side*.23),0,4.82,side*3.43,red)
-  box(0,4.04,side*6.66,26.34,.4,.32,iron)
-  for(const t of [-12.15,-8.1,-4.05,-1.69,1.69,4.05,8.1,12.15]){
-   box(t,1.83,6.17*side,.22,4.32,.22,iron);solid(t,6.17*side,.25,.25)
-   if(Math.abs(t)>2){
-    box(t,1.61,side*6.22,.31,.98,.31,'#dfba6d')
-   }
-  }
-  box(side*12.18,1.43,0,.17,2.94,12.37,'#a58975')
-  solid(side*12.18,0,.21,12.45)
- }
- for(let j=-3;j<=3;j++){
-  box(j*4.05,3.86,0,.18,.16,12.53,iron)
-  box(j*4.05,3.66,0,.25,.08,4.61,'#fff0c1')
+ const f=openParkKit('parkTrack',parkTrackKit,475.4,288.85,-.076)
+ for(const s of [-1,1]){
+  f.solid(s*11.85,0,.36,11.86)
+  f.solid(s*12.18,0,.21,12.45)
+  for(const end of [-1,1])f.solid(end*6.66,s*5.82,10.06,.36)
+  for(const t of [-12.15,-8.1,-4.05,-1.69,1.69,4.05,8.1,12.15])f.solid(t,6.17*s,.25,.25)
  }
 }
 

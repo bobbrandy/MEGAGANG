@@ -1429,6 +1429,7 @@ test.stationRails=[2.69,8.30,13.91].map(t=>!free(...stationEdge.at(t,2.36)))
 test.shelter=free(58.03,427.38)
 const gate=parkFrame(532.7,295.36,-.861)
 test.arches=[-5.365,0,5.365].map(u=>Array.from({length:31},(_,i)=>free(...gate.at(u,(i-15)*.2))).every(Boolean))
+test.gateBins=[-7.93,7.93].every(t=>!free(...gate.at(t,1.49)))
 test.gatePosts=[-7.93,-2.8,2.8,7.93].every(t=>!free(...gate.at(t,0)))
 reset()
 test.waveReset=waveReady()
@@ -1551,7 +1552,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
   assert all(all(w) for w in r['wings'])
  assert all(results["roseEight"]) and all(ok and step<.05 for ok,step,_,_ in results["roseva"])
  assert results["danceFloor"] and results["danceBoundary"] and results["stageArc"]
- assert all(results["arches"]) and results["gatePosts"]
+ assert all(results["arches"]) and results["gatePosts"] and results["gateBins"]
  assert results["stationGaps"]==[True,True] and results["stationRails"]==[True]*3
  assert all(a["free"] and a["step"]<.045 for a in results["dynCourtEntry"])
  assert results["dynMat"] and results["dynFixtures"]
