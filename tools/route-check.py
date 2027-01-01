@@ -798,6 +798,24 @@ test.saksahansky=(()=>{
   walk:traverse(31,56,4.99,.17)
  }
 })()
+test.sotniWest=Object.entries(sotniWestSites).every(([key,[x,z,u,v,door,kit,trees]])=>{
+ if(yardApproaches.filter(a=>a.id===Number(key)).length!==1)return false
+ const f=parkFrame(x,z,-Math.atan2(v,u))
+ if(key!=='288204931'&&[door-1.22,door+1.22].some(t=>free(...f.at(t,-3.1))))return false
+ for(const t of trees){
+  const [X,Z]=f.at(t,-2.36)
+  if(!treeSites.some(([a,b])=>Math.hypot(X-a,Z-b)<.08))return false
+ }
+ for(const s of [-.29,0,.29]){
+  let last=null
+  for(let i=0;i<80;i++){
+   const p=f.at(door+s,-.87-.05*i),h=footHeight(...p)
+   if(!free(...p)||last!==null&&Math.abs(h-last)>.17)return false
+   last=h
+  }
+ }
+ return Array.from({length:92},(_,i)=>free(...f.at(.3+.1*i,-4.41))).every(Boolean)
+})
 test.sotniCrossing=(()=>{
  const f=sotni50Frame,g=sotni52Frame
  return {
@@ -1045,7 +1063,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results['start'] and results['reset'] and results['shelter'] and not results['differences']
  assert results["castleGates"]=={"clear":31,"blocked":[]}
  assert results["riverGates"]=={"clear":42,"blocked":[]}
- assert results["clubGates"]=={"clear":9,"blocked":[]}
+ assert results["clubGates"]=={"clear":11,"blocked":[]}
  assert all(results["chaletBoundary"]) and all(results["chaletWalks"])
  assert results["chaletPath"] and len(results["chaletDoors"])==7 and all(ok for _,ok in results["chaletDoors"])
  assert results["zamAccess"]==[True,True]
@@ -1079,6 +1097,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["kurbasaAnnex"].values()),results["kurbasaAnnex"]
  assert all(all(entry.values()) for side in results["kurbasaSeven"] for entry in side),results["kurbasaSeven"]
  assert all(results["saksahansky"].values()),results["saksahansky"]
+ assert results["sotniWest"]
  assert all(results["sotniCrossing"].values()),results["sotniCrossing"]
  assert all(results["sotniShops"].values()),results["sotniShops"]
  assert all(results["sotni54"].values()),results["sotni54"]

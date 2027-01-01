@@ -542,3 +542,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 [Вид на №50](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112970%2C49.797296&panorama%5Bdirection%5D=320%2C4&panorama%5Bfull%5D=true) показывает второй этаж под синей двускатной крышей, треугольное остекление и округлое крыльцо с перилами. [Справочник парикмахерских](https://dovidka.city/bila-tserkva/perukarni/) подтверждает адрес. У [№52](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112761%2C49.797166&panorama%5Bdirection%5D=4.683020%2C4&panorama%5Bfull%5D=true) восстановлены белая стена с кирпичной вставкой, две пристройки, зелёная ограда и киоск. [Карточка организации](https://asbek.com.ua/kompaniia/519938-mahazyn-helevykh-kulok-vitold-studio/) указывает на другой бизнес по этому адресу. Старую рекламу не переносили. Дворы, боковые фасады и современный вид витрин требуют дополнительных фото.
 
 Для пересборки запустить tools/sotni-crossing.py с bpy по отдельности с аргументами 50 и 52. При объединении сохранить подключения в maps/center.html, этажность в maps/district.js, высоты в maps/scale.js и обработку ступеней в maps/castle-hill.js. Проверки через check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 288154267,288204933.
+
+## Героев Небесной Сотни, 62, 64 и 66
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+У [№62](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110914%2C49.796584&panorama%5Bdirection%5D=355%2C4&panorama%5Bfull%5D=true) восстановлены жёлтый фасад с решётками и боковой вход со стороны улицы. У [№64](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110664%2C49.796562&panorama%5Bdirection%5D=355%2C4&panorama%5Bfull%5D=true) деревянный фронтон, навес, зелёный штакетник и дорожка к двери. У [№66](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110391%2C49.796538&panorama%5Bdirection%5D=32.67%2C4&panorama%5Bfull%5D=true) кирпичный фасад, ограда и деревья. Положение проёмов №66 оценено по видимым участкам стены. Независимые фото фасадов не найдены, дворы и современное состояние требуют сверки.
+
+Для пересборки трёх отдельных файлов запустить tools/sotni-west.py с bpy по очереди с аргументами 62, 64 и 66. При слиянии сохранить вызов sotniWest в maps/center.html и исключение из шаблонов maps/east-houses.js и maps/club-lane.js. Проверить через check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 288204931,288204929,288204928.
+
+Все три входа включены в yardApproaches. Проверены 11 подходов без препятствий и девять ракурсов в Chrome при ширине 1152 пикселя, 59,98–60,01 FPS.

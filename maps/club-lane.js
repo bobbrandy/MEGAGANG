@@ -68,11 +68,10 @@ const clubRows={
  98649724:[5,3.54,'#58636b'],
  288092139:[3,3.4,'#52605c'],288092140:[6,4.25,'#63574f'],
  288154268:[2,3.7,'#515453'],288154272:[3,3.23,'#735e51'],
- 288204929:[1,3.41,'#494744'],288204939:[2,4.1,'#646057']
+ 288204939:[2,4.1,'#646057']
 }
 function clubRow(id,edges,levels,roof){
  const [face,spacing,trim]=clubRows[id],front=edges[face],h=levels.at(-1)
- const shop=id===288204929
  const light='#eee5cd',stone='#83776d'
  pitchedRoof(id,h,roof,edges)
  for(const e of edges){
@@ -89,9 +88,8 @@ function clubRow(id,edges,levels,roof){
   for(let j=0;j<n;j++){
    const t=w*(j+.5)
    const door=street&&(j===Math.floor(n/2))
-   const wide=shop&&street
-   const frame=wide?trim:'#e2ded1'
-   boulevardPane(b,t,.05,door?1.39:wide?1.62:1.88,w*(wide?.8:.51),door?2.67:wide?2.07:1.7,frame,wide?3:2)
+   const frame='#e2ded1'
+   boulevardPane(b,t,.05,door?1.39:1.88,w*.51,door?2.67:1.7,frame,2)
    if(door){
     if(id===98649724){
      // An opaque entrance avoids the automatic shop display on tall panes.
@@ -107,10 +105,6 @@ function clubRow(id,edges,levels,roof){
     b(t,.65,.055,w-.13,.15,1.42,stone)
     b(t,.84,2.95,w+.13,.16,1.85,trim)
     for(const s of [-1,1])b(t+s*.134,.34,1.24,.058,.49,.092,'#c6ad83')
-   }
-   if(wide){
-    b(w*j+.15,.23,1.63,.32,3.26,.48,trim)
-    b(t,.39,3.48,w,.67,.24,trim)
    }
    for(let k=1;k<levels.length-1;k++){
     const y=levels[k]+1.68
@@ -314,4 +308,28 @@ function sotni52(){
  Object.assign(cityKit,sotni52Kit)
  for(const name of Object.keys(sotni52Kit))facadePart(name,560.6,0,14.39,sotni52Angle)
  for(const [t,d,w,b] of [[2.1,.76,3.16,1.52],[14.6,.955,4.64,1.91],[7.34,1.04,4.71,2.01],[10.75,1.91,2.02,.96],[4.28,2.49,1.32,.1],[12.48,2.49,1.21,.1],[13.46,2.59,.05,1.23],[15.74,2.59,.05,1.23]])sotni52Frame.solid(t,-d,w,b)
+}
+
+const sotniWestSites={
+ 288204931:[428.7,85.91,-9.5,.5,1.98,sotni62Kit,[4.23,7.56]],
+ 288204929:[413,84.71,-10,1.3,6.38,sotni64Kit,[2.93]],
+ 288204928:[397.8,88.81,-10.6,.6,8.35,sotni66Kit,[1.78,5.75]]
+}
+function sotniWest(id){
+ const [x,z,u,v,door,kit,trees]=sotniWestSites[id],a=-Math.atan2(v,u),f=parkFrame(x,z,a)
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,x,0,z,a)
+ // Yard paths measure positive distance outwards, opposite to parkFrame.
+ const front={x,z,at:(t,d)=>f.at(t,-d)}
+ yardApproaches.push({id,front,uDoor:door,setback:id===288204931?14.4:id===288204928?14.8:15,walk:9})
+ if(id!==288204931){
+  for(const [start,end] of [[-.32,door-.99],[door+.99,Math.hypot(u,v)+.36]])
+   f.solid((start+end)/2,-3.1,end-start,.16)
+ }
+ for(const t of trees){
+  const [X,Z]=f.at(t,-2.36)
+  if(free(X,Z))plantTree(X,Z,1,8.7+.75*Math.sin(t),t)
+ }
+ const [X,Z]=f.at(id===288204931?4.64:id===288204929?7.45:9.55,-.106)
+ letters(houseNumbers[id],.49,.288,'#334c62',X,2.4,Z,a+Math.PI)
 }
