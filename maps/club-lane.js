@@ -5,10 +5,10 @@ const clubFronts=new Map([
 ])
 function clubLane(id,edges,h){
  const institution=clubFronts.get(id)
- if(!institution&&![108637775,288204932,288154265,288204933,1058013869].includes(id))return
+ if(!institution&&![108637775,288204933,1058013869].includes(id))return
  const targets={
-  108637775:[421,117],288204932:[507,64],
-  288154265:[490,73],288204933:[566,8],1058013869:[565,159]
+  108637775:[421,117],
+  288204933:[566,8],1058013869:[565,159]
  }
  const [x,z,title,ink]=institution||targets[id]
  const score=e=>Math.hypot(e.x+e.dx*e.l/2-x,e.z+e.dz*e.l/2-z)
@@ -60,19 +60,12 @@ function clubLane(id,edges,h){
    for(let j=-7;j<=7;j++)box(t+j*.47,2.12,2.92,.47,.37,.14,j%2?'#77382e':'#dfc392')
    for(const s of [-1,1])box(t+s*3.31,1.94,1.5,.1,3,.1,'#37292c')
   }
- }else if(id===288154265){
-  // Parcel locker, number from the delivery point listing.
-  box(m-6,.66,1.05,3,2.1,1.17,'#ce3834')
-  for(let i=0;i<6;i++)for(let j=0;j<6;j++)
-   box(m-7.22+i*.49,1.26,.19+j*.29,.47,.27,.045,'#e4dfd9')
-  label(m-6,1.29,1.94,2.72,.24,'ПОШТОМАТ №39974','#b72626')
  }else{
-  box(m,.66,3.52,l,.16,1.42,id===288204932?'#922b31':'#743b5a')
+  box(m,.66,3.52,l,.16,1.42,'#743b5a')
  }
 }
 
-// Front edge index, estimated window spacing and trim. The 54 storefront
-// follows the named OSM business. Other shop occupancy is unknown.
+// Front edge index, estimated window spacing and trim.
 const clubRows={
  98649724:[5,3.54,'#58636b'],
  288092139:[3,3.4,'#52605c'],288092140:[6,4.25,'#63574f'],
@@ -259,5 +252,42 @@ function sotni54(){
  for(const t of [8,16.3]){
   const [x,z]=sotni54Frame.at(t,-1.18)
   if(free(x,z))plantTree(x,z,1,7.8+.6*Math.sin(t),t)
+ }
+}
+
+const sotni56Angle=-Math.atan2(1.9,-6.3),sotni58Angle=-Math.atan2(7.6,-23.1)
+const sotni56Frame=parkFrame(510.2,62.9,sotni56Angle),sotni58Frame=parkFrame(501.6,68.8,sotni58Angle)
+let sotni58Base
+function sotni58Steps(x,z){
+ const t=(x-501.6)*Math.cos(sotni58Angle)-(z-68.8)*Math.sin(sotni58Angle)
+ const d=-(x-501.6)*Math.sin(sotni58Angle)-(z-68.8)*Math.cos(sotni58Angle)
+ if(d<0||d>2.31||Math.abs(t-12.16)>1.985)return null
+ return sotni58Base+(d<=1.63?.36:d<=1.97?.24:.12)
+}
+function sotniShop(id){
+ const small=id===288204932,kit=small?sotni56Kit:sotni58Kit
+ const f=small?sotni56Frame:sotni58Frame,a=small?sotni56Angle:sotni58Angle
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,small?510.2:501.6,0,small?62.9:68.8,a)
+ function sign(t,d,h,w,b,title,col){
+  const [x,z]=f.at(t,-d)
+  letters(title,w,b,col,x,h,z,a+Math.PI)
+  displayedBusinesses.push([title,x,z])
+ }
+ if(small){
+  sign(3.29,.49,3.77,3.28,.53,'М’ЯСНА КРАЇНА','#922b31')
+  f.solid(5.96,-.74,.39,.41)
+  for(const [x,z,u,v] of [[510.2,62.9,517.7,57.3],[503.9,64.8,501.6,68.8]])
+   parkFrame((x+u)/2,(z+v)/2,-Math.atan2(v-z,u-x)).solid(0,0,Math.hypot(u-x,v-z),.13)
+ }else{
+  sotni58Base=pad
+  for(const t of [8.44,17.92]){
+   const [x,z]=f.at(t,-1.7)
+   if(free(x,z))plantTree(x,z,1,7.9+.72*Math.sin(t),t)
+  }
+  for(const t of [10.33,13.99])f.solid(t,-.91,.31,1.66)
+  f.solid(5.1,-.66,3,1.17)
+  sign(5.1,1.31,1.94,2.77,.24,'ПОШТОМАТ №39974','#b72626')
+  sign(12.16,1.58,3.23,3.96,.6,'АЛКОМ ПЛЮС','#612832')
  }
 }
