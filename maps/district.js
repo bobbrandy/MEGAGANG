@@ -550,6 +550,7 @@ function apartmentBalcony(e,t,y,key,top){
  }
 }
 function details(id,kind,points,h,roof,heights){
+ if(id===132151376)return socialHouse()
  if(id===141950580)return sobornaPavilion()
  if(id===95929867)return sobornaEleven()
  if(id===95928822)return councilHouse()
@@ -656,7 +657,6 @@ function details(id,kind,points,h,roof,heights){
  if(eastHomes[id])return eastHouse(id,edges,h)
  if(mudrohoBlocks.has(id))mudrohoBlock(id,edges,heights)
  if([1058023685,1058023684,1058021525,1058021527].includes(id))return garageRows(id,edges,h)
- if(id===132151376){socialHouse(main,h);hotelWing(edges[0],h)}
  if(precinctRoofs.has(id))precinctFacade(id,edges,heights)
  if(id===95928823)mudrohoTen()
  if(id===1058017112)return centralParkFront(edges,heights)
@@ -693,7 +693,7 @@ function details(id,kind,points,h,roof,heights){
  // Recessed eaves, rainwater pipes and entry details on the street elevation.
  if(![108643516,96712957,95850098,284503441,95928875,98649661,371484184,95929666].includes(id)){
   for(const e of edges){
-   if(e.l<6||id===132151376&&e.l>50)continue
+   if(e.l<6)continue
    e.boxAt(e.l*.5,.21,h-.32,e.l,.095,.16,'#665e56')
    const interval=e.bays?Math.max(1,Math.round(15/e.bays.step))*e.bays.step:15
    for(let t=0;t<e.l-.3;t+=interval){
@@ -709,7 +709,7 @@ function details(id,kind,points,h,roof,heights){
     batch(new T.CylinderGeometry(.077,.082,.313,9,1,true).rotateX(-.83),'#747875',u,.143,v,e.A)
    }
   }
-  if(id!==98649872&&id!==141244581&&id!==141244579&&id!==223289438&&id!==132224303&&id!==129649728&&id!==223292447&&id!==107843310&&id!==491969493&&id!==132151376&&!precinctRoofs.has(id)&&id!==95928823&&h>6&&main.l>11){
+  if(id!==98649872&&id!==141244581&&id!==141244579&&id!==223289438&&id!==132224303&&id!==129649728&&id!==223292447&&id!==107843310&&id!==491969493&&!precinctRoofs.has(id)&&id!==95928823&&h>6&&main.l>11){
    const count=Math.floor(main.l/10)
    for(let i=0;i<count;i++){
     const t=(i+.5)*main.l/count
@@ -848,16 +848,15 @@ function details(id,kind,points,h,roof,heights){
   const w=Math.min(wall.l-.1,Math.max(3.2,name.length*.52)),y=id===96712878?3.47:id===108637774?7:id===95850098?5.8:2.9
   mid=Math.min(wall.l-w/2,Math.max(w/2,mid))
   if(id===108639471&&name==='ОН Клінік')mid=15.6
-  if(id===132151376)mid=name==='TAS'?15.4:name==='Lux-mobile'?39.1:45.1
   const customShop=id===96712878||id===96712879
-  const off=id===96712878?.51:customShop?1.01:id===132151376?.55:id===95850098?2:.33
+  const off=id===96712878?.51:customShop?1.01:id===95850098?2:.33
   const [X,Z]=wall.at(mid,off+.11)
   wall.boxAt(mid,off,y,w+.1,.96,.2,'#322f2c')
   displayedBusinesses.push([name,X,Z])
   letters(name,w,.88,color,X,y,Z,wall.A+Math.PI)
   if(y<4&&!customShop){
    const storeWidth=Math.min(w+1,wall.l)
-   wall.boxAt(mid,id===132151376?.19:.172,1.27,storeWidth,2.5,.04,color)
+   wall.boxAt(mid,.172,1.27,storeWidth,2.5,.04,color)
    const type=name==='Каштан'?8:name==='Оптика 1st'?9:/перукарня/i.test(name)?7:/взуття/i.test(name)?6:/банк|bank|кредит|пумб/i.test(name)?0:/кав|coff|татак|дача|моцарт|філіжанка/i.test(name)?1:
     /dress|сток|речі|спорт|барс|жасмін/i.test(name)?2:/електр|комп|mobile|rozetka/i.test(name)?3:
     /клінік|здоров|оптик|подорожник/i.test(name)?4:name==='EVA'?10:5
@@ -1070,77 +1069,22 @@ function precinctFacade(id,edges,ys){
  }
 }
 
-// Soborna 1/1. Street elevation based on Demetriol's 2013 photograph.
-// The far wing is inferred from the visible bay rhythm.
-function socialHouse(e,h){
- const {l,boxAt:b,at,A}=e,m=l/2,cream='#fff4dc',iron='#463c36'
- const plaster='#e1d4b8',peach='#e3ae6d'
- function pane(t,y,w,height,d,paint,divisions){
-  b(t,d,y,w+.19,height+.17,.085,'#655b50')
-  b(t,d+.05,y,w,height,.07,'#354c5a')
-  for(let i=0;i<=divisions;i++)b(t-w/2+w*i/divisions,d+.116,y,.068,height+.1,.085,paint)
-  for(const z of [-.5,.24,.5])b(t,d+.12,y+height*z,w+.08,.075,.09,paint)
-  b(t,d+.17,y-height/2-.07,w+.31,.085,.38,cream)
+// Soborna 1/1, local t runs from the hotel end towards the western corner.
+const socialAngle=-Math.atan2(38.81,-45.5),socialLength=Math.hypot(45.5,38.81)
+function socialHouse(){
+ const f=parkFrame(462.9,551.41,socialAngle)
+ Object.assign(cityKit,sobornaOneSite)
+ facadePart('sobornaOneHouse',440,0,570)
+ cityAdditions.push(['sobornaOneSite',440,0,570,0,1,1,true])
+ f.solid(socialLength/2,-.675,9.74,1.35)
+ for(const t of [3.5,55.8])f.solid(t,-4.665,.15,.71)
+ for(const [id,name,,,color] of businesses){
+  if(id!==132151376)continue
+  const [t,w]=name==='TAS'?[15.4,4.88]:name==='Lux-mobile'?[39.1,5.15]:[45.1,5.6]
+  const [x,z]=f.at(t,-2.14)
+  letters(name,w,.75,color,x,3.35,z,socialAngle+Math.PI)
+  displayedBusinesses.push([name,x,z])
  }
- function balcony(t,y,closed,paint){
-  b(t,.62,y+.05,1.98,.17,1.34,'#c7b5a2')
-  if(closed){
-   b(t,.65,y+.53,1.88,.89,1.18,paint)
-   pane(t,y+1.93,1.73,1.86,1.16,paint,3)
-   for(const s of [-1,1])b(t+s*.899,.64,y+1.95,.09,1.98,1.2,'#415765')
-  }else{
-   pane(t,y+1.36,1.29,2.52,.11,iron,2)
-   for(let j=-6;j<=6;j++)b(t+j*.15,1.25,y+.58,.034,1.06,.04,iron)
-   for(const k of [.25,1.09])b(t,1.25,y+k,1.91,.067,.067,iron)
-   for(const s of [-1,1])b(t+s*.92,.66,y+1.09,.06,.065,1.24,iron)
-  }
- }
- for(const s of [-1,1]){
-  const t=u=>s<0?u:l-u
-  b(t(4),.065,h/2,8,h,.13,peach)
-  b(t(16.6),.065,h/2,13.2,h,.13,plaster)
-  b(t(9),.035,h/2,2,h,.069,'#8e7963')
-  b(t(12),.1,.29,24,.58,.23,'#59564f')
-  b(t(12),.24,h-.19,24,.39,.61,cream)
-  b(t(12),.35,h+.1,24,.14,.95,'#bdb4a8')
-  for(const u of [2.28,5.95,12,15.46,18.86,22.27]){
-   for(const y of [5.26,8.48])pane(t(u),y,u===12||u>20?1.67:1.04,1.89,.16,u>20?iron:cream,u===12||u>20?3:2)
-   if(u<8||u>20||s<0&&(u===12||u===18.86))pane(t(u),1.85,1.13,2.07,.16,iron,2)
-  }
-  for(const u of [9,24.04]){
-   b(t(u),.14,1.67,1.72,3.34,.23,iron)
-   b(t(u),.28,2.82,1.45,.73,.11,'#354c5a')
-   b(t(u)+.5,.32,1.21,.062,.38,.09,'#bc9d60')
-   balcony(t(u),3.49,u===9||s>0,u===9?cream:iron)
-   balcony(t(u),6.69,u!==9,cream)
-  }
-  const [x,z]=at(t(16.93),.36)
-  batch(new T.CylinderGeometry(.085,.096,h,10),'#756e68',x,h/2,z)
-  for(const y of [1,4,7,9.7])b(t(16.93),.35,y,.24,.066,.24,iron)
- }
- b(m,.65,5.73,9.74,11.46,1.34,plaster)
- b(m,1.35,.32,9.8,.64,.19,'#68605a')
- b(m,1.33,11.38,10,.21,.53,cream)
- for(const j of [-1,0,1]){
-  for(const y of [5.15,8.4])pane(m+j*3.23,y,1.13,1.98,1.37,j?cream:iron,2)
-  b(m+j*1.14,1.35,10.64,.4,.59,.13,'#49464a')
- }
- for(const s of [-1,1])pane(m+s*3.23,1.85,1.12,2.02,1.37,cream,2)
- b(m,1.41,1.54,1.94,3.08,.22,iron)
- b(m,1.56,1.62,1.56,2.55,.09,'#415765')
- b(m,1.64,1.46,.079,2.84,.09,cream)
- b(m,1.92,3.16,3.56,.16,1.42,'#625248')
- const tri=new T.Shape()
- tri.moveTo(-4.9,0);tri.lineTo(4.9,0);tri.lineTo(0,1.48);tri.closePath()
- const [x,z]=at(m,1.48)
- batch(new T.ExtrudeGeometry(tri,{depth:5,bevelEnabled:false}),cream,x,11.46,z,A)
- for(const s of [-1,1]){
-  const [u,v]=at(m+s*2.45,-1)
-  batch(new T.BoxGeometry(5.38,.19,5.57).rotateZ(-s*.294),'#595854',u,12.27,v,A)
- }
- const pts=[at(m-4.87,0),at(m+4.87,0),at(m+4.87,1.35),at(m-4.87,1.35)]
- const wall=new Path2D();wall.moveTo(...pts[0]);for(const p of pts.slice(1))wall.lineTo(...p)
- wall.closePath();indexWall(wall,pts)
 }
 
 // Steel garage doors. Bay positions are inferred from the mapped rows.

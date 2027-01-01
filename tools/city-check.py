@@ -70,6 +70,16 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='132151376' for row in views):
+        assert tab.evaluate('''()=>{
+          const f=parkFrame(462.9,551.41,socialAngle),l=socialLength
+          for(const t of [9,15.4,24.04,l/2,l-24.04,39.1,45.1,l-9]){
+            for(let d=t===l/2?2.1:1.15;d<=6.5;d+=.2)
+              if(!free(...f.at(t,-d)))return false
+          }
+          return !free(...f.at(l/2,-1))&&[3.5,55.8].every(t=>!free(...f.at(t,-4.65)))
+            &&[[461,594],[479,530],[425,549]].every(([x,z])=>free(x,z))
+        }'''), 'Soborna 1/1 doors, bollards or camera points'
     if views and any(row['osm']=='284503441' for row in views):
         assert tab.evaluate('''()=>{
           const panes=world.children.filter(m=>m.name==='sobornyiWindows')

@@ -67,31 +67,3 @@ function hotel(){
  }
  for(const [a,b] of [[455,519],[460,539],[440,561],[435,565],[461,520],[441,500],[453,504],[424,510]])addTree(a,b)
 }
-
-// Short end of Soborna 1/1 seen from the roundabout.
-function hotelWing({l,boxAt:b},h){
- const cream='#fff4dc',sand='#d89d60',stone='#92877c'
- b(l/2,.055,h/2,l,h,.13,sand)
- b(l/2,.11,1.42,l,2.84,.22,stone)
- b(l/2,.23,h-.23,l,.21,.56,cream)
- b(l/2,.22,3.42,l,.16,.51,cream)
- function windowAt(t,y,w,d){
-  b(t,d,y,w,1.91,.094,'#455962')
-  for(const k of [-1,0,1])b(t+k*w/2,d+.07,y,.064,1.95,.07,cream)
-  b(t,d+.09,y+.59,w,.068,.08,cream)
-  b(t,d+.09,y-1,w+.19,.084,.35,cream)
- }
- for(const t of [8.44,11.52,14.61,17.8]){
-  for(const y of [5.1,8.35])windowAt(t,y,t===11.52?.97:1.39,.19)
- }
- for(const t of [3.7,10.5,15.9])windowAt(t,1.66,3.17,.29)
- b(3.7,.54,5.03,4.36,3.22,1.16,sand)
- windowAt(3.7,5.1,1.2,1.17)
- b(3.7,.61,8.19,4.17,2.76,1.29,'#697d86')
- for(const t of [2.4,3.7,5])windowAt(t,8.25,1.28,1.32)
- for(const y of [6.69,9.64])b(3.7,.69,y,4.67,.17,1.62,cream)
- for(const t of [7,15]){
-  b(t,-3.6,h+1.58,1.36,3.13,.89,stone)
-  b(t,-3.6,h+3.18,1.64,.18,1.06,cream)
- }
-}
