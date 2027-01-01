@@ -245,16 +245,20 @@ const onlineCity=(()=>{
    map.needsUpdate=true
   }
   rig.dress=p=>{
-   const parts=p.hero===2?runnerFaces.bogdan(p.style):p.hero===1?
-    [head.children.find(o=>o.material===portrait),locks,...(p.style===1?[glasses]:[])]:
-    runnerFaces.friend(heroIds[p.hero],p.style)
+   const worn=p.worn||[],ids=p.cut||[]
+   const hat=worn.includes('peak')||worn.includes('cap')
+   const parts=talents.base(heroIds[p.hero],p.style,ids,hat,worn.includes('shades'))
    rig.head.clear()
    for(const source of parts){
     const part=source.clone()
     part.visible=true;part.rotation.y+=Math.PI
     rig.head.add(part)
    }
-   rig.jacket.color.setHex([0xe5ddd4,0x356479,0x793537,0x41465e,0x26282a,0xffcf08,0xe3d3b9][p.hero])
+   const hair=group(rig.head,0,0,0)
+   hair.rotation.y=Math.PI
+   talents.style(hair,hat?ids.filter(n=>n<5):ids)
+   equipmentRoom.dressPeer(rig,worn)
+   rig.jacket.color.setHex([0xe5ddd4,0x356479,0x793537,0x41465e,0x26282a,0xffcf08,0xe3d3b9,0x15151a][p.hero])
    lightActor(rig.body)
   }
   return rig
@@ -392,7 +396,9 @@ const onlineCity=(()=>{
   })
   // An upgrade dialog may open on the same tick as a launch. Let it finish.
   launches=launches.filter(e=>performance.now()-e.at<950)
+  const profile=career.data.heroes[battle.heroId]
   return {key,ack,inventory:key?undefined:career.data.inventory,home:key?undefined:career.data.home,session:key?undefined:gameAccount.session,attack:attack(),launches,runner:{...pose(hero),hero:picker.selectedIndex,style:subclass,
+   worn:profile.worn.filter(Boolean),cut:profile.talents,
    life:Math.min(1,battle.hp/battle.maxHp),paused:paused()},mobs:wave,hits:outbox.splice(0)}
  }
  const url='api/world',headers={'Content-Type':'application/json'}

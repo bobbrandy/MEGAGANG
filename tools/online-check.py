@@ -190,6 +190,19 @@ with sync_playwright() as pw:
       return !!rig.chest.getObjectByProperty('geometry',guitar.instrument.children[0].geometry)
     }""")
     print('Musician, guitar and wave passed')
+    a.evaluate('menu(true)')
+    b.wait_for_function('onlineCity.peers.length===0')
+    a.evaluate("""()=>{
+      const h=career.data.heroes.guitarist
+      h.talents=[0];h.worn[0]='cap'
+      picker.value='Кучер';selectHero();menu(false)
+    }""")
+    b.wait_for_function("onlineCity.peers[0]?.hero===7 && onlineCity.targets.some(t=>t.slot===-1)")
+    assert b.evaluate("""()=>{
+      const head=onlineCity.targets.find(t=>t.slot===-1).rig.head
+      return head.getObjectByName('worn/cap')?.visible && onlineCity.peers[0].cut[0]===0
+    }""")
+    print('Guitarist gear and haircut passed')
     browser.close()
     assert not errors,errors
     print('Map, leave and tutorial passed')

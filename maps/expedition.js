@@ -1,10 +1,10 @@
 // Save character progress at each boss and on death.
-const heroIds=['evgeniy','nikita','bogdan','bogdanchik','yoda','yarik','maksim']
+const heroIds=['evgeniy','nikita','bogdan','bogdanchik','yoda','yarik','maksim','guitarist']
 const career=(()=>{
  try{localStorage.removeItem('megagang.career.1')}catch{}
  const count=n=>Number.isSafeInteger(n)&&n>=0?n:0
  let data,saved,store
- function load(prior,write){
+ function load(prior,write,initial=false){
   store=write
   // Retain legacy purchase fields so loading a profile does not erase its history.
   data={inventory:accountInventory(prior),home:validHome(prior?.home)?prior.home:null,silver:count(prior?.silver),kills:count(prior?.kills),bosses:count(prior?.bosses),best:count(prior?.best),
@@ -14,12 +14,13 @@ const career=(()=>{
    const h=prior?.heroes?.[id]
    const hero=data.heroes[id]={kills:count(h?.kills),best:count(h?.best),bosses:count(h?.bosses),weapons:{}}
    hero.worn=equipmentRoom.restore(data.inventory,h?.worn)
-   if(id==='yarik')hero.talents=talents.validate(h?.talents,hero.kills)
+   hero.talents=talents.validate(h?.talents,hero.kills)
    for(const weapon of Object.keys(arsenal.weapons))hero.weapons[weapon]=count(h?.weapons?.[weapon])
   }
   saved=true
-  talents.equip(data.heroes.yarik.talents)
-  equipmentRoom.wear(data.heroes.yarik)
+  if(initial)return
+  const index=picker.selectedIndex
+  equipmentRoom.wear(data.heroes[heroIds[index]])
  }
  function guest(){load(null,null)}
  function save(){
@@ -36,7 +37,7 @@ const career=(()=>{
   if(won)hero.bosses++
   save()
  }
- guest()
+ load(null,null,true)
  return {save,settle,load,guest,get isGuest(){return !store},get data(){return data},get saved(){return saved}}
 })()
 

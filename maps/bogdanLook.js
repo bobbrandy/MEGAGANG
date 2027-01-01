@@ -95,6 +95,7 @@ const bogdanLook=(()=>{
  }
  hat.add(ribs)
  // Short, tapered whiskers follow the projected jaw and leave the lips clear.
+ runnerFaces.hats=[cap,hat]
  runnerFaces.bogdan=i=>model.children.filter(part=>part!==cap&&part!==hat||part===[cap,hat][i])
  const whiskers=[],colors=[]
  let seed=371

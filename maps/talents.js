@@ -42,7 +42,24 @@ const talents=(()=>{
   return spent(ids)<=progress(kills).level?ids:[]
  }
  const hair=new T.Group()
- runnerFaces.friend('yarik',0)[0].add(hair)
+ head.add(hair)
+ // The same face sources are used in the mirror and on remote players.
+ function sources(id,i){
+  if(id==='bogdan')return runnerFaces.bogdan(i)
+  if(id==='nikita')return [head.children.find(o=>o.material===portrait),locks,...(i===1?[glasses]:[])]
+  return runnerFaces.friend(id,i)
+ }
+ const haircut=ids=>ids.some(n=>n>=5)
+ function base(id,i,ids,hat,shades){
+  return sources(id,i).filter(o=>!(runnerFaces.hair.has(o)&&(hat||haircut(ids)))&&!(o===glasses&&shades))
+ }
+ function equip(h){
+  const id=heroIds[picker.selectedIndex]
+  const slot=subclass
+  const visible=base(id,slot,h.talents,h.worn[0],h.worn.includes('shades'))
+  for(const part of sources(id,slot))if(runnerFaces.hair.has(part)||part===glasses)part.visible=visible.includes(part)
+  style(hair,h.talents)
+ }
  const lengths=ids=>paths.map((_,i)=>ids.filter(n=>Math.floor(n/5)===i).length)
  let covered=false
  function cover(value){covered=value;for(const child of hair.children)child.visible=!covered||child.userData.zone===0}
@@ -76,5 +93,5 @@ const talents=(()=>{
    parent.add(part)
   })
  }
- return {paths,colors,costs,nodes,progress,spent,available,validate,lengths,cover,style,equip:ids=>style(hair,ids)}
+ return {paths,colors,costs,nodes,progress,spent,available,validate,lengths,cover,style,equip,base}
 })()

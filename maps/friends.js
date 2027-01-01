@@ -11,9 +11,10 @@ const friendLook=(()=>{
   [.508,.38,.32,.32,.908,.01],
   [.505,.435,.301,.301,.978,.015],
   [.509,.464,.32,.32,.963,.014],
-  [.509,.47,.304,.304,.965,.018]
+  [.509,.47,.304,.304,.965,.018],
+  [.5,.5,.34,.34,.94,.045]
  ]
- const faces=[...bogdanchikFaces,yodaFace,evgeniyFace,yarikFace,maksimFace].map((src,i)=>{
+ const faces=[...bogdanchikFaces,yodaFace,evgeniyFace,yarikFace,maksimFace,guitaristModel.face].map((src,i)=>{
   const [x,eye,left,right,chin,top]=landmarks[i]
   const mat=portraitSurface(photo(src),i===5,i===5?'yarik':i>=3?'friend':'blond')
   mat.customProgramCacheKey=()=> i===5?'yarikFace':i>=3?'friendFace':'blondFace'
@@ -70,6 +71,7 @@ const friendLook=(()=>{
  oval(cap,dark,0,.161,0,.009,.005,.009)
  // A single skinned garment with a continuous print across the chest.
  function shirt(i){
+  if(i===7)return fabric(0x15151a)
   const c=document.createElement('canvas');c.width=c.height=512
   const ctx=c.getContext('2d')
   ctx.fillStyle=['#121528','#303943','#101522','#16151b','#e6e2d9','#c18a6c','#e3d3b9'][i];ctx.fillRect(0,0,512,512)
@@ -171,11 +173,14 @@ const friendLook=(()=>{
  sections(hood,[[1.287,.078,.042,.127],[1.395,.16,.09,.095],[1.482,.146,.119,.047],[1.532,.111,.095,.03],[1.51,.092,.087,.021]],yellow,null,null,.73)
  const curls=guitar.mesh(model,musicianModel.curls)
  make(curls,new T.TorusGeometry(.014,.003,6,20),dark,.1,-.047,-.019)
- const portraits={yoda:3,evgeniy:4,yarik:5,maksim:6}
+ const shortCurls=guitar.mesh(model,guitaristModel.locks)
+ runnerFaces.hair=new Set([locks,cap,bandana,blond,curls,shortCurls,...runnerFaces.hats])
+ const portraits={yoda:3,evgeniy:4,yarik:5,maksim:6,guitarist:7}
  const lookFor=(id,i)=>id==='bogdanchik'?i:portraits[id]??-1
  runnerFaces.friend=(id,i)=>{
   const look=lookFor(id,i)
   const parts=[faces[look]]
+  if(look===7)parts.push(shortCurls)
   if(look===6)parts.push(curls)
   if(look<3)parts.push(blond,look===1?cap:bandana)
   return parts
@@ -183,6 +188,7 @@ const friendLook=(()=>{
  return function(id,i){
   const look=lookFor(id,i)
   model.visible=body.visible=look>=0
+  shortCurls.visible=look===7
   curls.visible=look===6
   coat.visible=hood.visible=look===5
   collar.visible=model.visible&&!coat.visible
@@ -194,6 +200,7 @@ const friendLook=(()=>{
   cap.visible=look===1;blond.visible=id==='bogdanchik'
   body.material=shirts[look]
   for(const sleeve of sleeves){
+   if(look===7){sleeve.material=[flesh,flesh];continue}
    if(look===5){sleeve.material=[yellow,yellow];continue}
    sleeve.material=[shirts[look],look===0||look===2||look===6?flesh:shirts[look]]
    const {position,uv}=sleeve.geometry.attributes

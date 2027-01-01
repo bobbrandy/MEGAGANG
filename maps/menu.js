@@ -19,7 +19,9 @@ const roster=[
  {weapons:arsenal.yarik,colors:['#FFDE23'],classes:['Стрімер'],
   skills:['Пляшка «1715». Кожні 2 секунди ефіру без втрати здоров’я дають +5% до шкоди, до +40%. Втрачаєш здоров’я — бонус зникає.']},
  {weapons:arsenal.maksim,colors:['#57E5FF'],classes:['Музикант'],
-  skills:['Б’є по струнах електрогітари. Звукова хвиля летить у ворога на відстані до 18 м.']}
+  skills:['Б’є по струнах електрогітари. Звукова хвиля летить у ворога на відстані до 18 м.']},
+ {weapons:arsenal.guitarist,colors:['#E0A569'],classes:['Музикант'],
+  skills:['Грає акорд на гітарі. Звукова хвиля вражає ворога на відстані до 18 м.']}
 ]
 function startingWeapons(){return roster[picker.selectedIndex].weapons}
 function highlightClass(i){
@@ -30,8 +32,9 @@ function highlightClass(i){
 function choose(i){
  highlightClass(i)
  const id=heroIds[picker.selectedIndex]
+ subclass=i;outfit(i);bogdanLook(id==='bogdan',i);friendLook(id,i)
  equipmentRoom.wear(career.data.heroes[id])
- subclass=i;outfit(i);bogdanLook(id==='bogdan',i);friendLook(id,i);lightActor(hero);battle.preview(i)
+ lightActor(hero);battle.preview(i)
  document.querySelectorAll('#choices button').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.slot)===i))
  document.querySelector('#skill').textContent=skills[i]
  document.querySelector('header small').textContent=classes[i].toUpperCase()+' · ЦЕНТР'
@@ -109,6 +112,7 @@ lobby.onpointermove=e=>{
 lobby.onpointerleave=()=>menuPortrait.target.set(0,0)
 function preview(t){if(!document.querySelector('#salon[open]'))menuPortrait.draw(t)}
 function prepareRun(ready){
+ picker.disabled=ready
  lobby.classList.toggle('ready',ready)
  document.querySelector(ready?'#start':'#pickHero').focus({preventScroll:true})
 }
@@ -119,8 +123,12 @@ document.querySelector('#start').onclick=()=>menu(false,false)
 mode.onclick=()=>pauseRun()
 menu(true)
 
-// Preserve option indices for remote players while only Yarik is playable.
-for(const option of picker.options)option.hidden=option.disabled=!option.selected
+function cycleHero(delta){
+ picker.selectedIndex=(picker.selectedIndex+delta+picker.length)%picker.length
+ selectHero()
+}
+document.querySelector('#heroPrev').onclick=()=>cycleHero(-1)
+document.querySelector('#heroNext').onclick=()=>cycleHero(1)
 const menuKeys=document.querySelector('#menuKeys')
 document.querySelector('#showKeys').onclick=()=>menuKeys.showModal()
 document.querySelector('#fullMenu').onclick=async()=>{
@@ -130,7 +138,9 @@ document.querySelector('#fullMenu').onclick=async()=>{
 window.addEventListener('keydown',e=>{
  if(lobby.hidden||document.getElementById('entry')||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
  if(e.target.matches('select'))return
- if(e.code==='Escape'&&lobby.classList.contains('ready'))prepareRun(false)
+ if(!lobby.classList.contains('ready')&&['ArrowLeft','ArrowRight'].includes(e.code))cycleHero(e.code==='ArrowLeft'?-1:1)
+ else if(!lobby.classList.contains('ready')&&['KeyQ','KeyE'].includes(e.code))choose((subclass+(e.code==='KeyQ'?-1:1)+classes.length)%classes.length)
+ else if(e.code==='Escape'&&lobby.classList.contains('ready'))prepareRun(false)
  else if(e.code==='KeyM'&&lobby.classList.contains('ready')){
   const site=document.querySelector('#spawnSite')
   site.focus()
