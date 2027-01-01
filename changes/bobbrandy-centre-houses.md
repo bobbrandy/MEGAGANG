@@ -274,3 +274,11 @@ bobbrandy · `bobbrandy/centre-houses`
 [Северная сторона тоннеля](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.111269%2C49.794728&panorama%5Bdirection%5D=187%2C-5&panorama%5Bfull%5D=true) видна между деревьями. Уточнены цвет обшивки, тонкие стыки, жёлтые щиты и ограда. Рисунки на щитах условные. Нужны фото торцов и обратной стороны. [Вид со стороны улицы](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112812%2C49.793133&panorama%5Bdirection%5D=313%2C0&panorama%5Bfull%5D=true) не позволяет подтвердить детали карусели. Палитра и форма навеса взяты из прежней сцены, кольцо мощения приблизительное. Для сравнения открыть виды из (447,308), (434,326) и (542,460).
 
 Пройдены повторное открытие сцен Blender, веб-сборка, sh tools/check-js.sh, tools/route-check.py (215 точек пути, проход свободен), аудит центра и сверка реестра. Chrome на M4, ширина 1152, шесть видов, 59,98–60,01 FPS, максимум 19,8 мс на кадр.
+
+## Героїв 72-ї Бригади · 2 и 4
+
+Автор bobbrandy, ветка `bobbrandy/centre-houses`. Выполнить `tools/brigade24.py` в Python с bpy по очереди с аргументами 288092135 и 288092136. В models и maps/assets сохранены казка (kazkaTwo) и дом с парапетом (brigadeFour). В maps/center.html заменена типовая отделка, добавлена коллизия зелёного забора. Обновлены tools/city-inventory.py, реестры survey, CITY_PROGRESS.md и tools/route-check.py.
+
+[Панорама № 2](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109961%2C49.795024&panorama%5Bdirection%5D=79%2C5&panorama%5Bfull%5D=true) показывает ступенчатые проёмы, башенку и зелёную ограду. [Справочник](https://list.in.ua/Ресторани/517339/Казка) связывает адрес с рестораном. [Панорама № 4](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109924%2C49.795329&panorama%5Bdirection%5D=90%2C5&panorama%5Bfull%5D=true) показывает пять высоких проёмов и выступающий правый участок. Материалы, дворы и кровли приблизительные, нужны современные фото. Проверять с (364,266) и (363,241). Сцены повторно открыты в Blender. Пройдены сборка web, sh tools/check-js.sh, аудит центра и route-check.py, включая проход между зданиями и подход к ограде.
+
+Реестр воспроизводится. На M4 при ширине 1152 шесть ракурсов в Chrome дали 59,97–60,02 FPS, максимальный кадр 21,4 мс.
