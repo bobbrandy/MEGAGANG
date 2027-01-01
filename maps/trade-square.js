@@ -519,3 +519,20 @@ function kurbasaSeven(){
   }
  }
 }
+
+const kaAngle=-Math.atan2(-4.8,5.4)
+const kaFrame=parkFrame(600.6,240.44,kaAngle)
+let kaBase
+function kurbasaAnnex(){
+ kaBase=pad
+ Object.assign(cityKit,kurbasaAnnexKit)
+ for(const name of Object.keys(kurbasaAnnexKit))facadePart(name,600.6,0,240.44,kaAngle)
+ kaFrame.solid(-.29,4.72,.065,8.52)
+ kaFrame.solid(1.24,.08,1.61,.16)
+}
+function annexStep(x,z){
+ const t=(x-600.6)*Math.cos(kaAngle)-(z-240.44)*Math.sin(kaAngle)
+ const d=-(x-600.6)*Math.sin(kaAngle)-(z-240.44)*Math.cos(kaAngle)
+ if(d<0||d>1.3||Math.abs(t-1.24)>.815)return null
+ return kaBase+(d<=.98?.28:.14)
+}

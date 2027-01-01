@@ -70,7 +70,7 @@ mlynova={'96712812','96712811','96712877','96712817','154283273','288048004','15
 sources['95929665']=dict(url='https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-tsentr-melnichnaya-gagarina-ulitsa-33449105.html')
 sources['108639482']=dict(url='https://prozorro.sale/auction/LLP001-UA-20220203-57449/')
 sources['108639477']=dict(url='https://bc-book.com.ua/index.php/kontakty')
-kurbasa={'108639477','108639482','1058017112','108639479','108639481'}
+kurbasa={'1058021521','108639477','108639482','1058017112','108639479','108639481'}
 sources['1058017112']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-central-park-construction')
 sources['108639481']=dict(url='https://vykonkom.bc-rada.gov.ua/?id=174&p=khronolohiya_zasidan&sp=single')
 sources['108639479']=dict(url='https://maps.visicom.ua/c/30.11373%2C49.79549%2C17/f/ADR3K0MY2UMHVCDP8N?lang=uk')

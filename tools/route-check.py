@@ -724,6 +724,20 @@ test.tradePaths=[.5,12.5/15].map(t=>Array.from({length:64},(_,i)=>{
 }).every(Boolean))
 test.tradeRing=!free(708.6,181.5)&&Array.from({length:72},(_,i)=>
  free(708.6+4.15*Math.cos(i*Math.PI/36),181.5+4.15*Math.sin(i*Math.PI/36))).every(Boolean)
+test.kurbasaAnnex={
+ lane:[-1.1,-2,-3].every(t=>Array.from({length:211},(_,i)=>free(...kaFrame.at(t,-3+.1*i))).every(Boolean)),
+ fence:[.56,4.7,8.92].every(d=>!free(...kaFrame.at(-.29,d))),
+ steps:[.86,1.24,1.62].every(t=>[1,-1].every(dir=>{
+  let prev=null
+  for(let i=0;i<=36;i++){
+   const d=.77+.05*(dir>0?i:36-i),p=kaFrame.at(t,-d),y=footHeight(...p)
+   if(!free(...p)||prev!==null&&Math.abs(y-prev)>.17)return false
+   if(d<.98&&Math.abs(y-kaBase-.28)>.002)return false
+   prev=y
+  }
+  return true
+ }))
+}
 test.kurbasaSeven=k7Entries.map(([u,v,a,doors,n,h,l,b,w])=>{
  const f=parkFrame(u,v,a)
  return doors.map((t,i)=>{
@@ -918,6 +932,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["dachaSite"].values()),results["dachaSite"]
  assert len(results["hotelDoors"])==6 and all(ok for _,ok in results["hotelDoors"]) and all(results["dacha"])
  assert all(results["tradePaths"]) and results["tradeRing"]
+ assert all(results["kurbasaAnnex"].values()),results["kurbasaAnnex"]
  assert all(all(entry.values()) for side in results["kurbasaSeven"] for entry in side),results["kurbasaSeven"]
  assert all(results["kurbasaFiveSite"].values()),results["kurbasaFiveSite"]
  assert all(results["kurbasaFourSite"].values()),results["kurbasaFourSite"]

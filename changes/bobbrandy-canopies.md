@@ -448,3 +448,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 В Blender собраны оба крыла, угловая крыша, открытые и застеклённые балконы, оконные решётки, водостоки, четыре крыльца с ограждениями. Вылет витрины и лестниц уменьшен для сохранения прохода по оси 1571745910. При объединении веток сохранить cityWall перед kurbasaSeven в maps/center.html и вызов kurbasaSevenSteps в maps/castle-hill.js. Для пересборки models/kurbasa-seven-108639481.blend и maps/assets/kurbasaSevenKit.js запустить tools/kurbasa-seven.py с bpy.
 
 Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 108639481. Все четыре лестницы, ограждения, витрина и тротуар прошли тесты. Из 734 точек на 1571745910 заблокировано 0. Все 94 806 точек центра дали прежние результаты. Chrome на Apple M4 при ширине 1152 px показал 60 FPS, p95 17,7–18 мс. По кадрам исправлен контраст номера, обувной вывески и таблички «Моцарт» у дома № 5.
+
+## Пристройка между Курбаса, 5 и 7/1 · 1058021521
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+На [уличном ракурсе](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113367%2C49.795478&panorama%5Bdirection%5D=159%2C4&panorama%5Bfull%5D=true) видны два яруса, широкий нижний проём и деревянная крестовина. На [боковом](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113218%2C49.795389&panorama%5Bdirection%5D=105%2C4&panorama%5Bfull%5D=true) видны проём наверху и ограждение у дворового прохода. Модель воспроизводит стадию строительства со старой панорамы. Свежего фото нет, задние стены, высоты, ступени и положение ограждения приблизительны.
+
+Пересборка через tools/kurbasa-annex.py с bpy создаёт models/kurbasa-annex-1058021521.blend и maps/assets/kurbasaAnnexKit.js. При объединении сохранить вызов kurbasaAnnex в maps/center.html и привязку двух ступеней в maps/castle-hill.js.
+
+Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 1058021521. Проход во двор проверен по трём линиям длиной 21 м, ограждение и обе ступени прошли тесты. Обход 94 806 точек дал прежние результаты. Chrome на Apple M4 при ширине 1152 px на трёх точках показал около 60 FPS, p95 17,8–18,1 мс.
