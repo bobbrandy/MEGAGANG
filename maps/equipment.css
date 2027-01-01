@@ -28,14 +28,14 @@
  #equipmentRoom strong{font-size:1em}
  #equipmentRoom output{grid-row:3}
 }
-#parkHealth{
+:is(#parkHealth,#marketHealth){
  position:absolute;top:43px;left:50%;transform:translateX(-50%);width:min(44vw,500px);
  padding:7px 17px 11px 68px;box-sizing:border-box;background:#201c28 var(--panelArt) center/100% 100%;
  font:700 19px StreetOswald,sans-serif;color:#ffe2ae;text-shadow:0 1px 3px #100a0c
 }
-#parkHealth img{position:absolute;left:-9px;top:-2px;width:66px;height:66px;border:3px solid #e1b273;border-radius:50%;object-fit:cover;box-shadow:0 2px 6px #000}
-#parkHealth small{float:right;color:#fff;font-size:14px;margin-top:3px}
-#parkHealth div{position:relative;background:#2c1119;border:1px solid #c69362;margin-top:4px;height:17px}
-#parkHealth i{display:block;height:100%;background:linear-gradient(#ff6844,#be2636 55%,#7d0f23);transition:width .14s}
-#parkHealth b{position:absolute;inset:0;text-align:center;color:#fff;font:700 13px/17px system-ui}
-@media(max-width:850px){#parkHealth{top:85px;width: min(94vw,390px);font-size:15px}#parkHealth small{font-size:12px}#parkHealth img{width:55px;height:55px;left:0}}
+:is(#parkHealth,#marketHealth) img{position:absolute;left:-9px;top:-2px;width:66px;height:66px;border:3px solid #e1b273;border-radius:50%;object-fit:cover;box-shadow:0 2px 6px #000}
+:is(#parkHealth,#marketHealth) small{float:right;color:#fff;font-size:14px;margin-top:3px}
+:is(#parkHealth,#marketHealth) div{position:relative;background:#2c1119;border:1px solid #c69362;margin-top:4px;height:17px}
+:is(#parkHealth,#marketHealth) i{display:block;height:100%;background:linear-gradient(#ff6844,#be2636 55%,#7d0f23);transition:width .14s}
+:is(#parkHealth,#marketHealth) b{position:absolute;inset:0;text-align:center;color:#fff;font:700 13px/17px system-ui}
+@media(max-width:850px){:is(#parkHealth,#marketHealth){top:85px;width: min(94vw,390px);font-size:15px}:is(#parkHealth,#marketHealth) small{font-size:12px}:is(#parkHealth,#marketHealth) img{width:55px;height:55px;left:0}}

@@ -1,12 +1,12 @@
 // Run in a separate process. Advance server time without waiting half an hour.
 const assert=require('node:assert/strict')
-const {parkPose}=require('../maps/homes.js')
+const {parkPose,marketPose,accountInventory}=require('../maps/homes.js')
 let now=100000
 Date.now=()=>now
 const exchange=require('./world.cjs')
 const a={},b={},c={},enemy={},guest={},duplicate={}
-function poll(p,home='center',hits=[],paused=false){
- const runner={...parkPose(now),y:1,life:1,hero:5,style:0,paused}
+function poll(p,home='center',hits=[],paused=false,route=parkPose){
+ const runner={...route(now),y:1,life:1,hero:5,style:0,paused}
  let result
  exchange({runner,key:p.key,home,hits,mobs:[],ack:p.ack},(status,data)=>{
   assert.equal(status,200)
@@ -60,3 +60,22 @@ for(let i=0;i<120;i++){
  if(i===119)assert(r.hits.some(h=>h.raidWin))
 }
 console.log('District PvP, solo attack and kill, mixed raid, shared HP, single drop and respawn passed')
+
+assert.deepEqual(accountInventory({heroes:{nikita:{peak:true}},inventory:['shades','shades']}),['cap','chain','belt','peak','shades'])
+function market(hits=[]){
+ now+=200
+ return poll(a,'center',hits,false,marketPose)
+}
+const m=market()
+assert(m.raid.remaining>0)
+assert.equal(m.market.hp,12000)
+assert.equal(market([{...blow,spawn:m.market.spawn}]).market.hp,12000)
+for(let i=0;i<120;i++){
+ const r=market([{...blow,slot:-3,spawn:m.market.spawn}])
+ if(i===119)assert(r.hits.some(h=>h.raidWin&&h.reward==='shades'&&h.loot))
+}
+now+=1790000
+const after=market()
+assert.equal(after.raid.hp,12000)
+assert(after.market.remaining>0)
+console.log('Shared inventory and independent market raid passed')

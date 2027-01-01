@@ -156,10 +156,10 @@ const battle=(()=>{
   const boost=runRules.boost()
   const status=ui('.waveStatus')
   ui('.goal').hidden=t>=7||state.totalXp>0
-  status.hidden=!!parkRaid.nearby()
+  status.hidden=cityRaids.some(raid=>raid.nearby())
   const boss=leader.body.visible
   const text=transport.locked?'Бій на паузі':boss?
-   'Наташа Клиника · '+Math.max(0,Math.ceil(leader.hp))+' / '+leader.maxHp:
+   'Ватажок · '+Math.max(0,Math.ceil(leader.hp))+' / '+leader.maxHp:
    (state.wave.surge?'Навала ':'Хвиля ')+(state.wave.index+1)
   if(status.textContent!==text)status.textContent=text
   status.classList.toggle('boss',boss)

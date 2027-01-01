@@ -16,3 +16,15 @@ function parkPose(now){
  return {x:511+17*Math.sin(a),z:420+13*Math.cos(a),angle:Math.atan2(-17*Math.cos(a),13*Math.sin(a))}
 }
 if(typeof module!=='undefined')module.exports.parkPose=parkPose
+
+// The open forecourt between the DNS start and the covered market entrance.
+function marketPose(now){
+ const a=now/12000
+ return {x:-1033+12*Math.sin(a),z:-1574+6*Math.cos(a),angle:Math.atan2(-12*Math.cos(a),6*Math.sin(a))}
+}
+function accountInventory(profile){
+ const found=new Set(Array.isArray(profile?.inventory)?profile.inventory:[])
+ if(Object.values(profile?.heroes||{}).some(h=>h?.peak===true))found.add('peak')
+ return ['cap','chain','belt',...['peak','shades'].filter(id=>found.has(id))]
+}
+if(typeof module!=='undefined')Object.assign(module.exports,{marketPose,accountInventory})

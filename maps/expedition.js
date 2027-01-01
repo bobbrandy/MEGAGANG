@@ -7,14 +7,13 @@ const career=(()=>{
  function load(prior,write){
   store=write
   // Retain legacy purchase fields so loading a profile does not erase its history.
-  data={home:validHome(prior?.home)?prior.home:null,silver:count(prior?.silver),kills:count(prior?.kills),bosses:count(prior?.bosses),best:count(prior?.best),
+  data={inventory:accountInventory(prior),home:validHome(prior?.home)?prior.home:null,silver:count(prior?.silver),kills:count(prior?.kills),bosses:count(prior?.bosses),best:count(prior?.best),
    bought:Array.isArray(prior?.bought)?prior.bought.filter(Number.isInteger):[],heroes:{},upgrades:{}}
   for(const id of Object.keys(arsenal.weapons))data.upgrades[id]=Math.min(5,count(prior?.upgrades?.[id]))
   for(const id of heroIds){
    const h=prior?.heroes?.[id]
    const hero=data.heroes[id]={kills:count(h?.kills),best:count(h?.best),bosses:count(h?.bosses),weapons:{}}
-   hero.peak=h?.peak===true
-   hero.worn=equipmentRoom.restore(hero,h?.worn)
+   hero.worn=equipmentRoom.restore(data.inventory,h?.worn)
    if(id==='yarik')hero.talents=talents.validate(h?.talents,hero.kills)
    for(const weapon of Object.keys(arsenal.weapons))hero.weapons[weapon]=count(h?.weapons?.[weapon])
   }

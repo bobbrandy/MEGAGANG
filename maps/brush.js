@@ -12,7 +12,7 @@ const kit=fieldBag()
 const streetCrew=['alt','vape','office','dog','rocker','shawarma','grandma','dealer','addict',null].map((kind,slot)=>({
  ...(kind==='dog'?streetDog():hooligan(slot%5,false,kind)),slot
 }))
-const leader={...hooligan(2,true,'natasha'),boss:true,slot:0,maxHp:150}
+const leader={...hooligan(2,true),boss:true,slot:0,maxHp:150}
 // Reuse rigs. Rotate one waiting opponent into each vacated wave slot.
 function rotateEnemy(m){
  if(m.boss||tutorial.active)return
@@ -260,7 +260,7 @@ const combatFX=(()=>{
   }
   if(!transport.locked)for(const m of onlineCity.targets){
    const q=m.body.position,dist=Math.hypot(p.x-q.x,p.z-q.z)
-   if(m.body.visible&&dist<=23&&clearPath(p,q))targets.push({m,dist:m===parkRaid.target?Math.max(0,dist-2):dist})
+   if(m.body.visible&&dist<=23&&clearPath(p,q))targets.push({m,dist:cityRaids.some(raid=>m===raid.target)?Math.max(0,dist-2):dist})
   }
   const priority=m=>m.boss?0:1
   targets.sort((a,b)=>priority(a.m)-priority(b.m)||a.dist-b.dist)

@@ -279,7 +279,7 @@ const onlineCity=(()=>{
  }
  function clear(){
   for(const [id,a] of actors)release(id,a)
-  targets=[];peers=[];offset=0;parkRaid.sync(null)
+  targets=[];peers=[];offset=0;for(const raid of cityRaids)raid.sync(null)
  }
  function sync(list){
   peers=list
@@ -322,20 +322,22 @@ const onlineCity=(()=>{
    a.canHit=!runner||(hostile(p)&&!(p.paused||p.safe||safe))
    if(a.canHit)targets.push(a)
   }
-  if(parkRaid.target.canHit)targets.push(parkRaid.target)
+  for(const raid of cityRaids)if(raid.target.canHit)targets.push(raid.target)
   if(expanded)renderNav()
  }
  function step(dt){
   if(!active()||paused())return
-  parkRaid.step(dt)
+  for(const raid of cityRaids)raid.step(dt)
   defeat=0
   for(const event of inbox){
    if(event.raidWin){
-    const h=career.data.heroes[battle.heroId]
+    const item=event.reward==='shades'?'shades':'peak'
+    const name=item==='shades'?'Окуляри Наташі':'Фуражка Максимки'
     if(event.loot){
-     h.peak=true;career.save()
-     districtRun.say('У рюкзаку · Фуражка Максимки · +10% шкоди')
-    }else districtRun.say(event.winner?'Фуражку отримав гравець #'+event.winner:'Максимку здолано')
+     if(!career.data.inventory.includes(item))career.data.inventory.push(item)
+     career.save()
+     districtRun.say('У рюкзаку · '+name+(item==='shades'?' · +5% захисту':' · +10% шкоди'))
+    }else districtRun.say(event.winner?name+' · Гравець #'+event.winner:'Боса здолано')
     continue
    }
    if(event.stomp){battle.contact(event.stomp);continue}
@@ -390,7 +392,7 @@ const onlineCity=(()=>{
   })
   // An upgrade dialog may open on the same tick as a launch. Let it finish.
   launches=launches.filter(e=>performance.now()-e.at<950)
-  return {key,ack,hasPeak:key?undefined:career.data.heroes[battle.heroId].peak,home:key?undefined:career.data.home,session:key?undefined:gameAccount.session,attack:attack(),launches,runner:{...pose(hero),hero:picker.selectedIndex,style:subclass,
+  return {key,ack,inventory:key?undefined:career.data.inventory,home:key?undefined:career.data.home,session:key?undefined:gameAccount.session,attack:attack(),launches,runner:{...pose(hero),hero:picker.selectedIndex,style:subclass,
    life:Math.min(1,battle.hp/battle.maxHp),paused:paused()},mobs:wave,hits:outbox.splice(0)}
  }
  const url='api/world',headers={'Content-Type':'application/json'}
@@ -441,7 +443,9 @@ const onlineCity=(()=>{
      }
     }
     for(const event of data.hits)if(event.seq>ack){inbox.push(event);ack=event.seq}
-    parkRaid.sync(data.raid,!paused());sync(data.peers)
+    parkRaid.sync(data.raid,!paused())
+    marketRaid.sync(data.market,!paused())
+    sync(data.peers)
    }
   }catch(error){
    if(version===generation){status(null);clear();delay=1200;console.warn('Онлайн',error)}
