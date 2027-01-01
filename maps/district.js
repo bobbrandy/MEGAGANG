@@ -655,7 +655,7 @@ function details(id,kind,points,h,roof,heights){
  if([1058023685,1058023684,1058021525,1058021527].includes(id))return garageRows(id,edges,h)
  if(id===132151376){socialHouse(main,h);hotelWing(edges[0],h)}
  if(precinctRoofs.has(id))precinctFacade(id,edges,heights)
- if(id===95928823)mudrohoTen(edges,heights)
+ if(id===95928823)mudrohoTen()
  if(id===1058017112)return centralParkFront(edges,heights)
  if(id===1058017110||id===132563008)return parkKiosks(id,edges,h)
  if(westSheds.has(id)||westVenues.has(id))return westBank(id,edges,h,roof)
@@ -895,27 +895,6 @@ function details(id,kind,points,h,roof,heights){
     wall.boxAt(mid+.488*tile,1.205,.122,.483,.039,.043,'#aaa59a')
    }
    for(let i=0;i<3;i++)wall.boxAt(mid,1.148+.018*i,.145,2.374,.004,.008,'#534f47')
-   if(id===95928823&&name==='ROZETKA'){
-    // Store frontage at Yaroslav Mudryi 10. Keep the existing interaction point.
-    const b=wall.boxAt,green='#29944b',metal='#5c6262',stone='#787977'
-    b(mid,.362,2.4,storeWidth,.11,.14,green)
-    b(mid,.42,3.43,storeWidth+.16,.13,.8,'#474747')
-    for(const side of [-1,1]){
-     const post=mid+side*(storeWidth/2-.06)
-     b(post,.33,1.26,.136,2.49,.18,green)
-     b(mid+side*.88,.415,1.28,.108,2.23,.09,green)
-     b(mid+side*.48,.402,.39,.79,.43,.042,green)
-     for(const z of [.53,1.42,2.34])
-      b(mid+side*1.65,z,.55,.055,1.08,.055,metal)
-     for(const y of [.42,.71,1.08])
-      b(mid+side*1.65,1.45,y,.055,.05,1.91,metal)
-    }
-    b(mid,1.2,-.12,3.58,.46,1.62,stone)
-    for(let j=0;j<3;j++){
-     b(mid,2.12+j*.34,-.24-.055*j,3.54,.64-.11*j,.35,stone)
-     b(mid,2.281+j*.34,.078-.11*j,3.54,.032,.043,'#c9b562')
-    }
-   }
    if(id===223289438){
     // Stagger the joints and cut the end stones flush with the border.
     const half=storeWidth*.5
@@ -1015,83 +994,23 @@ function hotel14Level(x,z){
  return null
 }
 
-// No. 10. Roof division inferred from overhead imagery. Balcony infill is estimated.
-function mudrohoTen(edges,heights){
- const front=edges.find(e=>e.l>30&&e.dz<0),h=heights.at(-1)
- const {l,A,at,boxAt:box}=front
- const half=edges.find(e=>e.l<20).l/2,rise=1.38,span=half+.42
- const angle=Math.atan2(rise,span),len=Math.hypot(span,rise)
- for(const side of [-1,1]){
-  const [x,z]=at(l/2+side*(l/2-.02),-half)
-  const shape=new T.Shape()
-  shape.moveTo(-span,0);shape.lineTo(span,0);shape.lineTo(0,rise);shape.closePath()
-  batch(new T.ExtrudeGeometry(shape,{depth:.07,bevelEnabled:false}),'#cbbca5',x,h+.35,z,A+side*Math.PI/2)
-  for(const part of [-1,1]){
-   const [u,v]=at(l/2+part*l/4,-half+side*span/2)
-   batch(new T.BoxGeometry(l/2+.24,.13,len).rotateX(-side*angle),part<0?'#89685c':'#626d73',u,h+.36+rise/2,v,A)
-  }
-  for(let j=0;j<=60;j++){
-   const [u,v]=at(j*l/60,-half+side*span/2)
-   batch(new T.BoxGeometry(.043,.08,len).rotateX(-side*angle),'#595757',u,h+.445+rise/2,v,A)
-  }
+// Shops and window batches retain their existing placement and interactions.
+const tenAngle=-Math.atan2(35.81,-39.4)
+function mudrohoTen(){
+ const f=parkFrame(691.11,405.58,tenAngle)
+ Object.assign(cityKit,mudroho10Site)
+ facadePart('mudroho10House',691.11,0,405.58,tenAngle)
+ cityAdditions.push(['mudroho10Court',691.11,0,405.58,tenAngle,1,1,true])
+ for(const d of [1.52,4.14])pavedEntrances.push([...f.at(26.5,d),Math.cos(tenAngle),-Math.sin(tenAngle),26.5])
+ for(const [a,end] of [[1,6],[12,28],[36,41],[48,52]])f.solid((a+end)/2,7.44,end-a,3.46)
+ for(const t of [43.15,45.98])f.solid(t,1.62,.27,.27)
+ f.solid(48.08,1.38,2.2,.72)
+ cityKit.councilSpruce=councilSite.councilSpruce
+ for(const [t,h] of [[3,1],[14,.34],[16,.32],[18,.36],[20,.31],[22,.35],[24,.34],[26,.3],[39,.45]]){
+  const [x,z]=f.at(t,7.44)
+  cityAdditions.push(['councilSpruce',x,elevation(x,z),z,t,h,h,false,h])
  }
- box(l/2,-half,h+.36+rise,l+.55,.18,.36,'#555452')
- for(const t of [6,14,23,30,39,47]){
-  box(t,-half+1,h+1.6,1.34,2.1,.89,'#a79c8d')
-  box(t,-half+1,h+2.7,1.57,.14,1.11,'#474643')
- }
- for(const e of edges.filter(e=>e.l>30)){
-  const n=Math.round(e.l/(3.2+(95928823%7)*.18)),b=e.boxAt
-  // Different plaster repairs on the house photographed in 2013.
-  for(const [j,k] of (e===front?[[2,3],[3,3],[6,2],[9,4],[10,4]]:[[0,2],[5,4],[8,1]])){
-   const t=e.l*(j+.5)/n
-   b(t,.014,heights[k]+1.49,e.l/n-.035,2.98,.024,'#eee5d3')
-  }
-  for(const t of [e.l*.315,e.l*.685]){
-   b(t,.146,h/2,.095,h-.28,.12,'#8a8882')
-   for(let k=1;k<5;k++)b(t,.155,heights[k],.15,.064,.17,'#5b5e5e')
-  }
-  if(e!==front)for(const j of [3,n-4]){
-   const t=e.l*(j+.5)/n
-   b(t,.09,1.52,2.38,3.04,.23,'#595854')
-   b(t,.23,1.27,1.67,2.5,.12,'#273b3b')
-   b(t-.65,.32,1.24,.04,2.38,.04,'#111e1e')
-   b(t+.57,.36,1.18,.05,.43,.08,'#bdb9ac')
-   b(t-.99,.29,1.42,.19,.3,.11,'#232828')
-   b(t,.23,2.76,1.68,.37,.09,'#415765')
-   b(t,.91,3.07,3.18,.21,1.92,'#948e83')
-   b(t,1.88,3.13,3.23,.14,.08,'#5d6363')
-   b(t,.48,2.92,.51,.09,.22,'#fff5d4')
-   b(t,.69,.01,2.74,.19,1.41,'#968f83')
-  }
-  for(const j of [1,4,7,n-5,n-2]){
-   const t=e.l*(j+.5)/n
-   for(let k=1;k<5;k++){
-    const y=heights[k],style=(j*7+k*3+(e===front?0:3))%5
-    b(t,.62,y+.035,3.21,.17,1.36,'#928f86')
-    const tone=['#a19781','#e8e4d7','#ddd5c1','#917563','#c0bdb4'][style]
-    if(style===0){
-     b(t,1.24,y+1.06,3.19,.075,.15,'#504c43')
-     openBalcony(e,t,y,3.12,1.24,y+1.06,j*21+k*5)
-     continue
-    }
-    b(t,1.22,y+.56,3.12,.92,.09,tone)
-    for(const s of [-1,1])b(t+s*1.49,1.28,y+.56,.043,.92,.045,'#747875')
-    if(style===1||style===3)for(let r=-4;r<=4;r++)b(t+r*.315,1.273,y+.56,.021,.9,.025,'#747875')
-    for(const s of [-1,1])b(t+s*1.52,.62,y+.56,.09,.92,1.22,tone)
-    b(t,1.24,y+1.06,3.19,.075,.15,'#504c43')
-    const frame=style===3?'#725743':'#e4e1d7'
-    b(t,.65,y+1.93,3.03,1.67,1.12,'#526776')
-    if(style===3){
-     for(let q=-1;q<=1;q++)b(t+q*.72,1.291,y+.56,.052,.91,.048,frame)
-     b(t,1.29,y+.56,3.08,.049,.043,frame)
-    }
-    for(let q=-2;q<=2;q++)b(t+q*.765,1.24,y+1.94,.075,1.77,.075,frame)
-    b(t,1.24,y+2.45,3.12,.065,.09,frame)
-    b(t,.64,y+2.83,3.23,.12,1.36,'#726f67')
-   }
-  }
- }
+ plantTree(...f.at(50,7.44),1,7.8,3)
 }
 
 // D3. Street directions from mapped fronts. Cornices, opening rhythm and

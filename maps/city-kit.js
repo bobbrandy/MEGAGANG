@@ -7,13 +7,13 @@ function facadePart(name,x,y,z,angle=0,width=1,height=1){
 function cityGround(x,z){
  return x<0||x>1000||z<0||z>1000 ? rosBridge.walk(x,z,avenueHeight(x,z)) : elevation(x,z)
 }
-function cityPart(name,x,y,z,angle=0,width=1,height=1,conform=false){
+function cityPart(name,x,y,z,angle=0,width=1,height=1,conform=false,depth=1){
  const [p,groups]=cityKit[name],c=Math.cos(angle),s=Math.sin(angle)
  for(const [color,indices] of Object.entries(groups)){
   const buffer=cityBuffer(color,indices.length*3),out=buffer.array
   let k=buffer.length-indices.length*3
   for(const i of indices){
-   const u=p[i*3]*width,v=p[i*3+2],X=x+c*u+s*v,Z=z-s*u+c*v
+   const u=p[i*3]*width,v=p[i*3+2]*depth,X=x+c*u+s*v,Z=z-s*u+c*v
    out[k++]=X;out[k++]=y+height*p[i*3+1]+(conform?cityGround(X,Z):0);out[k++]=Z
   }
  }

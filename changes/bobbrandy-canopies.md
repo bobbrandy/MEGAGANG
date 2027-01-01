@@ -165,3 +165,9 @@ tools/culture-hall.py создаёт models/culture-98645515.blend и maps/asset
 Генератор tools/dorm12.py с bpy сохраняет models/dorm12-95928821.blend и maps/assets/dorm12Site.js. В maps/center.html, maps/district.js, maps/scale.js и maps/mudroho.js подключена четырёхэтажная модель, зелёные полосы, дорожка и остановка. Пороги учитываются в maps/castle-hill.js. Обновлены реестр survey и счётчик. Для двора и расположения декоративных элементов нужны дополнительные фото.
 
 Для проверки запустить sh tools/check-js.sh и tools/city-check.py --facades --osm 95928821. Пройти к двери с улицы, обойти остановку и пройти по дорожке от дворового входа. Проверить проезд вдоль City Park Hotel.
+
+### bobbrandy · bobbrandy/city-audit · Ярослава Мудрого, 10
+
+tools/mudroho10.py сохраняет models/mudroho10-95928823.blend и maps/assets/mudroho10Site.js. В maps/center.html и maps/district.js подключены балконы, крыша, подходы и клумбы. В maps/city-kit.js добавлен необязательный масштаб по глубине для хвойных посадок. В survey/photo-references.csv исправлены подписи и исключён снимок интерьера. Сведения о дворе и покрытии крыши приблизительные.
+
+Для проверки запустить генератор с bpy, sh tools/check-js.sh и tools/city-check.py --facades --osm 95928823. Проверены точки трёх магазинов, 117 точек подхода, ограждение и велопарковка. В пяти замерах Chrome кадров дольше 50 мс не было.

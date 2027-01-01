@@ -70,6 +70,16 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='95928823' for row in views):
+        assert tab.evaluate('''()=>{
+          const f=parkFrame(691.11,405.58,tenAngle)
+          for(const [name,t] of [['ОЩАДБАНК',8.9],['Здорова Родина',31.5],['ROZETKA',44.55]]){
+            const [u,v]=f.at(t,0)
+            if(!displayedBusinesses.some(([n,x,z])=>n===name&&Math.hypot(u-x,v-z)<1))return false
+            for(let j=0;j<=38;j++)if(!free(...f.at(t,1.1+j*.25)))return false
+          }
+          return !free(...f.at(48,1.38))&&!free(...f.at(16,7.44))&&free(...f.at(48,2.88))
+        }''')
     if views and any(row['osm']=='95928821' for row in views):
         assert tab.evaluate('''()=>{
           const f=parkFrame(745.71,337.16,dorm12Angle)
