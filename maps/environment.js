@@ -391,7 +391,7 @@ function groundCover(){
  // A short understory covers the spaces between taller tufts. The same
  // world cell produces the same blades on every visit, even after teleporting.
  function shortGrass(){
-  const points=[],tones=[]
+  const points=[],tones=[],roots=[],fadeEnd=17.5
   for(let i=0;i<52;i++){
    const a=i*2.399963,reach=.234*Math.sqrt((i+.5)/52)
    const x=reach*Math.cos(a),z=reach*Math.sin(a)
@@ -400,11 +400,13 @@ function groundCover(){
    const dry=random()>.79,light=.68+.48*random()
    points.push(x-w*c,0,z-w*s,x+w*c,0,z+w*s,x-lean*s,h,z+lean*c)
    for(const k of [.47,.55,1.14]){
+    roots.push(x,z)
     tones.push((dry?.366:.164)*k*light,(dry?.317:.248)*k*light,(dry?.137:.068)*k*light)
    }
   }
   const geo=new T.BufferGeometry()
   geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
+  geo.setAttribute('bladeRoot',new T.Float32BufferAttribute(roots,2))
   geo.setAttribute('color',new T.Float32BufferAttribute(tones,3))
   geo.computeVertexNormals()
   const mat=new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true})
@@ -412,17 +414,19 @@ function groundCover(){
   m.receiveShadow=true;m.count=0;m.setColorAt(0,new T.Color())
   mat.onBeforeCompile=s=>{
    s.uniforms.grassCentre=playerFocus
-   s.vertexShader='uniform vec3 grassCentre;\n'+s.vertexShader.replace('#include <project_vertex>',`
+   s.vertexShader='attribute vec2 bladeRoot; uniform vec3 grassCentre;\n'+s.vertexShader.replace('#include <project_vertex>',`
     float distanceGrass=distance(grassCentre.xz,instanceMatrix[3].xz);
-    float taper=1.-smoothstep(10.,17.5,distanceGrass);
+    float taper=1.-smoothstep(10.,${fadeEnd},distanceGrass);
     transformed.y*=taper;
     transformed.xz=mix(position.xz,transformed.xz,taper);
+    // Collapse the flat triangle too, so no sliver remains when the CPU drops it.
+    transformed.xz=mix(transformed.xz,bladeRoot,smoothstep(${fadeEnd-1},${fadeEnd},distanceGrass));
     #include <project_vertex>`)
    }
   breeze(m,true)
   m.material.customProgramCacheKey=()=>'shortSward'
   world.add(m)
-  const rebuild=groundBatch(m,3,.51),tint=new T.Color()
+  const rebuild=groundBatch(m,2,.51,fadeEnd),tint=new T.Color()
   const patches=patchCache(m)
   function generate(i,j){
     state=1+Math.abs(739391*i+27823*j)%2147483646
@@ -575,7 +579,7 @@ function leafLitter(lawn){
 // Preserve every instance, but pack only visible groups into the draw buffer.
 // Never filter casters this way: an offscreen object can cast a visible shadow.
 const groundBatches=[]
-function groundBatch(mesh,cellSize,padding){
+function groundBatch(mesh,cellSize,padding,focusRadius=0){
  if(mesh.castShadow)throw Error('Ground batch must not cast shadows')
  const matrices=mesh.instanceMatrix.array.slice()
  const colors=mesh.instanceColor?.array.slice()
@@ -613,7 +617,14 @@ function groundBatch(mesh,cellSize,padding){
  groundBatches.push((view,eye,limit)=>{
   let changed=false
   for(const cell of cells){
-   const visible=view.intersectsBox(cell.box)&&cell.box.distanceToPoint(eye)<limit
+   let visible=view.intersectsBox(cell.box)&&cell.box.distanceToPoint(eye)<limit
+   if(visible&&focusRadius){
+    // Use the same horizontal player distance as the shader. The eye trails
+    // the player and the terrain can slope, so a 3D camera bound clips too soon.
+    const {x,z}=playerFocus.value,{min,max}=cell.box
+    const dx=Math.max(0,min.x-x,x-max.x),dz=Math.max(0,min.z-z,z-max.z)
+    visible=dx*dx+dz*dz<=focusRadius*focusRadius
+   }
    if(visible!==cell.visible){cell.visible=visible;changed=true}
   }
   if(!changed)return

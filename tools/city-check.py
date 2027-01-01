@@ -355,5 +355,39 @@ with sync_playwright() as pw:
             result.update(osm=views[index]['osm'],z=site[1])
         print(result, flush=True)
         assert result['tri'] > 10000 and result['calls'] > 0
+    if '--grass' in sys.argv:
+        # Keep a reference set over the same moving patch grid. No frustum or
+        # fog cut here, so only the grass radius can remove a visible blade.
+        coverage=tab.evaluate("""()=>{
+          const grass=world.children.find(o=>o.isInstancedMesh&&o.geometry.attributes.bladeRoot)
+          const view={intersectsBox:()=>true,intersectsSphere:()=>true},eye=new T.Vector3(),p=new T.Vector3()
+          const samples=[],all=new Map(),route=parkFrame(776,56,5*Math.PI/4)
+          let checked=0
+          for(let i=0;i<=64;i++){
+            const [x,z]=route.at(7.3,44+i*.5)
+            p.set(x,footHeight(x,z),z)
+            playerFocus.value.copy(p)
+            eye.set(x-4,p.y+5,z+4)
+            updateGrass(p)
+            for(const filter of groundBatches)filter(view,eye,Infinity)
+            const visible=new Set(),a=grass.instanceMatrix.array
+            for(let j=0;j<grass.count;j++){
+              const u=a[j*16+12],v=a[j*16+14],key=u+','+v
+              // A 2 m cell and its padding can overhang the cutoff by at most 3.55 m.
+              if(Math.hypot(u-x,v-z)>21.1)throw Error('Distant grass retained at '+key)
+              visible.add(key)
+              if(!all.has(key))all.set(key,[u,v])
+            }
+            samples.push([x,z,visible])
+          }
+          for(const [x,z,visible] of samples)for(const [key,[u,v]] of all){
+            if((x-u)**2+(z-v)**2>=17.5**2)continue
+            if(!visible.has(key))throw Error('Missing grass at '+key+' from '+[x,z])
+            checked++
+          }
+          return {samples:samples.length,checked,patches:all.size}
+        }""")
+        print('Grass coverage',coverage,flush=True)
+        assert coverage['checked']>10000
     browser.close()
     assert not errors, errors
