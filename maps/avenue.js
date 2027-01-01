@@ -659,6 +659,7 @@ function createAvenue(){
   for(const [u,v,a] of cell.lamps){
    const i=4*(Math.floor((u-x)*2.56)+512*Math.floor((v-z)*2.56))
    if(pixels[i]<150||pixels[i+1]>pixels[i]||insideWall(u,v))continue
+   if(underCanopy(cell,u,v))continue
    if(cell.furniture?.some(([,,X,Z])=>Math.hypot(X-u,Z-v)<2.8))continue
    if(placed.some(([X,Z])=>Math.hypot(X-u,Z-v)<14))continue
    if(cell.stops.some(([X,Z])=>Math.hypot(X-u,Z-v)<3))continue
@@ -705,6 +706,7 @@ function createAvenue(){
     return Math.abs(dx*c-dz*s)<l/2+2&&Math.abs(dx*s+dz*c)<w/2+2
    }))continue
    if(cell.mappedTrees?.some(([,u,v])=>Math.hypot(X-u,Z-v)<3.15))continue
+   if(underCanopy(cell,X,Z))continue
    if(cell.furniture?.some(([,,u,v])=>Math.hypot(X-u,Z-v)<2.57))continue
    if(districtSurvey.markers.some(([,u,v,name])=>Math.hypot(u-X,v-Z)<(name==='plane'?17:5)))continue
    if(Math.hypot(X-4564,Z-1324)<11||Math.hypot(X+2347,Z+1393)<7)continue

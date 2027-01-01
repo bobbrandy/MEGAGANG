@@ -46,7 +46,7 @@ with sync_playwright() as pw:
        return points
       })]),
       markers:[
-        ...streetDetails.map(([id,name,x,z,a])=>[id,name,x,terrainHeight(x,z),z,a]),
+        ...[...streetDetails,...canopySites].map(([id,name,x,z,a])=>[id,name,x,terrainHeight(x,z),z,a]),
         ...streetSurvey.stops.flatMap(([x,z,a,id,label])=>(label?['bus','stopPlate']:['bus']).map(name=>[id,name,x,terrainHeight(x,z),z,a])),
         ...streetSurvey.fixtures.filter(r=>r[1]==='shelter').map(([id,name,x,z,a])=>[id,name,x,terrainHeight(x,z),z,a]),
         ...districtSurvey.markers.map(([id,x,z,name,a])=>[id,name,x,terrainHeight(x,z),z,a]),

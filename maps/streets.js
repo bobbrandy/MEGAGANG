@@ -1,10 +1,14 @@
 // Map data is already aligned to the roads. Keep crossings spanning two cells continuous.
 function indexStreets(each,at){
+ for(const site of canopySites){
+  const [,,x,z,,w,d]=site
+  each([x,z],cell=>(cell.canopies??=[]).push(site),Math.hypot(w,d)/2+2)
+ }
  for(const stripe of streetSurvey.stripes){
   const [,x,z,,w]=stripe
   each([x,z],cell=>(cell.crossings??=[]).push(stripe),w*.5+3)
  }
- for(const item of [...streetSurvey.fixtures,...streetDetails]){
+ for(const item of [...streetSurvey.fixtures,...streetDetails,...canopySites]){
   const [,name,x,z]=item
   const cell=at(x,z)
   if(cell)(cell.furniture??=[]).push(item)
@@ -70,4 +74,11 @@ function stopLabels(group,stops){
  geo.setAttribute('position',new T.Float32BufferAttribute(points,3))
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  group.add(new T.Mesh(geo,material))
+}
+
+function underCanopy(cell,x,z){
+ return cell.canopies?.some(([,,u,v,a,w,d])=>{
+  const c=Math.cos(a),s=Math.sin(a)
+  return Math.abs((x-u)*c-(z-v)*s)<w/2+1.5 && Math.abs((x-u)*s+(z-v)*c)<d/2+1.5
+ })
 }
