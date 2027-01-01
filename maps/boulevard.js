@@ -593,10 +593,10 @@ function halchusaNine(front){
 }
 
 // House number, entrance, fence offset and provisional materials.
-const halOdd={"284291880":[7,1.62,4.14,"c6b6a1","676565","596251"],"284291881":[5,8.46,2.88,"b16e52","625953","6b5144"],"284291882":[3,5.02,7.84,"d8bf98","645c54","676a6a"],"284291877":[11,1.73,3.73,"e7dfca","7a5141","635141"],"284291878":[13,6.48,3.59,"ba8467","787875","445a4d"],"284291875":[15,9.83,3.48,"d4c5a6","95785b","406274"]}
+const halOdd={"284275903":[4,8.91,3.54,"c4bcb0","746e66","927363"],"284275904":[6,9.42,5.63,"edcfab","5b6666","566661"],"284275905":[8,1.63,3.83,"c69879","605b56","896553"],"284291880":[7,1.62,4.14,"c6b6a1","676565","596251"],"284291881":[5,8.46,2.88,"b16e52","625953","6b5144"],"284291882":[3,5.02,7.84,"d8bf98","645c54","676a6a"],"284291877":[11,1.73,3.73,"e7dfca","7a5141","635141"],"284291878":[13,6.48,3.59,"ba8467","787875","445a4d"],"284291875":[15,9.83,3.48,"d4c5a6","95785b","406274"]}
 function halOddSite(id,front){
  const [number,uDoor,d]=halOdd[id],{x,z,A,l}=front,setback=eastHomes[id][1]
- const kit={3:hal3Kit,5:hal5Kit,7:hal7Kit,11:hal11Kit,13:hal13Kit,15:hal15Kit}[number],walk=setback-(setback>8?3.55:2.06)
+ const kit={4:hal4Kit,6:hal6Kit,8:hal8Kit,3:hal3Kit,5:hal5Kit,7:hal7Kit,11:hal11Kit,13:hal13Kit,15:hal15Kit}[number],walk=setback-(setback>8?3.55:2.06)
  Object.assign(cityKit,kit)
  for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
  yardApproaches.push({id,front,uDoor,setback,walk})

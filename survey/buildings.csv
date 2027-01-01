@@ -5965,9 +5965,9 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284275899,121.17,50.99,49.7970369,30.1067386,0/0,вулиця Академіків Гродзинських,4,detached,64.31,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=264.888025%2C4&panorama%5Bfull%5D=true,gro4,estimated,tested
 284275901,104.91,66.4,49.7968984,30.1065129,0/0,вулиця Академіків Гродзинських,6,detached,119.46,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=355%2C4&panorama%5Bfull%5D=true,gro6,estimated,tested
 284275902,81.89,48.52,49.7970592,30.1061932,0/0,,,detached,90.54,,,,game,,base,,
-284275903,70.4,31.68,49.7972106,30.1060336,0/0,вулиця Андрія Гальчуса,4,detached,108.56,,,,game,,base,,
-284275904,59.28,16.09,49.7973507,30.1058791,0/0,вулиця Андрія Гальчуса,6,detached,81.99,,,,game,,base,,
-284275905,49.69,2.37,49.7974741,30.105746,0/0,вулиця Андрія Гальчуса,8,detached,102.64,,,,game,,base,,
+284275903,70.4,31.68,49.7972106,30.1060336,0/0,вулиця Андрія Гальчуса,4,detached,108.56,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=30%2C4&panorama%5Bfull%5D=true,hal4,estimated,tested
+284275904,59.28,16.09,49.7973507,30.1058791,0/0,вулиця Андрія Гальчуса,6,detached,81.99,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=30%2C4&panorama%5Bfull%5D=true,hal6,estimated,tested
+284275905,49.69,2.37,49.7974741,30.105746,0/0,вулиця Андрія Гальчуса,8,detached,102.64,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=30%2C4&panorama%5Bfull%5D=true,hal8,estimated,tested
 284275906,45.18,-23.61,49.7977077,30.1056833,0/-1,вулиця Андрія Гальчуса,10,detached,98.29,,,,game,,base,,
 284275907,-50.06,-91.39,49.798317,30.1043606,-1/-1,вулиця Андрія Гальчуса,12,detached,98.03,,,,game,,base,,
 284275908,-64.83,-99.72,49.798392,30.1041554,-1/-1,вулиця Андрія Гальчуса,14,detached,72.7,,,,game,,base,,

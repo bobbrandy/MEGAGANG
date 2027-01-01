@@ -21,7 +21,7 @@ street = [r for r in rows('buildings.csv') if r['street'] in ('вулиця Ак
           and r['sector']=='0/0' and r['status']=='game' and r['model']!='base']
 assert sum(r['street']=='вулиця Академіків Гродзинських' for r in street)>=16
 assert {r['number'] for r in street if r['street']=='вулиця Віктора Міняйла'} >= {'2-А','3','4','5','6','7','8','9'}
-assert {'284291880','284291881','284291882','284291879','284291877','284291878','284291875'} <= {r['osm'] for r in street}
+assert {'284275903','284275904','284275905','284291880','284291881','284291882','284291879','284291877','284291878','284291875'} <= {r['osm'] for r in street}
 triangles = 0
 for row in street:
     osm, name = row['osm'], row['model']

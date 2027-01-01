@@ -15,22 +15,22 @@ def table(file,marker):
 # Oblique views from Miniaila and Hrodzynskykh. Street elevations estimated.
 num,door,depth,wall,roof,fence=table('maps/boulevard.js','const halOdd=')[str(osm)]
 name='hal'+str(num)
-start,step,h=0,(1 if num==5 else -1),3.49
+start,step,h=(2 if num in (4,6,8) else 0),(1 if num==5 else -1),3.49
 X,Z=points[start]
 U,V=points[(start+step)%4]
 a=atan2(V-Z,U-X)
 def local(x,z):
     return ((x-X)*cos(a)+(z-Z)*sin(a),(x-X)*sin(a)-(z-Z)*cos(a))
-plan=[local(*points[(start+step*j)%4]) for j in range(4)]
+plan=[local(*points[(start+step*j)%len(points)]) for j in range(len(points))]
 assert all(y<0 for x,y in plan[2:]), "footprint extends into street"
 w=plan[1][0]
 white,iron,stone,green='f3eee6','434849','888279','324b41'
-trim={3:'f1e6d1',5:'ecd1b6',7:'8e7158',11:'f1e7d4',13:'e8e4d7',15:'b4afa1'}[num]
-gable=num in (5,11)
-rise=2.48 if num==5 else 3.12
-front={3:[1.88,8.16],5:[1.56,3.87,6.14],7:[4.11,7.65],11:[4.21,6.51,8.81],13:[1.69,4.13],15:[1.72,4.52,7.23]}
+trim={4:"6d4f42",6:"50565b",8:"f1e7d4",3:'f1e6d1',5:'ecd1b6',7:'8e7158',11:'f1e7d4',13:'e8e4d7',15:'b4afa1'}[num]
+gable=num in (5,8,11)
+rise=2.13 if num==8 else 2.48 if num==5 else 3.12
+front={4:[1.78,4.23,6.54],6:[1.62,4.14,6.65],8:[4.26,7.36],3:[1.88,8.16],5:[1.56,3.87,6.14],7:[4.11,7.65],11:[4.21,6.51,8.81],13:[1.69,4.13],15:[1.72,4.52,7.23]}
 for i,(x,y) in enumerate(plan):
-    u,v=plan[(i+1)%4]
+    u,v=plan[(i+1)%len(plan)]
     l=hypot(u-x,v-y)
     prior=set(bm.verts)
     for lo,hi,c in [(-1,.47,'786e61'),(.47,h,wall)]:
@@ -38,6 +38,7 @@ for i,(x,y) in enumerate(plan):
     if num==5 and i in (0,2):brickwork(l,.51,20,'965338')
     if num==7:
         for j in range(10):horizontal_joint(l,.66+.26*j,'a69785',thickness=.019)
+    if num==8:brickwork(l,.51,20,"9d6652")
     if num==13 and i%2==0:brickwork(l,.51,20,'96644c')
     if num==15:
         for j in range(19):horizontal_joint(l,.61+.144*j,'b7aa91')
@@ -46,15 +47,29 @@ for i,(x,y) in enumerate(plan):
         for j in range(1,39):
             ht=min(j,39-j)*rise/19.5
             bar(j*l/39,.023,h+ht/2,.033,.052,ht,'825644')
-        window(l/2,h+1.15,1.3,1.58)
+        if num==8:
+            window(l/2,h+.93,1.09,1.06)
+        else:
+            window(l/2,h+1.15,1.3,1.58)
         for end in [0,l]:rod((end,.1,h),(l/2,.1,h+rise),.105,roof)
     bar(l/2,.055,h-.1,l+.29,.37,.2,trim)
     for t in [.17,l-.17]:bar(t,.046,h*.5,.34,.124,h,trim)
     bays=front[num] if i==0 else [l*.21,l*.5,l*.79] if i==2 and num==11 else [l*.24,l*.71]
     for t in bays:
-        width={3:2.24,5:1.16,7:1.84,11:1.26,13:1.51,15:1.75}[num]
+        width={4:1.26,6:1.55,8:1.81,3:2.24,5:1.16,7:1.84,11:1.26,13:1.51,15:1.75}[num]
         window(t,1.77,width,1.69)
-        if num==5:
+        if num==4:
+            for s in (-1,1):
+                bar(t+s*.71,.103,1.78,.11,.21,1.92,trim)
+            bar(t,.146,2.77,1.63,.32,.11,trim)
+            bar(t,.16,.91,1.65,.4,.12,stone)
+        elif num==6:
+            bar(t,.14,.91,1.88,.41,.098,trim)
+            for s in (-1,1):bar(t+s*.81,.095,1.77,.091,.18,1.82,trim)
+        elif num==8:
+            for j in range(7):
+                bar(t+(j-3)*.29,.081,2.77,.27,.15,.23,trim)
+        elif num==5:
             bar(t,.08,2.74,1.62,.21,.17,trim)
             for s in [-1,1]:bar(t+s*.71,.081,1.84,.086,.173,1.85,trim)
         elif num==7:
@@ -100,6 +115,18 @@ for a,b in sections:
     if num==3:
         bar((a+b)/2,depth,.63,length,.09,1.83,fence)
         for k in range(18):bar(a+(k+.5)*length/18,depth+.065,.63,.043,.05,1.83,'8c8a83')
+    elif num==4:
+        bar((a+b)/2,depth,.46,length,.12,1.54,fence)
+        for k in range(24):
+            bar(a+(k+.5)*length/24,depth+.07,.51,.049,.05,1.59,trim)
+    elif num==6:
+        for j in range(9):bar((a+b)/2,depth,.08+j*.17,length,.085,.15,fence)
+    elif num==8:
+        bar((a+b)/2,depth,.31,length,.14,1.18,fence)
+        for j in range(30):
+            t=a+(j+.5)*length/30
+            rod((t,depth,.84),(t,depth,1.64),.034,iron,n=5)
+        bar((a+b)/2,depth,1.56,length,.08,.08,iron)
     elif num==5:
         for k in range(12):bar((a+b)/2,depth,.05+k*.13,length,.073,.109,fence)
     elif num==7:
