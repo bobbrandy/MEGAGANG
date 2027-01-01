@@ -156,6 +156,7 @@ const battle=(()=>{
   const boost=runRules.boost()
   const status=ui('.waveStatus')
   ui('.goal').hidden=t>=7||state.totalXp>0
+  status.hidden=!!parkRaid.nearby()
   const boss=leader.body.visible
   const text=transport.locked?'Бій на паузі':boss?
    'Наташа Клиника · '+Math.max(0,Math.ceil(leader.hp))+' / '+leader.maxHp:
@@ -186,7 +187,7 @@ const battle=(()=>{
  }
  function contact(damage=10){
   if(state.immune>0||state.call>0)return
-  const hit=Math.max(1,Math.round(damage))
+  const hit=Math.max(1,Math.round(damage*(1-state.gear.guard/100)*100)/100)
   sfx.play('hurt')
   state.lastDamageAt=state.abilityTime
   state.hp=Math.max(0,state.hp-(revo.active?hit/2:hit));state.immune=1

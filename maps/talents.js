@@ -44,6 +44,8 @@ const talents=(()=>{
  const hair=new T.Group()
  runnerFaces.friend('yarik',0)[0].add(hair)
  const lengths=ids=>paths.map((_,i)=>ids.filter(n=>Math.floor(n/5)===i).length)
+ let covered=false
+ function cover(value){covered=value;for(const child of hair.children)child.visible=!covered||child.userData.zone===0}
  const material=new T.MeshStandardMaterial({vertexColors:true,roughness:.82,side:T.DoubleSide})
  const cache=new Map()
  const bytes=data=>Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer
@@ -68,8 +70,11 @@ const talents=(()=>{
     geo.computeVertexNormals()
     cache.set(key,geo)
    }
-   parent.add(new T.Mesh(cache.get(key),material))
+   const part=new T.Mesh(cache.get(key),material)
+   part.userData.zone=i
+   part.visible=parent!==hair||!covered||i===0
+   parent.add(part)
   })
  }
- return {paths,colors,costs,nodes,progress,spent,available,validate,lengths,style,equip:ids=>style(hair,ids)}
+ return {paths,colors,costs,nodes,progress,spent,available,validate,lengths,cover,style,equip:ids=>style(hair,ids)}
 })()

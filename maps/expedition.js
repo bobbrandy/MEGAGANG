@@ -8,17 +8,20 @@ const career=(()=>{
  function load(prior,write){
   store=write
   // Retain legacy purchase fields so loading a profile does not erase its history.
-  data={silver:count(prior?.silver),kills:count(prior?.kills),bosses:count(prior?.bosses),best:count(prior?.best),
+  data={home:validHome(prior?.home)?prior.home:null,silver:count(prior?.silver),kills:count(prior?.kills),bosses:count(prior?.bosses),best:count(prior?.best),
    bought:Array.isArray(prior?.bought)?prior.bought.filter(Number.isInteger):[],heroes:{},upgrades:{}}
   for(const id of Object.keys(arsenal.weapons))data.upgrades[id]=Math.min(5,count(prior?.upgrades?.[id]))
   for(const id of heroIds){
    const h=prior?.heroes?.[id]
    const hero=data.heroes[id]={kills:count(h?.kills),best:count(h?.best),bosses:count(h?.bosses),weapons:{}}
+   hero.peak=h?.peak===true
+   hero.worn=equipmentRoom.restore(hero,h?.worn)
    if(id==='yarik')hero.talents=talents.validate(h?.talents,hero.kills)
    for(const weapon of Object.keys(arsenal.weapons))hero.weapons[weapon]=count(h?.weapons?.[weapon])
   }
   saved=true
   talents.equip(data.heroes.yarik.talents)
+  equipmentRoom.wear(data.heroes.yarik)
  }
  function local(key=guestKey){
   try{load(JSON.parse(localStorage.getItem(key)),value=>localStorage.setItem(key,JSON.stringify(value)))}
@@ -56,7 +59,8 @@ const districtRun=(()=>{
   s.heroId=heroIds[picker.selectedIndex]
   const hero=career.data.heroes[s.heroId]
   s.heroLevel=tutorial.active?1:talents.progress(hero.kills).level
-  const hp=100+s.heroLevel-1
+  s.gear=tutorial.active?{hp:0,power:0,guard:0}:equipmentRoom.stats(hero)
+  const hp=100+s.heroLevel-1+s.gear.hp
   Object.assign(s,{stage:1,bosses:0,nextBoss:runRules.bossInterval,damageByWeapon:{},maxHp:hp,hp,
    banished:[],rerolls:2,skips:1,bans:1,previousKills:0,
    running:false,coffee:0,pendingXp:0,blockReady:0,settled:false,notice:'',noticeTime:0,dash:0,dashCd:0,air:0,jumps:0,vy:0})
@@ -93,7 +97,7 @@ const districtRun=(()=>{
   details.hidden=!!pendingRunAction
   details.textContent=[
    'Час '+runRules.format(s.elapsed)+' · Ватажки '+s.bosses,
-   'Рівень героя '+s.heroLevel+' · Здоров’я '+s.maxHp+' · Шкода +'+runRules.boost()+'%',
+   'Рівень героя '+s.heroLevel+' · Здоров’я '+s.maxHp+' · Шкода +'+runRules.boost()+'% · Захист '+s.gear.guard+'%',
    damageReport(),
    'Вилучено · '+(s.banished.map(id=>arsenal.weapons[id][0]).join(', ')||'нічого'),
    touchMode?'Джойстик до краю · біг　 Двічі натисни «Стрибок» для подвійного стрибка':'Пробіл · подвійний стрибок　 Q · ривок'

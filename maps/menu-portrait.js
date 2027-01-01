@@ -103,6 +103,7 @@ const menuPortrait=(()=>{
   animateStyle(t,false)
   head.rotation.y+=(id==='nikita'?-.29:id==='bogdan'?-.05:.23)-.103*x+.026*Math.sin(t*.0015)
   head.rotation.x+=.053*y+.02*Math.sin(t*.002)
+  if(equipmentRoom.open){equipmentRoom.draw(stage,eye,p);return}
   eye.aspect=w/h;eye.updateProjectionMatrix()
   eye.position.set(p.x,p.y+1.625,p.z+(narrow?3.7:id==='nikita'?1.46:id==='maksim'?3.81:id==='yarik'?2.17:1.64))
   eye.lookAt(p.x,p.y+(narrow?1.407:id==='bogdan'?1.637:id==='maksim'?1.35:id==='yarik'?1.56:1.632),p.z)

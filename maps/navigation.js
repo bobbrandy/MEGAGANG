@@ -61,12 +61,15 @@ function renderNav(){
   ctx.beginPath();ctx.arc(X(q.x),Y(q.z),m.boss?10:m.elite?8:5,0,Math.PI*2)
   ctx.fillStyle=m.boss?'#711aba':m.elite?'#ff8b00':'#bc2037';ctx.fill()
  }
+ const raid=parkRaid.state
+ if(raid?.hp)label('◆ Максимка',X(raid.x),Y(raid.z),expanded?22:14,'#711aba')
+ else if(expanded&&raid?.remaining)label('Максимка · '+Math.ceil(raid.remaining/60000)+' хв',X(511),Y(420),18,'#711aba')
  for(const peer of onlineCity.peers){
   const u=X(peer.x),v=Y(peer.z)
   ctx.beginPath();ctx.arc(u,v,expanded?11:7,0,Math.PI*2)
-  ctx.fillStyle=peer.paused||peer.safe?'#717583':'#dd341e';ctx.fill()
+  ctx.fillStyle=onlineCity.tint(peer);ctx.fill()
   ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()
-  if(expanded)label(picker.options[peer.hero].text+' #'+peer.id,u,v-17,19,'#9b2518')
+  if(expanded)label(picker.options[peer.hero].text+' #'+peer.id+' · '+onlineCity.district(peer),u,v-17,19,'#242334')
  }
  if(pin){
   const u=X(pin.x),v=Y(pin.z)

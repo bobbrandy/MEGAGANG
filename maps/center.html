@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#142426;color:#fff4db;font:15px system-ui}canvas{display:block;width:100vw;height:100dvh;touch-action:none}header,footer,button,a{position:fixed;background:#142426f5;color:inherit;border:1px solid #ffffff36;border-radius:12px;padding:12px 16px}header{left:16px;top:16px;pointer-events:none}b{color:#ffcb54;font:900 italic 22px system-ui}small{display:block;letter-spacing:2px;font-size:10px;margin-top:4px}button{right:16px;top:16px;cursor:pointer;background:#ffca53;color:#192725;font-weight:bold}footer{bottom:14px;left:16px;font-size:13px;pointer-events:none}a{bottom:14px;right:16px;font-size:11px}@media(max-width:650px){footer{display:none}header,button{padding:8px}b{font-size:16px}}
 header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25203aea;box-shadow:0 3px #151128;transform:skew(-4deg);font-weight:800}button{background:#ffbf26}b{color:#ffdc43;text-shadow:2px 3px #a43725;font-size:26px}small{color:#fff}footer,a{padding:7px 10px}
-</style><link rel="stylesheet" href="menu.css"><link rel="stylesheet" href="combat.css"><link rel="stylesheet" href="street.css"><link rel="stylesheet" href="salon.css"><link rel="stylesheet" href="interface.css"><body class="selecting">
+</style><link rel="stylesheet" href="menu.css"><link rel="stylesheet" href="combat.css"><link rel="stylesheet" href="street.css"><link rel="stylesheet" href="salon.css"><link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="equipment.css"><body class="selecting">
 <main id="lobby">
 <div class="tear" aria-hidden="true"></div>
 <svg class="tags" viewBox="0 0 640 360" preserveAspectRatio="none" aria-hidden="true">
@@ -31,7 +31,7 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 
 <button id="pickHero">Обрати Яріка　»</button>
 <button id="backHero">‹ Змінити героя</button>
-<div id="services"><button id="salonOpen">✂ Перукарня</button></div>
+<div id="services"><button id="gearOpen">Екіпірування</button><button id="salonOpen">✂ Перукарня</button></div>
 <button id="start">Почати забіг <span>»</span></button>
 <button id="trainingStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Навчання</button>
 <div class="shortcuts"><span><kbd>M</kbd> Місце старту</span></div>
@@ -736,7 +736,7 @@ function reset(){cameraReach=Infinity;resetFacing();period=attacks=0;bonus=1;con
 </script><script src="assets/faces.js"></script><script src="assets/crowd.js"></script><script src="assets/altFace.js"></script><script src="assets/shepherd.js"></script><script src="crowd.js"></script><script src="shepherd.js"></script><script src="hooligans.js"></script><script src="progression.js"></script><script src="silent.js"></script><script src="arsenal.js"></script><script src="assets/weaponModels.js"></script><script src="equipment.js"></script><script src="brush.js"></script><script src="bogdan.js"></script><script src="trading.js"></script><script src="assets/revo.js"></script><script src="revo.js"></script><script src="actions.js"></script><script src="transport.js"></script><script src="minibus-data.js"></script><script src="minibus.js"></script><script>
 </script><script>
 dress()
-</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="assets/bogdanchikFaces.js"></script><script src="assets/yodaFace.js"></script><script src="assets/evgeniyFace.js"></script><script src="assets/yarikFace.js"></script><script src="assets/maksimFace.js"></script><script src="guitar.js"></script><script src="friends.js"></script><script src="vibecoder.js"></script><script src="assets/yarikHair.js"></script><script src="talents.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="online.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
+</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="assets/bogdanchikFaces.js"></script><script src="assets/yodaFace.js"></script><script src="assets/evgeniyFace.js"></script><script src="assets/yarikFace.js"></script><script src="assets/maksimFace.js"></script><script src="guitar.js"></script><script src="friends.js"></script><script src="vibecoder.js"></script><script src="assets/yarikHair.js"></script><script src="talents.js"></script><script src="homes.js"></script><script src="assets/gear.js"></script><script src="gear-room.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="assets/panini.js"></script><script src="park-raid.js"></script><script src="online.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
 onkeydown=e=>{
  if(battle.demo){showroom.key(e);return}
  if(selecting)return

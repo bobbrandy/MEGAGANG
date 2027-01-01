@@ -30,6 +30,7 @@ function highlightClass(i){
 function choose(i){
  highlightClass(i)
  const id=heroIds[picker.selectedIndex]
+ equipmentRoom.wear(career.data.heroes[id])
  subclass=i;outfit(i);bogdanLook(id==='bogdan',i);friendLook(id,i);lightActor(hero);battle.preview(i)
  document.querySelectorAll('#choices button').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.slot)===i))
  document.querySelector('#skill').textContent=skills[i]
@@ -89,7 +90,7 @@ function menu(open,training=tutorial.active){
  if(open){
   menuPortrait.enter()
   document.exitPointerLock?.()
-  mobs.forEach(m=>m.body.visible=false)
+  parkRaid.sync(null);mobs.forEach(m=>m.body.visible=false)
  }else{
   menuPortrait.release()
   sfx.play('shield',.7,.77)

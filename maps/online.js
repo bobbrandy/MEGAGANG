@@ -8,6 +8,9 @@ const onlineCity=(()=>{
  let peers=[],targets=[],outbox=[],inbox=[]
  const active=()=>!selecting&&!battle.demo&&!tutorial.active&&battle.hp>0
  const paused=()=>runMenu.open||expanded||battle.paused||transport.locked||document.hidden
+ const hostile=p=>rivals(career.data.home,p.home)
+ const district=p=>homeDistricts[p.home]||'Гість'
+ const tint=p=>p.paused||p.safe?'#aabbd1':hostile(p)?'#ff503b':p.home&&career.data.home?'#48e2af':'#9eacbf'
  const distance=p=>Math.hypot(p.x-hero.position.x,p.z-hero.position.z)
  // Looking straight at another runner used to put their hands and incoming
  // projectiles directly behind the local character. Ease into an over-shoulder view.
@@ -213,7 +216,7 @@ const onlineCity=(()=>{
   // Wait for the first snapshot before populating a shared starting point.
   if(!key&&battle.elapsed<3.5)return 0
   let nearest=30
-  for(const p of peers)if(!p.paused)nearest=Math.min(nearest,distance(p))
+  for(const p of peers)if(!p.paused&&hostile(p))nearest=Math.min(nearest,distance(p))
   return Math.max(0,(nearest-6)/24)
  }
  function makeRunner(){
@@ -228,7 +231,7 @@ const onlineCity=(()=>{
   tag.position.y=1.19;tag.scale.set(2.1,.394,1);rig.body.add(tag)
   rig.label=p=>{
    const life=Math.ceil(p.life*100)
-   const label=picker.options[p.hero].text+' #'+p.id+(p.paused?' · Ⅱ':p.safe?' · ◇':'')
+   const label=picker.options[p.hero].text+' #'+p.id+' · '+district(p)+(p.paused?' · Ⅱ':p.safe?' · ◇':'')
    const stamp=label+':'+life
    if(rig.stamp===stamp)return
    rig.stamp=stamp
@@ -237,7 +240,7 @@ const onlineCity=(()=>{
    ctx.fillStyle='#160f17df';ctx.fillRect(0,0,384,72)
    ctx.fillStyle='#fff';ctx.font='bold 30px StreetOswald, system-ui';ctx.textAlign='center'
    ctx.fillText(label,192,42,368)
-   ctx.fillStyle=p.paused||p.safe?'#aabbd1':'#ff503b';ctx.fillRect(0,62,3.84*life,10)
+   ctx.fillStyle=tint(p);ctx.fillRect(0,62,3.84*life,10)
    map.needsUpdate=true
   }
   rig.dress=p=>{
@@ -275,7 +278,7 @@ const onlineCity=(()=>{
  }
  function clear(){
   for(const [id,a] of actors)release(id,a)
-  targets=[];peers=[];offset=0
+  targets=[];peers=[];offset=0;parkRaid.sync(null)
  }
  function sync(list){
   peers=list
@@ -315,15 +318,26 @@ const onlineCity=(()=>{
    a.hp=runner?p.life*100:p.hp
    a.elite=p.elite
    if(runner){a.rig.label(p);a.rig.fx.sync(p)}
-   a.canHit=!runner||!(p.paused||p.safe||safe)
+   a.canHit=!runner||(hostile(p)&&!(p.paused||p.safe||safe))
    if(a.canHit)targets.push(a)
   }
+  if(parkRaid.target.canHit)targets.push(parkRaid.target)
   if(expanded)renderNav()
  }
  function step(dt){
   if(!active()||paused())return
+  parkRaid.step(dt)
   defeat=0
   for(const event of inbox){
+   if(event.raidWin){
+    const h=career.data.heroes[battle.heroId]
+    if(event.loot){
+     h.peak=true;career.save()
+     districtRun.say('У рюкзаку · Фуражка Максимки · +10% шкоди')
+    }else districtRun.say(event.winner?'Фуражку отримав гравець #'+event.winner:'Максимку здолано')
+    continue
+   }
+   if(event.stomp){parkRaid.speak();battle.contact(event.stomp);continue}
    if(event.defeated){
     districtRun.say('PvP · '+(++score)+' · Здолано гравця #'+event.defeated)
     continue
@@ -375,7 +389,7 @@ const onlineCity=(()=>{
   })
   // An upgrade dialog may open on the same tick as a launch. Let it finish.
   launches=launches.filter(e=>performance.now()-e.at<950)
-  return {key,ack,attack:attack(),launches,runner:{...pose(hero),hero:picker.selectedIndex,style:subclass,
+  return {key,ack,hasPeak:key?undefined:career.data.heroes[battle.heroId].peak,home:key?undefined:career.data.home,session:key?undefined:gameAccount.session,attack:attack(),launches,runner:{...pose(hero),hero:picker.selectedIndex,style:subclass,
    life:Math.min(1,battle.hp/battle.maxHp),paused:paused()},mobs:wave,hits:outbox.splice(0)}
  }
  const url='api/world',headers={'Content-Type':'application/json'}
@@ -420,7 +434,7 @@ const onlineCity=(()=>{
      }
     }
     for(const event of data.hits)if(event.seq>ack){inbox.push(event);ack=event.seq}
-    sync(data.peers)
+    parkRaid.sync(data.raid);sync(data.peers)
    }
   }catch(error){
    if(version===generation){status(null);clear();delay=1200;console.warn('Онлайн',error)}
@@ -431,5 +445,5 @@ const onlineCity=(()=>{
  }
  addEventListener('pagehide',leave)
  addEventListener('pageshow',e=>{if(e.persisted)restart()})
- return {step,hit,launch,restart,shoulder,spawnScale,get targets(){return targets},get peers(){return peers}}
+ return {step,hit,launch,restart,tint,district,shoulder,spawnScale,get targets(){return targets},get peers(){return peers}}
 })()

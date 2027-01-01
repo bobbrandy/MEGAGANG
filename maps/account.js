@@ -1,4 +1,4 @@
-;(()=>{
+const gameAccount=(()=>{
  const online=!!document.querySelector('meta[name="megagang-accounts"]')
  const entry=document.querySelector('#entry'),login=document.querySelector('#enterAccount'),guest=document.querySelector('#enterGuest')
  const open=document.createElement('button'),panel=document.createElement('dialog')
@@ -11,20 +11,39 @@
   <form>
    <label>Нікнейм<input name="nick" autocomplete="username" required minlength="3" maxlength="24" placeholder="3–24 літери, цифри, _ або -"></label>
    <label>Пароль<input type="password" name="password" required minlength="10" maxlength="128" placeholder="Щонайменше 10 символів" autocomplete="current-password"></label>
+   <label>Рідний район · для реєстрації
+    <select name="home"><option value="">Обери район</option></select>
+    <small>Один район для всіх героїв. Змінити його не можна. Земляки — союзники, інші райони — PvP.</small>
+   </label>
    <nav><button value="login">Увійти</button><button value="register">Реєстрація</button></nav>
   </form>
   <nav><button id="signOut">Вийти</button><button id="retrySave">Повторити збереження</button></nav>`
  const get=q=>panel.querySelector(q)
  const form=get('form'),logout=get('#signOut'),retry=get('#retrySave'),status=get('[role=status]')
+ const home=form.elements.home
+ for(const [id,title] of Object.entries(homeDistricts))home.add(new Option(title,id))
+ const legacy=document.createElement('div')
+ legacy.innerHTML='<p>Обери рідний район для всіх героїв. Змінити його не можна.</p><button>Підтвердити район</button>'
+ const choice=home.cloneNode(true)
+ legacy.querySelector('button').before(choice)
+ panel.append(legacy)
+ legacy.querySelector('button').onclick=()=>{
+  if(!user||career.data.home||!validHome(choice.value))return
+  career.data.home=choice.value
+  career.save()
+  label()
+  if(entry.isConnected)finishEntry()
+ }
  let user=null,dirty=false,saving=false,error=''
  function label(){
   const name=user?.name||'Гість'
   open.textContent='Кабінет　·　'+name+(error?'　⚠':dirty||saving?'　…':'')
+  legacy.hidden=!user||!!career.data.home
   form.hidden=!!user
   logout.hidden=!user
   logout.disabled=dirty||saving
   retry.hidden=!dirty||saving
-  status.textContent=error||(!career.saved?'Сховище недоступне':dirty||saving?'Зберігаємо…':user?.name||'')
+  status.textContent=error||(!career.saved?'Сховище недоступне':dirty||saving?'Зберігаємо…':user?user.name+' · '+(homeDistricts[career.data.home]||'Обери район'):'')
   status.hidden=!status.textContent
   status.classList.toggle('warning',!!error||!career.saved)
  }
@@ -68,7 +87,7 @@
   const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array(box.salt),iterations:600000,hash:'SHA-256'},
    base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
   const profile={name,id,record,key,salt:box.salt,progress:{}}
-  if(fresh)await persist(profile,{})
+  if(fresh){profile.progress.home=home.value;await persist(profile,profile.progress)}
   else{
    try{
     const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(box.iv)},key,new Uint8Array(box.data))
@@ -110,7 +129,8 @@
   if(!user)career.local()
   else career.load(user.progress,save)
   form.reset();label()
-  if(user&&entry.isConnected)finishEntry()
+  choice.value=''
+  if(user&&entry.isConnected&&career.data.home)finishEntry()
  }
  async function change(action){
   panel.inert=true
@@ -119,10 +139,11 @@
    if(action!=='logout'&&!/^[-_\p{L}\p{N}]{3,24}$/u.test(name))throw 400
    const password=form.elements.password.value
    if(action!=='logout'&&(password.length<10||password.length>128))throw 400
-   const result=online?await api(action,action==='logout'?{}:{name,password}):await localAccount(action,name,password)
+   if(action==='register'&&!validHome(home.value))throw 422
+   const result=online?await api(action,action==='logout'?{}:{name,password,home:home.value}):await localAccount(action,name,password)
    enter(action==='logout'?null:result)
   }catch(code){
-   error=({400:'Перевір нікнейм і довжину пароля.',401:'Невірний нікнейм або пароль.',409:'Цей нікнейм уже зайнятий.',428:'Задай пароль і натисни «Реєстрація».',503:'Для захисту профілю відкрий гру через HTTPS у Chrome.',429:'Забагато спроб. Зачекай хвилину.'})[code]||'Не вдалося відкрити профіль. Спробуй ще раз.'
+   error=({422:'Обери рідний район для реєстрації.',400:'Перевір нікнейм і довжину пароля.',401:'Невірний нікнейм або пароль.',409:'Цей нікнейм уже зайнятий.',428:'Задай пароль і натисни «Реєстрація».',503:'Для захисту профілю відкрий гру через HTTPS у Chrome.',429:'Забагато спроб. Зачекай хвилину.'})[code]||'Не вдалося відкрити профіль. Спробуй ще раз.'
    label()
   }finally{panel.inert=false}
  }
@@ -138,7 +159,10 @@
  guest.disabled=false
  guest.onclick=()=>{enter(null);finishEntry()}
  login.disabled=false
- panel.onclose=()=>form.reset()
+ panel.onclose=()=>{
+  form.reset()
+  if(user&&!career.data.home)change('logout')
+ }
  login.onclick=()=>{
   error=''
   panel.classList.add('signingIn')
@@ -146,4 +170,5 @@
   panel.showModal()
   form.elements.nick.focus()
  }
+ return {get session(){return user?.session}}
 })()

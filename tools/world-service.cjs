@@ -8,6 +8,7 @@ const directory=process.argv[2]
 const info=lstatSync(directory)
 if(!info.isDirectory()||info.uid!==process.getuid()||(info.mode&0o077))throw Error('Expected private runtime directory')
 process.umask(0o077)
+require('./park-raid.cjs').persist(directory)
 const socket=join(directory,'world.sock')
 try{
  if(!lstatSync(socket).isSocket())throw Error('Invalid socket path')

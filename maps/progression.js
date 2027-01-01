@@ -24,7 +24,8 @@ const runRules=(()=>{
  }
  function format(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')}
  function required(level){return 2*level+1+Math.floor(.16*Math.max(0,level-4)**2)}
- function boost(){
+ function boost(){return passive()+(battle.gear?.power||0)}
+ function passive(){
   if(classes[subclass]==='Стрімер')return Math.min(40,5*Math.floor((battle.abilityTime-battle.lastDamageAt+1e-8)/2))
   if(classes[subclass]==='Класний хлопець')return battle.hp>=.75*battle.maxHp?30:0
   if(classes[subclass]==='Поешник')return Math.min(50,5*battle.level)
