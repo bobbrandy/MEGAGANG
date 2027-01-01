@@ -36,7 +36,13 @@ def auth(page,action,name=nick):
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
-    for target in [Path('maps/center.html').resolve().as_uri(),url]:
+    page=browser.new_page()
+    page.goto(Path('maps/center.html').resolve().as_uri())
+    page.click('#enterGuest')
+    page.click('#accountOpen')
+    assert not page.is_visible('#account form')
+    page.close()
+    def check_run(target):
         page=visit(target)
         auth(page,'register')
         assert not page.is_visible('#entry')
@@ -65,7 +71,8 @@ with sync_playwright() as pw:
         assert page.evaluate('career.data.kills===0&&!career.has(0)')
         page.reload()
         page.click('#enterAccount')
-        page.wait_for_selector('#character')
+        page.wait_for_selector('#account form')
+        auth(page,'login')
         page.wait_for_function('career.data.kills===80')
         assert page.evaluate("""()=>{
           picker.selectedIndex=heroIds.indexOf('nikita');selectHero();menu(false)
@@ -74,21 +81,24 @@ with sync_playwright() as pw:
           return battle.maxHp===100&&battle.mastery.voice===0
         }""")
         page.close()
+    check_run(url)
     page=visit(url)
     auth(page,'login')
     assert page.evaluate('career.data.heroes.nikita.kills===80')
-    assert page.evaluate("""async()=>{
+    assert page.evaluate("""async([name,password])=>{
       const post=async(path,data)=>fetch('/api/'+path,{method:'POST',
         headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
-      const {name,version}=await (await post('session',{})).json()
-      return (await post('save',{name,version:version-1,progress:{}})).status===409
-        &&(await post('save',{name:'Another',version,progress:{}})).status===401
+      const {session,version}=await (await post('login',{name,password})).json()
+      if((await post('session',{})).status!==404)return false
+      if((await post('save',{name,version,progress:{}})).status!==401)return false
+      return (await post('save',{session,name,version:version-1,progress:{}})).status===409
+        &&(await post('save',{session,name:'Another',version,progress:{}})).status===401
         &&(await post('login',{name,password:'incorrect-password'})).status===401
-    }""")
+    }""",[nick,password])
     page.click('#accountOpen')
     page.click('#signOut')
     auth(page,'register','Новачок'+token_hex(4))
     assert page.evaluate('career.data.kills===0&&!career.has(0)')
     browser.close()
     assert not errors,errors
-    print('Local profiles, server accounts, purchases, mastery and isolation passed.')
+    print('Guest mode, server accounts, purchases, mastery and isolation passed.')

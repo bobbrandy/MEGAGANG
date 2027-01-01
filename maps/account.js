@@ -10,20 +10,19 @@
   <div role="status"></div>
   <form>
    <label>Нікнейм<input name="nick" autocomplete="username" required minlength="3" maxlength="24" placeholder="3–24 літери, цифри, _ або -"></label>
-   ${online?'<label>Пароль<input type="password" name="password" required minlength="10" maxlength="128" placeholder="Щонайменше 10 символів" autocomplete="current-password"></label>':''}
-   <nav><button value="login">Увійти</button><button value="register">${online?'Реєстрація':'Створити профіль'}</button></nav>
-   <p>${online?'Обліковий запис доступний на інших пристроях.':'Локальні профілі без пароля доступні всім у цьому браузері.'} Новий профіль починає з нуля. Гостьовий прогрес зберігається окремо.</p>
+   <label>Пароль<input type="password" name="password" required minlength="10" maxlength="128" placeholder="Щонайменше 10 символів" autocomplete="current-password"></label>
+   <nav><button value="login">Увійти</button><button value="register">Реєстрація</button></nav>
+   <p>Для кожного входу потрібен пароль. Новий профіль починає з нуля. Гостьовий прогрес зберігається окремо.</p>
   </form>
   <nav><button id="signOut">Вийти</button><button id="retrySave">Повторити збереження</button></nav>
   <section></section>`
  const get=q=>panel.querySelector(q)
  const form=get('form'),logout=get('#signOut'),retry=get('#retrySave'),status=get('[role=status]')
- const prefix='megagang.profile.',active='megagang.active'
  let user=null,dirty=false,saving=false,error='',selected=0
  function label(){
   const name=user?.name||'Гість'
-  open.textContent='Кабінет　·　'+name+(error?'　⚠':dirty||saving?'　…':'')
-  form.hidden=!!user
+  open.textContent=(online?'Кабінет　·　'+name:'Гостьова кар’єра')+(error?'　⚠':dirty||saving?'　…':'')
+  form.hidden=!online||!!user
   logout.hidden=!user
   logout.disabled=dirty||saving
   retry.hidden=!dirty||saving
@@ -33,6 +32,7 @@
  }
  function render(){
   label()
+  get('section').hidden=online&&!user
   const d=career.data,h=d.heroes[heroIds[selected]]
   const level=career.tier(h.kills)
   const meter=(x,max)=>'<progress value="'+Math.min(x,max)+'" max="'+max+'"></progress>'
@@ -53,6 +53,7 @@
  open.onclick=()=>{selected=picker.selectedIndex;render();panel.showModal()}
  get('.heading button').onclick=()=>panel.close()
  async function api(action,data={}){
+  if(user)data.session=user.session
   const res=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify(data),signal:AbortSignal.timeout(10000),keepalive:true})
   if(!res.ok)throw res.status
@@ -70,7 +71,7 @@
   }catch(code){
    dirty=true
    error=code===409?'Інший сеанс уже зберіг прогрес. Онови сторінку, щоб завантажити його. Поточні зміни не записано.':
-    code===401?'Сеанс завершився. Увійди в цей акаунт в іншій вкладці й повтори збереження.':'Не вдалося зберегти. Перевір з’єднання.'
+    code===401?'Сеанс завершився. Увійди в цей акаунт після оновлення сторінки. Зміни не збережено.':'Не вдалося зберегти. Перевір з’єднання.'
   }finally{saving=false;label()}
  }
  function save(){dirty=true;flush();label()}
@@ -81,8 +82,7 @@
  function enter(profile){
   user=profile;error=''
   if(!user)career.local()
-  else if(online)career.load(user.progress,save)
-  else career.local(prefix+user.name.toLowerCase())
+  else career.load(user.progress,save)
   form.reset();render()
   if(user&&entry.isConnected)finishEntry()
  }
@@ -91,22 +91,11 @@
   try{
    const name=form.elements.nick.value.trim()
    if(action!=='logout'&&!/^[-_\p{L}\p{N}]{3,24}$/u.test(name))throw 400
-   if(online){
-    const result=await api(action,action==='logout'?{}:{name,password:form.elements.password.value})
-    enter(action==='logout'?null:result)
-   }else if(action==='logout'){
-    localStorage.removeItem(active);enter(null)
-   }else{
-    const key=prefix+name.toLowerCase()
-    const exists=localStorage.getItem(key)!==null
-    if(action==='register'){
-     if(exists)throw 409
-     localStorage.setItem(key,'{}')
-    }else if(!exists)throw 401
-    localStorage.setItem(active,name);enter({name})
-   }
+   if(!online)return
+   const result=await api(action,action==='logout'?{}:{name,password:form.elements.password.value})
+   enter(action==='logout'?null:result)
   }catch(code){
-   error=({400:'Перевір нікнейм і довжину пароля.',401:online?'Невірний нікнейм або пароль.':'Профіль не знайдено.',409:'Цей нікнейм уже зайнятий.',429:'Забагато спроб. Зачекай хвилину.'})[code]||'Не вдалося відкрити профіль. Спробуй ще раз.'
+   error=({400:'Перевір нікнейм і довжину пароля.',401:'Невірний нікнейм або пароль.',409:'Цей нікнейм уже зайнятий.',429:'Забагато спроб. Зачекай хвилину.'})[code]||'Не вдалося відкрити профіль. Спробуй ще раз.'
    label()
   }finally{panel.inert=false}
  }
@@ -119,24 +108,18 @@
   entry.remove()
   document.querySelector('#heroNext').focus({preventScroll:true})
  }
- login.disabled=guest.disabled=false
+ guest.disabled=false
  guest.onclick=()=>{enter(null);finishEntry()}
- login.onclick=async()=>{
-  login.disabled=true
-  login.textContent='Перевіряємо профіль…'
-  let profile=null
+ if(!online){
+  login.remove()
+  entry.querySelector('p').textContent='Кабінет доступний на сервері гри. Гостьовий прогрес зберігається в цьому браузері.'
+  get('h2').textContent='Гостьова кар’єра'
+  return
+ }
+ login.disabled=false
+ panel.onclose=()=>form.reset()
+ login.onclick=()=>{
   error=''
-  try{
-   if(online)profile=await api('session')
-   else{
-    const name=localStorage.getItem(active)
-    if(name&&localStorage.getItem(prefix+name.toLowerCase()))profile={name}
-   }
-  }catch{error='Не вдалося завантажити профіль. Спробуй ще раз або грай як гість.'}
-  if(!entry.isConnected)return
-  login.disabled=false
-  login.textContent='Увійти в кабінет'
-  if(profile){enter(profile);return}
   panel.classList.add('signingIn')
   label()
   panel.showModal()
