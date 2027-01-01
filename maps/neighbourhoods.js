@@ -37,3 +37,26 @@ function neighbourhoodRoof(plan,pts,level,cap,wall,quad,shape=plan[0],steepness=
   }else triangle(at(u),at(v),peak,shape==='gabled'?wall:cap)
  }
 }
+
+// Sample both triangles in exactly the order used by the tile and Blender export.
+// A stack needs support at all four corners, including on concave roofs.
+function roofSupport(x,z,angle){
+ const c=Math.cos(angle)*.23,s=Math.sin(angle)*.23
+ const samples=[[x,z,-Infinity]]
+ for(const i of [-1,1])for(const j of [-1,1])
+  samples.push([x+i*c+j*s,z-i*s+j*c,-Infinity])
+ function face(a,b,d){
+  const u=b[0]-a[0],v=b[2]-a[2],p=d[0]-a[0],q=d[2]-a[2],det=u*q-v*p
+  if(Math.abs(det)<1e-8)return
+  for(const sample of samples){
+   const dx=sample[0]-a[0],dz=sample[1]-a[2]
+   const m=(dx*q-dz*p)/det,n=(dz*u-dx*v)/det
+   if(m>=-1e-7&&n>=-1e-7&&m+n<=1.0000001)
+    sample[2]=Math.max(sample[2],a[1]+m*(b[1]-a[1])+n*(d[1]-a[1]))
+  }
+ }
+ return {face,level(){
+  const heights=samples.map(p=>p[2]),top=Math.max(...heights)
+  return top-Math.min(...heights)<1.1?top:null
+ }}
+}

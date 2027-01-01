@@ -473,7 +473,7 @@ function createAvenue(){
     }
     continue
    }
-   let longest=0
+   let stack=null,longest=0
    for(let j=0;j<pts.length;j++){
     const a=pts[j],b=pts[(j+1)%pts.length],l=a.distanceTo(b)
     if(l>pts[longest].distanceTo(pts[(longest+1)%pts.length]))longest=j
@@ -518,7 +518,7 @@ function createAvenue(){
     if((home||k===1)&&l>5&&!mapped&&!bespoke){
      district.put('drain',a+c*.33+s*sign*.15,base+h/2,b+s*.33-c*sign*.15,facing,1,h)
      if(home&&j===longest&&id%4!==0){
-      district.put('chimney',a+c*l*.35-s*sign*1.6,roof+.82,b+s*l*.35+c*sign*1.6,facing)
+      stack=[a+c*l*.35-s*sign*1.6,b+s*l*.35+c*sign*1.6,facing]
      }
     }
     if(home&&windows&&j===entry&&!entries&&n===1&&!bespoke){
@@ -626,7 +626,16 @@ function createAvenue(){
      }
     }
    }
-   neighbourhoodRoof(plan,pts,roof+.35,cap,tone,quad,roofType,slope)
+   if(stack){
+    const [x,z,rotation]=stack,support=roofSupport(x,z,rotation)
+    neighbourhoodRoof(plan,pts,roof+.35,cap,tone,(a,b,c,d,color)=>{
+     quad(a,b,c,d,color)
+     support.face(a,b,c)
+     if(c!==d)support.face(a,c,d)
+    },roofType,slope)
+    const top=support.level()
+    if(top!==null)district.put('chimney',x,top,z,rotation)
+   }else neighbourhoodRoof(plan,pts,roof+.35,cap,tone,quad,roofType,slope)
   }
   for(const [,name,u,v,a] of cell.furniture||[]){
    if(name==='shelter')district.put(name,u,terrainHeight(u,v),v,a)

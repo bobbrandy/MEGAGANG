@@ -287,9 +287,13 @@ for hood in (False,True):
         for x in (-.43,.43):
             rod((x,.03,.87),(x,.59,.98),.009,iron,n=4)
     save('garageHood' if hood else 'garagePlain')
-bar(0,0,.13,.43,.42,3.54,'955e48')
-bar(0,0,1.79,.54,.52,.15,stone)
-bar(0,0,1.94,.34,.34,.16,iron)
+# Origin at the highest supported corner of the roof opening.
+bar(0,0,-.04,.43,.42,2.38,'955e48')
+bar(0,0,.04,.47,.46,.165,zinc)
+bar(0,0,1.09,.49,.48,.12,'76483b')
+bar(0,0,1.19,.54,.52,.095,stone)
+bar(0,0,1.285,.31,.30,.103,iron)
+bar(0,0,1.37,.39,.39,.067,zinc)
 save('chimney')
 bar(0,0,0,.092,.13,1,zinc)
 for z in (-.39,0,.39):

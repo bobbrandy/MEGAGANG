@@ -5,3 +5,9 @@
 Запустить tools/canopies.py с каталогом XML-выгрузок OSM, затем tools/canopy-kit.py в Blender 5.3.1, tools/district-source.py и tools/district-layout.py. В maps/streets.js и maps/avenue.js добавлены размещение по секторам и проверка свободного пространства для процедурных деревьев и фонарей. Игровые коллизии не менялись.
 
 Проверены sh tools/check-js.sh, tools/build-web.py, tools/district-verify.py (337 962 экземпляра), движение у рынка и 12 пар кадров Chrome. За 100 кадров у рынка получено 60,2 FPS до и 60,3 после. Отдельная точка просмотра X 1658,17 и Z 1461,41. Перед общей публикацией нужна интеграция с последними игровыми изменениями.
+
+## Посадка труб на скаты
+
+Автор bobbrandy, ветка bobbrandy/city-audit. В maps/avenue.js и maps/neighbourhoods.js высота опоры теперь определяется по треугольникам конкретной крыши. В tools/district-kit.py переработаны основание и оголовок. Пересобраны maps/assets/districtKit.js, models/district-kit.blend и models/districts.blend. В survey/photo-references.csv и CITY_PROGRESS.md добавлены противоречивые данные по Шевченко, 118. Высоту этого дома оставили без изменений.
+
+После tools/district-source.py запустить python3 tools/roof-check.py. Проверены 7 256 оснований, 337 962 экземпляра сцены, sh tools/check-js.sh, веб-сборка и 12 пар кадров Chrome. За 100 кадров у рынка около 60 FPS в обеих версиях. Для воспроизведения подойдёт дом 278658914. Реальное расположение труб на этих домах ещё предстоит сверить по фотографиям.
