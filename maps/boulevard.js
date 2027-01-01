@@ -408,3 +408,22 @@ function groCottage(id,edges){
   f.solid(-.68,3.57,.39,12.67)
  }
 }
+
+function groRow(id,front){
+ const high=id===284464253,kit=high?gro7Kit:gro9Kit
+ const {x,z,A}=front,uDoor=high?17.4:3.8,setback=eastHomes[id][1]
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
+ yardApproaches.push({id,front,uDoor,setback,walk:setback-2.06})
+ squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42,n:1,rise:.115,base:pad})
+ const f=parkFrame(x,z,A)
+ if(high){
+  f.solid(3.99,-1.83,7.88,.41)
+  f.solid(11.9,-1.83,7.68,.09)
+ }else{
+  f.solid(1.04,-1.56,2.24,.1)
+  f.solid(11.44,-1.56,12.1,.09)
+  f.solid(20.7,-.81,5.76,1.62)
+  for(const [t,h,w] of [[6.7,1.53,1.76],[8.18,2.52,2.47],[10.22,1.9,2.07],[13.93,1.25,1.55],[15.39,1.79,1.72]])bush(...front.at(t,.86),h,w)
+ }
+}

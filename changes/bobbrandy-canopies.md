@@ -666,3 +666,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Пересборка через tools/hrodzynsky-cottages.py с bpy по ID 284464251 и 284291884. Сцены models/gro5-284464251.blend и models/gro12-284291884.blend. При слиянии сохранить загрузку gro5Kit и gro12Kit в maps/center.html, обработчики в district.js и boulevard.js, высоты в scale.js, привязки в tools/city-inventory.py и survey.
 
 Пройдены sh tools/check-js.sh, tools/route-check.py и tools/centre-walks.py. После смещения гаража и ограды проверены проход вдоль гаража и три траектории у каждой двери. Результат по 94 806 точкам на 284 путях не изменился. В шести точках tools/city-check.py --facades --osm 284464251,284291884 показал 60 FPS в Chrome на M4 при ширине 1152 пикселей.
+
+## Академиков Гродзинских, 7 и 9
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+На [виде от гаража](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=198.514798%2C4&panorama%5Bfull%5D=true) у светлого дома видны ступенчатое остекление, арочный вход, встроенные ворота и тёмная металлическая ограда. Высота изменена с одного до двух этажей. Дальше [с другого перекрёстка](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=101.918483%2C4&panorama%5Bfull%5D=true) видна зелёная ограда и примыкание светлой пристройки к [одноэтажной кирпичной части](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=143%2C4&panorama%5Bfull%5D=true). Вдоль сетки добавлены посадки. Разделение на адреса 7 и 9 принято по контурам OSM. Подписи панорамы смещены относительно контуров. Границы секций, открытая мансарда между домами, окна со двора, размещение входа № 9 и высоты требуют уточнения. Независимые фото и год съёмки не подтверждены.
+
+Исходники models/gro7-284464253.blend и models/gro9-284464254.blend. Пересборка через tools/hrodzynsky-row.py с bpy по ID. Проверка при экспорте исключает разворот корпуса на улицу, обнаруженный при сравнении игровых кадров. При слиянии сохранить загрузку gro7Kit и gro9Kit в maps/center.html, этажность в district.js и scale.js, обработчик groRow в boulevard.js, привязки в tools/city-inventory.py и survey.
+
+Пройдены sh tools/check-js.sh и tools/route-check.py. Проверены подходы к входам, ограды, пристройка и проезд перед воротами. После добавления кустов tools/centre-walks.py дал прежний результат по 94 806 точкам на 284 путях. В шести точках tools/city-check.py --facades --osm 284464253,284464254 показал 59,98–60,01 FPS в Chrome на M4 при ширине 1152 пикселей.

@@ -150,6 +150,7 @@ function design(id,kind,levels,points){
  const footprint=Math.abs(points.slice(1).reduce((a,[x,z],i)=>a+points[i][0]*z-points[i][1]*x,0))/2
  const estimate=footprint<210?1:footprint>=950&&houseNumbers[id]?3:2
  if(id===284493402)return [2,'#d7cbb4','#979993']
+ if(id===284464253)return [2,'#d6d1c5','#585759']
  if(typeof eastHomes!=='undefined'&&eastHomes[id])return [1,'#'+eastHomes[id][3],'#'+eastHomes[id][2]]
  if(id>=1058005747&&id<=1058005752)return [1,'#c4bcb0',hotelSheds[id-1058005747][1]]
  if(profiles[id])return profiles[id]
@@ -618,6 +619,7 @@ function details(id,kind,points,h,roof,heights){
  if(id===132197979||id===132197980)return breadWorks(id,edges,heights)
  if([288074895,288074905,287953616].includes(id))return pekarskaShops(id,edges,h,roof)
  if(id===284909396)return oldMill(edges,h,roof)
+ if(id===284464253||id===284464254)return groRow(id,edges[3])
  if(id===284464251||id===284291884)return groCottage(id,edges)
  if(id===284464250||id===284275897)return hrodzynsky(id,edges)
  if(id===284275891||id===431573713||id===284255056)return hetmanEdge(id,edges)
