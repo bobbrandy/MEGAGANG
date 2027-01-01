@@ -728,3 +728,31 @@ function dynStreetDetail(signFace){
  }
  pad=old
 }
+
+// Shopfront axis follows the full edge across intermediate OSM points.
+function squarePair(id,points){
+ const big=id===96712879,kit=big?radonKit:krylaKit
+ const [x,z]=points[3],[u,v]=points[big?1:2],l=Math.hypot(u-x,v-z)
+ const dx=(u-x)/l,dz=(v-z)/l,A=-Math.atan2(dz,dx)
+ const e={x,z,dx,dz,at:(t,b)=>[x+t*dx+b*dz,z+t*dz-b*dx]}
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
+ const f=parkFrame(x,z,A)
+ for(const [centre,width,n,grade,rise] of big?[[13,4.34,3,-.17,.145],[8.61,3.32,8,-.735,.164]]:[[l/2,3.92,4,-.02,.132]]){
+  squareStairs.push({e,centre,width,d:.91+n*.32,n,rise,base:pad+grade})
+ }
+ if(big){
+  for(const t of [7.03,10.19])f.solid(t,-2.19,.1,2.32)
+  f.solid(18.035,-.85,4.95,1.73)
+  for(const t of [6.82,10.38])f.solid(t,-2.16,.21,.23)
+  f.solid(l+3.47,1.7,6.95,.19)
+ }else for(const t of [l/2-2,l/2+2])f.solid(t,-.88,.069,1.71)
+ const [,name,,,color]=businesses.find(r=>r[0]===id)
+ const [X,Z]=e.at(big?13:l/2,big?1.88:.26)
+ displayedBusinesses.push([name,X,Z])
+ letters(name,4.1,.94,color,X,3.97,Z,A+Math.PI)
+ if(big){
+  const [a,b]=e.at(8.61,2.38)
+  letters('КАФЕ',2.92,.74,'#76654e',a,3.74,b,A+Math.PI)
+ }
+}

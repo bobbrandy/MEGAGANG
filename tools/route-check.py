@@ -677,6 +677,10 @@ test.sotni68=(()=>{
   return true
  }))
 })()
+test.squareShopsOpen=squareStairs.filter(({e})=>e.x===867.82||e.x===895.92).map(({e,centre,d})=>{
+ for(const s of [-.48,0,.48])for(let t=.8;t<d+2.6;t+=.1)if(!free(...e.at(centre+s,t)))return false
+ return true
+})
 test.squareDoors=squareStairs.map(({e,centre,base,d,n,rise})=>Array.from({length:n},(_,i)=>{
  const [x,z]=e.at(centre,d-.16-.32*i)
  return free(x,z)&&Math.abs(footHeight(x,z)-base-rise*(i+1))<.001
@@ -1514,7 +1518,8 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
- assert results["squareDoors"]==[True]*65
+ assert results["squareShopsOpen"]==[True]*3
+ assert results["squareDoors"]==[True]*68
  assert all(results["eastStreets"])
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
  assert results["terrace"] and results["terraceWalk"]

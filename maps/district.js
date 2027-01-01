@@ -72,9 +72,9 @@ const profiles={
  154283279:[1,'#c0b9a6','#797d7c'],
  96712812:[4,'#c7b9a2','#827c72'],96712815:[4,'#dacdb6','#656366'],
  96712880:[3,'#e9c879','#625950'],287358256:[5,'#c5bca9','#645f58'],
- 96712878:[1,'#d7c6ae','#555658'],96712879:[2,'#efe4cf','#b4b1a6'],
+ 96712878:[2,'#d7c6ae','#555658'],96712879:[2,'#efe4cf','#b4b1a6'],
  288011649:[2,'#b49a86','#625650'],98662986:[1,'#bca992','#686763'],
- 1058024646:[1,'#bcb09d','#858682'],1058024647:[1,'#d6c6b0','#64635e'],
+ 1058024646:[2,'#bcb09d','#858682'],1058024647:[1,'#d6c6b0','#64635e'],
  98645515:[4,'#e6e5df','#555962'],98662989:[2,'#faf4e1','#56463d'],
  1058021521:[2,'#e1d4b8','#797676'],1058021522:[1,'#c69879','#545559'],
  1058021526:[1,'#b4b1a3','#67878e'],1058021528:[1,'#c4bcb0','#626364'],
@@ -693,7 +693,7 @@ function details(id,kind,points,h,roof,heights){
  if(id===1058017112)return centralParkFront(edges,heights)
  if(id===1058017110||id===132563008)return parkKiosks(id,edges,h)
  if(westSheds.has(id)||westVenues.has(id))return westBank(id,edges,h,roof)
- if(id===1058024646||id===1058024647){
+ if(id===1058024647){
   pitchedRoof(id,h,roof,edges)
   if(id===1058024647)return courtService(id,edges,h)
   const {boxAt:b,l}=edges[5]
@@ -717,7 +717,7 @@ function details(id,kind,points,h,roof,heights){
  clubLane(id,edges,h)
  eastSquare(id,edges)
  if(id===96712970||id===287358269)return
- if([96712878,96712879,288011649].includes(id))squareShops(id,edges,h)
+ if(id===288011649)squareShops(id,edges,h)
  // Recessed eaves, rainwater pipes and entry details on the street elevation.
  if(![108643516,96712957,95850098,284503441,95928875,98649661,371484184,95929666].includes(id)){
   for(const e of edges){

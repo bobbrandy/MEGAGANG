@@ -103,3 +103,15 @@ bobbrandy · `bobbrandy/centre-houses`
 Запустить tools/vega-tower.py с bpy. Сверены вершины и индексы models/vegaTower-223584623.blend и maps/assets/vegaTowerKit.js. Корпус содержит 6158 треугольников, участок 240. Подключены maps/center.html и maps/district-models.js. Обновлены tools/city-inventory.py, реестры survey и CITY_PROGRESS.md.
 
 В Chrome посмотреть с (950, −358) на юго-запад и с (878, −256) на северо-запад. После смены ориентации окон проверены четыре вида. На M4 при ширине 1152 в трёх замерах 59,98–60,03 FPS без кадров дольше 50 мс. Пройдена sh tools/check-js.sh. В tools/route-check.py добавлена проверка обоих проходов до тротуара.
+
+## Площадь Шевченко · три контура
+
+bobbrandy · `bobbrandy/centre-houses`
+
+[Панорама площади](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116938%2C49.794716&panorama%5Bdirection%5D=40%2C4&panorama%5Bfull%5D=true), [адрес «Крила»](https://dovidka.city/bila-tserkva/fastfud/) и [фото «Радона» в местной прессе](https://bc.espreso.tv/suspilstvo-mayzhe-za-milyon-dolariv-u-biliy-tserkvi-prodayut-restoran-radon). У № 3 восстановлены второй ярус окон, решётки, зелёная крыша и ступени. У № 5 изменены галерея, вход кафе, ограждения и ворота. У соседнего крыла пять вертикальных окон. Это отдельный контур 1058024646 без адреса. Современный вид № 3, габариты, тыл, двор и высоты крыш требуют уточнения.
+
+Для пересборки в bpy запустить tools/shevchenko-shops.py по очереди с аргументами 96712878 и 96712879, затем tools/radon-wing.py. Генераторы сверяют вершины и индексы моделей kryla, radon и radonWing из models с maps/assets. Подключение в maps/center.html, district.js, scale.js и shevchenko.js. Обновлены tools/city-inventory.py, таблицы survey и CITY_PROGRESS.md. При слиянии сохранить подключения трёх моделей рядом с hetman8Kit.
+
+В Chrome проверить с (855, 309) оба здания, с (869, 320) входы ресторана, с (889, 328) боковое крыло. На M4 при ширине 1152 девять замеров дали 59,99–60,01 FPS без кадров дольше 50 мс. После первой проверки исправлены ориентация кровли крыла и площадки перед дверями. В tools/route-check.py добавлены три прохода и проверка высоты каждой ступени.
+
+Пройдены sh tools/check-js.sh и tools/route-check.py, включая все 68 лестниц в этой проверке.
