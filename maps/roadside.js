@@ -645,3 +645,36 @@ function kerbParking(roads,crossings){
   m.castShadow=m.receiveShadow=true;world.add(m)
  }
 }
+// OSM 284266510. Local distances along the straight part, starting at its northern bend.
+function miniailaPoint(t,side){
+ const l=Math.hypot(59.2,81.42)
+ return [15.08+(59.2*t+81.42*side)/l,71.1+(81.42*t-59.2*side)/l]
+}
+const miniailaPoles=[]
+const miniailaTrees=[[9,-1,7.3],[17,-1,6.1],[33,-1,8.2],[50,-1,7.1],[56,-1,5.3],
+ [72,-1,8.4],[83,-1,6.6],[18,1,5.7],[42,1,6.3],[76,1,5.75],[87,1,5.98]]
+function miniailaLighting(sites){
+ const angle=-Math.atan2(81.42,59.2)
+ Object.assign(cityKit,minLightingKit)
+ for(const [t,s,h] of miniailaTrees){
+  const [x,z]=miniailaPoint(t,s*2.99)
+  if(free(x,z))plantTree(x,z,t%2,h,t*.67)
+ }
+ let previous
+ for(const t of [4,34,65,91]){
+  const [x,z]=miniailaPoint(t,2.99),y=elevation(x,z)
+  miniailaPoles.push([x,z])
+  sites.push({x,y,z,dx:Math.cos(angle),dz:-Math.sin(angle)})
+  cityPart('miniailaPole',x,y,z,angle+Math.PI)
+  if(previous)for(const side of [-.67,.67]){
+   const path=[]
+   for(let j=0;j<=12;j++){
+    const f=j/12,[u,v]=miniailaPoint(previous.t+(t-previous.t)*f,2.99+side)
+    const h=(previous.y-y)*(1-f)+8.08-.003*(t-previous.t)**2*f*(1-f)
+    path.push(new T.Vector3(u-x,h,v-z))
+   }
+   batch(new T.TubeGeometry(new T.CatmullRomCurve3(path),12,.018,4),'#282a29',x,0,z)
+  }
+  previous={t,y}
+ }
+}

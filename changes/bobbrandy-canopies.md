@@ -776,3 +776,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 При слиянии сохранить miniailaPath вместе с вызовами miniailaWalk в maps/boulevard.js. При смене данных карты перепроверить координаты поворота у № 8 и перекрёстка. tools/route-check.py проверяет восемь выходов на дорожки и свободное место перед воротами. В Chrome осмотрены шесть видов, включая проезд в обе стороны и вид сверху.
 
 Пройдены sh tools/check-js.sh и tools/route-check.py. Результат tools/centre-walks.py не изменился на 94 806 точках 284 путей. В survey/facade-performance.csv обновлены шесть замеров у № 7 и 9, Chrome на M4 при ширине 1152 показал 59,98–60,01 FPS.
+
+## Миняйла · опоры освещения, провода и деревья
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+На [обзоре с севера](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=182.350797%2C4&panorama%5Bfull%5D=true) виден ряд лиственных деревьев со стороны № 7 и 9. На [виде с юга](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=357.793167%2C4&panorama%5Bfull%5D=true) видны провода и опора. Число, высоты, позиции, породы и арматура оценочные по панорамам 2011 года. Летняя листва соответствует сезону игры. Статус way/284266510 в survey/centre-surroundings.csv — estimated.
+
+Выполнить tools/miniaila-lighting.py с bpy. Сохранить models/miniaila-lighting.blend, общий экспорт maps/assets/minLightingKit.js и подключение в maps/center.html. В maps/city.js убрать типовые фонари только на miniailaPath. В maps/roadside.js четыре экземпляра модели и два провода на каждом из трёх пролётов, одиннадцать деревьев используют общие LOD. tools/route-check.py проверяет позиции посадок и опор, интервалы и подходы к восьми домам. Для визуальной проверки смотреть от поворота у № 8 в сторону южного перекрёстка и обратно.
+
+Пройдены sh tools/check-js.sh, tools/route-check.py и tools/centre-walks.py (94 806 точек на 284 путях без изменений). В survey/facade-performance.csv обновлены шесть замеров у № 7 и 9, Chrome на M4 при ширине 1152 показал 60–60,05 FPS без кадров дольше 50 мс.
