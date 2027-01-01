@@ -32,12 +32,11 @@
  const get=q=>dialog.querySelector(q)
  const buttons=[...dialog.querySelectorAll('.branches button')]
  const canvas=get('canvas'),turn=get('input')
- const cuts=['Зачіс набік','Ірокез','Кольорові пасма']
  let draft,profile,progress,studio,focus=0
  function describe(i){
   focus=i
   const hint=available(draft,i)?(draft.includes(i)?'Натисни ще раз, щоб зняти':'Натисни, щоб приміряти'):'Спершу обери талант вище'
-  get('.info').innerHTML=`<strong>${nodes[i][0]} · ${costs[i%5]} очк.</strong>　${hint}<br>Демо · Таланти змінюють лише зачіску`
+  get('.info').innerHTML=`<strong>${nodes[i][0]} · ${costs[i%5]} очк.</strong>　${hint}<br>Демо · Кожен талант додає одну поділку довжини`
  }
  function refresh(){
   const left=progress.level-spent(draft)
@@ -52,7 +51,7 @@
    const has=n=>draft.includes(i*5+n)
    el.querySelectorAll('.branches>svg path').forEach((p,j)=>p.classList.toggle('lit',[has(1),has(2),has(1)&&has(3),has(2)&&has(3),has(4)][j]))
   })
-  get('.mirror strong').textContent=cuts.filter((_,i)=>draft.includes(i*5)).join(' + ')||'Природна зачіска'
+  get('.mirror strong').textContent=talents.lengths(draft).map((n,i)=>paths[i]+' '+n+'/5').join(' · ')
   talents.style(studio.hair,draft)
   describe(focus)
  }
