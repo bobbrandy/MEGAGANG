@@ -1031,6 +1031,11 @@ test.railLoop=railCentre.filter(([x,z])=>!yardClear(x,z)).length
 test.railSamples=railCentre.length
 const bore=parkFrame(445.465,324.405,.155)
 const kazkaEdge=parkFrame(376.39,257.65,Math.atan2(-13.5,.9))
+const greenThree=parkFrame(409.7,465.79,Math.atan2(-29.31,25.4))
+test.brigadeThree=[21.7,22.3,22.9].every(t=>Array.from({length:42},(_,j)=>{
+ const [x,z]=greenThree.at(t,-1-j*.2)
+ return free(x,z)&&treeSites.every(([u,v])=>Math.hypot(x-u,z-v)>1)
+}).every(Boolean))
 test.brigadeWest=[1,4,8,12,16].every(t=>!free(...kazkaEdge.at(t,2.45))&&free(...kazkaEdge.at(t,4.2)))
 test.brigadeGap=Array.from({length:31},(_,i)=>free(370+i,253-(i*.07))).every(Boolean)
 test.railBore=[-1,1].every(s=>!free(...bore.at(0,s*1.17))&&Array.from({length:151},(_,j)=>free(...bore.at(j*.1-7.5,s*.4))).every(Boolean))
@@ -1516,6 +1521,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(clear and step<.19 for clear,step in results["centralPassage"])
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])
+ assert results["brigadeThree"]
  assert results["brigadeWest"] and results["brigadeGap"]
  assert results["railSamples"]>150 and results["railLoop"]==0 and results["railBore"]
  assert results["cpWalk"]
