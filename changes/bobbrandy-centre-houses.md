@@ -87,3 +87,9 @@ bobbrandy · `bobbrandy/centre-houses`
 Запустить tools/vega.py в окружении bpy. Вершины и индексы models/vega-223584625.blend сверены с maps/assets/vegaKit.js. Корпус содержит 6509 треугольников, участок 372. Модель подключена в maps/center.html и district-models.js, препятствия в maps/avenue.js. Реестры survey и CITY_PROGRESS.md обновлены вместе с tools/city-inventory.py. Проверять sh tools/check-js.sh, tools/route-check.py (vegaAccess) и tools/city-check.py --facades --osm 223584625. Смотреть с парковки от (950, −358) к (883, −371).
 
 Пройдены проверка JavaScript и маршрут до дверей. Chrome на M4 при ширине 1152 в трёх ракурсах показал 59,99–60,01 FPS без кадров дольше 50 мс.
+
+## Вывеска «ВЕГА» без звезды
+
+bobbrandy · `bobbrandy/centre-houses`
+
+По просьбе игрока удалены десять треугольников красной звезды из tools/vega.py. Пересобраны models/vega-223584625.blend и maps/assets/vegaKit.js. Буквы остаются в district-models.js. Проверены sh tools/check-js.sh и вид с парковки в Chrome из точки (950, −358) в сторону главного входа. Изменение только визуальное, при повторном экспорте использовать обновлённый генератор.

@@ -79,12 +79,6 @@ for x,y in [(15,-18),(13,15)]:
         face([rim(j,2.25),rim(j+1,2.25),rim(j+1,2.1),rim(j,2.1)],'8e582e')
     corners=[(x+u,y+v,20.2) for u,v in [(3.3,3.35),(-3.3,3.35),(-3.3,-3.35),(3.3,-3.35)]]
     for j in range(4):face([corners[j-1],corners[j],(x,y,22.72)],'404655')
-for j in range(10):
-    def star(k):
-        a=k*pi/5
-        r=.69 if k%2 else 1.65
-        return (25.98,-5+r*sin(a),26.2+r*cos(a))
-    face([(25.98,-5,26.2),star(j+1),star(j)],'b33b37')
 finish('vegaHouse','building')
 # Centreline follows the marked footway from the east.
 bar(26.56,-7,4.52,2.52,10.36,.34,'8b6037')
