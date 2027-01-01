@@ -61,6 +61,9 @@ function renderNav(){
   ctx.beginPath();ctx.arc(X(q.x),Y(q.z),m.boss?10:m.elite?8:5,0,Math.PI*2)
   ctx.fillStyle=m.boss?'#711aba':m.elite?'#ff8b00':'#bc2037';ctx.fill()
  }
+ const marketBoss=marketRaid.state
+ if(marketBoss?.hp)label('◆ Наташа',X(marketBoss.x),Y(marketBoss.z),expanded?22:14,'#932454')
+ else if(expanded&&marketBoss?.remaining)label('Наташа · '+Math.ceil(marketBoss.remaining/60000)+' хв',X(-1033),Y(-1574),18,'#932454')
  const raid=parkRaid.state
  if(raid?.hp)label('◆ Максимка',X(raid.x),Y(raid.z),expanded?22:14,'#711aba')
  else if(expanded&&raid?.remaining)label('Максимка · '+Math.ceil(raid.remaining/60000)+' хв',X(511),Y(420),18,'#711aba')

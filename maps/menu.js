@@ -91,7 +91,8 @@ function menu(open,training=tutorial.active){
  if(open){
   menuPortrait.enter()
   document.exitPointerLock?.()
-  parkRaid.sync(null);mobs.forEach(m=>m.body.visible=false)
+  for(const raid of cityRaids)raid.sync(null)
+  mobs.forEach(m=>m.body.visible=false)
  }else{
   menuPortrait.release()
   sfx.play('shield',.7,.77)

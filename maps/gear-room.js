@@ -9,16 +9,16 @@ const equipmentRoom=(()=>{
  }
  items.peak=[0,'Фуражка Максимки','power',10]
  const type=i=>i===10||i===12?i-1:i
- const owned=h=>['cap','chain','belt',...(h.peak?['peak']:[])]
+ items.shades=[11,'Окуляри Наташі','guard',5]
  const bonus=id=>{
   const [,,key,n]=items[id]
   return '+'+n+({hp:' здоров’я',power:'% шкоди',guard:'% захисту'})[key]
  }
- function restore(h,prior){
+ function restore(inventory,prior){
   const worn=Array(slots.length).fill(null)
   if(Array.isArray(prior))worn.forEach((_,i)=>{
    const id=prior[i]
-   if(owned(h).includes(id)&&type(i)===items[id][0]&&!worn.includes(id))worn[i]=id
+   if(inventory.includes(id)&&type(i)===items[id][0]&&!worn.includes(id))worn[i]=id
   })
   return worn
  }
@@ -29,10 +29,11 @@ const equipmentRoom=(()=>{
  }
  const anchors={head,spine,handL:left.hand,handR:right.hand,legL:legs[0],legR:legs[1],footL:ankles[0],footR:ankles[1]}
  const mats={}
- const parts=gearModel.meshes.filter(m=>Object.hasOwn(items,m.item)).map(({bone,item,color,xyz,tri})=>{
+ const parts=gearModel.meshes.concat(clinicModel.meshes).filter(m=>Object.hasOwn(items,m.item)).map(({bone,item,color,xyz,tri})=>{
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setIndex(tri);g.computeVertexNormals()
-  const mat=mats[color]??=new T.MeshStandardMaterial({color:new T.Color(...gearModel.colors[color]),metalness:color==='gold' ? .45 : .06,roughness:.55})
+  const palette=item==='shades'?clinicModel:gearModel
+  const mat=mats[color]??=new T.MeshStandardMaterial({color:new T.Color(...palette.colors[color]),metalness:color==='gold' ? .45 : .06,roughness:.55})
   const part=make(anchors[bone],g,mat)
   part.visible=false
   return {part,item}
@@ -75,8 +76,8 @@ const equipmentRoom=(()=>{
   }
   const bag=get('.bag')
   bag.replaceChildren()
-  const carried=owned(h).filter(id=>!h.worn.includes(id))
-  get('h3').textContent='Рюкзак · '+carried.length
+  const carried=career.data.inventory.filter(id=>!h.worn.includes(id))
+  get('h3').textContent='Рюкзак акаунта · '+carried.length
   if(!carried.length)bag.textContent='Усі речі вдягнено'
   for(const id of carried){
    const [slot,name]=items[id],b=document.createElement('button')

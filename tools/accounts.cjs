@@ -6,7 +6,7 @@ const derive=require('node:util').promisify(scrypt)
 const {join}=require('node:path')
 const {readFileSync,mkdirSync,createReadStream}=require('node:fs')
 const exchange=require('./world.cjs')
-const {validHome}=require('../maps/homes.js')
+const {validHome,accountInventory}=require('../maps/homes.js')
 const port=Number(process.env.PORT||18792)
 const origin=process.env.PUBLIC_ORIGIN||'http://127.0.0.1:'+port
 if(process.env.PUBLIC_ORIGIN && (new URL(origin).protocol!=='https:'||new URL(origin).origin!==origin))
@@ -69,8 +69,8 @@ async function handle(req,res){
    account=player?.id
    const progress=player?JSON.parse(player.progress):{}
    input.home=progress.home??null
-   const hero=['evgeniy','nikita','bogdan','bogdanchik','yoda','yarik','maksim'][input.runner.hero]
-   input.hasPeak=!!progress.heroes?.[hero]?.peak
+   input.inventory=accountInventory(progress)
+   delete input.hasPeak
   }
   return exchange(input,send,account)
  }

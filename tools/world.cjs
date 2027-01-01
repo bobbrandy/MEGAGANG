@@ -1,7 +1,7 @@
 // One city per server. Each runner simulates their wave, including navigation
 // and rewards. Other runners can hit the same spawn until its owner retires it.
 const {randomBytes}=require('node:crypto')
-const {validHome,rivals}=require('../maps/homes.js')
+const {validHome,rivals,accountInventory}=require('../maps/homes.js')
 const players=new Map()
 const range=new Map(Object.entries({
  guitar:18,desk:5,iqos:14,cheburek:3.5,revo:10,shawarma:5,jug:6,mud:16,spit:9,
@@ -67,7 +67,8 @@ module.exports=function exchange(input,send,account){
   if(players.size>=256)return send(503)
   player={home:validHome(input.home)?input.home:null,id:++serial,key:randomBytes(24).toString('hex'),pending:[],seq:0,ready:Date.now()+3000,attacks:new Map()}
   player.account=account??player.key
-  player.hasPeak=!!input.hasPeak
+  player.inventory=new Set(accountInventory(input))
+  if(input.hasPeak)player.inventory.add('peak')
   players.set(player.key,player)
  }
  if(player.state&&Date.now()-player.last<40)return send(429)
@@ -104,6 +105,8 @@ module.exports=function exchange(input,send,account){
    other.pending.push({seq:++other.seq,slot:target.slot,spawn:target.spawn,damage:Math.min(100,hit.damage)})
   }
  }
- const raid=require("./park-raid.cjs").update(players,player,hits,range,now)
- return send(200,{raid,key:player.key,id:player.id,online:players.size,safe:player.state.safe,peers,hits:player.pending})
+ const raids=require('./park-raid.cjs')
+ const raid=raids.park.update(players,player,hits,range,now)
+ const market=raids.market.update(players,player,hits,range,now)
+ return send(200,{raid,market,key:player.key,id:player.id,online:players.size,safe:player.state.safe,peers,hits:player.pending})
 }
