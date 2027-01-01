@@ -34,32 +34,30 @@ for side in range(4):
         box(0,h,d,w+.38,b,r,cream)
     box(0,.035,d+.13,w+.28,.12,.23,'354847')
     for s in (-1,1):
-        if side==0:
-            t=s*(w/2-.48)
-            box(t,4.47,d,.71,7.85,.42,trim)
-            for k in range(8):box(t,.82+k*.48,d+.13,.93,.41,.35,cream)
+        # Flashing, with the return over the basement passage.
         if side%2==0:
-            t=s*17.24
-            foot=.27 if side==0 else -2.54
-            rod((t,-d-.26,foot),(t,-d-.26,8.25),.082,slate)
-            rod((t,-d-.26,8.25),(t,-d-.51,9.12),.085,slate,.16)
-            rod((t,-d-.26,foot),(t,-d-.52,foot-.17),.085,slate)
-            for h in (.79,4.24,7.91):box(t,h,d+.22,.22,.06,.29,'485152')
+            box(s*9.15,.095,d+.185,18.3,.064,.33,'989e9b')
+        elif side==1:
+            box(s*4.25,.095,d+.185,8.5,.064,.33,'989e9b')
+    if side==0:
+        box(0,4.05,d+.085,w,.063,.17,'938d83')
+        for t in (-7.16,7.16):
+            rod((t,-d-.13,.46),(t,-d-.13,8.32),.025,'928c82',n=5)
     for j in range(n):
         t=(j-.5)*3.66 if n==2 else (j-5)*3.24
         for k,(h,b) in enumerate([(2.38,2.28),(6.53,1.69)]):
             if side==0 and j==5 and k==0:continue
-            timber='594e44' if side==0 else 'dfdaca'
-            box(t,h,d+.046,1.29,b+.18,.105,'675f55')
+            timber='f4f1e7'
+            box(t,h,d+.046,1.45,b+.32,.105,'492e28' if side==0 else 'dddcd3')
             box(t,h,d+.106,1.13,b,.054,'526873')
             for s in (-1,1):
                 box(t+s*.565,h,d+.15,.073,b+.09,.07,timber)
                 box(t+s*.19,h+b*.345,d+.15,.034,b*.31,.06,timber)
-                box(t+s*.65,h,d+.081,.087,b+.25,.21,trim)
+
             for v in (-.5,.19,.5):box(t,h+b*v,d+.15,1.14,.064,.071,timber)
             box(t,h-b*.155,d+.15,.056,b*.69,.077,timber)
-            box(t,h-b*.5-.103,d+.155,1.47,.115,.32,stone)
-            box(t,h+b*.5+.105,d+.11,1.45,.12,.23,cream)
+            box(t,h-b*.5-.103,d+.155,1.47,.068,.25,'4b342e' if side==0 else trim)
+
         if side==2 and j not in (2,5,9):
             box(t,-1.26,d+.061,1.06,1.36,.137,ink)
             box(t,-1.26,d+.14,.91,1.24,.046,'607880')
@@ -98,12 +96,19 @@ for s in (-1,1):
     box(s*.14,2.09,9.33,.052,.56,.11,brass)
     box(s*3.22,3.96,8.84,.17,.37,.31,ink)
     box(s*3.22,3.96,9.03,.12,.23,.09,'f1d191')
+# Metal wall plaques flanking the music school entrance. No invented lettering.
+for t,w,h,c in [(-4.84,1.02,.71,'393b36'),(-1.64,.34,.52,'2f4d70'),(1.7,.32,.38,ink),(4.87,.53,.73,'254657')]:
+    box(t,2.38,8.66,w,h,.12,c)
+    for sign in (-1,1):
+        box(t,2.38+sign*h*.44,8.728,w*.92,.014,.017,brass)
+        box(t+sign*w*.46,2.38,8.728,.014,h*.88,.017,brass)
+    for j in range(3):box(t,2.48-.092*j,8.728,w*(.48+.11*j),.023,.018,'c4b997')
 finish('winterWalls','building')
 for t in (-5.2,-1.74,1.74,5.2):
     rod((t,-11.87,1.295),(t,-11.87,7.745),.55,white,.445,24)
     box(t,.98,11.87,1.25,.56,1.25,slate)
     for h,r,b in [(1.31,.68,.16),(1.45,.59,.16),(7.54,.53,.17),(7.75,.65,.27)]:
-        rod((t,-11.87,h-b/2),(t,-11.87,h+b/2),r,cream,n=24)
+        rod((t,-11.87,h-b/2),(t,-11.87,h+b/2),r,slate if h<2 else cream,n=24)
     for s in (-1,1):
         u=t+s*.52
         ring(u,7.83,12.4,.164,.066,cream,16)
@@ -145,4 +150,34 @@ for i in range(4):
     box(0,-.27-i*.15,13.43+i*.38,8.96,1.7,.38,stone)
     box(0,.558-i*.15,13.608+i*.38,8.96,.048,.045,'87857f')
 finish('winterStairs','site')
+# Low white kerbs, the sign at the approach and the metal lyre beside the hedge.
+for s in (-1,1):
+    for j in range(12):box(s*(7.24+j*.96),.037,13.55,.945,.19,.16,'e0dfd5')
+    for j in range(4):box(s*18.76,.037,13.01-j*.99,.16,.19,.975,'e0dfd5')
+for t in (2.56,2.84):box(t,.47,28.1,.044,.96,.044,ink)
+prior=set(bm.verts)
+box(0,0,0,1.01,.066,.64,ink)
+box(0,.039,0,.94,.018,.57,'cdc4ac')
+for j in range(5):box(0,.052,j*.074-.15,.72 if j<4 else .47,.008,.018,'635949')
+rot=Matrix.Translation((2.7,-28.1,1.06)) @ Matrix.Rotation(.54,4,'X')
+for v in set(bm.verts)-prior:v.co=rot @ v.co
+for t in (9.34,9.86):
+    rod((t,-11.91,0),(t,-11.91,1.79),.044,ink,n=6)
+for s in (-1,1):
+    rod((9.6+s*.29,-11.91,1.38),(9.6+s*.49,-11.91,2.42),.056,brass)
+    ring(9.6+s*.48,2.42,11.91,.094,.035,brass,12)
+for j in range(-4,5):box(9.6+j*.069,1.92,11.91,.021,.95,.021,'ab8556')
+for h in (1.44,2.37):box(9.6,h,11.91,.94,.075,.08,brass)
+# Carved timber instrument beside the garden path, approximate profile from May 2020.
+wood='886043'
+rod((10.7,-25.7,-.05),(10.7,-25.7,.32),.34,'674630',.29,11)
+rod((10.7,-25.7,.29),(10.7,-25.7,1.76),.29,wood,.22,11)
+for h,r,b in ((.73,.34,.19),(1.17,.23,.15)):
+    rod((10.7,-25.85,h),(10.7,-26.02,h),r,'b5875d',r*.92,14)
+    box(10.7,h,25.99,b,.39,.066,'b5875d')
+box(10.7,1.51,26.01,.108,.83,.082,'593f30')
+box(10.7,1.94,26.01,.18,.27,.11,wood)
+rod((10.7,-26.025,1.07),(10.7,-26.045,1.07),.085,'392b21',n=10)
+for k in range(4):box(10.66+.025*k,1.29,26.059,.009,1.27,.009,'d6b387')
+finish('winterGarden','garden')
 export('winter-palace-132151437.blend','winterPalaceSite')

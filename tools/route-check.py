@@ -312,6 +312,8 @@ test.palaceDrive=[-1,0,1].map(side=>{
  })
  return path.filter(([x,z])=>!free(x,z)||treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<.85)).length
 })
+test.palaceGarden=[[2.7,28.1],[10.7,25.7],[9.6,11.91]].every(([t,d])=>
+ !free(...palaceFront.at(t,d))&&free(...palaceFront.at(t,d+1.9)))
 test.palaceLights=[-1,1].map(s=>!free(...palaceFront.at(6.62+s*2.35,31.2-s*.39)))
 test.palaceRear=[[6.48,-8.57],[0,-8.57],[-12.96,-8.57],[18.34,-5.24]].map(([t,d],j)=>{
  const route=Array.from({length:44},(_,i)=>{
@@ -678,6 +680,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["westGates"]=={"clear":57,"blocked":[]}
  assert results["southEastGates"]=={"clear":60,"blocked":[]}
  assert len(results["millWalks"])==3 and all(not d["blocked"] and d["delta"]<.07 for d in results["millWalks"])
+ assert results['palaceGarden']
  assert results['palaceDrive']==[0,0,0] and results['palaceLights']==[True,True]
  assert len(results['palaceRear'])==4 and all(ok and abs(y+3.61)<.04 and step<.06 for ok,y,step in results['palaceRear'])
  assert len(results['palacePaths'])==3 and all(ok and step<.16 for ok,step,_,_ in results['palacePaths'])

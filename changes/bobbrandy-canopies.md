@@ -248,3 +248,12 @@ bobbrandy · bobbrandy/city-audit. Запуск tools/museum-garages.py с bpy �
 
 Кадры на SSD в review/city/pal0 и review/city/pal2. Chrome на M4, ширина 1152, три точки около 60 FPS, p95 до 18,4 мс. После повторного экспорта закрыт просвет под карнизом.
 bobbrandy · bobbrandy/city-audit. Запуск tools/winter-palace.py с bpy создаёт models/winter-palace-132151437.blend и maps/assets/winterPalaceSite.js. Загрузка через maps/center.html и maps/palace.js. Обновлены tools/city-inventory.py и survey. Проверка на свежей сборке через tools/city-check.py --facades --osm 132151437 и tools/route-check.py.
+
+### Зимний дворец · сверка четырёх фасадов · 132151437
+
+Сопоставлены 12 игровых ракурсов на SSD в review/city/pal4 и семь дополнительных снимков из [реестра](survey/photo-references.csv). Виды 2015 и 2018 годов показывают по два окна на этаж на каждом торце. На снимках 2017 года со стороны Роси видны три входа в цоколь, боковая дверь, отлив и два кондиционера. Убраны неподтверждённые трубы на тыльной стене.
+
+На [снимке 2020 года](https://commons.wikimedia.org/wiki/File:Зимовий_палац_Браницьких3.jpg) видны белые рамы в тёмном обрамлении, которого нет на ранних снимках. Сохранена лира на фронтоне из другой версии фасада. Уточнены основания колонн, таблички без вымышленного текста и бордюры. По [виду из сквера](https://commons.wikimedia.org/wiki/File:Зимовий_палац_Браницьких2.jpg) добавлены наклонный стенд и резная скульптура. Их расположение, посадки и границы мощения оценочные. Стороны сверены, участок остаётся на проверке.
+
+В Chrome проверены подходы, колонны, изгороди, лестница, четыре двери цоколя и коллизии трёх новых объектов. M4, ширина 1152, три точки 60–60,02 FPS, p95 до 18,5 мс.
+bobbrandy · bobbrandy/city-audit. Генератор tools/winter-palace.py с bpy, сцена models/winter-palace-132151437.blend, экспорт maps/assets/winterPalaceSite.js, подключение maps/palace.js. Проверки tools/route-check.py, tools/city-check.py --facades --osm 132151437, tools/centre-audit.py и tools/sector-progress.py. Результаты в survey.

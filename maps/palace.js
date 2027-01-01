@@ -20,6 +20,10 @@ let palaceSteps=(x,z,y)=>y
 function winterPalace(){
  const {x,z,a}=palace,base=pad,f=parkFrame(x,z,a),at=f.at
  Object.assign(cityKit,winterPalaceSite)
+ cityAdditions.push(['winterGarden',x,0,z,a,1,1,true])
+ f.solid(2.7,28.1,.42,.15)
+ f.solid(10.7,25.7,.68,.68)
+ f.solid(9.6,11.91,.64,.12)
  for(const name of ['winterWalls','winterPortico','winterStairs'])facadePart(name,x,0,z,a)
  for(const t of [-5.2,-1.74,1.74,5.2]){
   const column=new Path2D()
