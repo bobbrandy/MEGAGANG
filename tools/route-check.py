@@ -98,13 +98,22 @@ for(let side=0;side<4;side++){
  }
  if(Math.hypot(walk[270][0]-walk[271][0],walk[270][1]-walk[271][1])>.001)throw Error("gallery corner")
  const clear=walk.every(p=>free(...p)&&Math.abs(footHeight(...p)-marketBase-2.22)<.015)
- const stops=[-1,1].every(s=>!free(...f.at(4*s,32.31)))
+ const piers=[-1,1].every(s=>[30.7,34.1].every(d=>!free(...f.at(4*s,d))))
+ const passage=[31.92,32.31,32.65].every(d=>{
+  let prev=marketBase+2.22
+  for(let i=-54;i<=54;i++){
+   const pt=f.at(i*.1,d),h=footHeight(...pt)
+   if(!free(...pt)||Math.abs(h-prev)>.16)return false
+   prev=h
+  }
+  return true
+ })
  const rails=[-1,1].every(s=>[0,1,2,3,4,5].every(j=>{
    const highDrop=side===3||j>=1&&(side===0&&s<0||side===2&&s>0)
    const t=s*(4.5+5.36*j+(j===5?1.4:2.68))
    return !highDrop||!free(...f.at(t,33.92))
  }))
- test.galleryTurns.push({clear,stops,rails})
+ test.galleryTurns.push({clear,piers,passage,rails})
 }
 test.marketGrade=[0,1,2].map(side=>{
  const f=parkFrame(776,56,Math.PI/4+side*Math.PI/2)
@@ -258,6 +267,25 @@ test.socialFront=!free(440.35+0.65,570.815+.76)&&free(440.35+1.95,570.815+2.28)
 renderer.render=()=>{};window.requestAnimationFrame=()=>0;combat=()=>{};renderNav=()=>{}
 test.traversals=[]
 keys={KeyW:1,ShiftLeft:1}
+test.galleryLoops=[]
+for(const dir of [-1,1]){
+ const corners=Array.from({length:5},(_,i)=>parkFrame(776,56,Math.PI/4+dir*i*Math.PI/2).at(32.31,32.31))
+ const [x,z]=corners.shift(), pos=hero.position
+ pos.set(x,footHeight(x,z),z)
+ let distance=0, step=0, reached=0
+ for(const [u,v] of corners){
+  for(let i=0;i<220&&Math.hypot(u-pos.x,v-pos.z)>.18;i++){
+   yaw=Math.atan2(u-pos.x,pos.z-v)
+   const {x,y,z}=pos
+   simulateRun(last+50*i,.05,false,false)
+   distance+=Math.hypot(pos.x-x,pos.z-z)
+   step=Math.max(step,Math.abs(pos.y-y))
+  }
+  if(Math.hypot(u-pos.x,v-pos.z)>.18) break
+  reached++
+ }
+ test.galleryLoops.push({distance,step,reached})
+}
 test.workshopRuns=[]
 for(const dir of [1,-1]){
  const [x,z]=workshopAxis.at(dir>0?-41.33:-31.89,1.43)
@@ -661,6 +689,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(d>32 and abs(h-2.21)<.01 for d,h in results["marketRuns"])
  assert results["stairRoutes"] and results["annex"] and results["beds"]
  assert all(abs(w["rise"]-2.12)<.02 and w["maxSlope"]<.26 for w in results["marketGrade"])
+ assert len(results["galleryLoops"])==2 and all(r["reached"]==4 and 258<r["distance"]<259 and r["step"]<.16 for r in results["galleryLoops"])
  assert len(results["galleryTurns"])==4 and all(all(w.values()) for w in results["galleryTurns"])
  assert all(w["clear"] and all(w["bays"]) for w in results["gallery"])
  assert results["randomStart"] and results["returnMarket"]

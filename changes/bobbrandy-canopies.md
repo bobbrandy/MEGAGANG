@@ -280,3 +280,11 @@ bobbrandy · bobbrandy/city-audit. Генератор tools/mill-crossing.py с 
 
 В Chrome с отключённым в тесте боем персонаж преодолел четыре угловых маршрута по 53,72 м в обоих направлениях без перепада высоты. Проверены перила, простенки и входы со стороны тротуара. Кадры на SSD в review/city/br0 и br2. На M4 при ширине 1152 в трёх точках около 60 FPS, p95 до 18 мс.
 bobbrandy · bobbrandy/city-audit. Запуск tools/brum-gallery.py с bpy создаёт models/brum-gallery-95850098.blend и maps/assets/brumGallerySite.js. Загрузка через maps/center.html и maps/arcade.js. Проверены sh tools/check-js.sh, сборка, tools/route-check.py, tools/centre-walks.py review/osm-tiles и tools/city-check.py --facades --osm 95850098. Замеры в survey.
+
+### БРУМ · проходы под сводами
+
+На [фотографии Visem](https://commons.wikimedia.org/wiki/File:BRUM_inside_4.jpg) видны форма прохода, проводка и дверь. [Панорама Яндекса](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116416%2C49.796861&panorama%5Bdirection%5D=295%2C4&panorama%5Bfull%5D=true) показывает наружную сторону. В Blender добавлены боковые арки, простенки, проводка и светильники. Одинаковая планировка четырёх порталов и возможность полного обхода в реальности пока не подтверждены. Здание остаётся в работе.
+
+В Chrome по оси игровой галереи пройдены два круга по 258,4 м в противоположных направлениях. Максимальный перепад за шаг 10,9 см. На исходной линии OSM 500507314 остаются 489 из 1299 точек с коллизиями против прежних 558. Кадры до и после в review/city/brp0 и brp1. В трёх точках при ширине 1152 пикселя около 60 FPS, p95 до 18,4 мс.
+
+bobbrandy · bobbrandy/city-audit. Сборка через tools/brum-gallery.py с bpy обновляет models/brum-gallery-95850098.blend и maps/assets/brumGallerySite.js. В maps/arcade.js скорректированы коллизии и площадка над лестницей. Проверки через sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py review/osm-tiles и tools/city-check.py --facades --osm 95850098. Результаты замеров в survey.

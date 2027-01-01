@@ -5,9 +5,9 @@ function marketFloor(x,z){
  const t=(x-776+z-56)*Math.SQRT1_2,d=(776-x+z-56)*Math.SQRT1_2
  // The four corners and the covered walks share a continuous slab.
  const outside=Math.max(Math.abs(t),Math.abs(d)),along=Math.min(Math.abs(t),Math.abs(d))
- if(outside>=30.85&&outside<=34.27&&along>=4.5)return marketBase+2.22
+ if(outside>=30.85&&outside<=34.27&&along>=2.45)return marketBase+2.22
  if(d<16||d>42.1||Math.abs(t)>(d>37?2.15:2.45))return null
- return marketBase+(d<=36?(d-16)*.1105:Math.min(13,1+Math.floor((42.1-d)/.34))*.17)
+ return marketBase+(d<=36?2.21*Math.min(1,(d-16)/15.12):Math.min(13,1+Math.floor((42.1-d)/.34))*.17)
 }
 function marketHall(outline){
  const plaster='#f3efe4',trim='#fffaf1',tin='#9ba6ac',seam='#748087',pine='#305b43',iron='#414840'
@@ -17,7 +17,7 @@ function marketHall(outline){
  pool.arc(776,56,2.18,0,Math.PI*2)
  indexWall(pool,[[776,56]],2.2);marketWalls.push(pool)
  Object.assign(cityKit,brumGallerySite)
- for(const name of ['brumWalks','brumBasin'])facadePart(name,776,0,56)
+ for(const name of ['brumWalks','brumBasin','brumSideArches'])facadePart(name,776,0,56)
  const W=34.1,finish=limePlinth()
  for(let side=0;side<4;side++){
   const a=Math.PI/4+side*Math.PI/2,c=Math.cos(a),s=Math.sin(a)
@@ -108,7 +108,7 @@ function marketHall(outline){
   {
 
    for(const dir of [-1,1]){
-    box(dir*2.52,3.24,26,.17,6.48,20.3,'#b3a995')
+    box(dir*2.52,3.24,22.75,.17,6.48,13.8,'#b3a995')
     box(dir*2.5,.25,26,.28,.5,20.3,'#736c61')
    }
    // Intrados from the courtyard arch to the lower tunnel.
@@ -316,13 +316,13 @@ function marketHall(outline){
     for(const y of [.48,2.26,4.32,6.21])box(sign*t,y,34.29,.21,.057,.24,'#464e4b')
    }
   }
-  segment(4.5,2.2,4.4,6.4,32.85,plaster)
-  for(const dir of [-1,1])barrier(dir*gap,dir*4.55,29.65,37)
+  // The Blender portal piers flank a transverse walk at depth 32.31.
+  for(const dir of [-1,1])barrier(dir*gap,dir*4.55,33.5,37)
   {
    const arch=new T.Shape()
-   arch.moveTo(-4.5,4.4);arch.lineTo(-2.39,4.4);arch.lineTo(-2.39,5.84)
+   arch.moveTo(-4.5,5.84);arch.lineTo(-2.39,5.84)
    arch.absellipse(0,5.84,2.39,2.2,Math.PI,0,true,0)
-   arch.lineTo(2.39,4.4);arch.lineTo(4.5,4.4);arch.lineTo(4.5,9.16);arch.lineTo(-4.5,9.16);arch.closePath()
+   arch.lineTo(4.5,5.84);arch.lineTo(4.5,9.16);arch.lineTo(-4.5,9.16);arch.closePath()
    put(new T.ExtrudeGeometry(arch,{depth:6.4,bevelEnabled:false}),plaster,0,0,29.65)
   }
   for(const t of [-4,4])box(t,5.14,36.19,.81,6.61,.39,trim)
@@ -396,8 +396,9 @@ function marketHall(outline){
     box(0,y-.027,d+.012,4.31,.054,.36,'#bbad98')
    }
    box(0,1.005,36.84,4.83,2.41,1.68,'#b0a390')
-   const pitch=Math.atan(2.21/20)
-   put(new T.BoxGeometry(4.9,.18,Math.hypot(20,2.21)).rotateX(-pitch),'#b2a898',0,1.015,26)
+   const pitch=Math.atan(2.21/15.12)
+   put(new T.BoxGeometry(4.9,.18,Math.hypot(15.12,2.21)).rotateX(-pitch),'#b2a898',0,1.015,23.56)
+   box(0,2.12,33.56,4.9,.18,4.88,'#b2a898')
    function front(t,y,d,w,h,b,col){
     const X=u+t*Math.cos(angle)-d*Math.sin(angle),Z=v+t*Math.sin(angle)+d*Math.cos(angle)
     put(new T.BoxGeometry(w,h,b).rotateY(-angle),col,X,y,Z)

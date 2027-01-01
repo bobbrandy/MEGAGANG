@@ -58,6 +58,37 @@ for side in range(4):
     for v in set(bm.verts)-prior:v.co=rot @ v.co
 finish('brumWalks','building')
 
+# Side openings from the galleries into the four gate passages. The portal
+# volume from 29.65 to 36.05 m meets the original arch at 5.84 m.
+def surface(points,c):
+    bm.faces.new([bm.verts.new(p) for p in points]).material_index=slot_for(c)
+
+for side in range(4):
+    prior=set(bm.verts)
+    for sign in (-1,1):
+        for start,end in ((29.65,31.12),(33.5,36.05)):
+            mid=-(start+end)/2
+            bar(sign*3.445,mid,2.92,2.11,end-start,5.84,'f3efe4')
+            bar(sign*3.445,mid,4.35,2.16,end-start+.06,.12,'fffaf1')
+            bar(sign*3.445,-(31.08 if start<30 else 33.54),2.36,2.12,.11,.29,'9b9285')
+        arc=[(-32.31+1.19*cos(pi*i/16),4.4+.98*sin(pi*i/16)) for i in range(17)]
+        a,b=sorted((sign*2.39,sign*4.5))
+        for (y,h),(v,k) in zip(arc,arc[1:]):
+            surface([(a,y,h),(b,y,h),(b,v,k),(a,v,k)],'e5ded2')
+            for x in (a,b):
+                face=[(x,y,h),(x,v,k),(x,v,5.84),(x,y,5.84)]
+                surface(face if x==a else face[::-1],'f3efe4')
+        for j in range(5):
+            x=sign*(2.45+.41*(j+.5))
+            tile(x,-32.31,2.226,.403,2.38,'b1a99b')
+        # Conduit above the shutter and a small wall light, as in BRUM inside 4.
+        bar(sign*3.44,-31.156,4.02,2.1,.035,.038,'605953')
+        bar(sign*3.91,-31.18,3.83,.21,.115,.25,'4c4a43')
+        bar(sign*3.91,-31.25,3.83,.152,.036,.16,'e9dfc6')
+    rot=Matrix.Rotation(pi/4+side*pi/2,4,'Z')
+    for v in set(bm.verts)-prior:v.co=rot @ v.co
+finish('brumSideArches','portals')
+
 def turn(profile,c,n=36):
     rings=[]
     for r,h in profile:
