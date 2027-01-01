@@ -558,6 +558,15 @@ test.hetmanOdd=(()=>{
   return true
  })
 })()
+test.vegaAccess=(()=>{
+ for(const [x,z] of [[877,-357],[875,-390],[886.36,-363],[886.36,-373]]){
+  if(free(x,z))return false
+ }
+ for(const offset of [-.54,0,.54]){
+  for(let x=886.85;x<=935;x+=.2)if(!free(x,-368+offset))return false
+ }
+ return true
+})()
 test.germesAccess=(()=>{
  const gate=germesKitLayout.find(([name])=>name==='germesGate')
  if(!gate||free(1227+gate[1],-45+gate[3]))return false
@@ -1488,6 +1497,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["sotni47"]
  assert results["hetmanEdge"]
  assert results["hetmanOdd"]
+ assert results["vegaAccess"]
  assert results["germesAccess"]
  assert results["hetmanNorth"]
  assert results["hetmanCorner"]

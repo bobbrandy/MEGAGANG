@@ -77,3 +77,13 @@ bobbrandy · `bobbrandy/centre-houses`
 Повторить сборку через tools/germes.py с bpy. В models/germes-91230519.blend и maps/assets/germesKit.js теперь четыре объекта. maps/district-models.js ставит стойку на рельеф, maps/avenue.js регистрирует препятствие. В tools/route-check.py проверяются основание и три траектории вдоль дороги. В survey/facade-views.csv и survey/facade-performance.csv добавлены виды в обе стороны. Проверять в Chrome от (1224, −105) и (1245, −97) к (1235, −101).
 
 Пройдены sh tools/check-js.sh и маршрут Chrome. В пяти ракурсах на M4 при ширине 1152 получено 59,99–60,01 FPS без кадров дольше 50 мс.
+
+## Вега · Героїв Небесної Сотні, 2-А
+
+bobbrandy · `bobbrandy/centre-houses`
+
+[Адрес магазина](https://silpo.ua/stores/vul-gieroyiv-niebiesnoyi-sotni-2a), [панорама 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118252%2C49.800710&panorama%5Bdirection%5D=270%2C4&panorama%5Bfull%5D=true), [вход](https://commons.wikimedia.org/wiki/File:ТРЦ_Вега_%28Біла_Церква%291.jpg) и [крыло Сільпо](https://commons.wikimedia.org/wiki/File:ТРЦ_Вега_%28Біла_Церква%292.jpg). Учтены 31 вершина контура, выступы, остекление, экран, две охристые башни, вывески, козырёк и двери. После сравнения с фотографиями исправлена ориентация панелей. Высоты, тыл и кровля приблизительные. Экран выключен, рекламные поля условные. Нужны более свежие виды, проверка боковых входов, озеленения и парковок. Не объединять корпус с высоткой 223584623.
+
+Запустить tools/vega.py в окружении bpy. Вершины и индексы models/vega-223584625.blend сверены с maps/assets/vegaKit.js. Корпус содержит 6509 треугольников, участок 372. Модель подключена в maps/center.html и district-models.js, препятствия в maps/avenue.js. Реестры survey и CITY_PROGRESS.md обновлены вместе с tools/city-inventory.py. Проверять sh tools/check-js.sh, tools/route-check.py (vegaAccess) и tools/city-check.py --facades --osm 223584625. Смотреть с парковки от (950, −358) к (883, −371).
+
+Пройдены проверка JavaScript и маршрут до дверей. Chrome на M4 при ширине 1152 в трёх ракурсах показал 59,99–60,01 FPS без кадров дольше 50 мс.

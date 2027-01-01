@@ -106,6 +106,15 @@ function createAvenue(){
     .map(([u,v])=>bandery207Point(u,v))
    indexWall(path(outline.flat(),true),outline)
   }else indexWall(m,points)
+  if(house[0]===223584625){
+   // Vega: projecting stair towers and the two entrance posts.
+   for(const [x,z,w,d] of [[875,-357,5.9,6.1],[873,-390,5.9,6.1],
+                           [886.36,-363,.62,.62],[886.36,-373,.62,.62]]){
+    const block=new Path2D()
+    block.rect(x-w/2,z-d/2,w,d)
+    indexWall(block,[[x-w/2,z-d/2],[x+w/2,z+d/2]])
+   }
+  }
   if(house[0]===91230519){
    for(const [x,z] of germesSupports){
     const post=new Path2D()
