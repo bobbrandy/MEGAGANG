@@ -54,7 +54,7 @@ module.exports=function exchange(input,send,account){
   return send(200,{online:players.size})
  }
  if(!runner)return send(200,{online:players.size})
- if(!pose(runner)||!index(runner.hero,7)||!index(runner.style,3)||!bounded(runner.life,1)||runner.life<=0||
+ if(!pose(runner)||!index(runner.hero,8)||!index(runner.style,3)||!bounded(runner.life,1)||runner.life<=0||
     !Array.isArray(mobs)||mobs.length>11||!Array.isArray(hits)||hits.length>32)return send(400)
  const wave=[]
  for(const m of mobs){
@@ -74,7 +74,12 @@ module.exports=function exchange(input,send,account){
  if(player.state&&Date.now()-player.last<40)return send(429)
  const {x,y,z,angle,hero,life,style}=runner
  const now=Date.now()
- player.state={home:player.home,id:player.id,x,y,z,angle,hero,life,style,paused:!!runner.paused,safe:now<player.ready}
+ // Only relay unlocked cosmetics. The cut is visual and never awards stats.
+ const worn=Array.isArray(runner.worn)?[...player.inventory].filter(id=>runner.worn.includes(id)):[]
+ if(worn.includes('atlantChain')&&worn.includes('chain'))worn.splice(worn.indexOf('chain'),1)
+ if(worn.includes('peak')&&worn.includes('cap'))worn.splice(worn.indexOf('cap'),1)
+ const cut=Array.isArray(runner.cut)?[...new Set(runner.cut.slice(0,15).filter(n=>index(n,15)))]:[]
+ player.state={worn,cut,home:player.home,id:player.id,x,y,z,angle,hero,life,style,paused:!!runner.paused,safe:now<player.ready}
  player.last=Date.now()
  player.wave=runner.paused?[]:wave
  player.attack=runner.paused?undefined:attack(input.attack,runner)
@@ -84,7 +89,9 @@ module.exports=function exchange(input,send,account){
  for(const other of players.values()){
   if(other===player)continue
   const near=distance(other.state,runner)<110
-  peers.push(near?{...other.state,mobs:other.wave,attack:other.attack,launches:other.launches}:other.state)
+  // The previous web client only knows seven models. Use the other guitarist until it reloads.
+  const peer=other.state.hero===7&&!Array.isArray(runner.cut)?{...other.state,hero:6}:other.state
+  peers.push(near?{...peer,mobs:other.wave,attack:other.attack,launches:other.launches}:peer)
   if(!near||other.pending.length>=64||runner.paused||other.state.paused)continue
   for(const hit of hits){
    if(hit?.id!==other.id||!bounded(hit.damage,1000)||hit.damage<=0)continue

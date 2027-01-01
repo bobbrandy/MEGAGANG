@@ -104,9 +104,10 @@ const menuPortrait=(()=>{
   head.rotation.y+=(id==='nikita'?-.29:id==='bogdan'?-.05:.23)-.103*x+.026*Math.sin(t*.0015)
   head.rotation.x+=.053*y+.02*Math.sin(t*.002)
   if(equipmentRoom.open){equipmentRoom.draw(stage,eye,p);return}
+  const hat=career.data.heroes[id].worn[0]
   eye.aspect=w/h;eye.updateProjectionMatrix()
-  eye.position.set(p.x,p.y+1.625,p.z+(narrow?3.7:id==='nikita'?1.46:id==='maksim'?3.81:id==='yarik'?2.17:1.64))
-  eye.lookAt(p.x,p.y+(narrow?1.407:id==='bogdan'?1.637:id==='maksim'?1.35:id==='yarik'?1.56:1.632),p.z)
+  eye.position.set(p.x,p.y+1.625,p.z+(narrow?3.7:(id==='maksim'||id==='guitarist')?3.81:hat?2.45:id==='nikita'?1.46:id==='yarik'?2.17:1.64))
+  eye.lookAt(p.x,p.y+(narrow?1.407:(id==='maksim'||id==='guitarist')?(hat?1.41:1.35):hat?1.59:id==='bogdan'?1.637:id==='yarik'?1.56:1.632),p.z)
   if(narrow)eye.setViewOffset(w,h,0,h*.217,w,h)
   else eye.clearViewOffset()
   stage.add(hero)

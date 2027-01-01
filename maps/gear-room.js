@@ -38,11 +38,28 @@ const equipmentRoom=(()=>{
   const palette=item==='atlantChain'?atlantModel:item==='shades'?clinicModel:gearModel
   const mat=mats[color]??=new T.MeshStandardMaterial({color:new T.Color(...palette.colors[color]),metalness:color==='gold' ? .45 : .06,roughness:.55})
   const part=make(anchors[bone],g,mat)
+  part.name="worn/"+item
   part.visible=false
-  return {part,item}
+  return {part,item,bone}
  })
+ // Remote runners have a reversed forward axis and a simplified skeleton.
+ function dressPeer(rig,worn){
+  const upper=rig.gearRoot??=group(rig.chest,0,0,0)
+  upper.clear()
+  upper.rotation.y=Math.PI
+  const crown=group(rig.head,0,0,0)
+  crown.rotation.y=Math.PI
+  for(const {part,item,bone} of parts){
+   if(!worn.includes(item)||!['head','spine'].includes(bone))continue
+   const copy=part.clone()
+   copy.visible=true
+   const anchor=bone==='head'?crown:upper
+   anchor.add(copy)
+  }
+ }
  function wear(h){
   for(const {part,item} of parts)part.visible=h.worn.includes(item)
+  talents.equip(h)
   talents.cover(!!h.worn[0])
  }
  const panel=document.createElement('dialog')
@@ -108,7 +125,10 @@ const equipmentRoom=(()=>{
   if(!allowed())return
   h=career.data.heroes[heroIds[picker.selectedIndex]]
   selected=-1;turn.value=0;refresh();panel.showModal()
+  // Keep the chest, belt and hands visible in the fitting room.
+  for(const prop of [guitar.instrument,bottle,phone,brush,handCamera])prop.visible=false
  }
+ panel.addEventListener('close',()=>{if(selecting&&!panel.open)battle.preview(subclass)})
  // Reuse the game's rig and lighting, including animation and the current haircut.
  function draw(stage,eye,p){
   const w=scene.width,height=scene.height
@@ -128,5 +148,5 @@ const equipmentRoom=(()=>{
    ctx.drawImage(scene,(w-size)/2,0,size,height,0,0,pw,ph)
   }finally{stage.background=null;world.add(hero)}
  }
- return {reward,maxHealth,restore,stats,wear,draw,get open(){return panel.open}}
+ return {reward,maxHealth,restore,stats,wear,dressPeer,draw,get open(){return panel.open}}
 })()

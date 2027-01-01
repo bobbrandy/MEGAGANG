@@ -15,7 +15,7 @@
  dialog.setAttribute('aria-label','Перукарня')
  dialog.innerHTML=`
  <div class="tree">
- <small>ЯРІК　 /　 СТРІМЕР</small>
+ <small></small>
  <h2>Таланти</h2><output></output>
  <div class="paths">${paths.map((name,i)=>`<section style="--ink:${colors[i]}">
  <strong>${name}</strong>
@@ -36,12 +36,12 @@
  function describe(i){
   focus=i
   const hint=available(draft,i)?(draft.includes(i)?'Натисни ще раз, щоб зняти':'Натисни, щоб приміряти'):'Спершу обери талант вище'
-  get('.info').innerHTML=`<strong>${nodes[i][0]} · ${costs[i%5]} очк.</strong>　${hint}<br>Демо · Кожен талант додає одну поділку довжини`
+  get('.info').innerHTML=`<strong>${nodes[i][0]} · ${costs[i%5]} очк.</strong>　${hint}<br>Кожен талант додає одну поділку довжини`
  }
  function refresh(){
   const left=progress.level-spent(draft)
   get('output').textContent=left<0?'Бракує очок: '+(-left):'Вільні очки: '+left
-  get('small').textContent='ЯРІК　 /　 РІВЕНЬ '+progress.level+(progress.goal?'　 /　 '+progress.xp+' з '+progress.goal+' XP':'　 /　 MAX')
+  get('small').textContent=heroName.toUpperCase()+'　 /　 РІВЕНЬ '+progress.level+(progress.goal?'　 /　 '+progress.xp+' з '+progress.goal+' XP':'　 /　 MAX')
   get('#saveCut').disabled=left<0
   buttons.forEach((b,i)=>{
    b.setAttribute('aria-pressed',draft.includes(i))
@@ -52,7 +52,8 @@
    el.querySelectorAll('.branches>svg path').forEach((p,j)=>p.classList.toggle('lit',[has(1),has(2),has(1)&&has(3),has(2)&&has(3),has(4)][j]))
   })
   get('.mirror strong').textContent=talents.lengths(draft).map((n,i)=>paths[i]+' '+n+'/5').join(' · ')
-  talents.style(studio.hair,draft)
+  studio.dress(draft)
+  talents.style(studio.hair,draft,heroIds[picker.selectedIndex])
   describe(focus)
  }
  buttons.forEach((b,i)=>{
@@ -72,12 +73,12 @@
  get('#saveCut').onclick=()=>{
   if(spent(draft)>progress.level)return
   profile.talents=[...draft]
-  talents.equip(draft);career.save()
+  equipmentRoom.wear(profile);career.save()
   if(career.saved)dialog.close()
   else get('.info').textContent='Зміни діють до закриття сторінки. Сховище недоступне.'
  }
  document.querySelector('#salonOpen').onclick=()=>{
-  profile=career.data.heroes.yarik
+  profile=career.data.heroes[heroIds[picker.selectedIndex]]
   progress=talents.progress(profile.kills)
   draft=[...profile.talents];turn.value=0
   studio??=createStudio()
@@ -86,7 +87,14 @@
  function createStudio(){
   const view=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
   const scene=new T.Scene(),eye=new T.PerspectiveCamera(31,1,.02,14)
-  const face=runnerFaces.friend('yarik',0)[0].clone(false)
+  const face=new T.Group(),base=group(face,0,0,0)
+  function dress(ids){
+   base.clear()
+   for(const source of talents.base(heroIds[picker.selectedIndex],subclass,ids,false,false)){
+    const copy=source.clone()
+    copy.visible=true;base.add(copy)
+   }
+  }
   const hair=group(face,0,0,0)
   face.visible=true
   const light=new T.DirectionalLight(0xfff0de,2.4),rim=new T.DirectionalLight(0xffbd73,3)
@@ -115,6 +123,6 @@
    view.render(scene,eye)
    frame=requestAnimationFrame(draw)
   }
-  return {draw,hair}
+  return {draw,hair,dress}
  }
 })()

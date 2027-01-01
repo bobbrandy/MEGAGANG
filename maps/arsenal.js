@@ -1,5 +1,5 @@
 function personalWeaponAllowed(id,heroId){
- return (id!=='desk'||heroId==='evgeniy')&&(id!=='guitar'||heroId==='maksim')
+ return (id!=='desk'||heroId==='evgeniy')&&(id!=='guitar'||heroId==='maksim'||heroId==='guitarist')
 }
 // The order of starting weapons matches the subclass slots.
 const arsenal={
@@ -10,8 +10,9 @@ const arsenal={
  yoda:['crypto'],
  yarik:['beer'],
  maksim:['guitar'],
+ guitarist:['guitar'],
  weapons:{
-  guitar:['Електрогітара','Максім бере акорд і спрямовує звукову хвилю у ворога до 18 м.',4,1.45,18,'#57e5ff'],
+  guitar:['Електрогітара','Музикант бере акорд і спрямовує звукову хвилю у ворога до 18 м.',4,1.45,18,'#57e5ff'],
   desk:['Робоче місце','Зупинись, щоб сісти за стіл. Аура лікує на 3 од. і завдає 4 шкоди ворогам у секторі 126° перед тобою до 5 м щосекунди. Рух вимикає ауру.',4,1,5,'#55ffd1'],
   crypto:['Крипта','Лише ЙОДА. Ставить 1 од. сміття з поточного етапу. Шанси 50/50, виграш +1 або втрата −1.',0,20,0,'#ffd457'],
   coffee:['NESCAFÉ 3 в 1','П’є каву й біжить удвічі швидше. Наприкінці на 0,5 с паморочиться голова й швидкість падає до 40%.',0,14,0,'#ffb466'],
