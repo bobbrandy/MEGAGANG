@@ -728,7 +728,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 108639473,627.91,352.04,49.7943302,30.1137765,0/0,вулиця Ярослава Мудрого,5,yes,1087.51,,,,game,,base,,
 108639477,630.79,169.24,49.7959737,30.1138165,0/0,вулиця Леся Курбаса,4,yes,1251.32,,,,game,https://bc-book.com.ua/index.php/kontakty,kurbasa,estimated,tested
 108639479,632.66,223.09,49.7954897,30.1138424,0/0,вулиця Леся Курбаса,5,apartments,667.84,3,,,game,https://maps.visicom.ua/c/30.11373%2C49.79549%2C17/f/ADR3K0MY2UMHVCDP8N?lang=uk,kurbasa,estimated,tested
-108639481,601.33,274.38,49.7950285,30.1134073,0/0,вулиця Леся Курбаса,7/1,apartments,831.07,5,,,game,,kurbasa,estimated,tested
+108639481,601.33,274.38,49.7950285,30.1134073,0/0,вулиця Леся Курбаса,7/1,apartments,831.07,5,,,game,https://vykonkom.bc-rada.gov.ua/?id=174&p=khronolohiya_zasidan&sp=single,kurbasa,estimated,tested
 108639482,675.53,193.95,49.7957516,30.1144378,0/0,вулиця Леся Курбаса,3,commercial,622.81,,,,game,https://prozorro.sale/auction/LLP001-UA-20220203-57449/,kurbasa,estimated,tested
 108642983,718.12,170.78,49.7959599,30.1150293,0/0,Торгова площа,2/1,apartments,850.54,4,,,game,https://misto.biz.ua/bila-tserkva/company/grand-coffee/,tradeSquare,estimated,tested
 108642984,913.45,105.14,49.7965501,30.1177422,0/0,вулиця Ярослава Мудрого,17,unknown,2649.59,,,,game,https://credit-agricole.ua/offices/druge-viddilennya-v-m-bila-cerkva-48,mudroho17,partial,tested

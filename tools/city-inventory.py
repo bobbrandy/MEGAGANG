@@ -72,6 +72,7 @@ sources['108639482']=dict(url='https://prozorro.sale/auction/LLP001-UA-20220203-
 sources['108639477']=dict(url='https://bc-book.com.ua/index.php/kontakty')
 kurbasa={'108639477','108639482','1058017112','108639479','108639481'}
 sources['1058017112']=dict(url='https://lun.ua/new/kyiv/bila-tserkva-central-park-construction')
+sources['108639481']=dict(url='https://vykonkom.bc-rada.gov.ua/?id=174&p=khronolohiya_zasidan&sp=single')
 sources['108639479']=dict(url='https://maps.visicom.ua/c/30.11373%2C49.79549%2C17/f/ADR3K0MY2UMHVCDP8N?lang=uk')
 sources['98662830']=dict(url='https://ua.m2bomber.com/building/48951725-7/view/bilocerkivskii-raion-aroslava-mudrogo-vulica-7')
 sources['108639469']=dict(url='https://list.in.ua/527002/%D0%9A%D0%B0%D0%B1%D1%96%D0%BD%D0%B5%D1%82%20%D0%B7%D0%B4%D0%BE%D1%80%D0%BE%D0%B2%27%D1%8F%20%D0%9F%D0%BE%D0%BB%D0%BE%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D1%85')

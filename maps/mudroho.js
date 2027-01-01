@@ -1,6 +1,6 @@
 // North of the cathedral. Bay positions in the residential rows are estimates.
 // 5/13 is based on the two street and yard views in the Domik photo album.
-const mudrohoBlocks=new Set([98662985,98663061,1576361009,288204927,98616297,131542629,284909388,284909390,132151667,132151672,147741369,284493400,288092135,288092136,1070812859,97171417,108729261,132151666,284255048,284135121,284139288,284139289,284139290,284275895,287906999,288204930,96712877,288048004,154283268,154283273,96712812,96712815,96712880,287358256,95928821,96712811,96713005,98662830,108639469,108639471,108639481,223289437])
+const mudrohoBlocks=new Set([98662985,98663061,1576361009,288204927,98616297,131542629,284909388,284909390,132151667,132151672,147741369,284493400,288092135,288092136,1070812859,97171417,108729261,132151666,284255048,284135121,284139288,284139289,284139290,284275895,287906999,288204930,96712877,288048004,154283268,154283273,96712812,96712815,96712880,287358256,95928821,96712811,96713005,98662830,108639469,108639471,223289437])
 // Number 21. Both the casement pass and the geometry use the same bay indices.
 function brigadeBay(n,j){return [1,3,5,7].some(k=>Math.floor(n*k/8)===j)}
 function brigadeEntry(n,j){return j===Math.floor(n/4)||j===Math.floor(3*n/4)}
@@ -27,7 +27,7 @@ function mudrohoBlock(id,edges,levels){
   const b=e.boxAt
   for(let k=1;k<levels.length-1;k++){
    const y=levels[k],dy=levels[k+1]-y
-   const pair=id===288204927||id===1576361009||millFlats.has(id)||id===284255048||id===132151666||id===132151672||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===108639481||id===98616297
+   const pair=id===288204927||id===1576361009||millFlats.has(id)||id===284255048||id===132151666||id===132151672||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===98616297
    const variant=(Math.round(t*2)+k*5+id)%11
    const frame=id===96712815&&k===1?light:pair?(variant===1||variant===4?'#775945':variant===6?'#9ca5a3':light):style===3&&k%3?"#8099ab":style===1||k%3===0?light:style===2?'#736054':'#a4a295'
    const glazed=id===96712815&&k===1||(pair?variant%4!==0:style===1||style===2||((k+style)%3===0))
@@ -434,14 +434,14 @@ function mudrohoBlock(id,edges,levels){
    b(start+len/2,.14,2.93,len,.86,.11,'#922f43')
    b(start+len/2,.36,3.5,len,.13,.86,light)
   }
- }else if(id===98662830||id===108639469||id===108639481){
+ }else if(id===98662830||id===108639469){
   for(const e of edges.filter(q=>q.l>30)){
    const {n,step}=e.bays,edge=edges.indexOf(e)+1
    for(let j=0;j<n;j++){
     const t=step*(j+.5)
-    if(id===108639481?[1,4,n-5,n-2].includes(j):mudryiOpening(id,edge,n,j,true))
+    if(mudryiOpening(id,edge,n,j,true))
      stack(e,t,(j+id)%4,Math.min(step-.25,3.03))
-    if(id===108639481?e.dx<0&&(j===2||j===n-3):mudryiOpening(id,edge,n,j,false))
+    if(mudryiOpening(id,edge,n,j,false))
      entry(e,t)
    }
    e.boxAt(e.l/2,.19,h-.29,e.l+.26,.25,.5,light)

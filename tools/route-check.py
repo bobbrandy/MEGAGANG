@@ -724,6 +724,26 @@ test.tradePaths=[.5,12.5/15].map(t=>Array.from({length:64},(_,i)=>{
 }).every(Boolean))
 test.tradeRing=!free(708.6,181.5)&&Array.from({length:72},(_,i)=>
  free(708.6+4.15*Math.cos(i*Math.PI/36),181.5+4.15*Math.sin(i*Math.PI/36))).every(Boolean)
+test.kurbasaSeven=k7Entries.map(([u,v,a,doors,n,h,l,b,w])=>{
+ const f=parkFrame(u,v,a)
+ return doors.map((t,i)=>{
+  const start=doors.length===3&&!i?1.29:1.04
+  const stairs=[-.61,0,.61].every(s=>[1,-1].every(dir=>{
+   let prev=null
+   for(let j=0;j<=60;j++){
+    const d=start+(4.42-start)*(dir>0?j:60-j)/60,p=f.at(t+s,-d),y=footHeight(...p)
+    if(!free(...p)||prev!==null&&Math.abs(y-prev)>.17)return false
+    if(d<l-b*(n-1)&&Math.abs(y-k7Base-n*h)>.002)return false
+    prev=y
+   }
+   return true
+  }))
+  const rails=[-w,w].every(s=>!free(...f.at(t+s,doors.length===3?-1.33:-1.12)))
+  const glass=doors.length!==3||i!==0||!free(...f.at(t,-.98))
+  const walk=Array.from({length:61},(_,j)=>free(...f.at(t-3+j*.1,doors.length===3?-2.63:-4.42))).every(Boolean)
+  return {stairs,rails,glass,walk}
+ })
+})
 test.kurbasaFiveSite={
  stairs:[-2.47,0,2.47].every(t=>[1,-1].every(dir=>{
   let prev=null
@@ -898,6 +918,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["dachaSite"].values()),results["dachaSite"]
  assert len(results["hotelDoors"])==6 and all(ok for _,ok in results["hotelDoors"]) and all(results["dacha"])
  assert all(results["tradePaths"]) and results["tradeRing"]
+ assert all(all(entry.values()) for side in results["kurbasaSeven"] for entry in side),results["kurbasaSeven"]
  assert all(results["kurbasaFiveSite"].values()),results["kurbasaFiveSite"]
  assert all(results["kurbasaFourSite"].values()),results["kurbasaFourSite"]
  assert all(results["kurbasaThreeSite"].values()),results["kurbasaThreeSite"]

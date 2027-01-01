@@ -481,6 +481,41 @@ function kurbasaFive(){
   if(free(x,z))plantTree(x,z,1,6.8+.83*Math.sin(t),t)
  }
  const [x,z]=k5Frame.at(k5Mid*29/17,-.55)
- letters('Моцарт',3.31,.53,'#f1dfbf',x,3.87,z,k5Angle+Math.PI)
+ letters('Моцарт',3.31,.53,'#4e3830',x,3.87,z,k5Angle+Math.PI)
  displayedBusinesses.push(['Моцарт',x,z])
+}
+
+const k7Pitch=Math.hypot(35,39.31)/16
+const k7Entries=[[614.9,303.06,-Math.atan2(-39.31,-35),[4,6,13].map(j=>k7Pitch*(j+.5)),3,.14,1.96,.255,1.43],
+ [579.9,263.75,-Math.atan2(-16.71,18.9),[Math.hypot(18.9,16.71)/2],3,.14,2.35,.32,1.49]]
+let k7Base
+function kurbasaSevenSteps(x,z){
+ for(const [u,v,a,doors,n,h,l,b,w] of k7Entries){
+  const t=(x-u)*Math.cos(a)-(z-v)*Math.sin(a)
+  const d=-(x-u)*Math.sin(a)-(z-v)*Math.cos(a)
+  if(d<0||d>l||!doors.some(q=>Math.abs(t-q)<=w))continue
+  for(let j=n-1;j>=0;j--)if(d<=l-b*j)return k7Base+h*(j+1)
+ }
+ return null
+}
+function kurbasaSeven(){
+ k7Base=pad
+ Object.assign(cityKit,kurbasaSevenKit)
+ for(const name of Object.keys(kurbasaSevenKit))facadePart(name,614.9,0,303.06,k7Entries[0][2])
+ for(const [u,v,a,doors,n,h,l,b,w] of k7Entries){
+  const f=parkFrame(u,v,a)
+  for(const t of doors)for(const s of [-1,1])f.solid(t+s*w,doors.length===3?-1.305:-.81,.16,doors.length===3?1.17:1.64)
+  if(doors.length===3){
+   f.solid(doors[0],-.32,2.56,.64)
+   for(const t of [5,28,37,51]){
+    const [x,z]=f.at(t,-5.24)
+    if(free(x,z))plantTree(x,z,1,7.4+.85*Math.sin(t),t)
+   }
+   const [x,z]=f.at(doors[0],-2.46)
+   letters('ВЗУТТЯ',2.22,.32,'#365286',x,3.64,z,a+Math.PI)
+  }else for(const t of [1.32,22.94]){
+   const [x,z]=f.at(t,-.46)
+   letters('7/1',.62,.27,'#24538c',x,4.88,z,a+Math.PI)
+  }
+ }
 }

@@ -438,3 +438,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Запуск tools/kurbasa-five.py с bpy сохраняет models/kurbasa-five-108639479.blend и maps/assets/kurbasaFiveKit.js. При объединении сохранить вызов cityWall перед kurbasaFive в maps/center.html для последовательности окон и привязку крыльца в maps/castle-hill.js.
 
 Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 108639479. Три линии прохода вверх и вниз, ограждения и 54 м тротуара прошли тесты. После смещения дерева результаты обхода 94 806 точек совпали с предыдущей версией. Chrome на Apple M4 при ширине 1152 px дал около 60 FPS на трёх точках, p95 17,7–18,1 мс.
+
+## Леся Курбаса, 7/1 · 108639481
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+Сверены [угол и подъезд](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113037%2C49.795188&panorama%5Bdirection%5D=87%2C4&panorama%5Bfull%5D=true), [короткий фасад](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113367%2C49.795478&panorama%5Bdirection%5D=175%2C4&panorama%5Bfull%5D=true) и [витрина на Преображенской](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113520%2C49.794832&panorama%5Bdirection%5D=36%2C4&panorama%5Bfull%5D=true). [Проект решения № 949](https://vykonkom.bc-rada.gov.ua/?id=174&p=khronolohiya_zasidan&sp=single) упоминает встроенный магазин по этому адресу. Независимую фотографию фасада ещё ищем. Цвета, двор, размеры и озеленение приблизительные. Вывеска отражает старую панораму.
+
+В Blender собраны оба крыла, угловая крыша, открытые и застеклённые балконы, оконные решётки, водостоки, четыре крыльца с ограждениями. Вылет витрины и лестниц уменьшен для сохранения прохода по оси 1571745910. При объединении веток сохранить cityWall перед kurbasaSeven в maps/center.html и вызов kurbasaSevenSteps в maps/castle-hill.js. Для пересборки models/kurbasa-seven-108639481.blend и maps/assets/kurbasaSevenKit.js запустить tools/kurbasa-seven.py с bpy.
+
+Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 108639481. Все четыре лестницы, ограждения, витрина и тротуар прошли тесты. Из 734 точек на 1571745910 заблокировано 0. Все 94 806 точек центра дали прежние результаты. Chrome на Apple M4 при ширине 1152 px показал 60 FPS, p95 17,7–18 мс. По кадрам исправлен контраст номера, обувной вывески и таблички «Моцарт» у дома № 5.
