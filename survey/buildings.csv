@@ -814,7 +814,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 129649723,864.84,-56.99,49.7980078,30.1170671,0/-1,,,yes,638.04,,,,game,,base,,
 129649725,1009.85,-39.46,49.7978502,30.119081,1/-1,вулиця Северина Наливайка,8,house,104.59,,,,game,,base,,
 129649727,845.15,-40.93,49.7978634,30.1167935,0/-1,Торгова площа,16,apartments,426.68,2,,,game,,lowrise,,
-129649728,900.91,27.73,49.797246,30.1175679,0/0,Торгова площа,18,apartments,474.64,2,,,game,https://misto.biz.ua/bila-tserkva/company/nadrossya/,tradeSquare,estimated,tested
+129649728,900.91,27.73,49.797246,30.1175679,0/0,Торгова площа,18,apartments,474.64,2,,,game,https://misto.biz.ua/bila-tserkva/company/nadrossya/,tradeSquare,disputed,tested
 129649729,935.63,-67.27,49.7981002,30.1180502,0/-1,вулиця Северина Наливайка,1,yes,550.88,,,,game,,base,,
 129649731,888.5,-134.38,49.7987036,30.1173956,0/-1,вулиця Северина Наливайка,3/6,house,108.47,,,,game,,base,,
 131539057,2065.14,1036.55,49.788176,30.1337371,2/1,вулиця Шолом-Алейхема,94,apartments,1251.54,5,,,game,,lowrise,,

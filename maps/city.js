@@ -188,7 +188,7 @@ function cityWall(points,h,id,heights,kind){
   const dx=(u-x)/length,dz=(v-z)/length,A=-Math.atan2(dz,dx)
   const n=Math.max(1,Math.round(length/spacing)),step=length/n
   spans.set(i,{step,n})
-  if(id===284493416||id===132224303){
+  if(id===284493416||id===132224303||id===129649728){
    // Keep the seeded shop and window sequence stable for later buildings.
    randomTown()
    for(let k=0;k<n*(heights.length-1);k++)randomTown()
@@ -238,7 +238,6 @@ function cityWall(points,h,id,heights,kind){
     }
     // Ground floor cafe bays have their own frames and interior.
     if(id===108643514&&i===4&&!index&&Math.abs((j+.5)*step-length/2)<2.06){randomTown();continue}
-    if(id===129649728&&i===1&&!index&&j===Math.floor(n/2)){randomTown();continue}
     if(id===284255048&&i===2&&Math.abs(j-Math.floor(n/2))===(index?1:0)){
      randomTown()
      continue

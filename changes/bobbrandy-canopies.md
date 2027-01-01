@@ -75,3 +75,9 @@
 tools/theatre-three.py формирует models/teatralna-132224303.blend, проверяет геометрию после повторного открытия и пишет maps/assets/teatralnaThree.js. В maps/center.html, campus.js, city.js и district.js подключена отдельная модель с входными площадками. По двум панорамам 2011 года видны три этажа. Расхождение с пятью этажами в исходных данных отмечено в tools/city-inventory.py, survey и CITY_PROGRESS.md. Современное состояние не подтверждено.
 
 Проверки — запуск генератора с bpy, sh tools/check-js.sh, Chrome через tools/city-check.py --facades --osm 132224303 и пересчёт реестра, центра и районов.
+
+## Торговая площадь, 18 · bobbrandy · bobbrandy/city-audit
+
+Общий модуль tools/site_export.py сохраняет и проверяет сцены из tools/theatre-three.py и tools/trade-eighteen.py. Для дома № 18 добавлены models/trade-129649728.blend и maps/assets/tradeEighteen.js. В maps/center.html, maps/city.js и maps/east-square.js подключены индивидуальный фасад и участок. Исправлена видимая этажность по панорамам 2011 года. В tools/city-inventory.py, survey и CITY_PROGRESS.md сохранено расхождение до независимой проверки.
+
+Проверены оба генератора с bpy, экспорт Театральной, 3 совпал с предыдущим. Запущены sh tools/check-js.sh, tools/city-check.py --facades --osm 129649728 в Chrome и пересчёт инвентаризации, центра и районов. Ограничения — двор и торцы пока оценочные.

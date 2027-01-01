@@ -259,3 +259,17 @@ function registryBasin(){
  batch(new T.CylinderGeometry(.31,.43,.35,18),'#88786a',x,.73,z)
  pad=prev
 }
+
+// The third edge faces Trade Square. The OSM footprint remains the collision hull.
+function tradeEighteenFront(points){
+ const [x,z]=points[2],[u,v]=points[3],a=-Math.atan2(v-z,u-x)
+ Object.assign(cityKit,tradeEighteen)
+ for(const name of Object.keys(tradeEighteen))facadePart(name,x,0,z,a)
+ const at=(t,d)=>[x+Math.cos(a)*t-Math.sin(a)*d,z-Math.sin(a)*t-Math.cos(a)*d]
+ for(const t of [9.97,10.76,25.9,26.76,27.65,28.5,29.4]){
+  const [u,w]=at(t,4.51)
+  bush(u,w,.74+.1*Math.sin(t*7),1.03)
+ }
+ const t=31.52,d=2.63
+ letters('18',.76,.58,'#325783',x+Math.cos(a)*t-Math.sin(a)*d,4.08,z-Math.sin(a)*t-Math.cos(a)*d,a+Math.PI)
+}

@@ -1,19 +1,8 @@
 """Teatralna 3, 2011 street elevation. Rear openings and dimensions approximate."""
-from pathlib import Path
-import bpy,json,math
-from mesh_kit import bar as b, rod, save, kit, bm
-root=Path(__file__).resolve().parents[1]
-scene=bpy.context.scene
+import math
+from mesh_kit import bar as b, rod
+from site_export import scene, finish, export
 scene['osm']='132224303'
-def finish(name,section):
-    save(name)
-    ob=bpy.data.objects[name]
-    ob.location=(0,0,0)
-    col=bpy.data.collections.new('132224303 '+section)
-    scene.collection.children.link(col)
-    scene.collection.objects.unlink(ob)
-    col.objects.link(ob)
-    ob['osm']=scene['osm']
 L=math.hypot(30,32.21)
 m=L/2
 b(m,-7,5.25,L,14,10.5,'a55d48')
@@ -91,17 +80,4 @@ for x in (2.4,L-2.4):
         b(x-1.95+1.3*k,2.65,1.48,.04,.05,.52,'514b42')
     for h in (1.42,1.71):b(x,2.65,h,4.05,.05,.05,'514b42')
 finish('teatralnaSteps','site')
-bm.free()
-path=root/'models/teatralna-132224303.blend'
-bpy.ops.wm.save_as_mainfile(filepath=str(path),compress=True)
-bpy.ops.wm.open_mainfile(filepath=str(path))
-for name,(coords,faces) in kit.items():
-    ob=bpy.data.objects[name]
-    assert ob['osm']=='132224303' and ob.location.length==0
-    mesh=ob.data
-    assert coords==[round(k,5) for v in mesh.vertices for k in (v.co.x,v.co.z,-v.co.y)]
-    actual={}
-    for tri in mesh.loop_triangles:
-        actual.setdefault('#'+mesh.materials[tri.material_index].name,[]).extend(tri.vertices)
-    assert actual==faces
-(root/'maps/assets/teatralnaThree.js').write_text('const teatralnaThree='+json.dumps(kit,separators=(',',':'))+'\n')
+export('teatralna-132224303.blend','teatralnaThree')
