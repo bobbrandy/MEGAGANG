@@ -87,7 +87,7 @@ for side in range(4):
         bar(sign*3.91,-31.25,3.83,.152,.036,.16,'e9dfc6')
     rot=Matrix.Rotation(pi/4+side*pi/2,4,'Z')
     for v in set(bm.verts)-prior:v.co=rot @ v.co
-finish('brumSideArches','portals')
+finish('brumSideArches','building')
 
 def turn(profile,c,n=36):
     rings=[]
@@ -175,5 +175,53 @@ for sign in (-1,1):
         for h in (.48,2.26,4.32,6.21):
             bar(x,-34.29,h,.21,.24,.057,'464e4b')
 finish('brumRoofWing','building')
+
+# BRUM_inside_1 and BRUM_inside_3. One reusable cafe setting per colour.
+for blue in (False,True):
+    seat='284675' if blue else '95603a'
+    frame='846d48' if blue else '393832'
+    for sign in (-1,1):
+        for row in (-.34,.34):
+            x=sign*.86
+            bar(x,row,.47,.45,.46,.07,seat)
+            for k in (-1,1):
+                bar(x-sign*.18,row+k*.19,.22,.031,.033,.44,frame)
+                bar(x+sign*.2,row+k*.19,.52,.034,.034,1.04,frame)
+            if blue:
+                bar(x+sign*.2,row,.789,.049,.374,.447,seat)
+                rod((x+sign*.17,row,1),(x+sign*.23,row,1),.187,seat,n=12)
+            else:
+                for h in (.69,.84,.99):
+                    bar(x+sign*.2,row,h,.05,.43,.115,seat)
+    bar(0,0,.766,1.16,1.44,.072,'69452e')
+    bar(0,0,.716,1.09,1.39,.039,'433631')
+    bar(0,0,.035,.61,.61,.07,'45413b')
+    rod((0,0,0),(0,0,3.38),.052,'615041',n=8)
+    finish('brumSeatsBlue' if blue else 'brumSeatsWood','site')
+
+# A square canvas roof with a hanging hem, shallow folds and exposed ribs.
+def canvas(points,c):
+    verts=[bm.verts.new(p) for p in points]
+    bm.faces.new(verts).material_index=slot_for(c)
+    bm.faces.new([bm.verts.new(p) for p in points[::-1]]).material_index=slot_for('c9b99b')
+for i in range(4):
+    def corner(x,y,h):
+        return tuple(Matrix.Rotation(i*pi/2,3,'Z') @ Vector((x,y,h)))
+    for k in range(6):
+        a,b=k*.65-1.95,(k+1)*.65-1.95
+        p=corner(a,-1.95,2.52)
+        q=corner(b,-1.95,2.52)
+        canvas([p,q,(0,0,3.32)],'eee4d0' if k%2 else 'e9dfcb')
+        canvas([p,corner(a,-1.95,2.33),corner(b,-1.95,2.33),q],'ded0b5')
+    for x in (-1.94,0):
+        rod((0,0,3.26),corner(x,-1.94,2.48),.019,'675643',n=5)
+        rod((0,0,2.28),corner(x*.42,-.815,2.925),.016,'675643',n=5)
+rod((0,0,3.32),(0,0,3.4),.088,'5e4d3e',n=8)
+finish('brumParasol','site')
+
+# Keep a continuous surface between tables, with a low edge at the paving.
+for i in range(48):
+    bar(0,(i-23.5)*.165,.038,8.48,.162,.076,('90694e','885f42','966b4b','92694b')[i%4])
+finish('brumDeck','site')
 
 export('brum-gallery-95850098.blend','brumGallerySite')

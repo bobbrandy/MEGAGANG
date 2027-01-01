@@ -296,3 +296,11 @@ bobbrandy · bobbrandy/city-audit. Сборка через tools/brum-gallery.py
 Кадры Chrome на SSD в review/city/rf0 и rf2. Вид из двора выявил просвет над лавками в промежуточной версии rf1. После добавления подшивки и толщины листа просвет закрыт. В трёх точках на M4 при ширине 1152 пикселя около 60 FPS, p95 до 18,5 мс. По сравнению с 42d6998 в этих кадрах отрисовано на 11 450–17 082 треугольника меньше. Число вызовов отрисовки изменилось на +4, +2 и −1. Полная приёмка здания остаётся открытой.
 
 bobbrandy · bobbrandy/city-audit. tools/brum-gallery.py через bpy сохраняет и заново открывает models/brum-gallery-95850098.blend, сверяет геометрию и материалы с экспортом maps/assets/brumGallerySite.js. Подключение в maps/arcade.js. Проверены sh tools/check-js.sh, сборка и tools/city-check.py --facades --osm 95850098. Замеры в survey/facade-performance.csv.
+
+### БРУМ · летние террасы во дворе
+
+На [общем виде](https://commons.wikimedia.org/wiki/File:BRUM_inside_1.jpg) и [снимке с фонтаном](https://commons.wikimedia.org/wiki/File:BRUM_inside_3.jpg) видны светлые зонты и группы стульев. В Blender добавлены два варианта мебели, зонты с рёбрами и настил. В игре десять столов, четыре из них на настиле. Число столов, ориентация террас и размеры оценочные. В реестре записана частичная готовность. Для полной приёмки ещё нужны остальные части здания и сверка сторон.
+
+В Chrome проверены два прохода через настил по 101 точке, перепад на краю 7,6 см. Проверка 284 линий OSM не выявила изменений относительно прошлого замера. В трёх точках на M4 при ширине 1152 пикселя около 60 FPS, p95 до 18,9 мс. Число треугольников выросло на 6,6–11 тысяч. Кадры на SSD в review/city/tc0 и tc2.
+
+bobbrandy · bobbrandy/city-audit. Запуск tools/brum-gallery.py с bpy собирает models/brum-gallery-95850098.blend и maps/assets/brumGallerySite.js. В tools/site_export.py повторная запись в секцию использует существующую коллекцию. После открытия сцены проверены 3 объекта здания и 5 окружения, контрольная сумма игрового файла после группировки совпала. Размещение и коллизии в maps/arcade.js. Проверить из двора у фонтана. Выполнены sh tools/check-js.sh, сборка, tools/route-check.py, tools/centre-walks.py review/osm-tiles, tools/city-check.py --facades --osm 95850098 и tools/sector-progress.py. В survey обновлены building-review.csv и facade-performance.csv.

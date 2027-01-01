@@ -3,6 +3,7 @@ const marketWalls=[]
 let marketBase
 function marketFloor(x,z){
  const t=(x-776+z-56)*Math.SQRT1_2,d=(776-x+z-56)*Math.SQRT1_2
+ if(t>=5.875&&t<=14.355&&d>=5.68&&d<=13.6)return marketBase+.076
  // The four corners and the covered walks share a continuous slab.
  const outside=Math.max(Math.abs(t),Math.abs(d)),along=Math.min(Math.abs(t),Math.abs(d))
  if(outside>=30.85&&outside<=34.27&&along>=2.45)return marketBase+2.22
@@ -379,21 +380,14 @@ function marketHall(outline){
    put(awning,'#376354',U-.92,2.57,V+.68-.92*Math.sin(angle))
    for(const t of [.15,1.7])bar(U-t,2.04,V+.12,U-t,2.42,V+1.06,.035,iron)
   }
-  // Tables on one side of each wing keep the corners and all entrance axes clear.
-  for(const x of [7.95,12.28]){
-   const cloth=side===3?'#8f3730':'#efe2c7'
-   put(new T.ConeGeometry(2.18,.78,10),cloth,x,3.04,11.64)
-   put(new T.CylinderGeometry(2.18,2.18,.14,10),cloth,x,2.59,11.64)
-   bar(x,0,11.64,x,3.54,11.64,.046,'#584937')
-   put(new T.CylinderGeometry(.7,.7,.089,18),'#996541',x,.76,11.64)
-   for(const d of [-1,1]){
-    const seat=side%2?'#694028':'#30466a'
-    box(x+d*1.04,.48,11.64,.49,.11,.5,seat)
-    box(x+d*1.28,.75,11.64,.073,.58,.5,seat)
-    for(const k of [-1,1])for(const l of [-1,1])
-     box(x+d*1.04+k*.19,.22,11.64+l*.19,.041,.44,.041,iron)
-   }
-   barrier(x-1.32,x+1.32,10.97,12.31)
+  // The larger terrace occupies the corner shared by wings 3 and 0.
+  const deck=side===3
+  if(deck)ornament('brumDeck',10.115,0,9.64)
+  for(const z of deck?[7.64,11.64]:[11.64])for(const x of [7.95,12.28]){
+   const h=deck?.076:0
+   ornament(deck||side===2?'brumSeatsBlue':'brumSeatsWood',x,h,z)
+   ornament('brumParasol',x,h,z)
+   barrier(x-1.32,x+1.32,z-.67,z+.67)
   }
   const stores=businesses.filter(b=>b[0]===95850098&&b[1]!=='Б Р У М'&&Math.round(Math.atan2(b[2]-776,b[3]-56)*2/Math.PI+3.5)%4===side)
   stores.forEach(([,name,,,color],i)=>{

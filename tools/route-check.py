@@ -74,6 +74,14 @@ test.terraces=Array.from({length:4},(_,i)=>{
  const f=parkFrame(776,56,Math.PI/4+i*Math.PI/2)
  return [7.95,12.28].every(x=>!free(...f.at(x,11.64))&&free(...f.at(x,13.7)))
 }).every(Boolean)
+test.cafeDeck=[0,1].every(axis=>{
+ const f=parkFrame(776,56,-Math.PI/4)
+ const point=i=>axis?f.at(10.115,5+i*.1):f.at(5+i*.1,9.64)
+ const path=Array.from({length:101},(_,i)=>point(i))
+ return path.every((p,i)=>free(...p)&&(!i||Math.abs(footHeight(...p)-footHeight(...path[i-1]))<.1))&&
+  Math.abs(footHeight(...point(50))-marketBase-.076)<.001&&
+  [7.95,12.28].every(x=>!free(...f.at(x,7.64)))
+})
 test.gallery=[]
 for(const [side,sign] of [[0,1],[1,-1],[1,1],[2,-1]]){
  const f=parkFrame(776,56,Math.PI/4+side*Math.PI/2)
@@ -682,7 +690,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["georgeGate"] and results["monument"] and all(w["free"] and w["slope"]<.29 for w in results["georgeRoute"])
  assert all(results["museumEntry"]) and results["museumWalls"] and all(w["clear"] and w["step"]<.21 for w in results["museumStreet"])
  assert results["organFence"] and all(w["clear"] and w["step"]<.2 for w in results["organApproach"])
- assert results["pool"] and results["terraces"]
+ assert results["pool"] and results["terraces"] and results["cafeDeck"]
  assert results["workshopEntry"] and results["workshopTreads"]
  up,down=results["workshopRuns"]
  assert up[0]>9 and down[0]>9 and abs(up[1]-4.498)<.01 and abs(down[1])<.1 and max(up[2],down[2])<.35

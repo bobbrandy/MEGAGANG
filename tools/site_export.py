@@ -8,8 +8,11 @@ def finish(name,section):
     save(name)
     ob=bpy.data.objects[name]
     ob.location=(0,0,0)
-    col=bpy.data.collections.new(scene['osm']+' '+section)
-    scene.collection.children.link(col)
+    label=scene['osm']+' '+section
+    col=scene.collection.children.get(label)
+    if col is None:
+        col=bpy.data.collections.new(label)
+        scene.collection.children.link(col)
     scene.collection.objects.unlink(ob)
     col.objects.link(ob)
     ob['osm']=scene['osm']
