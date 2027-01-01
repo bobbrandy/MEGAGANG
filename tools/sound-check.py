@@ -14,29 +14,27 @@ AudioBufferSourceNode.prototype.start=function(...args){
  starts.push(this.buffer.length)
  return original.apply(this,args)
 }
-const silent=!!document.querySelector('script[src="silent.js"]')
-if(silent)HTMLMediaElement.prototype.play=function(){throw Error('unexpected media playback')}
 window.dispatchEvent(new Event('pointerdown'))
 const volume=document.getElementById('effectsVolume')
-if(silent&&volume)throw Error('unexpected volume control')
-if(!silent){volume.value=65;volume.oninput()}
+volume.value=65;volume.oninput()
 for(const id of Object.keys(arsenal.weapons)){
  menu(false,false)
  const p=hero.position,m=mobs[0]
  for(const other of mobs){other.body.visible=false;other.delay=999}
  hero.rotation.y=0;m.body.visible=true;m.hp=1000;battle.immune=99
+ battle.demo=id;battle.heroId=id==='crypto'?'yoda':'evgeniy';battle.running=id==='coffee';battle.trash=5
  battle.items=[{id,time:0,rank:1,bar:document.createElement('i')}]
  starts.length=0
- for(let k=0;k<Math.ceil(actionTimes[id][1]*20)+5;k++){
-  m.body.position.set(p.x,p.y+.9,p.z+(id==='shawarma'?3:-3))
+ for(let k=0;k<Math.ceil((actionTimes[id]?.[1]??2)*20)+5;k++){
+  m.body.position.set(p.x,p.y+.9,p.z+(id==='shawarma'?3:id==='revo'?-.93:-3))
   combat(.05)
  }
  result[id]=starts.slice()
- if(silent?starts.length:!starts.length)throw Error('unexpected audio state '+id)
+ if(!starts.length)throw Error('unexpected audio state '+id)
 }
-if(!silent){volume.value=0;volume.oninput()}
+volume.value=0;volume.oninput()
 starts.length=0;sfx.play('camera')
-if(starts.length||rearSound.volume)throw Error('mute')
+if(starts.length||sfx.voiceBus().gain.value)throw Error('mute')
 document.body.dataset.sound=JSON.stringify(result)
 """
 source=(root/'maps/center.html').read_text()

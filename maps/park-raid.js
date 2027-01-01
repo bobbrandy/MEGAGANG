@@ -1,5 +1,5 @@
 // The feet are the combat target. Keep the giant's visual height out of ray tests.
-let raidAudio
+
 function createCityRaid({market=false,vega=false,model,portrait,clips,loudness,route,title,slot}){
  const shoulder=market ? .278 : .36,hip=market ? .126 : .16
  const body=group(world,0,0,0),rig=group(body,0,-1,0)
@@ -35,7 +35,8 @@ function createCityRaid({market=false,vega=false,model,portrait,clips,loudness,r
  function prepareVoice(){
   if(!window.AudioContext)return
   if(!context){
-   context=raidAudio??=new AudioContext()
+   context=sfx.voiceBus()?.context
+   if(!context)return
    // Integrated LUFS measured on the decoded MP3s (FFmpeg loudnorm).
    // Match speech at -17 LUFS once on load, soft-limit only the highest peaks.
    for(const [index,src] of clips.entries()){
@@ -63,7 +64,7 @@ function createCityRaid({market=false,vega=false,model,portrait,clips,loudness,r
   last=options[Math.floor(Math.random()*options.length)]
   voice=context.createBufferSource()
   voice.buffer=last
-  voice.connect(context.destination)
+  voice.connect(sfx.voiceBus())
   voice.start()
   until=performance.now()+2000+Math.random()*13000
  }

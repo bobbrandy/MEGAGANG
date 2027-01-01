@@ -116,6 +116,7 @@ const deskMode=(()=>{
   phase+=dt/interval
   if(phase>=1){
    phase-=1
+   sfx.play('pulse',.65)
    battle.hp=Math.min(battle.maxHp,battle.hp+3)
    const damage=battle.power(base,item.rank)
    const fx=-Math.sin(root.rotation.y),fz=-Math.cos(root.rotation.y)

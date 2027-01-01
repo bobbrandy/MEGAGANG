@@ -85,7 +85,7 @@ const revo=(()=>{
    if(close){
     a.target=m
     release(a)
-    sfx.play('hurt',.55,1.3)
+    sfx.play('punch',.76,a.pulses%2 ? 1.12 : .91)
    }
   }
   if(age>=interval){
