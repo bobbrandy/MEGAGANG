@@ -59,3 +59,7 @@
 ## Сцена кинотеатра и участок · bobbrandy · bobbrandy/city-audit
 
 Файл models/cinema-108643516.blend и maps/assets/cinemaSite.js собирает tools/cinema-site.py. Проверка через tools/cinema-site-check.py сопоставила 25 объектов с веб-версией, включая вершины, индексы, цвета и размещение. В maps/center.html и maps/east-square.js подключена геометрия Blender. Результаты в CITY_PROGRESS.md, survey/building-review.csv и survey/facade-performance.csv. Проверены sh tools/check-js.sh, сборка, пять игровых ракурсов и 180 кадров у входа. На M4 60,03 FPS. Окружение частично проверено, тыл требует сверки.
+
+## Театральная · bobbrandy · bobbrandy/city-audit
+
+Обновлены tools/cinema-site.py, models/cinema-108643516.blend, maps/assets/cinemaSite.js, maps/east-square.js и maps/center.html. Проверены 28 объектов через tools/cinema-site-check.py, sh tools/check-js.sh, сборка, семь видов в Chrome и tools/city-check.py --facades --osm 108643516. На M4 при ширине 1152 получено 60 FPS. Ссылки и ограничения в CITY_PROGRESS.md, состояние и измерения в survey/building-review.csv и survey/facade-performance.csv. Западная стена и часть двора не подтверждены.

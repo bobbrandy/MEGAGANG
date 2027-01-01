@@ -32,6 +32,10 @@ function eastSquare(id,edges){
    if(ground)cityAdditions.push([name,x,h,z,a,1,1,true])
    else facadePart(name,x,h,z,a)
   }
+  for(const [d,label] of [[30,'ЛОМБАРД'],[38.5,'КАНЦТОВАРИ']]){
+   const [x,z]=point(25.99,-d)
+   letters(label,3.26,.71,'#a33129',x,3.72,z,a+Math.PI/2)
+  }
   for(const [t,w,label] of [[-14,12,'КІНОТЕАТР'],[10.7,18,'ім. О. ДОВЖЕНКА']]){
    const [x,z]=point(t,t<0?.69:5.07)
    letters(label,w,1.23,'#334978',x,t<0?7.88:7.23,z,a)
