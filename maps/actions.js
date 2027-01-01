@@ -14,7 +14,6 @@ const casting=(()=>{
   trading.tablet.visible=false
   pastry.visible=false
   wrapMeal.visible=rearGas.visible=jug.visible=handMud.visible=false
-  if(!rearSound.paused)rearSound.pause()
   breathCloud.visible=false
   for(const s of projectiles)s.visible=false
  }
@@ -40,6 +39,7 @@ const casting=(()=>{
      target:target?.m,rank:w.rank,damage:battle.power(base,w.rank)*(1+runRules.boost()/100),pulses:0}
     next=(i+1)%items.length
     w.time=battle.cooldown(id)
+    if(id==='iqos')sfx.play('inhale',.65)
     if(id==='coffee')sfx.play('drink',.7,1.3,.25)
     if(id==='revo')sfx.play('drink',.9,1.14,.18)
     if(id==='phone')sfx.play('phone')
@@ -70,11 +70,12 @@ const casting=(()=>{
   }else if(a.id==='iqos'){
    if(!a.target.body.visible){active=null;return}
    while(a.pulses<6&&a.time+1e-8>=a.wind+.15+a.pulses*.2){
+    if(!a.pulses)sfx.play('jet')
     release(a,targets);a.pulses++
    }
   }else if(a.id==='shawarma'){
    while(a.pulses<5&&a.time+1e-8>=a.wind+a.pulses*.3){
-    if(!a.pulses)playRearGas()
+    if(!a.pulses)sfx.play('gas',.55)
     release(a,targets);a.pulses++
    }
   }else if(a.id==='jug'){

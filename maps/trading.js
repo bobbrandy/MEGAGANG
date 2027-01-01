@@ -46,6 +46,7 @@ const trading=(()=>{
  function settle(a){
   if(a.delta!==undefined)return
   a.delta=Math.random()<.5?1:-1
+  sfx.play('trade',.75,a.delta>0?1.2:.68)
   if(battle.demo)return
   battle.trash+=a.delta
   districtRun.say('Крипта '+(a.delta>0?'+1':'−1')+'  ·  Сміття '+battle.trash)
