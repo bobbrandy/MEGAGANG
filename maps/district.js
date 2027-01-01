@@ -692,8 +692,7 @@ function details(id,kind,points,h,roof,heights){
  eastSquare(id,edges)
  if(id===96712970||id===287358269)return
  if([96712878,96712879,288011649].includes(id))squareShops(id,edges,h)
- if(id===108642983)tradeCafe(edges[5])
- if(id===96713005||id===108642983)squareShop(id,edges[id===96713005?1:5])
+ if(id===96713005)squareBookshop(edges[1])
  // Recessed eaves, rainwater pipes and entry details on the street elevation.
  if(![108643516,96712957,95850098,284503441,95928875,98649661,371484184,95929666].includes(id)){
   for(const e of edges){

@@ -8,8 +8,8 @@
 
 | Район | Готово | Осталось | Всего | Экспорт Blender | Частично сверено | Расхождения | Готовность |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Весь город | 0 | 15460 | 15460 | 26 | 44 | 9 | 0.00% |
-| Центр | 0 | 504 | 504 | 26 | 29 | 5 | 0.00% |
+| Весь город | 0 | 15460 | 15460 | 27 | 44 | 9 | 0.00% |
+| Центр | 0 | 504 | 504 | 27 | 29 | 5 | 0.00% |
 | 3-й мікрорайон | 0 | 523 | 523 | 0 | 0 | 1 | 0.00% |
 | 4-й мікрорайон | 0 | 576 | 576 | 0 | 1 | 0 | 0.00% |
 | Вокзальна | 0 | 1094 | 1094 | 0 | 1 | 0 | 0.00% |
@@ -745,3 +745,11 @@ bobbrandy · bobbrandy/city-audit · центр 0/0 · 107843310
 В Blender собраны вход с четырьмя колоннами, галерея, фронтон, окна, ступени, боковые козырьки и стенка. Основа — [вид с площади](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.114515%2C49.796694&panorama%5Bdirection%5D=226%2C4&panorama%5Bfull%5D=true), [улица Леся Курбаса](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.114764%2C49.796355&panorama%5Bdirection%5D=293%2C4&panorama%5Bfull%5D=true) и [фото входа](https://snap.com.ua/rests/kiyiv-bila-tserkva). Панорамы 2011 года. Задний фасад, размеры, вазоны и оттенки приблизительны. Проверить двор и актуальные вывески до полной приёмки.
 
 Исходник models/kyiv-hotel-107843310.blend и экспорт maps/assets/kyivHotelSite.js пересобираются через tools/kyiv-hotel.py с bpy. В maps/trade-square.js заменена прежняя модель, поправлены проходы и высоты. При слиянии сохранить порядок генерации в maps/city.js. Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 107843310. В Chrome при ширине 1152 px на трёх точках около 60 FPS, p95 17,9–18,2 мс. Проходы у колонн и вдоль стенки свободны.
+
+## Торговая площадь, 2/1 · 108642983
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+По [виду с площади](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.115288%2C49.796166&panorama%5Bdirection%5D=229%2C4&panorama%5Bfull%5D=true) и [боковой панораме](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.115089%2C49.796304&panorama%5Bdirection%5D=185%2C4&panorama%5Bfull%5D=true) в Blender собраны четырёхэтажный корпус, разные балконы, арочные витрины, козырёк, терраса с оградой и хвойные. Панорамы 2011 года. [Справочник](https://misto.biz.ua/bila-tserkva/company/grand-coffee/) подтверждает адрес Grand Coffee. Современный вид витрин, точное расположение вывесок и двор требуют отдельной фотосверки. Статус фасада остаётся оценочным.
+
+tools/square-two.py с bpy создаёт models/square-two-108642983.blend и maps/assets/squareTwoSite.js. При объединении сохранить вызов squareTwoFront в maps/center.html до общей генерации, привязку коллизий в maps/trade-square.js и пропуск окон в maps/city.js. Проверены повторное открытие сцены, check-js.sh, route-check.py (три входа, парапет, ограда и тротуар), centre-walks.py (284 линии, 94 806 проб) и city-check.py --facades --osm 108642983. Chrome на Apple M4 при ширине 1152 px показал около 60 FPS на трёх точках, p95 17,4–17,7 мс.

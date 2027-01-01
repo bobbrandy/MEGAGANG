@@ -152,6 +152,14 @@ for(let side=0;side<4;side++){
  }))
  test.galleryTurns.push({clear,piers,passage,rails})
 }
+const twoFrame=parkFrame(723.71,164.375,-Math.atan2(36.91,35.8))
+const coffeeStep=Math.hypot(35.8,36.91)/15
+test.squareTwo={
+ doors:[-5,0,4].every(n=>Array.from({length:61},(_,i)=>free(...twoFrame.at(n*coffeeStep,-.95-i*.1))).every(Boolean)),
+ rail:!free(...twoFrame.at(-24.4,-2.75)),
+ parapet:[-4,4].every(t=>!free(...twoFrame.at(-5*coffeeStep+t,-4))),
+ pavement:Array.from({length:201},(_,i)=>free(...twoFrame.at(-25+.25*i,-5.5))).every(Boolean)
+}
 const kyivTest=parkFrame(670.61,106.565,kyivAngle)
 const kurbasaSide=parkFrame(688.61,125.12,-Math.atan2(19,-19.7))
 test.kyivHotel={
@@ -738,6 +746,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert up[0]>9 and down[0]>9 and abs(up[1]-4.498)<.01 and abs(down[1])<.1 and max(up[2],down[2])<.35
  assert all(d>32 and abs(h-2.21)<.01 for d,h in results["marketRuns"])
  assert all(results["stairTreads"]) and len(results["stairTreads"])==13
+ assert all(results["squareTwo"].values()),results["squareTwo"]
  assert all(results["kyivHotel"].values()),results["kyivHotel"]
  assert results["marketGarden"]=={"hedge":70,"trees":3,"paths":[True,True]}
  assert results["stairRoutes"] and results["annex"] and results["beds"]

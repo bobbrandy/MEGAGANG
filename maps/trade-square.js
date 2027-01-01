@@ -130,31 +130,27 @@ function kurbasaThree(edges,levels){
 
 // OSM node 4235209159 projected onto the square-facing wall.
 // Joinery and lettering are a reconstruction, not a current tenant survey.
-function tradeCafe(e){
- const {boxAt:b,l,A}=e,w=l/15,m=w*12.5
- const enamel='#344341',brass='#ba945e',stone='#897f72',glass='#364957'
- b(m,.13,1.52,3*w,3.04,.28,enamel)
+function squareTwoFront(){
+ const a=-Math.atan2(36.91,35.8),w=Math.hypot(35.8,36.91)/15
+ const f=parkFrame(723.71,164.375,a),m=-5*w
+ Object.assign(cityKit,squareTwoSite)
+ for(const name of Object.keys(squareTwoSite))facadePart(name,723.71,0,164.375,a)
  for(const side of [-1,1]){
-  const t=m+w*side
-  b(t,.27,1.43,w-.36,1.89,.16,glass)
-  for(const d of [-1,1])b(t+d*.57,.39,1.43,.052,1.96,.082,enamel)
-  b(t,.4,2.01,w-.31,.05,.11,enamel)
-  b(t,.41,.42,w-.19,.105,.36,brass)
-  b(m+side*.51,.32,1.34,.92,2.19,.15,glass)
-  b(m+side*.13,.5,1.16,.048,.61,.09,brass)
-  for(const u of [1.08,w*1.5-.12])b(m+u*side,.36,1.39,.16,2.73,.27,'#605043')
-  b(m+side*1.35,.49,2.01,.13,.43,.15,'#f3d9a1')
+  f.solid(m+side*6,-2,.43,4.36)
+  f.solid(m+side*3.86,-4,4.27,.46)
+  f.solid(m+side*3.8,-2,1.44,.95)
  }
- b(m,.72,.034,3.2,.19,1.56,stone)
- b(m,.39,2.8,w*3+.07,.66,.45,enamel)
- b(m,.52,3.14,w*3+.21,.09,.79,brass)
- const [x,z]=e.at(m,.64)
- letters('КВАРТИРА 36',4.38,.49,'#354440',x,2.8,z,A+Math.PI)
- displayedBusinesses.push(['Квартира 36',x,z])
+ f.solid(-24.4,-2.75,2.52,.19)
+ for(const t of [-24.93,-23.76])f.solid(t,-1.77,.52,.52)
  g.save();g.scale(3,3)
- for(const [t,span,length] of [[m,w*3+1,7.1],[l/2,2.85,7.1]]){
+ for(const [t,span,name] of [[m,13.2,'Квартира 36'],[0,2.85,''],[4*w,10.3,'GRAND COFFEE']]){
+  if(name){
+   const [x,z]=f.at(t,-.55)
+   letters(name.toUpperCase(),4.58,.44,'#374a42',x,3.49,z,a+Math.PI)
+   displayedBusinesses.push([name,x,z])
+  }
   g.beginPath()
-  for(const [u,d] of [[-1,0],[1,0],[1,length],[-1,length]])g.lineTo(...e.at(t+u*span/2,d))
+  for(const [u,d] of [[-1,0],[1,0],[1,7.1],[-1,7.1]])g.lineTo(...f.at(t+u*span/2,-d))
   g.closePath();g.fillStyle='#b9b1a3';g.fill()
  }
  g.restore()
@@ -567,18 +563,17 @@ function tradeEastGarden(){
 
 // The addresses are documented. Exact shop widths and positions remain estimates.
 function squareShopBay(id,edge,j){
- return (id===96713005&&edge===2&&j>=2&&j<=4)||
-        (id===108642983&&edge===6&&j>=1&&j<=3)
+ return id===96713005&&edge===2&&j>=2&&j<=4
 }
-function squareShop(id,e){
- const books=id===96713005,w=e.bays.step,t=(books?3.5:2.5)*w,b=e.boxAt
- const paint=books?'#963638':'#344341',frame='#373630',gold='#ba945e'
- const name=books?'КНИГАРНЯ Є':'GRAND COFFEE'
+function squareBookshop(e){
+ const w=e.bays.step,t=3.5*w,b=e.boxAt
+ const paint='#963638',frame='#373630',gold='#ba945e'
+ const name='КНИГАРНЯ Є'
  b(t,.105,1.52,w*3-.09,3.04,.24,frame)
  b(t,.29,2.77,w*3-.04,.59,.22,paint)
  b(t,.51,3.11,w*3+.07,.11,.99,frame)
  const [x,z]=e.at(t,.43)
- letters(name,books?5.4:4.7,.53,paint,x,2.77,z,e.A+Math.PI)
+ letters(name,5.4,.53,paint,x,2.77,z,e.A+Math.PI)
  displayedBusinesses.push([name,x,z])
  for(const s of [-1,1]){
   const m=t+s*w
@@ -588,7 +583,6 @@ function squareShop(id,e){
   b(m,.25,1.39,w-.24,2.03,.095,'#415765')
   b(m,.36,.33,w-.11,.14,.48,'#d8d0bc')
   b(m,.35,2.01,w-.17,.048,.12,frame)
-  if(books){
    for(const y of [.5,1.2]){
     b(m,.38,y,w-.24,.066,.24,frame)
     for(let i=0;i<8;i++){
@@ -597,12 +591,6 @@ function squareShop(id,e){
       [gold,paint,'#d8d0bc','#344341','#526776'][(i+(s+1)+Math.round(y*10))%5])
     }
    }
-  }else{
-   for(let j=-1;j<=1;j++){
-    b(m+j*.81,.38,1.82,.028,.48,.028,frame)
-    b(m+j*.81,.38,1.57,.23,.15,.15,'#f3d9a1')
-   }
-  }
   b(m,.49,1.36,.063,2.16,.077,frame)
  }
  b(t,.75,.062,2.74,.17,1.52,'#847e75')
