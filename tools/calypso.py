@@ -61,15 +61,42 @@ for d in (-.87,-.37):
 rod((0,-.84,6.12),(0,-1.03,6.12),.96,'874720',n=32)
 for r in (.91,.79):
     ring(1.05,r,6.12,'f1c475')
-# Left lobby, lean-to, rainwater pipe and flue.
-box(-9.61,1.94,1.68,4.44,3.92,3.46,'e3ca95')
+# The door faces along the shopfront. Width is estimated from the photo.
+# Keep the entire lean-to short of the registry wing (d ~ 5.6).
+edge=-5.19
+centre=edge-3.32
+box(centre,1.91,1.68,6.64,3.88,3.46,'e3ca95')
+box(centre,.18,3.43,6.64,.36,.13,'8f7562')
+box(edge,.18,1.68,.13,.36,3.46,'8f7562')
+# Pitched sheet and closed triangular ends.
+for t in (edge-6.64,edge):
+    tri=[(t,-3.41,3.85),(t,0,3.85),(t,0,4.87)]
+    panel(tri if t==edge else tri[::-1],'d9b976')
+for j in range(2):
+    a,b=-.15,3.66
+    z=4.88-j*.105
+    pts=[(x,-d,z-.285*d) for x,d in
+         [(edge-6.82,b),(edge+.16,b),(edge+.16,a),(edge-6.82,a)]]
+    panel(pts if not j else pts[::-1],metal)
 for j in range(12):
-    box(-9.61,4.85-.088*j,-.03+j*.32,4.72,.123,.33,metal)
-box(-9.61,3.83,3.58,4.77,.15,.13,metal)
-box(-8.3,1.28,3.48,1.11,2.57,.14,metal)
-box(-8.3,1.54,3.57,.94,1.86,.06,glass)
-rod((-7.45,-3.61,0),(-7.45,-3.61,3.86),.073,metal)
-rod((-10,-1,4.43),(-10,-1,8.08),.109,'93928b')
+    t=edge+.16-j*6.98/11
+    rod((t,.15,4.93),(t,-3.66,3.85),.028,'785d49',n=5)
+box(centre,3.81,3.65,7,.16,.13,metal)
+rod((edge+.16,.15,4.87),(edge+.16,-3.66,3.79),.072,metal)
+rod((edge+.07,-3.56,0),(edge+.07,-3.56,3.86),.073,metal)
+box(edge+.08,1.29,2.1,.19,2.58,1.32,'493729')
+box(edge+.196,1.57,2.1,.052,1.84,1.06,'35433f')
+box(edge+.2,.34,2.1,.047,.5,1.06,'705139')
+box(edge+.24,1.19,2.5,.072,.44,.049,'c6a470')
+box(edge+.21,1.87,2.1,.06,.22,.33,'dfdbca')
+# Flue, bracket and condenser on the upper wall.
+rod((-7.56,-2.62,4.03),(-7.56,-2.62,8.08),.109,'93928b')
+rod((-7.56,-2.62,8.08),(-7.56,-2.62,8.18),.14,metal)
+box(-7.56,5.17,1.35,.067,.067,2.63,metal)
+box(-6.51,5.37,1.04,1.12,.66,.55,'bdb9ac')
+rod((-6.68,-1.31,5.37),(-6.68,-1.36,5.37),.254,'595951',n=14)
+for j in range(5):
+    box(-6.68,5.19+.09*j,1.38,.42,.019,.02,'b8b2a1')
 finish('calypsoHall','building')
 for j in range(5):
     d=3.32-j*.36

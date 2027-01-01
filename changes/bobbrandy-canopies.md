@@ -135,3 +135,9 @@ tools/culture-hall.py создаёт models/culture-98645515.blend и maps/asset
 Запуск tools/calypso.py с bpy создаёт models/calypso-287358269.blend и maps/assets/calypsoSite.js. В maps/center.html и maps/east-square.js подключены ресторан и терраса, добавлены коллизии. Обновлены survey и CITY_PROGRESS.md. Боковая пристройка и служебные фасады требуют уточнения.
 
 Проверки — sh tools/check-js.sh, tools/city-check.py --facades --osm 287358269, пять видов в Chrome и пересчёт района. Пройти от бассейна к ресторану вдоль ограды и подняться на пять ступеней. Проход проверен в 41 точке.
+
+### bobbrandy · bobbrandy/city-audit · Боковой вход «Каліпсо»
+
+В tools/calypso.py, models/calypso-287358269.blend и maps/assets/calypsoSite.js дверь перенесена на торец, кровля собрана из наклонных плоскостей с фальцами, добавлены водосток и кондиционер. В maps/east-square.js исправлена коллизия пристройки. Ширина оценена по фото Tomato.ua.
+
+Проверено через bpy, sh tools/check-js.sh и tools/city-check.py --facades --osm 287358269. При подходе от террасы дверь видна слева от лестницы. Тест проверяет свободный проход к ней и непроходимость стены. Замеры обновлены в survey/facade-performance.csv.

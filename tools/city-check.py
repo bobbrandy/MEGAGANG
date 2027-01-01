@@ -78,6 +78,8 @@ with sync_playwright() as pw:
             if(!free(x,z)||Math.abs(footHeight(x,z)-calypsoBase-.155*(i+1))>.002)return false
           }
           for(let j=0;j<=40;j++)if(!free(...f.at(0,3.32+j*.25)))return false
+          for(let i=0;i<=12;i++)if(!free(...f.at(-4.18+i*.25,4.23)))return false
+          if(!free(...f.at(-4.18,2.1))||free(...f.at(-5.4,2.1)))return false
           return !free(...f.at(-1.42,8.93))&&free(...f.at(-.54,8.93))
         }''')
     if views and any(row['osm']=='96712970' for row in views):

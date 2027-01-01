@@ -116,7 +116,7 @@ function calypso(){
  displayedBusinesses.push(['Каліпсо',x,z])
  f.solid(-1.42,8.93,.32,5.54)
  f.solid(-2.67,8.93,1.06,2.01)
- f.solid(-10.92*frontScale,1.68,5.04*frontScale,3.46)
+ f.solid(-8.51,1.68,6.64,3.46)
  registryBasin()
 }
 const registryPool={x:950.93,z:194.55,r:3.86}
