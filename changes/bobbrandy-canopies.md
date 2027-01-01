@@ -257,3 +257,10 @@ bobbrandy · bobbrandy/city-audit. Запуск tools/winter-palace.py с bpy с
 
 В Chrome проверены подходы, колонны, изгороди, лестница, четыре двери цоколя и коллизии трёх новых объектов. M4, ширина 1152, три точки 60–60,02 FPS, p95 до 18,5 мс.
 bobbrandy · bobbrandy/city-audit. Генератор tools/winter-palace.py с bpy, сцена models/winter-palace-132151437.blend, экспорт maps/assets/winterPalaceSite.js, подключение maps/palace.js. Проверки tools/route-check.py, tools/city-check.py --facades --osm 132151437, tools/centre-audit.py и tools/sector-progress.py. Результаты в survey.
+
+### Пешеходные дорожки центра · 284 линии OSM
+
+[Замеры](survey/centre-walks.csv) охватывают 18,79 км. В Chrome проверены 94 806 точек с интервалом до 20 см по осям OSM. У 282 линий вся ось внутри допуска 12 см от осей игровых дорожек. Это проверка расположения, ширина и фактическое покрытие требуют сверки. Остаются две несовпадающие линии 1080793145 и 109201739. На 31 линии есть точки с коллизией, на 14 перепад между соседними точками превышает 16 см. Это поводы для осмотра, встречаются ступени и намеренные ограждения.
+
+У дворца 490705275 и 490705276 свободны по оси. В центре до правок стволы встречались ближе 85 см к оси на 12 линиях. После корректировки [22 оценочных позиций](survey/walk-trees.csv) два повторных прохода дали одинаковый результат без таких точек. Виды с уровня пешехода на SSD в review/city/walks0 и walks2. Проверен повторный импорт 22 позиций в models/centre-green.blend. Изгороди 1091934578 и 1091934579 требуют отдельной сверки. В свежей выборке посадок на 33 куста меньше, прежняя разметка в Blender сохранена.
+bobbrandy · bobbrandy/city-audit. Изменены maps/environment.js, сцена озеленения и реестры survey. После сборки и запуска сайта указать CITY_CHECK_URL и выполнить tools/centre-walks.py review/osm-tiles, tools/centre-green-check.py URL --walks-only, tools/centre-green-blender.py с bpy, tools/centre-audit.py review/osm-tiles и tools/sector-progress.py. Проверены tools/check-js.sh и tools/route-check.py.

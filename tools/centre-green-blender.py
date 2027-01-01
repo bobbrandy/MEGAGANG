@@ -26,17 +26,17 @@ def instance(mesh,x,z,y,scale,angle):
         groups[ref]=bpy.data.collections.new(ref)
         bpy.context.scene.collection.children.link(groups[ref])
     obj=bpy.data.objects.new(mesh.name,mesh)
-    obj['osm']=ref
+    if ref.startswith('way/') or ref.startswith('node/'):obj['osm']=ref
     obj['estimated']=True
     obj.location=(x,-z,y)
     obj.scale=scale
     obj.rotation_euler.z=angle
     groups[ref].objects.link(obj)
-with (root/'survey/centre-plantings.csv').open() as f:
-    for r in csv.DictReader(f):
-        ref=r['osm']
+with (root/'survey/centre-plantings.csv').open() as f, (root/'survey/walk-trees.csv').open() as moved:
+    for r in [*csv.DictReader(f),*csv.DictReader(moved)]:
+        ref=r.get('osm') or 'Footway trees'
         x,z,y,h,t=[float(r[k]) for k in ('x','z','elevation','height','turn')]
-        if r['kind'] in ('hedge','existing'):
+        if r.get('kind') in ('hedge','existing'):
             instance(hedge,x,z,y+h*.45,(.59,.56,h*.55),t)
             continue
         v=int(r['type'])
@@ -55,5 +55,5 @@ for area in bpy.context.screen.areas:
         view.region_3d.view_location=Vector((742,-101,5))
         view.region_3d.view_distance=80
         view.shading.color_type='MATERIAL'
-print(len(groups),'OSM groups',len(bpy.data.objects),'linked objects')
+print(len(groups),'groups',len(bpy.data.objects),'linked objects')
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'models/centre-green.blend'),compress=True)

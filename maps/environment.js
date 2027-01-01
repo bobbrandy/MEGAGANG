@@ -259,6 +259,41 @@ function fitCentreGreen(lawn){
  }
 }
 
+// Estimated trees only. Keep the centre footway axes clear without rerolling species.
+const walkTreeMoves=[
+ [618.2,197.48,617.87,197.11,true], // existing tree pit in paving
+ [364.48,178.45,359.98,178.45],
+ [364.08,168.86,359.58,168.86],
+ [363.11,145.08,358.94,144.25],
+ [362.74,135.98,358.57,135.15],
+ [750,147,752.29,145.47],
+ [571,489,570.17,487.75],
+ [500,464,501.85,464.77],
+ [528,442,525.7,439.7],
+ [519,424,516.5,424],
+ [274,442,271.92,442.86],
+ [225,465,223.95,462.46],
+ [241,459,240.46,456.3],
+ [306,433,306.34,431.28],
+ [333,450,335.54,448.95],
+ [947.23,384.82,948.11,380.41],
+ [916.5,353.33,918.03,349.63],
+ [345.74,117.67,343.93,114.97],
+ [430.5,692.48,427.49,693.73],
+ [463.46,303.04,464.32,300.96],
+ [419.6,306.05,419.89,304.58],
+ [812.48,471.18,813.72,474.18]
+]
+function clearWalkTrees(lawn){
+ for(const [x,z,u,v,paved] of walkTreeMoves){
+  const tree=treeSites.find(([a,b])=>(x-a)**2+(z-b)**2<.001)
+  if(!tree||centrePlantings.some(([,k,a,b])=>(x-a)**2+(z-b)**2<.001))continue
+  if((!paved&&!lawn(u,v))||!free(u,v)||railClearance(u,v))continue
+  tree[0]=u
+  tree[1]=v
+ }
+}
+
 // Scatter on the grass mask only. Keep the simulation's random stream independent.
 function groundCover(){
  const pixels=g.getImageData(0,0,map.width,map.height).data
@@ -290,6 +325,7 @@ function groundCover(){
  for(const [x,z,type,h,turn] of cinemaSite.trees){
   if(lawn(x,z)&&free(x,z)&&!treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<2.5))plantTree(x,z,type,h,turn)
  }
+ clearWalkTrees(lawn)
  for(const mesh of extraShrubs){
   mesh.userData.total=mesh.count
   groundBatch(mesh,18,4)()
