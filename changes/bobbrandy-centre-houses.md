@@ -149,3 +149,13 @@ bobbrandy · `bobbrandy/centre-houses`
 Проверены sh tools/check-js.sh и tools/route-check.py в Chrome, включая подходы к 11 дверям, высоты и ограждения.
 
 В 33 ракурсах Chrome при ширине 1152 получено 59,96–60,05 FPS без кадров дольше 50 мс. По оси OSM 48903445 отклонение узлов менее 0,062 м, свободны все 712 точек в центре с шагом до 20 см. Повторный запуск city-inventory.py в отдельном каталоге дал те же 11 записей. Счётчики обновлены через sector-progress.py и centre-audit.py.
+
+## Млинова, 3
+
+bobbrandy · `bobbrandy/centre-houses`
+
+[Вид из переулка](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.117508%2C49.793882&panorama%5Bdirection%5D=337%2C6&panorama%5Bfull%5D=true) и [торец](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.117508%2C49.793882&panorama%5Bdirection%5D=30%2C6&panorama%5Bfull%5D=true) использованы для окон, руста, тамбура и ограды. [Материалы горсовета](https://new.bc-rada.gov.ua/miska_rada/bilotserkivska_miska_rada/poimenne_holosuvannia/poimenne_holosuvannia_viii_sklykannia/poimenne_holosuvannia_56_sesii_miskoi_rady_viii_sklykannia/153902.pdf#page=57) подтверждают адрес. Точные размеры, скрытые стены, открытый проход и водоотвод оценочные. На соседних участках видна стройка. Нужны актуальные фотографии.
+
+Для повторного экспорта выполнить python tools/mlynova.py 288011649 в окружении bpy. Модель models/mlyn3-288011649.blend сверена после открытия с геометрией maps/assets/mlyn3Kit.js. В maps/center.html сохранить подключение maps/mlynova-three.js отдельно от старого mlynova.js. Обновлены maps/district.js, maps/scale.js, tools/route-check.py, tools/city-inventory.py, таблицы survey и CITY_PROGRESS.md.
+
+Проверены sh tools/check-js.sh, сборка, route-check.py, повторная генерация записи, sector-progress.py и centre-audit.py. В Chrome из (890, 398) смотреть на (889, 384). Три ракурса при ширине 1152 на M4 дали 59,99–60,01 FPS. В проёме свободны 15 точек, обе секции ограды блокируют движение.

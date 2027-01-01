@@ -688,6 +688,7 @@ function checkLotAccess(lots){return Object.entries(lots).map(([id,[num,i,j,h,le
 })
 }
 test.smoliana=checkLotAccess(smoliana)
+test.mlynova=checkLotAccess(mlynova)
 test.shevRow=checkLotAccess(shevRow)
 test.hotelCourt=(()=>{
  const f=parkFrame(926.32,301.06,-Math.atan2(10.8,-11.3))
@@ -1539,6 +1540,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
+ assert results["mlynova"]==[[3,0,True,True]]
  assert sorted(results["shevRow"])==[[i,0,True,True] for i in [4,6,8,9,11,12,13,14,15,16,17]]
  assert sorted(results["smoliana"])==[[i,0,True,True] for i in [1,2,3,4,5,6,7,9]]
  assert results["hotelCourt"]
