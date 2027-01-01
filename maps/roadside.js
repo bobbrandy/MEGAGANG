@@ -242,6 +242,8 @@ function avenuePlanting(roads,crossings,posts){
   for(let t=10+Math.ceil((travel-10)/22)*22-travel;t<l;t+=22){
    const side=Math.floor((travel+t)/22)%2?1:-1
    const u=x+t*dx+side*dz*4.86,v=z+t*dz-side*dx*4.86
+   // Keep the 2011 square entrance clear of procedural tree grates.
+   if(Math.hypot(u-830,v-223)<10)continue
    if(u<9||v<9||u>991||v>991||!free(u,v))continue
    if(posts.some(p=>(p.x-u)**2+(p.z-v)**2<6**2))continue
    if(crossings.some(([a,b])=>(a-u)**2+(b-v)**2<10**2))continue

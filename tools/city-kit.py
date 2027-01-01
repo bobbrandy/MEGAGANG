@@ -273,6 +273,31 @@ for t in (-1,1):
     rod((t*1.41,-.169,.21),(t*1.41,-.352,.012),.018,iron,n=6)
 save('brOpen')
 
+# Yaroslava Mudroho 15, 2011. Central entrance and moulded roof fascia.
+for z,h,d,color in [(8.36,.18,.57,'164f86'),(8.86,.87,.48,'2483c9'),(9.34,.14,.62,'155a9c')]:
+    bar(0,0,z,30.68,d,h,color)
+    for side in (-1,1):
+        bar(side*15.05,7,z,d,14.18,h,color)
+for t in range(-14,15,2):
+    bar(t,-.25,8.86,.034,.035,.83,'3175ac')
+bar(0,-.22,4.27,19.86,.54,8.52,'c6a58b')
+for i in range(-4,5):
+    x=i*1.94
+    bar(x,-.515,4.02,1.67,.105,6.82,'493e40')
+    for j in range(5):
+        bar(x,-.58,1.36+j*1.32,1.42,.09,1.23,'514b50' if j%2 else '62575b')
+    bar(x,-.64,4,.044,.052,6.53,'ad9989')
+for i in range(-5,5):
+    bar((i+.5)*1.94,-.735,4.02,.37,.66,6.93,'e9d8bd')
+bar(0,-.54,8.42,3.54,.6,2.38,'c5a58e')
+bar(0,-.87,8.6,1.19,.12,1.43,'a03423')
+for t in (-1,1):
+    bar(t*.57,-.95,8.6,.07,.07,1.44,'d4ab59')
+    bar(t*.29,-.95,7.79,.67,.07,.085,'d4ab59',-t*.38)
+bar(0,-.95,9.3,1.19,.07,.08,'d4ab59')
+bar(0,-.96,8.58,.44,.07,.6,'dfaa48')
+save('hallFront11')
+
 bm.free()
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'models/city-kit.blend'),compress=True)
 (root/'maps/assets/cityKit.js').write_text('const cityKit='+json.dumps(kit,separators=(',',':'))+'\n')

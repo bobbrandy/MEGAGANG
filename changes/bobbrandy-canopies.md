@@ -39,3 +39,7 @@
 ## Окна БРУМа · bobbrandy · bobbrandy/city-audit
 
 Обновлён только модуль brOpen в tools/city-kit.py, models/city-kit.blend, maps/assets/cityKit.js. Изменены профиль ставней и рама. Сборка прошла, 100 кадров Chrome у рынка дали 60,4 FPS до и после. Сравнение крупного плана показало более читаемое стекло. Тон оценочный.
+
+## Ярослава Мудрого · bobbrandy · bobbrandy/city-audit
+
+Фасад hallFront11 в tools/city-kit.py, models/city-kit.blend и maps/assets/cityKit.js установлен через maps/east-square.js. В maps/center.html и maps/roadside.js добавлено мощение и освобождён подход со стороны улицы. Сверка по присланному виду 2011 года описана в CITY_PROGRESS.md. Проверены sh tools/check-js.sh, веб-сборка, четыре ракурса Chrome, включая верхний вид для проверки дороги. При 1152×720 на маршруте у рынка получено 60,1 FPS за 100 кадров. Точное положение и размеры требуют дополнительных ракурсов.

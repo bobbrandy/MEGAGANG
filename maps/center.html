@@ -119,6 +119,8 @@ let precinctPainted=false
 for(let [k,d,n,b,way] of data){
  if(k>=3&&!precinctPainted){
   precinctPainted=true
+  // Historic paved forecourt, leaving planted strips along the flanks.
+  paint(new Path2D('M791,154 820,127 851,160 866,149 877,161 891,175 811,246 800,235 774,189 791,177 810,174Z'),'#b6aea2')
   for(const path of [
    'M828,243 864,208 899,244 888,253 864,225 837,253Z',
    'M949,230 994,187 1000,192 1000,203 979,219 992,244 973,257Z',
