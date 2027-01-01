@@ -224,6 +224,7 @@ function cityWall(points,h,id,heights,kind){
     const nearbyShop=store&&floor===0&&length>3.1&&businesses.some(b=>b[0]===id&&Math.hypot(x+dx*(j+.5)*step-b[2],z+dz*(j+.5)*step-b[3])<10)
     // Preserve the city-wide seeded window sequence when replacing shop bays.
     const manual=id===96712812&&index===0
+    if(id===96712880&&i===3&&!index&&Math.abs((j+.5)*step-length/2)<3.55){if(!nearbyShop)randomTown();continue}
     if((manual&&i===5&&(j+.5)*step<20.1)||(id===96712880&&i===4&&!index&&(j+.5)*step>17)){if(!nearbyShop)randomTown();continue}
     const retail=nearbyShop&&(!manual||i===6)
     const w=retail?step*.97:Math.min(step,factory?5.45:house?2.16:institution?2.75:dorm?2.33:family?3.12:2.4+(id%6)*.31)

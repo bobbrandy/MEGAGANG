@@ -298,6 +298,44 @@ bar(0,-.95,9.3,1.19,.07,.08,'d4ab59')
 bar(0,-.96,8.58,.44,.07,.6,'dfaa48')
 save('hallFront11')
 
+# No.18/1. Rendered pediment, sloping cover and modillions above the bays.
+for side in (-1,1):
+    for j in range(12):
+        h=.13+1.48*(1-(j+.5)/12)
+        bar(side*(j+.5)*.32,0,h/2,.32,.49,h,'e6c57f')
+    for z,d,h,c in [(1.02,.92,.16,'605853'),(.87,.86,.16,'f6e5c4'),(.73,.67,.085,'b99864')]:
+        bar(1.95*side,0,z,4.34,d,h,c,side*.368)
+bar(0,-.08,.04,8.35,.86,.21,'f8ebd1')
+bar(0,-.11,-.13,8.12,.73,.12,'b68e59')
+for j in range(-9,10):
+    bar(j*.42,-.22,-.28,.157,.43,.21,'f4dfbb')
+# Semicircular attic light and limestone surround.
+for i in range(14):
+    a=pi*(i+.5)/14
+    x=.548*cos(a)
+    h=.56*sin(a)
+    bar(x,-.29,.17+h/2,.132*sin(a)+.002,.066,h,'978565')
+    bar(.601*cos(a),-.35,.17+.601*sin(a),.144,.16,.098,'f7e7c6',-a)
+bar(0,-.34,.426,.048,.077,.53,'f2dcc2')
+save('mudryiPediment')
+
+# Recessed shop door. Coordinates relative to the arcade threshold.
+bar(0,-.175,1.08,1.91,.163,2.16,'39444a')
+for s in (-1,1):
+    bar(s*.943,-.217,1.074,.159,.35,2.148,'fff4dc')
+    bar(s*.95,-.23,2.122,.245,.377,.11,'e0d1b3')
+    bar(s*.418,-.277,1.28,.766,.061,1.57,'536169')
+    bar(s*.071,-.352,1.03,.026,.067,.31,'baa373')
+for i in range(16):
+    a=pi*(i+.5)/16
+    h=.9*sin(a)
+    bar(.9*cos(a),-.17,2.13+h/2,.18*sin(a)+.002,.165,h,'445258')
+    bar(.957*cos(a),-.22,2.13+.957*sin(a),.202,.37,.169,'fff4dc',-a)
+bar(0,-.297,2.144,1.77,.066,.094,'c0b59b')
+bar(0,-.28,2.586,.043,.061,.888,'aba693')
+bar(0,-.36,.068,2.19,.74,.136,'958a7a')
+save('mudryiArch')
+
 bm.free()
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'models/city-kit.blend'),compress=True)
 (root/'maps/assets/cityKit.js').write_text('const cityKit='+json.dumps(kit,separators=(',',':'))+'\n')

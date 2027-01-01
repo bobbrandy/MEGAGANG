@@ -382,19 +382,44 @@ function mudrohoBlock(id,edges,levels){
    }
    return
   }
+  // 18/1. The street wing has a pediment and a rendered base with stone joints.
   const sides=edges.filter(e=>e.l>20)
-  for(const e of sides){
-   const bays=Math.floor(e.l/10)
-   for(let j=0;j<bays;j++){
-    const t=e.l*(j+.5)/bays
-    stack(e,t,(j+id)%4,2.72)
-   }
-   if(id===96712880){
-    e.boxAt(e.l/2,.21,levels[1]+.09,e.l,.25,.5,light)
-    for(const t of [.6,e.l-.6])e.boxAt(t,.1,(h+levels[1])/2,.82,h-levels[1],.26,light)
+  const street=edges[2],mid=street.l/2
+  const [X,Z]=street.at(mid,.26)
+  facadePart('mudryiPediment',X,h,Z,street.A)
+  for(const e of [edges[1],street,edges[3]]){
+   const b=e.boxAt
+   b(e.l/2,.078,.405,e.l,.81,.18,'#867568')
+   b(e.l/2,.13,.84,e.l,.1,.29,'#776457')
+   b(e.l/2,.178,.425,e.l,.018,.024,'#625448')
+   for(let j=1;j<e.l;j+=1.24)b(j,.176,.41,.018,.81,.025,'#66574a')
+   b(e.l/2,.145,h-.12,e.l+.22,.22,.46,'#f3dbb1')
+   b(e.l/2,.121,h-.32,e.l+.13,.097,.31,'#af865c')
+   for(let j=.24;j<e.l;j+=.55)b(j,.166,h-.46,.149,.21,.23,light)
+   for(const t of [.18,e.l-.18]){
+    b(t,.165,h*.5,.096,h-.25,.105,'#695445')
+    for(let k=1;k<h;k+=2.2)b(t,.165,k,.134,.075,.137,'#463c36')
    }
   }
-  if(id===96712880)squareBakery(edges[3],h)
+  for(const sign of [-1,1]){
+   street.boxAt(mid+sign*3.79,.15,h*.5,.34,h-.34,.36,'#f6dfb1')
+   stack(street,mid+sign*2.15,sign>0?3:1,2.83)
+  }
+  for(const shift of [-2.15,0,2.15]){
+   const [u,v]=street.at(mid+shift,.21)
+   facadePart('mudryiArch',u,.06,v,street.A)
+  }
+  for(const t of [5.4,street.l-6.1]){
+   street.boxAt(t,-1.64,h+.88,1.16,1.96,.81,'#b09a7a')
+   street.boxAt(t,-1.64,h+1.88,1.28,.11,.95,'#65564c')
+  }
+  for(const e of sides)if(e!==street){
+   const count=Math.floor(e.l/10)
+   for(let j=0;j<count;j++)stack(e,e.l*(j+.5)/count,(j+id)%4,2.72)
+   e.boxAt(e.l/2,.21,levels[1]+.09,e.l,.25,.5,light)
+   for(const t of [.6,e.l-.6])e.boxAt(t,.1,(h+levels[1])/2,.82,h-levels[1],.26,light)
+  }
+  squareBakery(edges[3],h)
   const yard=sides.find(e=>e.l<25)||main
   entry(yard,yard.l*.5)
  }else if(clinic){

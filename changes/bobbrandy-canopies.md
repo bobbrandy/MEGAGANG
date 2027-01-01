@@ -43,3 +43,7 @@
 ## Ярослава Мудрого · bobbrandy · bobbrandy/city-audit
 
 Фасад hallFront11 в tools/city-kit.py, models/city-kit.blend и maps/assets/cityKit.js установлен через maps/east-square.js. В maps/center.html и maps/roadside.js добавлено мощение и освобождён подход со стороны улицы. Сверка по присланному виду 2011 года описана в CITY_PROGRESS.md. Проверены sh tools/check-js.sh, веб-сборка, четыре ракурса Chrome, включая верхний вид для проверки дороги. При 1152×720 на маршруте у рынка получено 60,1 FPS за 100 кадров. Точное положение и размеры требуют дополнительных ракурсов.
+
+## Ярослава Мудрого 18/1 · bobbrandy · bobbrandy/city-audit
+
+Обновлены tools/city-kit.py, models/city-kit.blend, maps/assets/cityKit.js, maps/city.js, maps/mudroho.js и maps/district.js. В tools/city-inventory.py, survey/buildings.csv, survey/photo-references.csv и CITY_PROGRESS.md отражена частичная сверка. Проверены браузерная сборка, sh tools/check-js.sh, tools/centre-audit.py и шесть видов дома в Chrome. Контрольные 100 кадров у рынка дали 60,3 FPS. Замер не характеризует производительность непосредственно у дома. Витрины и двор ещё не приняты.
