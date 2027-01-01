@@ -1031,6 +1031,18 @@ test.railLoop=railCentre.filter(([x,z])=>!yardClear(x,z)).length
 test.railSamples=railCentre.length
 const bore=parkFrame(445.465,324.405,.155)
 test.railBore=[-1,1].every(s=>!free(...bore.at(0,s*1.17))&&Array.from({length:151},(_,j)=>free(...bore.at(j*.1-7.5,s*.4))).every(Boolean))
+const cpOutline=data.find(r=>r[4]===1058017112)[1].slice(1).split(' ').map(pair=>pair.split(',').map(Number))
+test.central8=central8Doors.map(([i,t])=>{
+ const [x,z]=cpOutline[i],[u,v]=cpOutline[i+1],f=parkFrame(x,z,-Math.atan2(v-z,u-x))
+ const clear=[-.48,0,.48].every(s=>[1,2,3,4].every(d=>yardClear(...f.at(t+s,-d))))
+ return clear&&(i!==8||[-1,1].every(s=>!free(...f.at(t+3.47*s,-2.72))))
+})
+const cpPath=[[497.54,219.95],[502.03,225.18],[499.1,230.78]]
+test.cpWalk=cpPath.slice(1).every(([x,z],i)=>{
+ const [u,v]=cpPath[i]
+ return Array.from({length:31},(_,j)=>yardClear(u+(x-u)*j/30,v+(z-v)*j/30)).every(Boolean)
+})
+test.central8Scale=buildingScales.some(s=>s.id===1058017112&&s.count===6&&Math.abs(s.wall-18.95)<.01)
 test.kurbasaSix=Array.from({length:12},(_,i)=>{
  const d=.79+i*.24
  return free(583.7+5.45*.722+d*.692,224.94-5.45*.692+d*.722)
@@ -1502,6 +1514,8 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])
  assert results["railSamples"]>150 and results["railLoop"]==0 and results["railBore"]
+ assert results["cpWalk"]
+ assert results["central8Scale"] and results["central8"]==[True]*5,results["central8"]
  assert results["kurbasaSix"] and results["canopyWalk"] and results["trackPaths"]
  assert len(results["theatreTrees"])==4 and all(results["theatreTrees"]) and all(results["theatreEntries"])
  assert all(results["theatreFour"])

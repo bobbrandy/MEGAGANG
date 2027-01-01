@@ -14276,7 +14276,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 1058015881,576.26,62.31,49.7969352,30.1130591,0/0,,,shed,232.0,,,,game,,base,,
 1058017110,501.56,281.19,49.7949673,30.1120216,0/0,,,yes,268.51,,,,game,https://www.openstreetmap.org/way/1058017110,whiteCat,partial,tested
 1058017111,490.78,272.16,49.7950485,30.1118719,0/0,,,yes,351.06,,,,game,,parkTent,estimated,tested
-1058017112,527.05,221.49,49.7955041,30.1123757,0/0,"вулиця Леся Курбаса, 8",,apartments,4065.29,5,,,game,https://lun.ua/new/kyiv/bila-tserkva-central-park-construction,kurbasa,partial,tested
+1058017112,527.05,221.49,49.7955041,30.1123757,0/0,"вулиця Леся Курбаса, 8",,apartments,4065.29,5,,,game,https://lun.ua/new/kyiv/bila-tserkva-central-park-construction,central8,partial,tested
 1058019869,532.72,295.36,49.7948399,30.1124544,0/0,,,yes,41.1,,,,game,https://commons.wikimedia.org/wiki/File:Парк_імені_Тараса_Шевченка_(Біла_Церква)._Вхід.jpg,parkArches,partial,tested
 1058021519,529.66,458.42,49.7933738,30.1124119,0/0,,,yes,94.52,,,,game,,base,,
 1058021521,609.09,244.44,49.7952976,30.1135151,0/0,,,yes,123.47,,,,game,,kurbasa,estimated,tested

@@ -46,61 +46,20 @@ function parkPavilion(){
  }
 }
 
-// Kur­basa 8, six-storey section. Remaining wings use the same height provisionally.
-function centralParkFront(edges,heights){
- const top=heights.at(-1),rail='#333a3e',slab='#e6e2d9',panel='#d7bc9a'
- // November 2026 construction view. The lift core positions are approximate.
- for(const [x,z] of [[516,191],[536,213],[549,237]]){
-  const a=-.827
-  batch(new T.BoxGeometry(7.2,3.55,5.6),slab,x,top+1.94,z,a)
-  batch(new T.BoxGeometry(7.53,.17,5.93),rail,x,top+3.78,z,a)
-  for(const s of [-1,1])batch(new T.BoxGeometry(1.63,.88,5.68),rail,x+s*1.41,top+2.42,z+s*1.53,a)
+// Three sections share the linked window and balcony meshes in Blender.
+function centralParkFront(points){
+ const [x,z]=points[0]
+ Object.assign(cityKit,central8Kit)
+ for(const [name,u,h,v,a] of central8KitLayout){
+  if(name==='cpPaths')cityAdditions.push([name,x+u,h,z+v,a,1,1,true])
+  else facadePart(name,x+u,h,z+v,a)
  }
- for(const [edge,{l,boxAt:box}] of edges.entries()){
-  if(l<3)continue
-  const n=Math.max(1,Math.round(l/4.32)),bay=l/n
-  box(l/2,.095,top+.34,l+.15,.81,.39,slab)
-  box(l/2,.13,top+.8,l+.24,.14,.53,rail)
-  for(let i=0;i<n;i++){
-   const t=bay*(i+.5),entry=i===Math.floor(n/2)&&l>20
-   box(t,.14,1.88,bay-.11,3.7,.32,rail)
-   for(let j=-1;j<=1;j++){
-    box(t+j*bay*.31,.33,1.82,bay*.294,3.36,.09,entry?'#354552':'#526572')
-   }
-   box(t,.39,2.95,bay,.063,.075,rail)
-   box(t-bay/2,.46,1.99,.51,3.98,.97,slab)
-   if(entry){
-    box(t,1.21,3.29,bay+.4,.19,2.54,rail)
-    for(const dir of [-1,1])box(t+dir*.15,.48,1.21,.048,.61,.09,'#c6af8a')
-   }
-   for(let j=1;j<heights.length-1;j++){
-    const y=heights[j],balcony=l>11&&((i+edge)%5===0||(i+edge)%5===4)
-    const w=bay*(balcony?.75:.62),h=balcony?2.36:1.93
-    const base=balcony?.18:.61
-    box(t,.09,y+1.5,bay-.02,2.98,.22,(i+edge)%5===2?panel:slab)
-    box(t,.25,y+base+h/2,w+.17,h+.18,.17,rail)
-    for(const side of [-1,1]){
-     box(t+side*w*.25,.36,y+base+h/2,w*.47,h,.07,(i+j)%3?'#4b5e69':'#697984')
-    }
-    box(t,.417,y+base+h*.74,w,.064,.067,rail)
-    box(t,.348,y+base-.055,w+.28,.085,.38,slab)
-    if(!balcony)continue
-    box(t,.93,y,bay+.015,.31,2.08,slab)
-    for(const level of [.19,1.18])box(t,1.87,y+level,bay,.063,.073,rail)
-    const bars=Math.ceil(bay/.185)
-    for(let b=0;b<bars;b++)box(t-bay/2+b*bay/bars,1.87,y+.68,.032,1,.04,rail)
-    const side=(i+edge)%5===0?1:-1
-    box(t+side*(bay/2-.08),1.02,y+.65,.12,1.17,1.78,slab)
-    if(j===heights.length-2)box(t,.81,top,bay,.22,1.91,slab)
-   }
-  }
-  box(l/2,.52,3.9,l+.15,.29,1.24,slab)
-  box(l/2,.31,.16,l,.32,.72,'#696761')
-  if(l>12)for(const t of [.22,l-.22]){
-   box(t,.33,top/2+2,.16,top-4,.18,'#8e8c82')
-   for(let j=2;j<heights.length-1;j++)box(t,.34,heights[j],.21,.09,.22,rail)
-  }
- }
+ const [edge,t]=central8Doors.find(([i])=>i===8)
+ const [b,c]=points[edge],[d,e]=points[edge+1],yard=parkFrame(b,c,-Math.atan2(e-c,d-b))
+ for(const s of [-1,1])yard.solid(t+s*3.47,-2.72,2.34,.83)
+ const [u,v]=points[3],[r,w]=points[4],a=-Math.atan2(w-v,r-u)
+ const [X,Z]=parkFrame(u,v,a).at(11.9,-.85)
+ letters('8',.52,.5,'#363b41',X,2.43,Z,a+Math.PI)
 }
 function parkKiosks(id,points){
  const cat=id===1058017110,[x,z]=points[0]

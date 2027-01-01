@@ -167,7 +167,7 @@ sources['108639473']=dict(url='https://gazeta.ua/articles/region-common-news/_vi
 sources['1571745906']=dict(url='https://www.ucsc.org.ua/kfc-vidkryv-pershyj-restoran-u-bilij-czerkvi/')
 sources['1058019869']=dict(url='https://commons.wikimedia.org/wiki/File:Парк_імені_Тараса_Шевченка_(Біла_Церква)._Вхід.jpg')
 sources['1058017110']=dict(url='https://www.openstreetmap.org/way/1058017110')
-park_openings={'1058017110':'whiteCat','132563008':'pathCafe','1058019869':'parkArches','1058017111':'parkTent','490708061':'parkTrack'}
+park_openings={'1058017112':'central8','1058017110':'whiteCat','132563008':'pathCafe','1058019869':'parkArches','1058017111':'parkTent','490708061':'parkTrack'}
 market_models={'1571745906':'parkDiner','1571745905':'parkWest','108639471':'clinic513','108639473':'crystal3','108639469':'yardNine','1058021525':'marketLong','1058021527':'marketShort'}
 coffee_models={}
 coffee_models['223289437']='cup11'
