@@ -288,3 +288,11 @@ bobbrandy · bobbrandy/city-audit. Запуск tools/brum-gallery.py с bpy с�
 В Chrome по оси игровой галереи пройдены два круга по 258,4 м в противоположных направлениях. Максимальный перепад за шаг 10,9 см. На исходной линии OSM 500507314 остаются 489 из 1299 точек с коллизиями против прежних 558. Кадры до и после в review/city/brp0 и brp1. В трёх точках при ширине 1152 пикселя около 60 FPS, p95 до 18,4 мс.
 
 bobbrandy · bobbrandy/city-audit. Сборка через tools/brum-gallery.py с bpy обновляет models/brum-gallery-95850098.blend и maps/assets/brumGallerySite.js. В maps/arcade.js скорректированы коллизии и площадка над лестницей. Проверки через sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py review/osm-tiles и tools/city-check.py --facades --osm 95850098. Результаты замеров в survey.
+
+### БРУМ · кровля четырёх крыльев
+
+По [виду из двора](https://commons.wikimedia.org/wiki/File:BRUM_inside_1.jpg) сверены скаты, диагональный стык и слуховые окна. В Blender собрана секция brumRoofWing с фальцами, коньками, желобами, трубами и хомутами. Игра поворачивает её четырежды. Шаг швов и размеры приблизительные. Различия износа листов и асимметрия крыльев требуют дальнейшей сверки.
+
+Кадры Chrome на SSD в review/city/rf0 и rf2. Вид из двора выявил просвет над лавками в промежуточной версии rf1. После добавления подшивки и толщины листа просвет закрыт. В трёх точках на M4 при ширине 1152 пикселя около 60 FPS, p95 до 18,5 мс. По сравнению с 42d6998 в этих кадрах отрисовано на 11 450–17 082 треугольника меньше. Число вызовов отрисовки изменилось на +4, +2 и −1. Полная приёмка здания остаётся открытой.
+
+bobbrandy · bobbrandy/city-audit. tools/brum-gallery.py через bpy сохраняет и заново открывает models/brum-gallery-95850098.blend, сверяет геометрию и материалы с экспортом maps/assets/brumGallerySite.js. Подключение в maps/arcade.js. Проверены sh tools/check-js.sh, сборка и tools/city-check.py --facades --osm 95850098. Замеры в survey/facade-performance.csv.

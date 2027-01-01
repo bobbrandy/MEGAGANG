@@ -115,4 +115,65 @@ turn([(.46,.36),(.48,.46),(.34,.51),(.3,.57),(.21,.61),(.16,.83),(.27,.91),
 turn([(.33,.55),(.33,.6),(.26,.61)],'bb8d63',28)
 rod((0,0,1.38),(0,0,1.41),.51,'566b6b',n=32)
 finish('brumBasin','site')
+# One wing instanced at each portal. Local -Y points out of the court.
+def sheet(points,colour):
+    face=bm.faces.new([bm.verts.new(p) for p in points])
+    face.normal_update()
+    if face.normal.z<0:face.normal_flip()
+    face.material_index=slot_for(colour)
+    if colour==tin:
+        bottom=[bm.verts.new(v.co-Vector((0,0,.045))) for v in face.verts]
+        bm.faces.new(bottom[::-1]).material_index=slot_for(colour)
+        for i,v in enumerate(face.verts):
+            bm.faces.new((face.verts[i-1],bottom[i-1],bottom[i],v)).material_index=slot_for(seam)
+
+tin,seam='9ba6ac','748087'
+for outer,eave in ((True,34.62),(False,15.73)):
+    def slope(x,d):
+        return (x,-d,6.86+3.57*(eave-d)/(eave-25))
+    for sign in (-1,1):
+        gap=3 if outer else 0
+        sheet([slope(sign*gap,eave),slope(sign*eave,eave),
+               slope(sign*25,25),slope(sign*gap,25)],tin)
+    # Folded metal seams share the slope and stop at the diagonal hips.
+    for i in range(-43,44):
+        x=i*.8
+        if outer and abs(x)<3:continue
+        start,end=(eave,max(25,abs(x))) if outer else (max(eave,abs(x)),25)
+        if abs(start-end)<.05 or (not outer and abs(x)>=25):continue
+        for sign in (-1,1):
+            def lip(d):
+                return (x,-d,slope(x,d)[2]+.051)
+            edge=x+sign*.026
+            sheet([slope(edge,start),lip(start),lip(end),slope(edge,end)],seam)
+rod((-34.62,-34.62,6.91),(-25,-25,10.47),.077,seam,n=6)
+rod((-15.73,-15.73,6.89),(-25,-25,10.46),.052,seam,n=6)
+for sign in (-1,1):
+    rod((sign*3,-25,10.44),(sign*25,-25,10.44),.085,tin,n=6)
+    rod((sign*4.55,-34.53,6.775),(sign*34.54,-34.53,6.775),.102,seam,n=6)
+    rod((sign*4.55,-34.626,6.83),(sign*34.54,-34.626,6.83),.024,tin,n=6)
+    for j in range(20):
+        bar(sign*(4.97+j*1.52),-34.5,6.725,.047,.26,.128,'474e4c')
+    # Courtyard fascia closes the reveal above the shop wall.
+    bar(sign*10.64,-15.86,6.63,10.18,.19,.46,'f3efe4')
+    bar(sign*10.66,-15.65,6.33,10.52,.29,.16,seam)
+    bar(sign*10,-19.5,8.35,1.1,.81,1.24,seam)
+    bar(sign*10,-19.07,8.54,.75,.11,.73,'292e31')
+    for k in (-1,1):
+        bar(sign*10+k*.36,-19.79,9.12,.94,1.97,.1,tin,k*.52)
+    bar(sign*2.91,-18.57,9.5,6.91,10.42,.16,tin,sign*.537)
+    bar(sign*2.39,-30.24,10.76,6.14,12.7,.18,tin,sign*.615)
+    for t in (15.22,33.77):
+        x=sign*t
+        rod((x,-34.39,6.545),(x,-34.39,6.735),.085,seam,r2=.156,n=10)
+        rod((x,-34.31,.27),(x,-34.31,6.66),.078,seam,n=6)
+        rod((x,-34.31,6.66),(x,-34.6,6.83),.083,seam,n=6)
+        rod((x,-34.31,.27),(x,-34.52,.12),.083,seam,n=6)
+        for h in (.57,2.1,4.14,6.22):
+            rod((x,-34.31,h-.0285),(x,-34.31,h+.0285),.092,'414840',n=12)
+            bar(x,-34.21,h,.074,.19,.08,'414840')
+        for h in (.48,2.26,4.32,6.21):
+            bar(x,-34.29,h,.21,.24,.057,'464e4b')
+finish('brumRoofWing','building')
+
 export('brum-gallery-95850098.blend','brumGallerySite')

@@ -10,7 +10,7 @@ function marketFloor(x,z){
  return marketBase+(d<=36?2.21*Math.min(1,(d-16)/15.12):Math.min(13,1+Math.floor((42.1-d)/.34))*.17)
 }
 function marketHall(outline){
- const plaster='#f3efe4',trim='#fffaf1',tin='#9ba6ac',seam='#748087',pine='#305b43',iron='#414840'
+ const plaster='#f3efe4',trim='#fffaf1',seam='#748087',pine='#305b43',iron='#414840'
  // Circular stone basin and turned pedestal visible in BRUM_inside_3.
  marketBase=pad
  const pool=new Path2D()
@@ -146,11 +146,6 @@ function marketHall(outline){
    box(d*4.06+.39,1.1,13.6,.062,.27,.11,'#aa8552')
    box(d*10.66,3.15,16,10.52,6.3,.24,plaster)
    box(d*10.66,5.98,15.78,10.52,.23,.49,trim)
-   box(d*10.66,6.33,15.65,10.52,.16,.29,seam)
-   // Sheet-metal dormer and hood on each inward-facing roof slope.
-   box(d*10,8.35,19.5,1.1,1.24,.81,seam)
-   box(d*10,8.54,19.07,.75,.73,.11,'#292e31')
-   for(const k of [-1,1])put(new T.BoxGeometry(.94,.1,1.97).rotateZ(-k*.52),tin,d*10+k*.36,9.12,19.79)
   }
   box(0,7.38,14.74,11.31,.41,2.85,trim)
   box(0,7.68,14.74,11.57,.14,2.99,'#cabfae')
@@ -158,31 +153,11 @@ function marketHall(outline){
   gable.moveTo(-5.68,0);gable.lineTo(5.68,0);gable.lineTo(0,3.38);gable.closePath()
   put(new T.ExtrudeGeometry(gable,{depth:9.75,bevelEnabled:false}),plaster,0,7.74,13.76)
   for(const d of [-1,1]){
-   put(new T.BoxGeometry(6.91,.16,10.42).rotateZ(-d*.537),tin,d*2.91,9.5,18.57)
    put(new T.BoxGeometry(6.62,.24,.39).rotateZ(-d*.537),trim,d*2.78,9.26,13.71)
   }
   segment(W,6.53,.24,18,25,'#87796a')
   for(const [y,d] of [[6.37,.78],[6.58,1],[6.78,1.3]])segment(W,y,.19,d,33.75,trim)
-  for(const sign of [-1,1]){
-   const z=sign>0?34.62:15.73
-   if(sign>0){
-    for(const dir of [-1,1])face([[dir*3,6.86,z],[dir*z,6.86,z],[dir*25,10.43,25],[dir*3,10.43,25]],tin)
-   }else face([[-z,6.86,z],[z,6.86,z],[25,10.43,25],[-25,10.43,25]],tin)
-   for(let j=-34.4;j<34.6;j+=.8){
-    if(sign>0&&Math.abs(j)<3)continue
-    const from=sign>0?z:Math.max(z,Math.abs(j)),to=sign>0?Math.max(25,Math.abs(j)):25
-    if(Math.abs(from-to)<.05||sign<0&&Math.abs(j)>=25)continue
-    const roofY=d=>6.89+3.57*(z-d)/(z-25)
-    bar(j,roofY(from),from,j,roofY(to),to,.022,seam)
-   }
-  }
-  bar(-34.62,6.91,34.62,-25,10.47,25,.077,seam)
-  // Rolled lip, gutter body and straps directly above each downpipe.
-  for(const dir of [-1,1]){
-   bar(dir*4.55,6.775,34.53,dir*34.54,6.775,34.53,.102,seam)
-   bar(dir*4.55,6.83,34.626,dir*34.54,6.83,34.626,.024,tin)
-   for(let j=0;j<20;j++)box(dir*(4.97+j*1.52),6.725,34.5,.047,.128,.26,'#474e4c')
-  }
+  ornament('brumRoofWing',0,0,0)
   for(const sign of [-1,1]){
    const widths=[5.36,5.36,5.36,5.36,5.36,2.8]
    const panel=new T.PlaneGeometry(W-4.5,2.54)
@@ -304,17 +279,6 @@ function marketHall(outline){
     }
     start+=w
    }
-   for(const t of [15.22,33.77]){
-    put(new T.CylinderGeometry(.156,.085,.19,10),seam,sign*t,6.64,34.39)
-    bar(sign*t,.27,34.31,sign*t,6.66,34.31,.078,seam)
-    bar(sign*t,6.66,34.31,sign*t,6.83,34.6,.083,seam)
-    for(const y of [.57,2.1,4.14,6.22]){
-     put(new T.CylinderGeometry(.092,.092,.057,12),iron,sign*t,y,34.31)
-     box(sign*t,y,34.21,.074,.08,.19,iron)
-    }
-    bar(sign*t,.27,34.31,sign*t,.12,34.52,.083,seam)
-    for(const y of [.48,2.26,4.32,6.21])box(sign*t,y,34.29,.21,.057,.24,'#464e4b')
-   }
   }
   // The Blender portal piers flank a transverse walk at depth 32.31.
   for(const dir of [-1,1])barrier(dir*gap,dir*4.55,33.5,37)
@@ -337,7 +301,6 @@ function marketHall(outline){
   pediment.moveTo(-4.65,0);pediment.lineTo(4.65,0);pediment.lineTo(0,3.27);pediment.closePath()
   put(new T.ExtrudeGeometry(pediment,{depth:12,bevelEnabled:false}),plaster,0,9.09,24.26)
   for(const t of [-1,1]){
-   put(new T.BoxGeometry(6.14,.18,12.7).rotateZ(-t*.615),tin,t*2.39,10.76,30.24)
    box(t*3.54,1.19,36.4,2.4,3.54,1.1,plaster)
   }
   if(!stair){
