@@ -26,8 +26,7 @@ def visit(target):
 def auth(page,action,name=nick):
     entering=page.is_visible('#entry')
     page.fill('#account input[name=nick]',name)
-    if page.url.startswith('http'):
-        page.fill('#account input[type=password]',password)
+    page.fill('#account input[type=password]',password)
     page.click('#account button[value='+action+']')
     if entering:
         page.wait_for_selector('#character')
@@ -36,11 +35,24 @@ def auth(page,action,name=nick):
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader'])
-    page=browser.new_page()
-    page.goto(Path('maps/center.html').resolve().as_uri())
-    page.click('#enterGuest')
-    page.click('#accountOpen')
-    assert not page.is_visible('#account form')
+    local=Path('maps/center.html').resolve().as_uri()
+    page=visit(local)
+    page.evaluate("""()=>{
+      localStorage.setItem('megagang.profile.admin','{"kills":99}')
+      localStorage.setItem('megagang.active','admin')
+      localStorage.setItem('megagang.career.1','{"silver":88}')
+    }""")
+    page.reload()
+    page.click('#enterAccount')
+    auth(page,'register','admin')
+    assert page.evaluate('career.data.kills===0 && !localStorage.getItem("megagang.profile.admin")')
+    page.reload()
+    page.click('#enterAccount')
+    page.fill('[name=nick]','admin')
+    page.fill('[name=password]',token_hex(12))
+    page.click('#account button[value=login]')
+    page.wait_for_selector('#account .warning')
+    auth(page,'login','admin')
     page.close()
     def check_run(target):
         page=visit(target)
@@ -60,6 +72,7 @@ with sync_playwright() as pw:
         }""")
         page.click('#accountOpen')
         page.wait_for_selector('#signOut:enabled')
+        assert not page.locator('#account section').count()
         assert page.evaluate('career.has(0)&&career.data.silver===12')
         page.click('#signOut')
         page.wait_for_selector('#account form')
@@ -81,6 +94,7 @@ with sync_playwright() as pw:
           return battle.maxHp===100&&battle.mastery.voice===0
         }""")
         page.close()
+    check_run(local)
     check_run(url)
     page=visit(url)
     auth(page,'login')
