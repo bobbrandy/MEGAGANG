@@ -362,3 +362,18 @@ function hetmanEdge(id,edges){
   plantTree(...front.at(3.21,.82),0,5.81,1)
  }
 }
+
+function sotni47(e){
+ Object.assign(cityKit,sotni47Kit)
+ for(const name of Object.keys(sotni47Kit))facadePart(name,e.x,0,e.z,e.A)
+ const f=parkFrame(e.x,e.z,e.A)
+ for(const [centre,d] of [[1.94,1.54],[27.5,2.91]]){
+  squareStairs.push({e,centre,width:2.15,d,n:1,rise:.115,base:pad})
+ }
+ for(const t of [.31,3.57])f.solid(t,-1.43,.094,.1)
+ f.solid(25.71,-.89,5.43,1.8)
+ f.solid(14.725,-2.28,22.53,.18)
+ f.solid(30.505,-2.28,3.01,.18)
+ f.solid(32.44,3.72,.27,12)
+ for(const depth of [2.83,6.1])plantTree(...f.at(34.48,depth),0,7.3+depth*.26,depth)
+}

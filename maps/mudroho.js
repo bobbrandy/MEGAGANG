@@ -269,23 +269,17 @@ function mudrohoBlock(id,edges,levels){
     if(park)for(const s of [-1,1])b(t+s*.97,.18,h-1.64,.15,2.02,.37,light)
    }
   }
- }else if(id===132151666||id===284275895){
-  const front=edges[id===132151666?2:0]
+ }else if(id===132151666){
+  const front=edges[2]
   const n=front.l>35?2:1
   for(let j=0;j<n;j++){
-   const t=front.l*(j+.5)/n
-   if(id===132151666){
-    const {step,n:count}=front.bays
-    const index=Math.floor(count*(j+.5)/n),mid=(index+.5)*step
-    entry(front,mid)
-    for(const side of [-1,1]){
-     stack(front,mid+side*step,j+1,2.52)
-     front.boxAt(mid+side*1.08,.65,.59,.056,1.12,.06,iron)
-     front.boxAt(mid+side*1.08,.57,1.17,.064,.067,1.14,iron)
-    }
-   }else{
-    entry(front,t)
-    for(const s of [-1,1])stack(front,t+s*5.15,j+1,2.52)
+   const {step,n:count}=front.bays
+   const index=Math.floor(count*(j+.5)/n),mid=(index+.5)*step
+   entry(front,mid)
+   for(const side of [-1,1]){
+    stack(front,mid+side*step,j+1,2.52)
+    front.boxAt(mid+side*1.08,.65,.59,.056,1.12,.06,iron)
+    front.boxAt(mid+side*1.08,.57,1.17,.064,.067,1.14,iron)
    }
   }
   for(const e of edges){

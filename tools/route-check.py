@@ -331,6 +331,21 @@ const dynFront=parkFrame(1001.82,192.13,-Math.atan2(37.51,-41.50))
 test.dynastiaDoors=[9.5,10.5].every(n=>Array.from({length:20},(_,i)=>free(...dynFront.at(n*Math.hypot(41.5,37.51)/16,.8+i*.2))).every(Boolean))
 const bakeryWalk=parkFrame(864.02,223.94,-Math.atan2(26,25.5))
 test.bakeryFront=Array.from({length:136},(_,i)=>free(...bakeryWalk.at(1+i*.25,-2.16))).every(Boolean)
+test.sotni47=(()=>{
+ const doors=squareStairs.filter(({e})=>e.x===202.79&&e.z===91.41)
+ if(doors.length!==2)return false
+ const e=doors[0].e
+ if([5,12,22,30].some(t=>free(...e.at(t,2.28))||!free(...e.at(t,4.87))))return false
+ for(let t=0;t<=33;t+=.2)if(!free(...e.at(t,3.61)))return false
+ if(free(...e.at(25,1.63)))return false
+ return doors.every(({centre,d,base})=>[-.52,0,.52].every(s=>{
+  for(let b=d-.48;b<6;b+=.11){
+   const p=e.at(centre+s,b)
+   if(!free(...p)||b<d&&Math.abs(footHeight(...p)-base-.115)>.001)return false
+  }
+  return true
+ }))
+})()
 test.hetmanEdge=(()=>{
  const sites=yardApproaches.filter(({id})=>[284275891,431573713,284255056].includes(id))
  return sites.length===3&&sites.every(({front:e,id,uDoor,walk})=>{
@@ -1235,6 +1250,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["dynWalks"]) and results["dynPavement"]
  assert results["dynastiaCorner"] and results["dynastiaArcade"] and results["dynastiaDoors"]
  assert results["bakeryFront"]
+ assert results["sotni47"]
  assert results["hetmanEdge"]
  assert results["hetmanOdd"]
  assert results["hetmanNorth"]
@@ -1243,7 +1259,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
- assert results["squareDoors"]==[True]*27
+ assert results["squareDoors"]==[True]*29
  assert all(results["eastStreets"])
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
  assert results["terrace"] and results["terraceWalk"]

@@ -194,10 +194,10 @@ function cityWall(points,h,id,heights,kind){
    for(let k=0;k<n*(id===108637779?4:heights.length-1);k++)randomTown()
    continue
   }
-  if(id===284255048||id===284135116||id===284135121||id===284139288||id===284139289||id===288204930||id===287906999||id===288204933||id===288204932||id===288154265||id===223287531||id===107843246||id===107843310||id===108642983||id===96713005||id===108639479||id===223289438){
+  if(id===284275895||id===284255048||id===284135116||id===284135121||id===284139288||id===284139289||id===288204930||id===287906999||id===288204933||id===288204932||id===288154265||id===223287531||id===107843246||id===107843310||id===108642983||id===96713005||id===108639479||id===223289438){
    // Advance the original shop and window sequence, excluding retail glass.
    randomTown()
-   const originalFloors=id===288204930?2:id===288204933?1:id===223289438||id===96713005?2:heights.length-1
+   const originalFloors=id===284275895?2:id===288204930?2:id===288204933?1:id===223289438||id===96713005?2:heights.length-1
    for(let j=0;j<n;j++){
     const retail=store&&length>3.1&&businesses.some(b=>b[0]===id&&Math.hypot(x+dx*(j+.5)*step-b[2],z+dz*(j+.5)*step-b[3])<10)
     const cafe=id===108642983&&i===6&&j>=11&&j<=13

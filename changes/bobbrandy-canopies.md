@@ -636,3 +636,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Исходники models/hetman13-284275891.blend, models/hetman16-431573713.blend и models/hetman18-284255056.blend пересобираются через tools/hetman-edge.py с bpy по очереди для 284275891, 431573713 и 284255056. Экспорты в maps/assets. При слиянии сохранить вызов в maps/center.html и district.js, высоты в scale.js, сторону №13 в east-houses.js и коллизии в boulevard.js. Реестры в tools/city-inventory.py и survey. Проверки через sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py и tools/city-check.py --facades --osm 431573713,284255056,284275891.
 
 Проверены проходы к трём входам, коллизии оград, гараж и проход вдоль его створок. Результат обхода 94 806 точек на 284 маршрутах совпал с предыдущей версией. Chrome на M4 при ширине 1152 пикселей показал 59,98–60,01 FPS в девяти точках.
+
+## Героев Небесной Сотни, 47 · угол Гетманской
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+На месте прежней двухэтажной модели собран одноэтажный дом по трём ракурсам. Видны [кирпичная стена с застеклённой верандой](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108089%2C49.796637&panorama%5Bdirection%5D=218%2C4&panorama%5Bfull%5D=true), [обшитая сайдингом половина](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108089%2C49.796637&panorama%5Bdirection%5D=292.133862%2C4&panorama%5Bfull%5D=true) и [стык штакетника и бетонного забора](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108320%2C49.796462&panorama%5Bdirection%5D=282%2C4&panorama%5Bfull%5D=true). В реестре сохранён №47 по OSM. На панораме рядом видна метка 5. Привязка, год съёмки и нынешняя этажность требуют проверки. Независимая фотография не найдена. Тыльная сторона, границы участка и высоты оценочные.
+
+Пересборка через tools/sotni47.py с bpy. Сцена models/sotni47-284275895.blend и экспорт maps/assets/sotni47Kit.js. При слиянии сохранить регистрацию в maps/center.html и district.js, высоту в scale.js, обработку старого числа этажей для последовательности случайных чисел в city.js, исключение из типовой отделки в mudroho.js и коллизии в boulevard.js. Реестры в tools/city-inventory.py и survey. Проверки через sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py и tools/city-check.py --facades --osm 284275895.
+
+Проверены оба входа, столкновения с верандой и четырьмя участками ограды и проход вдоль 33 метров фасада. Обход 94 806 точек на 284 маршрутах совпал с предыдущей версией. Chrome на M4 при ширине 1152 пикселей показал 60,00–60,01 FPS в трёх точках.
