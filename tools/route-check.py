@@ -949,6 +949,9 @@ test.chaletWalks=[
  const [u,v]=path[i],n=Math.ceil(Math.hypot(x-u,z-v)*5)
  return Array.from({length:n+1},(_,j)=>free(u+(x-u)*j/n,v+(z-v)*j/n)).every(Boolean)
 }))
+const beachBooth=parkFrame(...shoreYard79Entry)
+test.boothWalk=[-1.11,1.11].every(t=>[-.41,0,.41].every(u=>
+ Array.from({length:31},(_,i)=>free(...beachBooth.at(t+u,-.78-i*.1))).every(Boolean)))
 test.chaletDoors=westDoorChecks.map(([id,x,z])=>[id,free(x,z)])
 test.chaletPath=Array.from({length:40},(_,i)=>{
  const d=10.14+i*.55
@@ -1522,7 +1525,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["clubGates"]=={"clear":11,"blocked":[]}
  assert results["shoreEntries"]
  assert all(results["chaletBoundary"]) and all(results["chaletWalks"])
- assert results["chaletPath"] and len(results["chaletDoors"])==7 and all(ok for _,ok in results["chaletDoors"])
+ assert results["chaletPath"] and results["boothWalk"] and len(results["chaletDoors"])==8 and all(ok for _,ok in results["chaletDoors"])
  assert results["zamAccess"]==[True,True]
  assert results["campusRing"] and all(results["campusPaths"])
  assert len(results["southCourt"])==2 and all(r["blocked"]==0 and r["step"]<.08 for r in results["southCourt"])
