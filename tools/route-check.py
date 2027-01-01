@@ -305,6 +305,14 @@ test.terraceWalk=Array.from({length:61},(_,i)=>free(...terracePoint(i*.25,6))).e
 const yardPitch=parkFrame(655.53,266.07,-.8)
 test.yardPitch=Array.from({length:39},(_,i)=>free(...yardPitch.at(0,i*.5-9.5))).every(Boolean)
 test.yardNets=[-1,1].every(s=>!free(...yardPitch.at(s*13.16,4.7))&&!free(...yardPitch.at(s*12.2,1.52)))
+test.clinicAccess=[[4,15.6],[0,6.5],[1,12],[1,35]].map(([i,t])=>{
+ const points=data.find(r=>r[4]===108639471)[1].slice(1).split(' ').map(pair=>pair.split(',').map(Number))
+ const [x,z]=points[i],[u,v]=points[i+1],f=parkFrame(x,z,-Math.atan2(v-z,u-x))
+ return [-.35,0,.35].every(s=>[1,2,3,4].every(d=>free(...f.at(t+s,-d))))
+})
+const arcadeFrame=parkFrame(647.26,373.07,Math.atan2(12.8,14.1))
+test.crystalFront=[-1,0,1].every(t=>[1,2,3,4,5].every(d=>free(...arcadeFrame.at(t,d))))&&
+ [-2.3,2.3].every(t=>!free(...arcadeFrame.at(t,2.7)))
 test.marketBays=[[1058021525,2,22,19],[1058021525,4,24,24],[1058021527,2,9,9]].map(([id,i,n,doors])=>{
  const pts=data.find(r=>r[4]===id)[1].slice(1).split(' ').map(pair=>pair.split(',').map(Number))
  const [x,z]=pts[i],[u,v]=pts[i+1],dx=u-x,dz=v-z,l=Math.hypot(dx,dz)
@@ -1581,6 +1589,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["squareShopsOpen"]==[True]*3
  assert results["squareDoors"]==[True]*68
  assert all(results["eastStreets"])
+ assert all(results["clinicAccess"]) and results["crystalFront"],(results["clinicAccess"],results["crystalFront"])
  assert all(not b and abs(h-3.1)<.01 for _,_,b,h in results["marketBays"]),results["marketBays"]
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
  assert results["terrace"] and results["terraceWalk"]

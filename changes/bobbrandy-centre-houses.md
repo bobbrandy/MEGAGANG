@@ -221,3 +221,14 @@ bobbrandy · `bobbrandy/centre-houses`
 [Северо-западная точка](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113779%2C49.795737&panorama%5Bdirection%5D=132%2C7&panorama%5Bfull%5D=true) и [вид от № 7](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.115155%2C49.794547&panorama%5Bdirection%5D=333%2C7&panorama%5Bfull%5D=true) закрыты соседними домами. Нужны фотографии из двора для проверки отделки, крыши, числа входов, балконов и дорожек. В игре смотреть из (669,270) на (684,251), с тыла из (699,243) на (690,249). Прежняя точка (704,236) попадала внутрь гаража.
 
 Пройдены повторное открытие сцены, сборка web, sh tools/check-js.sh, route-check.py, аудит центра и сверка реестра. В Chrome на M4 при ширине 1152 в трёх точках 60–60,01 FPS, максимальный кадр 18,9 мс.
+
+## Ярослава Мудрого · 5/13 и 3
+
+Автор bobbrandy, ветка `bobbrandy/centre-houses`. Выполнить tools/clinic-passage.py в Python с bpy по очереди с 108639471 и 108639473. В models и maps/assets сохранены clinic513 и crystal3. В maps/center.html, maps/district.js и maps/mudroho.js старые оболочки заменены моделями с отдельными участками. Прозрачный портал и надписи рисует движок. В tools/city-inventory.py и survey добавлены источники, карточки и камеры.
+
+* Угол с клиникой. [Архив с улицы и двора](https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-yaroslava-mudrogo-vul-5-13-85299.html) и [панорама](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.114586%2C49.794198&panorama%5Bdirection%5D=349%2C11&panorama%5Bfull%5D=true) показывают четыре группы балконов, витрины и разную отделку стен. Для вывески использован [адрес клиники 5/13](https://onclinic.ua/child-belaya-cerkov), в исходной карте 5/3. Смотреть из (686,368) на (680,350).
+* [Фото АТБ в 2019 году](https://gazeta.ua/articles/region-common-news/_vidkrili-atb-u-centri-mista/899718) подтверждает № 3, в карте № 5. Старая панорама предшествует открытию. Стеклянный свод, арка, витражи, площадка и поручни видны из (662,390) в сторону (647,373). Сырой адрес в survey/buildings.csv сохранён у обоих объектов.
+
+Нужны свежие кадры боковых стен, кровель и подходов. Отделка, тыльные входы и размеры галереи приблизительные. В tools/route-check.py добавлены проверки четырёх подходов к дому и прохода между поручнями.
+
+Обе сцены открыты повторно. Пройдены сборка web, sh tools/check-js.sh, route-check.py, аудит центра и сверка реестра. В Chrome на M4 при ширине 1152 в шести точках 59,99–60,04 FPS, максимальный кадр 25,3 мс.

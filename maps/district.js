@@ -1175,54 +1175,33 @@ function parkSideRoof(edges,h){
 
 // Framex Crystal Palace, street portal at the SE end of the mapped 57 m axis.
 // The closed glass doors retain the original pedestrian collision footprint.
+function clinicCorner(points){
+ const [x,z]=points[0]
+ const [u,v]=points[4],[r,w]=points[5],face=parkFrame(u,v,-Math.atan2(w-v,r-u))
+ for(const t of [3.4,8.35,21.81])face.solid(t,-2.58,2.32,.56)
+ Object.assign(cityKit,clinic513Kit)
+ facadePart('clinic513House',x,0,z)
+ cityAdditions.push(['clinic513Site',x,0,z,0,1,1,true])
+ for(const [i,t,name] of [[4,15.6,'ОН Клінік'],[0,6.5,'Татакі']]){
+  const [u,v]=points[i],[r,w]=points[i+1],A=-Math.atan2(w-v,r-u)
+  const [X,Z]=parkFrame(u,v,A).at(t,-.42)
+  letters(name,4.52,.62,i?'#ad263c':'#59463e',X,3.1,Z,A+Math.PI)
+  displayedBusinesses.push([name,X,Z])
+ }
+}
 function crystalPassage(h){
- const x=647.26,z=373.07,a=Math.atan2(12.8,14.1),f=churchFrame(x,z,a)
- const {box,put}=f,depth=57.14,r=3.38,span=9.51
- const metal='#98a3a8',dark='#343d41',pane='#415765',deck='#b0a999'
- box(0,-.96,-depth/2,19.04,2,depth,deck)
- for(const s of [-1,1]){
-  const t=s*(span+r)/2
-  box(t,h/2,-depth/2,span-r,h,depth,'#8e9494')
-  box(t,h+.09,-depth/2,span-r+.21,.21,depth+.2,metal)
-  box(t,h/2,0,span-r,h,.22,pane)
-  for(let i=0;i<4;i++)box(s*(r+i*(span-r)/3),h/2,.15,.089,h,.12,metal)
-  for(let i=0;i<=7;i++)box(t,h*i/7,.15,span-r,.084,.12,metal)
-  for(let j=0;j<20;j++){
-   const d=-1.42-j*depth/20
-   for(const y of [2.26,6.85]){
-    box(s*(span+.03),y,d,.09,3.54,2.77,j<4?pane:'#777e7f')
-    box(s*(r-.04),y,d,.12,3.86,2.72,'#354c5a')
-   }
-   box(s*(span+.11),h/2,d+1.39,.18,h,.092,metal)
-  }
-  box(s*2.67,4.52,-depth/2,1.51,.22,depth,deck)
-  for(const y of [4.94,5.54])box(s*1.98,y,-depth/2,.056,.055,depth,dark)
- }
- for(let j=0;j<=18;j++){
-  const d=-depth*j/18
-  put(new T.TorusGeometry(r,.102,5,24,Math.PI),dark,0,h,d)
-  for(const s of [-1,1]){
-   box(s*1.98,5.06,d,.073,1.04,.082,dark)
-   box(s*r,h/2,d,.16,h,.16,dark)
-  }
-  box(0,h-.23,d,r*2,.09,.09,dark)
- }
- for(let j=0;j<16;j++){
-  const angle=(j+.5)*Math.PI/16
-  put(new T.BoxGeometry(.675,.073,depth).rotateZ(-angle),pane,r*Math.sin(angle),h+r*Math.cos(angle),-depth/2)
-  const b=j*Math.PI/16
-  box(r*Math.sin(b),h+r*Math.cos(b),-depth/2,.063,.071,depth,metal)
- }
- box(0,h/2,-depth,19,h,.23,pane)
+ const x=647.26,z=373.07,a=Math.atan2(12.8,14.1),r=3.38
+ const f=parkFrame(x,z,a)
+ for(const s of [-1,1])f.solid(s*2.3,2.71,.08,3.54)
+ Object.assign(cityKit,crystal3Kit)
+ facadePart('crystal3House',x,0,z,a)
+ cityAdditions.push(['crystal3Site',x,0,z,a,1,1,true])
  const mat=new T.MeshStandardMaterial({color:0x70858d,transparent:true,opacity:.36,roughness:.27,depthWrite:false,side:T.DoubleSide})
  mat.userData.hotelGlass=true
  const shape=new T.Shape()
  shape.moveTo(-r,0);shape.lineTo(r,0);shape.lineTo(r,h);shape.absarc(0,h,r,0,Math.PI,false);shape.closePath()
  const portal=new T.Mesh(new T.ShapeGeometry(shape),mat)
  portal.position.set(x,pad,z);portal.rotation.y=a;world.add(portal)
- for(let i=-3;i<=3;i++)box(i*r/3,h/2,.05,.058,h,.067,dark)
- for(const y of [2.58,4.45,6.21,8.05,h])box(0,y,.06,r*2,.073,.072,dark)
- for(const s of [-1,1])box(s*.21,1.15,.17,.047,.55,.09,metal)
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=192
  const ctx=canvas.getContext('2d');ctx.font='900 169px Arial';ctx.textAlign='center'
  ctx.fillStyle='#ed2933';ctx.fillText('АТБ',256,158,494)
