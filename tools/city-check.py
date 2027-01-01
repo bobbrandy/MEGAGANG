@@ -70,6 +70,16 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='95928819' for row in views):
+        assert tab.evaluate('''()=>{
+          const f=parkFrame(633.81,437.19,fourAngle)
+          for(let j=0;j<4;j++){
+            const [x,z]=f.at(fourDoor,3.14-(j+.5)*.35)
+            if(!free(x,z)||Math.abs(footHeight(x,z)-fourBase-.14*(j+1))>.002)return false
+          }
+          for(let j=0;j<30;j++)if(!free(...f.at(fourDoor,3.2+j*.25)))return false
+          return !free(...f.at(-4.63,1.74))&&free(...f.at(27,4))
+        }'''), '№4 entrance, steps or fence'
     if views and any(row['osm']=='95928823' for row in views):
         assert tab.evaluate('''()=>{
           const f=parkFrame(691.11,405.58,tenAngle)

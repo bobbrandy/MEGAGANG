@@ -171,3 +171,10 @@ tools/culture-hall.py создаёт models/culture-98645515.blend и maps/asset
 tools/mudroho10.py сохраняет models/mudroho10-95928823.blend и maps/assets/mudroho10Site.js. В maps/center.html и maps/district.js подключены балконы, крыша, подходы и клумбы. В maps/city-kit.js добавлен необязательный масштаб по глубине для хвойных посадок. В survey/photo-references.csv исправлены подписи и исключён снимок интерьера. Сведения о дворе и покрытии крыши приблизительные.
 
 Для проверки запустить генератор с bpy, sh tools/check-js.sh и tools/city-check.py --facades --osm 95928823. Проверены точки трёх магазинов, 117 точек подхода, ограждение и велопарковка. В пяти замерах Chrome кадров дольше 50 мс не было.
+
+### Ярослава Мудрого, 4 · 95928819
+
+По [панораме](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113758%2C49.793697&panorama%5Bdirection%5D=164%2C4&panorama%5Bfull%5D=true) вход смещён к №10. В Blender собраны фасады, крыша, козырёк, крыльцо и участок с оградой. [Историческая публикация](https://obukhiv.info/news/yak-viglyadala-golovna-vulitcya-biloi-tcerkvi-u-1990-kh/) подтверждает прежнее назначение. Современная вывеска, двор и точные размеры требуют проверки. Статус частичный.
+
+Chrome на M4 при ширине 1152, три точки около 60 FPS, p95 до 18,2 мс. Проверены подход, четыре ступени и ограда.
+bobbrandy · bobbrandy/city-audit. Сборка через Blender Python tools/mudroho4.py создаёт models/mudroho4-95928819.blend и maps/assets/mudroho4Site.js. Подключение в center.html, district.js и castle-hill.js. Обновлены survey и tools/city-inventory.py. Повторить sh tools/check-js.sh и на свежей сборке CITY_CHECK_URL=http://127.0.0.1:18858/ python tools/city-check.py --facades --osm 95928819.

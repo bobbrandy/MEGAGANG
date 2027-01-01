@@ -79,7 +79,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 95850708,3103.63,764.94,49.790618,30.14816,3/0,,,yes,382.82,3,,,game,,base,,
 95851085,3109.01,796.3,49.790336,30.1482347,3/0,,,industrial,226.0,1,,,game,,base,,
 95857376,-1906.09,-1795.52,49.8136386,30.0785835,-2/-2,Олександрійський бульвар,179,yes,846.93,,,,game,,base,,
-95928819,629.52,452.26,49.7934293,30.1137988,0/0,вулиця Ярослава Мудрого,4,office,422.84,,,,game,,base,,
+95928819,629.52,452.26,49.7934293,30.1137988,0/0,вулиця Ярослава Мудрого,4,office,422.84,,,,game,https://obukhiv.info/news/yak-viglyadala-golovna-vulitcya-biloi-tcerkvi-u-1990-kh/,mudroho4,partial,tested
 95928821,727.46,367.85,49.7941882,30.115159,0/0,вулиця Ярослава Мудрого,12/7,dormitory,1285.07,,,,game,https://btnau.edu.ua/g3/,dorm12,partial,tested
 95928822,597.83,498.32,49.7930151,30.1133587,0/0,вулиця Ярослава Мудрого,2,yes,1155.95,,,,game,,base,,
 95928823,676.11,428.67,49.7936413,30.1144459,0/0,вулиця Ярослава Мудрого,10,apartments,744.71,5,,,game,https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-yaroslava-mudrogo-vul-10-87724.html,mudroho10,partial,tested

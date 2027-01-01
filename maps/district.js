@@ -550,6 +550,7 @@ function apartmentBalcony(e,t,y,key,top){
  }
 }
 function details(id,kind,points,h,roof,heights){
+ if(id===95928819)return mudrohoFour()
  if(id===95928821)return dorm12()
  if(id===96712814)return cityParkFacade()
  const area=points.slice(1).reduce((a,[x,z],i)=>a+points[i][0]*z-points[i][1]*x,0)
@@ -1027,10 +1028,10 @@ function precinctFacade(id,edges,ys){
   }
  }
  if(id===95929665)mlynovaEight(edges[0],ys[1])
- const h=ys.at(-1),bank=id===95928819,shop=id===141950580||id===95929867
- const trim=bank?'#fff4dc':shop?'#d8d0bc':'#eee5cd'
+ const h=ys.at(-1),shop=id===141950580||id===95929867
+ const trim=shop?'#d8d0bc':'#eee5cd'
  const long=edges.reduce((a,b)=>a.l>b.l?a:b)
- const entrance=edges.find(e=>e.l>long.l*.94&&(bank?e.dz<0:id===95928944||id===132151223?e.dx>0:e.dx<0))||long
+ const entrance=edges.find(e=>e.l>long.l*.94&&(id===95928944||id===132151223?e.dx>0:e.dx<0))||long
  for(const e of edges){
   const {boxAt:b,l}=e
   if(l<3)continue
@@ -1044,7 +1045,7 @@ function precinctFacade(id,edges,ys){
   b(l/2,.18,h-.23,l+.17,.13,.51,trim)
   if(id===95928944)continue
   for(const t of [.43,l-.43]){
-   if(bank||id===96712813){
+   if(id===96712813){
     for(let i=0;i<Math.floor((h-1.11)/.42);i++)b(t,.12,.93+i*.42,.89,.38,.31,trim)
    }else b(t,.11,h/2,.52,h-.62,.26,trim)
   }
@@ -1063,7 +1064,7 @@ function precinctFacade(id,edges,ys){
   }
  }
  if(!frontages.has(id)){
-  const {boxAt:b,l}=entrance,t=l/2,w=bank?3.7:2.33
+  const {boxAt:b,l}=entrance,t=l/2,w=2.33
   b(t,.25,1.58,w,3.16,.52,'#605e58')
   for(const side of [-1,1]){
    b(t+side*.47,.55,1.27,.91,2.54,.12,'#373630')
@@ -1072,21 +1073,8 @@ function precinctFacade(id,edges,ys){
    b(t+side*(w/2-.14),.44,1.61,.39,3.22,.47,trim)
   }
   b(t,.54,2.79,1.83,.41,.13,'#415765')
-  b(t,.83,3.22,w+.4,.19,1.72,bank?trim:'#535754')
+  b(t,.83,3.22,w+.4,.19,1.72,'#535754')
   b(t,.92,.01,w+.32,.2,1.89,'#8d877d')
-  if(bank){
-   b(t,.14,h/2,w+1,h,.21,'#eee5cd')
-   for(const side of [-1,1]){
-    const x=t+side*2.15
-    b(x,.27,h/2,.54,h,.49,trim)
-    b(x,.29,h-.65,.87,.41,.57,trim)
-   }
-   b(t,.33,h-.22,5.25,.4,.7,trim)
-   for(let j=-1;j<=1;j++){
-    b(t+j*.96,.31,5.63,.8,2.38,.11,'#354c5a')
-    b(t+j*.96,.39,6.12,.8,.08,.09,trim)
-   }
-  }
  }
  if([96712817,96712813,95929867,95929665].includes(id)){
   const n=id===96712817?4:2
@@ -1549,4 +1537,31 @@ function parkRestaurant(edges,h){
   p.arc(u,v,.49,0,Math.PI*2);indexWall(p,[[u,v]],.49)
  }
  pad=base
+}
+
+const fourAngle=-Math.atan2(19.1,-19.51),fourDoor=Math.hypot(19.51,19.1)*1.5/8
+let fourBase
+function mudrohoFour(){
+ fourBase=pad
+ const f=parkFrame(633.81,437.19,fourAngle)
+ Object.assign(cityKit,mudroho4Site)
+ for(const name of ['mudroho4Office','mudroho4Stairs'])facadePart(name,633.81,0,437.19,fourAngle)
+ cityAdditions.push(['mudroho4Garden',633.81,0,437.19,fourAngle,1,1,true])
+ const [x,z]=f.at(fourDoor-1.92,.277)
+ letters('4',.66,.59,'#314678',x,2.19,z,fourAngle)
+ f.solid(17,6.64,16,.79)
+ f.solid(-4.63,1.74,7.78,.22)
+ for(const s of [-1,1])f.solid(fourDoor+s*1.79,2.31,.05,1.66)
+ for(const j of [0,1,3,4])f.solid(1.11+j*1.83,6.77,.096,.096)
+ cityKit.councilSpruce=councilSite.councilSpruce
+ for(const [t,h] of [[11.7,1.12],[22.46,1.2]]){
+  const [u,v]=f.at(t,3.77)
+  cityAdditions.push(['councilSpruce',u,elevation(u,v),v,t,h,h,false,h])
+ }
+}
+function fourLevel(x,z){
+ const c=Math.cos(fourAngle),s=Math.sin(fourAngle)
+ const t=(x-633.81)*c-(z-437.19)*s,d=(x-633.81)*s+(z-437.19)*c
+ if(Math.abs(t-fourDoor)>1.87||d<0||d>3.14)return null
+ return fourBase+.14*Math.min(4,1+Math.floor((3.14-d)/.35))
 }
