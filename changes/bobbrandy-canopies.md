@@ -123,3 +123,9 @@ tools/culture-hall.py создаёт models/culture-98645515.blend и maps/asset
 Запуск tools/ceremony.py с bpy создаёт models/ceremony-96712970.blend и maps/assets/ceremonySite.js. В maps/center.html и maps/east-square.js подключены кровля, декор, газон, ограда и деревья. Форма крыши и посадки приблизительные, двор и независимое фото требуют сверки. Обновлены survey и CITY_PROGRESS.md.
 
 Проверено через sh tools/check-js.sh и tools/city-check.py --facades --osm 96712970 в Chrome. Для повторения подойти со стороны площади к лестнице, пройти вдоль ограды и проверить оба крыла. Шесть ступеней проходимы, ограда блокирует проход.
+
+### bobbrandy · bobbrandy/city-audit · Перенос РАЦС в Blender
+
+В tools/ceremony.py, models/ceremony-96712970.blend и maps/assets/ceremonySite.js перенесены стены, окна, фронтоны, дверь, ступени и перила. Убрано дублирование в maps/center.html и maps/east-square.js. При экспорте проверяются границы лестницы, чтобы перенос ограды не затрагивал перила.
+
+Проверки — запуск генератора с bpy, sh tools/check-js.sh, шесть ракурсов в Chrome и два прогона tools/city-check.py --facades --osm 96712970. В обоих около 60 FPS. Размер занятой кучи JS менялся от 644 до 1036 МБ между прогонами. Для воспроизведения подойти с площади к двери и обойти оба крыла. Независимое фото, двор и высоты пока не подтверждены.

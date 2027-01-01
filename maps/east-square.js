@@ -73,79 +73,6 @@ function eastSquare(id,edges){
   for(const t of [6,14,22])plantTree(...garden.at(t,2.4),1,6,t)
   Object.assign(cityKit,ceremonySite)
   for(const name of Object.keys(ceremonySite))facadePart(name,940.32,0,157.46,-Math.PI/2)
-  const {box,put:place}=frame(940.32,157.46,-Math.PI/2)
-  const put=(geometry,color,t,b,y)=>place(geometry,t,b,y,color)
-  const pane=b=>(t,d,y,w,h,depth,tint)=>b(t,d,y,w,h,depth,tint==='#49606b'?'#607880':tint)
-  const lime='#f1ede0',render='#c4beb3',oak='#805132',plinth='#785247'
-  // Two five-bay wings flanking the west-facing cut corner.
-  edges.forEach(({l,boxAt:b},i)=>{
-   if(i===1||i===2)return
-   const wing=i===0||i===3
-   b(l/2,.095,.46,l,.98,.2,plinth)
-   for(const [y,h,r] of [[.98,.09,.16],[8.02,.16,.17],[8.23,.22,.31],[8.52,.15,.48]])
-    b(l/2,r/2,y,l+.08,h,r,lime)
-   const n=wing?5:Math.floor(l/4.4)
-   if(!n)return
-   const width=wing?(l-3.6)/n:l/n,offset=i===3?3.6:0
-   for(let j=0;j<n;j++){
-    const t=width*(j+.5)+offset,w=wing?2.82:1.75
-    if(wing){
-     b(t,.105,4.52,3.54,7.05,.21,lime)
-     b(t,.24,4.54,3.21,6.78,.09,render)
-     b(t,.31,4.51,3.23,.91,.08,'#ada79d')
-     for(const d of [-1,1]){
-      b(t+d*1.72,.24,4.45,.21,7,.34,lime)
-      b(t+d*1.72,.27,1.14,.36,.33,.41,lime)
-      for(let k=0;k<8;k++){
-       const q=(k+.5)/8
-       b(t+d*(.27+q*1.29),.39,4.57-.19*Math.sin(q*Math.PI),.18,.083,.08,lime)
-      }
-     }
-     b(t,.42,4.54,.32,.46,.12,lime)
-     b(t,.49,4.54,.18,.32,.06,render)
-    }
-    for(const y of [2.83,6.29])boulevardPane(pane(b),t,wing?.32:.015,y,w,wing?2.33:1.94,oak,wing?3:2)
-   }
-  })
-  box(0,.1,.48,10.22,.96,.22,plinth)
-  box(0,.04,4.53,4.68,7.44,.17,lime)
-  boulevardPane(pane(box),0,.15,6.34,3.25,1.92,oak,4)
-  for(const d of [-1,1]){
-   for(const t of [3.58,3.71,3.84])box(t*d,.115,4.42,.091,6.84,.13,'#b2ada5')
-   box(d*4.05,.12,8.48,2.1,1.21,.36,render)
-   for(const [y,w,h,r] of [[7.92,2.95,.13,.51],[8.19,3.16,.33,.64],[8.47,3.26,.14,.82],[9.1,2.24,.11,.47]])
-    box(d*3.67,r/2,y,w,h,r,lime)
-   box(d*2.08,.54,2.76,.46,3.72,1.13,lime)
-   box(d*2.08,.58,4.57,.58,.14,1.28,'#b4aea1')
-  }
-  function gable(w,y,rise,depth,off){
-   const shape=new T.Shape()
-   shape.moveTo(-w,y);shape.lineTo(-w,y+.91);shape.lineTo(0,y+.91+rise)
-   shape.lineTo(w,y+.91);shape.lineTo(w,y);shape.closePath()
-   put(new T.ExtrudeGeometry(shape,{depth,bevelEnabled:false}),render,0,off-depth,0)
-   for(const d of [-1,1])put(new T.BoxGeometry(Math.hypot(w,rise)+.14,.13,depth+.19).rotateZ(-d*Math.atan(rise/w)),lime,d*w/2,off-depth/2,y+.97+rise/2)
-  }
-  gable(2.42,8.96,.6,1.2,.17)
-  box(0,.04,8.64,4.84,1.06,.27,render)
-  // Simplified raised medallion and wings on the central parapet.
-  put(new T.TorusGeometry(.61,.086,6,24),lime,0,.29,9.12)
-  for(const d of [-1,1])for(let j=0;j<4;j++)
-   put(new T.BoxGeometry(.83-j*.07,.115,.14).rotateZ(d*.38),lime,d*.65,.31,9.31-j*.18)
-  put(new T.CylinderGeometry(.31,.31,.16,18).rotateX(Math.PI/2),lime,0,.37,9.12)
-  for(let j=0;j<12;j++){
-   const a=j*Math.PI/6
-   put(new T.BoxGeometry(.06,.17,.08).rotateZ(-a),lime,.44*Math.sin(a),.39,9.12+.44*Math.cos(a))
-  }
-  box(0,.2,2.52,3.32,3.32,.37,'#432d23')
-  for(let j=0;j<4;j++){
-   const t=(j-1.5)*.775
-   box(t,.427,2.55,.75,3.13,.13,oak)
-   for(const y of [1.32,1.78,2.46,3.1,3.82])box(t,.51,y,.57,y===1.32?.34:.53,.058,y===1.32?'#603b26':glass)
-   if(j===1||j===2)box(Math.sign(t)*.12,.58,2.13,.043,.48,.088,gold)
-  }
-  put(new T.TorusGeometry(.77,.085,6,24,Math.PI),oak,0,.58,3.38)
-  box(0,.6,4.67,4.78,.18,1.39,lime)
-  gable(2.45,4.7,.44,1.33,1.33)
   const plaque=document.createElement('canvas')
   plaque.width=1024;plaque.height=192
   const ctx=plaque.getContext('2d')
@@ -156,23 +83,8 @@ function eastSquare(id,edges){
   const label=new T.Mesh(new T.PlaneGeometry(3.9,.76),new T.MeshBasicMaterial({map,transparent:true}))
   label.position.set(938.97,pad+5.25,157.46);label.rotation.y=-Math.PI/2;world.add(label)
   displayedBusinesses.push(['РАЦС',938.97,157.46])
-  for(let j=0;j<6;j++){
-   const depth=3.78-j*.36
-   box(0,depth/2,.075+j*.15,9.6,.15,depth,'#77777a')
-   box(0,depth,.132+j*.15,9.6,.036,.058,'#b6b4ae')
-  }
   const rail=parkFrame(940.32,157.46,-Math.PI/2)
-  for(const d of [-1,1]){
-   rail.solid(d*4.49,2.14,.079,3.24)
-   for(let j=0;j<3;j++){
-    const b=1.86+j*.89
-    box(d*4.49,b,1.36-j*.37,.065,1.04,.065,dark)
-   }
-   for(const h of [1.12,1.46,1.84]){
-    box(d*4.49,1.15,h,.058,.058,1.43,dark)
-    put(new T.BoxGeometry(.058,.058,2.08).rotateX(.395),dark,d*4.49,2.82,h-.4)
-   }
-  }
+  for(const d of [-1,1])rail.solid(d*4.49,2.14,.079,3.24)
  }
 }
 let hallBase

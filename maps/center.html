@@ -562,7 +562,8 @@ for(let [k,d,levels,bridge,id,kind] of data){
  if(id===108637774){theatre(points,block);continue}
  if(id===95850098){marketHall(points);continue}
  if(id===108639473){crystalPassage(h);continue}
- if(id===284503441)hotel()
+ if(id===96712970)block(-2,2,"#726c63")
+ else if(id===284503441)hotel()
  else{
   block(-2,2,"#726c63");block(0,h,wall);block(h,.36,roof)
   if(id!==98662985&&id!==98663061&&!zamWorks[id]&&!clubRows[id]&&!mlynovaSites.has(id)&&!westBlocks.has(id)&&!eastHomes[id]&&![1070812859,223259307,681590079,223250925,146485666,223250924,1058002879,108639482,108639477,132197979,132197980,288074895,288074905,287953616,284909389,284909394,284909396,108637079,95930361,108637777,154283279,98645515,98662989,1571745906,95928822,1058017112,1058017110,491969485,132563008].includes(id)&&!westSheds.has(id)&&!westVenues.has(id)&&!courtServices.has(id)&&kind!=='university'&&id!==108643516&&id!==96712970&&id!==287358269&&!['garages','toilets','shed','roof','ruins'].includes(kind))cityWall(points,h,id,heights,kind)
