@@ -2,6 +2,7 @@
 // All vertical dimensions and the rhythms of the openings are reconstructions.
 let organSteps=(x,z,y)=>y
 function footHeight(x,z){
+ if(x>858&&x<878&&z>141&&z<159){const h=councilLevel(x,z);if(h!==null)return h}
  if(x>326&&x<331&&z>233&&z<255&&brigadeLanding){
   const {e,level}=brigadeLanding
   const t=(x-e.x)*e.dx+(z-e.z)*e.dz,d=(x-e.x)*e.dz-(z-e.z)*e.dx

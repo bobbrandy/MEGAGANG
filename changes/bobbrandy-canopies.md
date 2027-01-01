@@ -99,3 +99,9 @@ tools/mudroho-seventeen.py создаёт models/mudroho-108642984.blend и maps
 Обновлены tools/mudroho-seventeen.py, models/mudroho-108642984.blend, maps/assets/mudrohoSouth.js и maps/mudroho17.js. Северо-западная стена и обе лестницы перенесены в Blender с сохранением прежних размеров ступеней. Крыша, восточная сторона и четыре внутренние стены собраны по контуру OSM. Участки за деревьями и во дворе приблизительны.
 
 Проверки — запуск генератора с bpy, sh tools/check-js.sh, затем tools/city-check.py --facades --osm 108642984 в Chrome. Тест сравнивает высоту опоры игрока с пересечением вертикального луча и треугольников модели по центру каждой ступени и площадки. Дополнительные точки и измерения в survey/facade-views.csv, survey/facade-performance.csv и CITY_PROGRESS.md.
+
+## Горсовет · bobbrandy · bobbrandy/city-audit
+
+tools/council.py создаёт models/council-96712957.blend и maps/assets/councilSite.js. В maps/center.html, city.js, east-square.js, environment.js и castle-hill.js заменён старый фасад, добавлены светильники и озеленение, согласованы высоты подхода и пандуса. Атрибуция Frank Treak и CC BY-SA 3.0, ограничения и замеры в CITY_PROGRESS.md и survey. Второй торец оценочный.
+
+Проверки — запуск генератора с bpy, sh tools/check-js.sh, tools/city-check.py --facades --osm 96712957 в Chrome, пересчёт tools/city-inventory.py, tools/centre-audit.py и tools/sector-progress.py.

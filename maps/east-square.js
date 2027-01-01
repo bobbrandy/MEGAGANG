@@ -1,3 +1,11 @@
+let councilBase
+function councilLevel(x,z){
+ const a=Math.atan2(20.4,22),c=Math.cos(a),s=Math.sin(a)
+ const t=(x-862.72)*c-(z-149.92)*s,d=(x-862.72)*s+(z-149.92)*c
+ if(Math.abs(t)<=4.81&&d>=0&&d<=6.28)return councilBase+.13*Math.min(5,1+Math.floor((6.28-d)/.37))
+ if(t>4.81&&t<=14.05&&d>=2.51&&d<=4.11)return councilBase+.65-.019*(t-4.765)/.29
+ return null
+}
 // The cinema's long southeast frontage consists of two collinear OSM segments.
 function eastSquare(id,edges){
  const stone='#e2d9c7',dark='#434447',glass='#38515c',gold='#ba9b57'
@@ -42,19 +50,10 @@ function eastSquare(id,edges){
   }
  }
  if(id===96712957){
-  const {box,put,title,entry}=frame(862.8,150.02,.7477)
-  box(0,-6.9,6.61,30,.33,14.4,stone)
-  box(0,-6.9,7.63,30,1.84,14.2,'#d8c6a6')
-  facadePart('hallFront11',862.8,0,150.02,.7477)
-  box(0,-6.9,9.19,30,.19,13.8,'#446078')
-  box(0,1.1,1.66,6.54,2.97,.29,'#1b67ab')
-  for(const t of [-2.4,-.8,.8,2.4]){
-   box(t,1.27,1.69,1.46,2.46,.09,'#36586e')
-   box(t,1.33,2.43,1.48,.055,.05,'#89aeb8')
-  }
-  box(0,1.48,3.23,7.58,.28,2.27,stone)
-  for(let j=0;j<4;j++)box(0,2.6-j*.26,.055+j*.11,9-j*.35,.11,3.5-j*.35,'#b4a89e')
-
+  councilBase=pad
+  Object.assign(cityKit,councilSite)
+  for(const name of Object.keys(councilSite))facadePart(name,862.72,0,149.92,Math.atan2(20.4,22))
+  return
  }
  if(id===287358269)calypso(edges)
  if(id===96712970){

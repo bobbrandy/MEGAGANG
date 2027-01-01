@@ -70,6 +70,33 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='96712957' for row in views):
+        # Cast down onto the exported treads at the same world positions as the player.
+        assert tab.evaluate("""()=>{
+          const [coords,faces]=councilSite.councilGround
+          const geo=new T.BufferGeometry()
+          geo.setAttribute('position',new T.Float32BufferAttribute(coords,3))
+          geo.setIndex(Object.values(faces).flat())
+          const stairs=new T.Mesh(geo,new T.MeshBasicMaterial({side:T.DoubleSide}))
+          stairs.position.set(862.72,councilBase,149.92)
+          stairs.rotation.y=Math.atan2(20.4,22)
+          stairs.updateMatrixWorld()
+          const samples=[]
+          for(let j=0;j<5;j++)samples.push([0,6.28-(j+.5)*.37])
+          for(let j=0;j<32;j++)samples.push([4.91+j*.29,3.31])
+          const frame=parkFrame(862.72,149.92,stairs.rotation.y)
+          const misses=[]
+          for(const [t,d] of samples){
+            const [x,z]=frame.at(t,d),h=footHeight(x,z)
+            const ray=new T.Raycaster(new T.Vector3(x,h+.1,z),new T.Vector3(0,-1,0),0,.2)
+            const hit=ray.intersectObject(stairs)[0]
+            if(!free(x,z)||!hit||Math.abs(hit.point.y-h)>.002)misses.push([t,d,h,hit?.point.y])
+          }
+          geo.dispose()
+          stairs.material.dispose()
+          if(misses.length)throw Error('Council steps or ramp mismatch '+JSON.stringify(misses))
+          return true
+        }""")
     if views and any(row['osm']=='108642984' for row in views):
         # Trace the opening from the pavement to the courtyard and check both jambs.
         assert tab.evaluate("""()=>{

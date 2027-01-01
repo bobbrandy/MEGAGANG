@@ -272,6 +272,11 @@ function groundCover(){
   if(lawn(x,z)&&free(x,z)){plantTree(x,z,0,9+random()*4,x);bush(x,z,1.2)}
  }
  fitCentreGreen(lawn)
+ // Keep the forecourt lamps and the council rear facade clear of scattered trees.
+ for(let i=treeSites.length-1;i>=0;i--){
+  const [x,z]=treeSites[i]
+  if(Math.hypot(x-875.42,z-151.73)<.6||Math.hypot(x-861.61,z-131.64)<.6)treeSites.splice(i,1)
+ }
  for(const [x,z,type,h,turn] of cinemaSite.trees){
   if(lawn(x,z)&&free(x,z)&&!treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<2.5))plantTree(x,z,type,h,turn)
  }
