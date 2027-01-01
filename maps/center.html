@@ -17,7 +17,6 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 <div id="panel">
 <h1 aria-label="MEGAGANG"><span>MEGA</span><span>GANG</span>
 <svg viewBox="0 0 220 160" aria-hidden="true"><path d="M10 39 1 15l19 11L26 5l7 20 17-13-6 19M8 36l38-8M59 146q67-15 142-18l-72 14 46-1"/></svg></h1>
-<div class="heroes"><button id="heroPrev" aria-label="Попередній герой">‹</button><button id="heroNext" aria-label="Наступний герой">›</button></div>
 <link rel="stylesheet" href="account.css">
 <link rel="stylesheet" href="touch.css">
 <link rel="stylesheet" href="theme.css">
@@ -27,20 +26,20 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 <button id="enterGuest" disabled>Грати як гість</button>
 <p>У кабінеті можна зареєструватися. Прогрес гостя зберігається окремо в цьому браузері.</p>
 </div>
-<label for="character">Персонаж</label><select id="character" autocomplete="off"><option>Євгеній</option><option>Микита</option><option>Богдан Борода</option><option>Богданчик</option><option>ЙОДА</option><option selected>Ярік</option><option>Максім</option></select>
+<label for="character">Персонаж</label><select id="character" disabled autocomplete="off"><option>Євгеній</option><option>Микита</option><option>Богдан Борода</option><option>Богданчик</option><option>ЙОДА</option><option selected>Ярік</option><option>Максім</option></select>
 <h2>Підклас</h2><div id="choices"></div><p id="skill"></p>
 <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><label for="spawnSite">Місце старту</label><select id="spawnSite" autocomplete="off"><option value="market" selected>Центр · Біля БРУМу</option><option value="churchBridge">Центр · Біля мосту коло церкви</option><option value="cityRandom">Усе місто · Випадкове місце</option><option value="random">Центр · Випадкова вулиця</option><option value="vokzalna">Вокзальна · Зупинка</option><option value="stationSquare">Вокзальна · Залізничний вокзал</option><option value="dns">ДНС · Критий ринок</option><option value="levan">Леван · БК Росава</option><option value="rotok">Леван · Станція Роток</option><option value="terminal">Леван · Шинний завод</option><option value="alex">Олександрійський</option><option value="selection">Селекція</option><option value="sand">Піщаний</option><option value="river">Заріччя</option><option value="grove">Гайок</option><option value="farm">Хуторок</option><option value="yarm">Ярмоли</option><option value="tar">Таращанський</option><option value="letra">Летра</option><option value="royal">Царське Село</option><option value="train">Залізничний</option><option value="four">4-й мікрорайон</option><option value="fish">Рибгосп</option></select>
 
 <button id="start">Почати забіг <span>»</span></button>
 <button id="trainingStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Навчання</button>
-<div class="shortcuts"><span><kbd>←</kbd> <kbd>→</kbd> Герой</span><span><kbd>Q</kbd> <kbd>E</kbd> Підклас</span><span><kbd>M</kbd> Місце старту</span></div>
+<div class="shortcuts"><span><kbd>M</kbd> Місце старту</span></div>
 </div>
 <div class="utilities">
 <button id="marketOpen">Магазин</button>
 <button id="arsenalOpen">Арсенал</button>
 <button id="showKeys">⌨　Керування</button><button id="fullMenu" aria-label="Повний екран">⛶</button>
 </div>
-<dialog id="menuKeys"><h2>Керування</h2><p>← →　Герой<br>Q / E　Підклас<br>M　Місце старту<br>Tab　Перехід між кнопками<br>Enter　Вибрати / почати забіг</p>
+<dialog id="menuKeys"><h2>Керування</h2><p>M　Місце старту<br>Tab　Перехід між кнопками<br>Enter　Вибрати / почати забіг</p>
 <p>WASD　Рух　·　Миша　Камера<br>Shift　Біг　·　Пробіл　Стрибок<br>P　Пауза</p><form method="dialog"><button>Назад</button></form></dialog>
 <div id="caption">МИКИТА<small>ПЕНЗЛИК</small></div></main>
 <section id="showcase" aria-label="Арсенал" hidden>
@@ -53,7 +52,7 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 <dialog id="runMenu" aria-labelledby="runTitle">
 <small></small><h2 id="runTitle">Пауза</h2><p></p>
 <button id="resumeRun">Продовжити</button>
-<div><button id="restartRun">Почати заново</button><button id="leaveRun">Вибір персонажа</button></div>
+<div><button id="restartRun">Почати заново</button><button id="leaveRun">Головне меню</button></div>
 <button id="confirmRun" hidden></button></dialog>
 <aside id="lesson" hidden><small></small><strong></strong><p aria-live="polite"></p><progress max="1"></progress></aside>
 <canvas id="scene"></canvas><header><b>MEGAGANG</b><small>ЦЕНТР · 01</small></header><button id="mode">Меню · P</button><footer>Микита　 /　 WASD або стрілки　 ·　 Миша — камера　 ·　 Shift — біг</footer><output id="online">Офлайн</output>

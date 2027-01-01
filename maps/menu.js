@@ -110,7 +110,8 @@ document.querySelector('#start').onclick=()=>menu(false,false)
 mode.onclick=()=>pauseRun()
 menu(true)
 
-// Keep native select semantics for mouse, touch and keyboard users.
+// Preserve option indices for remote players while only Yarik is playable.
+for(const option of picker.options)option.hidden=option.disabled=!option.selected
 const menuKeys=document.querySelector('#menuKeys')
 lobby.querySelector('.utilities').prepend(document.querySelector('#careerOpen'))
 document.querySelector('#showKeys').onclick=()=>menuKeys.showModal()
@@ -118,21 +119,10 @@ document.querySelector('#fullMenu').onclick=async()=>{
  if(document.fullscreenElement)await document.exitFullscreen()
  else await document.documentElement.requestFullscreen()
 }
-function cycleHero(direction){
- picker.selectedIndex=(picker.selectedIndex+direction+picker.length)%picker.length
- selectHero()
-}
-document.querySelector('#heroPrev').onclick=()=>cycleHero(-1)
-document.querySelector('#heroNext').onclick=()=>cycleHero(1)
 window.addEventListener('keydown',e=>{
  if(lobby.hidden||document.getElementById('entry')||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
  if(e.target.matches('select'))return
- if(e.code==='ArrowLeft'||e.code==='ArrowRight')cycleHero(e.code==='ArrowLeft'?-1:1)
- else if(e.code==='KeyQ'||e.code==='KeyE'){
-  const buttons=[...lobby.querySelectorAll('#choices button')]
-  const active=buttons.findIndex(btn=>Number(btn.dataset.slot)===subclass)
-  choose(Number(buttons[(active+(e.code==='KeyQ'?buttons.length-1:1))%buttons.length].dataset.slot))
- }else if(e.code==='KeyM'){
+ if(e.code==='KeyM'){
   const site=document.querySelector('#spawnSite')
   site.focus()
   site.showPicker?.()

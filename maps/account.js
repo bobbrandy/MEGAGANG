@@ -19,7 +19,7 @@
  const get=q=>panel.querySelector(q)
  const form=get('form'),logout=get('#signOut'),retry=get('#retrySave'),status=get('[role=status]')
  const prefix='megagang.profile.',active='megagang.active'
- let user=null,dirty=false,saving=false,error='',selected=0
+ let user=null,dirty=false,saving=false,error='',selected=picker.selectedIndex
  function label(){
   const name=user?.name||'Гість'
   open.textContent='Кабінет　·　'+name+(error?'　⚠':dirty||saving?'　…':'')
@@ -41,14 +41,13 @@
    <p>Здолано ${d.kills} ворогів　·　Ватажків ${d.bosses}　·　Рекорд ${d.best} рів.</p>
    <details><summary>Досягнення　${career.stock.filter(([,k,n])=>d[k]>=n).length} / ${career.stock.length}</summary>
    ${career.stock.map(([name,k,n,,task],i)=>`<article>${d[k]>=n?'★':'☆'} ${name} ${career.has(i)?'· Куплено':''}<span>${task} · ${Math.min(n,d[k])}/${n}</span>${meter(d[k],n)}</article>`).join('')}</details>
-   <nav>${Array.from(picker.options,(o,i)=>`<button aria-pressed="${selected===i}">${o.text}</button>`).join('')}</nav>
+   <h3>${picker.options[selected].text}</h3>
    <h3>Майстерність ${level}/5　·　+${5*level} здоров’я</h3>
    ${meter(h.kills,125)}
    <p>Здолано ${h.kills} ворогів　·　Ватажків ${h.bosses}　·　Рекорд ${h.best} рів.</p>
    <p>За кожні 25 перемог отримуєш +5 здоров’я та −2% часу перезаряджання екіпірованої зброї. Прогрес зберігається після етапу або поразки. Бонуси діють з наступного забігу.</p>
    <div class="weapons">${Object.entries(h.weapons).filter(([id])=>(id!=='crypto'||heroIds[selected]==='yoda')&&personalWeaponAllowed(id,heroIds[selected])).sort((a,b)=>b[1]-a[1]).map(([id,x])=>
     `<article>${arsenal.weapons[id][0]}<span>${Math.min(x,125)}/125 · −${career.tier(x)*2}%</span>${meter(x,125)}</article>`).join('')}</div>`
-  get('section').querySelectorAll('button').forEach((btn,i)=>btn.onclick=()=>{selected=i;render()})
  }
  open.onclick=()=>{selected=picker.selectedIndex;render();panel.showModal()}
  get('.heading button').onclick=()=>panel.close()
@@ -117,7 +116,7 @@
   panel.close()
   panel.classList.remove('signingIn')
   entry.remove()
-  document.querySelector('#heroNext').focus({preventScroll:true})
+  document.querySelector('#start').focus({preventScroll:true})
  }
  login.disabled=guest.disabled=false
  guest.onclick=()=>{enter(null);finishEntry()}
