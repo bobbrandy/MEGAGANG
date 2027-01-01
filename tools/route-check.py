@@ -813,6 +813,12 @@ for(const r of [-4.16,0,4.16])for(const direction of [1,-1]){
  for(let i=0;i<388;i++)loop(last+50)
  test.traversals.push(+(direction*(rosBridge.along(hero.position.x,hero.position.z)-rosBridge.along(x,z))).toFixed(2))
 }
+test.stageEntries=[2,20].every(i=>{
+ const a=1.73+(i+.5)*(3.18-1.73)/24
+ const f=parkFrame(326.34,387.18,Math.PI/2-a)
+ return [-.45,0,.45].every(t=>!free(...f.at(t,29.8))&&
+  Array.from({length:16},(_,j)=>free(...f.at(t,30.9+j*.1))).every(Boolean))
+})
 test.danceFloor=Array.from({length:42},(_,i)=>free(326.34,387.18-i*.5)&&free(326.34+i*.5,387.18)).every(Boolean)
 test.danceBoundary=!free(326.34,404.18)&&!free(311.34,402.18)
 
@@ -1579,6 +1585,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
   assert all(not blocked and step<.05 for blocked,step in r['doors'])
   assert all(all(w) for w in r['wings'])
  assert all(results["roseEight"]) and all(ok and step<.05 for ok,step,_,_ in results["roseva"])
+ assert results["stageEntries"]
  assert results["danceFloor"] and results["danceBoundary"] and results["stageArc"]
  assert all(results["arches"]) and results["gatePosts"] and results["gateBins"]
  assert results["stationGaps"]==[True,True] and results["stationRails"]==[True]*3

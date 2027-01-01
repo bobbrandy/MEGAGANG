@@ -232,61 +232,15 @@ function danceMural(){
 function danceCourt(){
  const x=326.34,z=387.18,start=1.73,end=3.18,n=24,step=(end-start)/n
  const at=(a,r)=>[x+r*Math.cos(a),z+r*Math.sin(a)]
- const gray='#767872',cream='#d8d1bc',dark='#4f5250'
+ Object.assign(cityKit,danceStageKit)
+ for(const [name,u,h,v,a] of danceStageKitLayout){
+  if(name==='danceApron')cityAdditions.push([name,x+u,h,z+v,a,1,1,true])
+  else facadePart(name,x+u,h,z+v,a)
+  if(name==='danceFence')parkFrame(x,z,a).solid(0,17,1.94,.27)
+ }
  const mural=danceMural(),verts=[],uv=[]
  for(let i=0;i<n;i++){
-  const a=start+i*step,b=a+step,mid=a+step*.5
-  const p=parkFrame(x,z,Math.PI/2-mid)
-  function band(r,w,y,h,c){
-   p.box(0,y,r,2*(r+w*.5)*Math.tan(step*.5)+.013,h,w,c)
-  }
-  band(23.4,13.2,-.33,2.92,'#948c7e')
-  band(19.2,4.87,1.13,.14,'#897566')
-  band(25.71,8.45,3.35,4.65,cream)
-  band(25.71,8.74,5.75,.25,gray)
-  // The roof falls towards the mural. Rafters, ribs and braces follow its pitch.
-  const height=r=>6.13-(r-18.99)*.132
-  function beam(r,y,w,h,d,pitch,c){
-   const part=new T.BoxGeometry(w,h,d)
-   part.rotateX(pitch);p.put(part,0,y,r,c)
-  }
-  beam(18.99,6.13,1.36,.087,5.96,.131,'#767a78')
-  band(16.05,.1,6.51,.17,gray)
-  for(let k=0;k<10;k++){
-   const r=16.29+k*.56
-   band(r,.052,height(r)-.066,.064,'#494c4b')
-  }
-  if(i%2===0){
-   beam(18.99,5.99,.084,.13,5.9,.131,dark)
-   p.box(0,5.22,21.21,.084,.94,.075,dark)
-   beam(20.76,5.19,.065,.07,1.24,.75,dark)
-  }
-  if([1,9,13,22].includes(i)){
-   p.put(new T.CylinderGeometry(.056,.067,5.23,8),0,3.77,17.1,'#e0dfd6')
-   p.box(0,1.4,17.1,.19,.44,.19,gray)
-   beam(17.64,5.86,.073,.071,1.31,-.57,dark)
-  }
-  band(16.79,.09,1.06,.1,'#c7c0ad')
-  if(i<4||i>19){
-   band(16.79,.075,.51,1.01,'#8e6554')
-   for(let j=0;j<7;j++){
-    const t=j%2?.23:-.23
-    p.box(t,.11+j*.133,16.745,.41,.113,.065,j%3?'#965f4a':'#b38770')
-   }
-  }else if(i%2===0)p.box(0,.54,16.79,.023,1.03,.047,'#6e6861')
-  if(i===21){
-   for(let k=0;k<5;k++){
-    const y=1.22+k*.155
-    for(const t of [-.54,0,.54])p.box(t,y+.055,19,.1,.115,1,'#75614b')
-    for(let j=0;j<6;j++)p.box(0,y+.13,18.55+j*.18,1.25,.04,.13,'#ad9577')
-   }
-  }
-  if(i%3===1){
-   p.box(0,3.15,30,1.52,1.78,.13,dark)
-   p.box(0,3.15,30.09,.078,1.78,.08,cream)
-   p.box(0,2.23,30.12,1.84,.12,.31,gray)
-  }
-  if(i===2||i===20)p.box(0,1.29,30,1.62,2.58,.23,'#595849')
+  const a=start+i*step,b=a+step
   const corners=[at(a,16.74),at(a,30.13),at(b,30.13),at(b,16.74)]
   const path=new Path2D()
   for(const pt of corners)path.lineTo(...pt)
@@ -301,17 +255,6 @@ function danceCourt(){
  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
  geo.computeVertexNormals()
  const wall=new T.Mesh(geo,mural);wall.receiveShadow=true;world.add(wall)
- // Leave wide openings to the north and the east.
- for(let i=0;i<56;i++){
-  const a=i*Math.PI/28
-  if(a<.24||a>6.04||a>1.63&&a<3.22||Math.abs(a-4.71)<.23)continue
-  const f=parkFrame(x,z,Math.PI/2-a)
-  f.box(0,.1,17,1.94,.52,.27,gray)
-  for(const y of [.42,1.98])f.box(0,y,17,1.94,.062,.063,dark)
-  for(let j=-5;j<=5;j++)f.box(j*.17,1.18,17,.039,1.83,.042,dark)
-  f.box(-.95,1.1,17,.115,2.27,.12,gray)
-  f.solid(0,17,1.94,.27)
- }
 }
 
 // Roof sections visible through trees. Entrances assumed on the path side.
