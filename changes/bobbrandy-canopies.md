@@ -35,3 +35,7 @@
 ## БРУМ · галерея кафе · bobbrandy · bobbrandy/city-audit
 
 В tools/city-kit.py добавлены раскрытые ставни brOpen, экспорт в models/city-kit.blend и maps/assets/cityKit.js. В maps/arcade.js они заменяют четыре одинаковые двери. Источники и лицензия в CITY_PROGRESS.md. Проверены sh tools/check-js.sh, сборка, равенство всех прежних модулей, два встречных вида галереи и 100 кадров Chrome у рынка (60 FPS). Стекло в тени пока слишком тёмное.
+
+## Окна БРУМа · bobbrandy · bobbrandy/city-audit
+
+Обновлён только модуль brOpen в tools/city-kit.py, models/city-kit.blend, maps/assets/cityKit.js. Изменены профиль ставней и рама. Сборка прошла, 100 кадров Chrome у рынка дали 60,4 FPS до и после. Сравнение крупного плана показало более читаемое стекло. Тон оценочный.

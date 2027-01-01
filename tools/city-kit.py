@@ -1,7 +1,7 @@
 """Rebuild the central district kit in Blender."""
 import json, sys
 from pathlib import Path
-from math import sin,cos,pi
+from math import sin,cos,pi,atan2
 from mathutils import Vector
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'tools'))
@@ -242,13 +242,30 @@ save('brCafe')
 # BRUM gallery, Visem, Wikimedia Commons, BRUM inside 5 and 6.
 # Local -Y faces the arcade. Open leaves fold back against the plaster.
 bar(0,0,1.26,1.54,.08,2.52,'ede9db')
-bar(0,-.061,1.62,1.27,.05,1.44,'383d39')
+# Recess, top reveal and painted sash. Approximate sky tint under the vault.
+bar(0,-.061,1.62,1.27,.05,1.44,'84938e')
+bar(0,-.097,2.34,1.36,.091,.077,'eee4cf')
+bar(0,-.094,2.284,1.27,.02,.034,'726c61')
+bar(0,-.087,.95,1.27,.046,.048,'e1d8c8')
+bar(0,-.094,1.61,.043,.053,1.34,'e1d8c8')
+for j in range(12):
+    a=pi*(j+.5)/12
+    bar(.715*cos(a),-.094,2.344+.267*sin(a),
+        .266*((.715*sin(a))**2+(.267*cos(a))**2)**.5,.105,.069,
+        'f6f1e5',atan2(.267*cos(a),.715*sin(a)))
 bar(0,-.11,.89,1.54,.29,.066,'ded3bf')
 for t in (-1,1):
     bar(t*.66,-.099,1.62,.052,.054,1.48,'fff9eb')
     for k in range(6):
-        h=2.345+.265*(1-((5.5-k)/6)**2)**.5
-        bar(t*(.858+k*.121),-.121,h/2,.119,.084,h,['214735','264c39','244632'][k%3])
+        # Trim the top of each board to the arch instead of stepping the heights.
+        first=len(bm.verts)
+        bar(t*(.858+k*.121),-.121,1.2,.119,.084,2.4,['32644e','38694f','34604c'][k%3])
+        bm.verts.ensure_lookup_table()
+        for idx in range(first,len(bm.verts)):
+            v=bm.verts[idx]
+            if v.co.z>2:
+                u=max(0,min(1,(abs(v.co.x)-.798)/.726))
+                v.co.z=2.345+.265*(1-(1-u)**2)**.5
     for h in (.38,2.12):
         bar(t*1.16,-.173,h,.733,.028,.052,'192d25')
         for d in (.91,1.37):
