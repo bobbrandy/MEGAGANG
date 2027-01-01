@@ -12194,7 +12194,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 490853466,1538.69,2954.23,49.7709345,30.1264256,1/2,,,construction,264.9,,,,game,,base,,
 490958172,-2951.05,-2881.47,49.8234021,30.0640708,-3/-3,,,industrial,525.71,,,,game,,base,,
 491966702,1486.26,2977.94,49.7707214,30.1256975,1/2,,,yes,435.37,,,,game,,base,,
-491969485,445.44,324.46,49.7945782,30.1112422,0/0,,,yes,32.3,,,,game,,base,,
+491969485,445.44,324.46,49.7945782,30.1112422,0/0,,,yes,32.3,,,,game,,railStop,partial,tested
 491969493,563.18,443.91,49.7935043,30.1128775,0/0,вулиця Ярослава Мудрого,1,retail,680.92,,,,game,https://barvyshvydkosti.com/catalog/details/196-sc-apelsin,apelsin,partial,tested
 491987285,3390.61,1290.33,49.7858943,30.1521457,3/1,,,yes,65.0,,,,game,,base,,
 492033721,1195.75,-647.66,49.8033184,30.1216628,1/-1,,,yes,31.06,,,,game,,base,,
@@ -14278,7 +14278,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 1058017111,490.78,272.16,49.7950485,30.1118719,0/0,,,yes,351.06,,,,game,,parkTent,estimated,tested
 1058017112,527.05,221.49,49.7955041,30.1123757,0/0,"вулиця Леся Курбаса, 8",,apartments,4065.29,5,,,game,https://lun.ua/new/kyiv/bila-tserkva-central-park-construction,central8,partial,tested
 1058019869,532.72,295.36,49.7948399,30.1124544,0/0,,,yes,41.1,,,,game,https://commons.wikimedia.org/wiki/File:Парк_імені_Тараса_Шевченка_(Біла_Церква)._Вхід.jpg,parkArches,partial,tested
-1058021519,529.66,458.42,49.7933738,30.1124119,0/0,,,yes,94.52,,,,game,,base,,
+1058021519,529.66,458.42,49.7933738,30.1124119,0/0,,,yes,94.52,,,,game,,roundRide,estimated,tested
 1058021521,609.09,244.44,49.7952976,30.1135151,0/0,,,yes,123.47,,,,game,,kurbasa,estimated,tested
 1058021522,636.76,273.47,49.7950367,30.1138994,0/0,,,yes,41.49,,,,game,,base,,
 1058021525,717.85,247.88,49.7952668,30.1150256,0/0,,,garages,873.57,,,,game,,marketLong,estimated,tested
