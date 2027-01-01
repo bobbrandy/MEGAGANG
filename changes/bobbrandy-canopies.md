@@ -25,3 +25,9 @@
 По девяти фотографиям уточнены материалы БРУМа, добавлены 22 фонаря и четыре комплекта мебели в галерее. Оценочные места расстановки требуют дополнительной сверки. Изменены maps/arcade.js, tools/city-kit.py, models/centre.blend, models/city-kit.blend, maps/assets/cityKit.js, maps/assets/cityShade.js, tools/city-inventory.py и реестры survey. Для воспроизведения запустить tools/city-check.py --facades --osm 95850098 на запущенной сборке.
 
 Проверены sh tools/check-js.sh, генерация центра, 14 пар кадров Chrome, сравнение 508 зданий Blender (изменён только БРУМ) и 1 724 группы затенения. Два замера во дворе и у входа дали 60 FPS, 95-й процентиль 18,4 мс. Персонажи, правила движения и интерфейс сохранены.
+
+## Озеленение центра · bobbrandy · bobbrandy/city-audit
+
+В maps/center.html, maps/assets/centreGreen.js и maps/environment.js добавлена привязка деревьев и изгородей к OSM и устранено обрезание кустов после 18 тысяч плоскостей. Лишние группы отсекаются по видимости. Генерация через python3 tools/centre-green.py ПАПКА_OSM, затем после сборки python3 tools/centre-green-check.py URL_ИГРЫ и запуск tools/centre-green-blender.py с bpy. Состояние размещения хранится в survey/centre-surroundings.csv и survey/centre-plantings.csv, сводка в CITY_PROGRESS.md обновляется tools/centre-audit.py. В models/centre-green.blend показаны стволы и примерные объёмы крон. Размеры и шаг рядов требуют проверки по фото.
+
+Проверены 12 пар кадров Chrome, сборка, sh tools/check-js.sh, 33 объекта размещения. Два замера в центре на M4 при ширине 1152 пикселя дали 59,7 и 60 кадров/с. Тесты не охватывают слабые устройства.

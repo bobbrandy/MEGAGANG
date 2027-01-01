@@ -163,9 +163,18 @@ function vegetationPlane(left,right,bottom=0,capacity=6000){
  return m
 }
 const shrubs=vegetationPlane(0,1536,0,18000)
-const treeSites=[],bushSites=[]
+const treeSites=[],bushSites=[],extraShrubs=[]
 const placement=new T.Object3D()
 function plantCard(m,x,y,z,w,h,angle,tint){
+ if(m===shrubs&&m.count>=m.instanceMatrix.count){
+  // Extra cards receive light but do not add another shadow pass.
+  m=extraShrubs[extraShrubs.length-1]
+  if(!m||m.count===m.instanceMatrix.count){
+   m=new T.InstancedMesh(shrubs.geometry,shrubs.material,16384)
+   m.count=0;m.receiveShadow=true
+   world.add(m);extraShrubs.push(m)
+  }
+ }
  if(m.count>=m.instanceMatrix.count)return
  placement.position.set(x,y+h/2,z);placement.scale.set(w,h,1)
  placement.rotation.y=angle;placement.updateMatrix()
@@ -197,6 +206,49 @@ for(let i=0;i<95000;i++){
 const grain=new T.CanvasTexture(noiseCanvas)
 grain.wrapS=grain.wrapT=T.RepeatWrapping;grain.anisotropy=8
 
+// Map evidence controls positions. Species and mature height remain estimates.
+// Keep the original random stream and favour individual nodes over sampled rows.
+const centrePlantings=[]
+function fitCentreGreen(lawn){
+ const locked=new Set()
+ function clear(x,z){
+  return x>=3&&x<=997&&z>=3&&z<=997&&lawn(x,z)&&free(x,z)&&!railClearance(x,z)
+ }
+ for(const [id,kind,u,v] of centreGreen){
+  const hedge=kind==='hedge'
+  let placed=false
+  for(const distance of (hedge?[0,.32]:[0,.45,.9,1.35,1.8])){
+   for(let j=0;j<(distance?12:1);j++){
+    const x=u+Math.sin(j*Math.PI/6)*distance,z=v+Math.cos(j*Math.PI/6)*distance
+    if(!clear(x,z))continue
+    if(hedge){
+     if(!bushSites.some(([a,b])=>(x-a)**2+(z-b)**2<.09))bush(x,z,.85+.05*Math.sin(u),1.22)
+     centrePlantings.push([id,kind,x,z,.85])
+    }else{
+     let best=null,near=3.45**2
+     for(const site of treeSites){
+      const d=(x-site[0])**2+(z-site[1])**2
+      if(d<near){best=site;near=d}
+     }
+     if(best&&locked.has(best))continue
+     if(best){
+      best[0]=x;best[1]=z
+     }else{
+      const k=Math.round(u*100+v*250)
+      plantTree(x,z,k%2,7.4+(k%38)*.1,k%628*.01)
+      best=treeSites[treeSites.length-1]
+     }
+     locked.add(best)
+     centrePlantings.push([id,kind,...best])
+    }
+    placed=true
+    break
+   }
+   if(placed)break
+  }
+ }
+}
+
 // Scatter on the grass mask only. Keep the simulation's random stream independent.
 function groundCover(){
  const pixels=g.getImageData(0,0,map.width,map.height).data
@@ -218,6 +270,11 @@ function groundCover(){
  }
  for(const [x,z] of [[785,102],[802,101],[780,105],[806,106],[786,112],[800,111]]){
   if(lawn(x,z)&&free(x,z)){plantTree(x,z,0,9+random()*4,x);bush(x,z,1.2)}
+ }
+ fitCentreGreen(lawn)
+ for(const mesh of extraShrubs){
+  mesh.userData.total=mesh.count
+  groundBatch(mesh,18,4)()
  }
  const ctx=surfaces.contactMap.image.getContext('2d')
  for(const [x,z,h] of treeSites){

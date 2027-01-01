@@ -50,7 +50,7 @@ for i,(k,refs) in ways.items():
 target=src/'centre-surroundings.csv'
 prior={r['osm']:r for r in read(target)} if target.exists() else {}
 assert items and not (prior.keys()-items.keys()),'Check incomplete tiles before removing reviewed objects'
-done=0
+done=placed=0
 with target.open('w') as stream:
     writer=csv.writer(stream,lineterminator='\n')
     writer.writerow(['osm','feature','x','z','review','evidence'])
@@ -58,6 +58,7 @@ with target.open('w') as stream:
         row=prior.get(i,{})
         state=row.get('review','pending')
         evidence=row.get('evidence','')
+        placed+=state in ('mapped','offset','estimated')
         if state=='complete':
             assert evidence and row['feature']==k
             done+=1
@@ -68,7 +69,7 @@ text=f"""## Центр · текущий район
 
 **Здания полностью проверены — {ready} из {len(buildings)}. Осталось {len(buildings)-ready}.** Частично сверено по фото — {counts['partial']}. Расхождения — {counts['disputed']}.
 
-**Окружение проверено — {done} из {len(items)}. Осталось {len(items)-done}.** [Реестр окружения](survey/centre-surroundings.csv) охватывает выбранные типы объектов OSM. Статус pending означает, что соответствие с игрой ещё предстоит проверить. Некоторые из них уже отрисованы. Для итоговой приёмки нужны также обход улиц и поиск пропусков вне карты.
+**Окружение проверено — {done} из {len(items)}. Осталось {len(items)-done}.** Отдельно проверено размещение {placed} объектов без полной сверки по фото. [Реестр окружения](survey/centre-surroundings.csv) охватывает выбранные типы объектов OSM. Статус pending означает, что соответствие с игрой ещё предстоит проверить. Некоторые из них уже отрисованы. Для итоговой приёмки нужны также обход улиц и поиск пропусков вне карты.
 
 Граница района — квадрат 1 × 1 км с индексом 0/0. Здания отнесены по центроиду, улицы и участки по пересечению. В зачёт здания входят подтверждение всех сторон, фотоматериалы и тест в Chrome. Обновление после пересчёта общего реестра — `python3 tools/centre-audit.py ПАПКА_OSM`. Следующий район начинается после полной проверки центра."""
 p=root/'CITY_PROGRESS.md'
