@@ -1,10 +1,12 @@
 // Each character's three entries also define the starting weapon by subclass.
 const arsenal={
+ evgeniy:['desk'],
  nikita:['voice','camera','paint'],
  bogdan:['beer','camera','phone'],
  bogdanchik:['voice','paint','mud'],
  yoda:['crypto'],
  weapons:{
+  desk:['Робоче місце','Зупинись, щоб сісти за стіл. Аура лікує на 3 од. і завдає 4 шкоди ворогам у секторі 126° перед тобою до 5 м щосекунди. Рух вимикає ауру.',4,1,5,'#55ffd1'],
   crypto:['Крипта','Лише ЙОДА. Ставить 1 од. сміття з поточного етапу. Шанси 50/50, виграш +1 або втрата −1.',0,20,0,'#ffd457'],
   coffee:['NESCAFÉ 3 в 1','П’є каву й біжить удвічі швидше. Наприкінці на 0,5 с паморочиться голова й швидкість падає до 40%.',0,14,0,'#ffb466'],
   iqos:['IQOS ILUMA ONE','Після затяжки спрямовує тонкий струмінь пари в одного ворога попереду до 14 м. Шість ударів.',1.2,4.6,14,'#bbe3f5'],
@@ -26,10 +28,13 @@ const battle=(()=>{
  const hud=document.createElement('div'),dialog=document.createElement('div')
  hud.id='combatHud';dialog.id='reward';dialog.hidden=true
  document.body.append(hud,dialog)
- const state={paused:false,cooldown,preview,key,reset,update,kill,contact}
+ const state={paused:false,icon,cooldown,preview,key,reset,update,kill,contact}
  let personal=arsenal.nikita
  const name=id=>arsenal.weapons[id][0]
- function cooldown(id){return arsenal.weapons[id][3]*(1-.02*state.mastery[id])}
+ function cooldown(id){
+  const shopBonus=tutorial.active||state.demo?0:career.discount(career.data.upgrades[id])
+  return arsenal.weapons[id][3]*(1-.02*state.mastery[id]-shopBonus/100)
+ }
  function preview(i){
   personal=startingWeapons()
   bottle.visible=personal[i]==='beer'
@@ -43,21 +48,21 @@ const battle=(()=>{
   if(w)w.rank++
   else state.items.push({id,rank:1,time:0,equippedAt:state.kills})
  }
- function reset(next=false){
+ function reset(){
   ui('.bossMarker').hidden=true
   ui('.xpGain').hidden=true
   numbers.length=0;ui('.hits').replaceChildren()
-  if(!next)Object.assign(state,{elapsed:0,abilityTime:0,gainTime:0,gain:0,wave:runRules.waves[0],won:false,totalXp:0,items:[],hp:100,level:1,xp:0,need:3,kills:0,call:0,immune:0,paused:false})
+  Object.assign(state,{elapsed:0,abilityTime:0,gainTime:0,gain:0,totalXp:0,items:[],hp:100,level:1,xp:0,need:3,kills:0,call:0,immune:0,paused:false})
   dialog.hidden=true;hud.classList.remove('hurt')
-  districtRun.setup(state,next)
+  districtRun.setup(state)
   if(tutorial.active){state.wave={...state.wave,count:0};state.immune=Infinity}
-  if(next){draw();return}
   preview(subclass);equip(personal[subclass])
   if(personal[subclass]==='phone'||personal[subclass]==='crypto')equip('camera')
   if(personal[subclass]==='crypto')equip('spit')
   draw()
  }
  const icons={
+  desk:'<rect x="3" y="6" width="42" height="29" rx="4" fill="#163445"/><path d="M17 14l-7 6 7 6m14-12 7 6-7 6M26 12l-4 16" stroke="#55ffd1" fill="none"/><path d="M24 35v7m-11 0h22" stroke="#fff" stroke-width="4"/>',
   crypto:'<rect x="2" y="7" width="44" height="34" rx="5" fill="#435169"/><rect x="5" y="10" width="38" height="27" rx="3" fill="#0c1525"/><path d="M8 31l9-10 7 6 13-12" fill="none" stroke="#43efae" stroke-width="4"/><circle cx="37" cy="15" r="4" fill="#ffd457"/>',
   revo:'<g transform="rotate(15 24 24)"><rect x="13" y="4" width="22" height="40" rx="5" fill="#ed2339"/><path stroke="#eee" stroke-width="3" d="M15 5h18M15 43h18"/><path fill="#241324" d="M13 17l22-6v17l-22 8z"/><path fill="#ffefcb" d="M26 10L16 26h7l-2 12 11-18h-8z"/></g>',
   coffee:'<path fill="#cb3929" d="M8 13h32l-5 31H13Z"/><path fill="#fff3d3" d="M6 9h36v7H6Z"/><path stroke="#fff1cb" d="M17 23h6l-4 5q7 6-2 7m13-12v12"/><path stroke="#ffdda6" d="M15 5l-2-3m11 3-2-3m11 3-2-3"/>',
@@ -81,9 +86,9 @@ const battle=(()=>{
  hud.innerHTML=`
   <div class="xpTrack"><i></i><span></span></div>
   <div class="level"></div>
-  <div class="runClock"><time></time><div>${icon('skull')}<span></span></div></div>
+  <div class="runClock"><div>${icon('skull')}<span></span></div></div>
   <div class="waveStatus"></div><div class="bossMarker" hidden></div>
-  <div class="xpGain" hidden></div><div class="goal">Здолай ватажків трьох районів<br>Досвід за перемоги над ворогами</div><div class="loadout"></div>
+  <div class="xpGain" hidden></div><div class="goal">Виживай якомога довше<br>Досвід за перемоги над ворогами</div><div class="loadout"></div>
   <div class="vitals"><div class="passive"><span></span><strong></strong></div>
   <div class="healthTrack"><i></i><span></span>${icon('heart')}</div></div>
   <div class="hits"></div>`
@@ -141,23 +146,18 @@ const battle=(()=>{
  }
  function tick(){
   const t=Math.floor(state.elapsed)
-  const local=runRules.time(state)
-  const remaining=Math.ceil(Math.max(0,runRules.final-local-1e-7))
-  const clock=state.endless||!remaining?'+'+runRules.format(runRules.overtime):runRules.format(remaining)
-  if(ui('time').textContent!==clock)ui('time').textContent=clock
   const boost=runRules.boost()
   const status=ui('.waveStatus')
   ui('.goal').hidden=t>=7||state.totalXp>0
-  const phase=runRules.phase(local)
-  const boss=!state.endless&&!remaining
-  const text=transport.locked?'Бій на паузі':state.endless?'Нескінченний натиск':
-   boss?'Наташа Клиника · '+Math.max(0,Math.ceil(leader.hp??leader.maxHp))+' / '+leader.maxHp+(!remaining?' · Натиск':''):
-   (state.wave.surge?'Навала ':'Хвиля ')+(phase+1)+' / '+runRules.schedule.length+'　·　'+(runRules.duration-Math.floor(local+1e-7)%runRules.duration)+' с'
+  const boss=leader.body.visible
+  const text=transport.locked?'Бій на паузі':boss?
+   'Наташа Клиника · '+Math.max(0,Math.ceil(leader.hp))+' / '+leader.maxHp:
+   (state.wave.surge?'Навала ':'Хвиля ')+(state.wave.index+1)
   if(status.textContent!==text)status.textContent=text
   status.classList.toggle('boss',boss)
   if(boss)status.style.setProperty('--life',Math.max(0,leader.hp??leader.maxHp)/leader.maxHp*100+'%')
   const action=casting.current
-  const label=revo.active?'REVO · −50% шкоди · '+(action.duration-action.time).toFixed(1)+' с':state.coffee>.5?'Кава ×2 · '+(state.coffee-.5).toFixed(1)+' с':state.coffee>0?'Запаморочення':action?.id==='iqos'?(action.time<action.wind?'Затяжка':'Струмінь пари'):action?.id==='shawarma'?(action.time<action.wind?'Їсть шаурму':'Гази позаду'):action?.id==='jug'?(action.time<action.wind?'П’є пиво':'Відрижка '+(action.duration-action.time).toFixed(1)+' с'):state.call>0?'Захист '+state.call.toFixed(1)+' с':action?name(action.id):classes[subclass]==='Синій'?'Швидкість '+Math.round(stagger(state.abilityTime).speed*100)+'%':'Шкода +'+boost+'%'
+  const label=deskMode.seated?'Аура · +3 ЗД':revo.active?'REVO · −50% шкоди · '+(action.duration-action.time).toFixed(1)+' с':state.coffee>.5?'Кава ×2 · '+(state.coffee-.5).toFixed(1)+' с':state.coffee>0?'Запаморочення':action?.id==='iqos'?(action.time<action.wind?'Затяжка':'Струмінь пари'):action?.id==='shawarma'?(action.time<action.wind?'Їсть шаурму':'Гази позаду'):action?.id==='jug'?(action.time<action.wind?'П’є пиво':'Відрижка '+(action.duration-action.time).toFixed(1)+' с'):state.call>0?'Захист '+state.call.toFixed(1)+' с':action?name(action.id):classes[subclass]==='Синій'?'Швидкість '+Math.round(stagger(state.abilityTime).speed*100)+'%':'Шкода +'+boost+'%'
   if(ui('.passive strong').textContent!==label)ui('.passive strong').textContent=label
   for(const w of state.items)w.bar.style.transform='scaleX('+(1-Math.max(0,w.time)/cooldown(w.id))+')'
  }
@@ -165,8 +165,15 @@ const battle=(()=>{
   state.kills++
   if(tutorial.active)return
   districtRun.onKill(m)
-  if(m.boss)state.won=true
-  else state.pendingXp+=m.xp||2
+  if(m.boss){
+   career.settle(state,true)
+   state.previousKills=state.kills;state.settled=false;state.trash=0
+   state.bosses++;state.stage=Math.min(3,state.bosses+1)
+   state.nextBoss=state.elapsed+runRules.bossInterval
+   leader.maxHp=130+150*state.bosses
+   state.rerolls++;state.skips++;state.bans++
+   districtRun.say('Ватажка здолано · Сміття +'+state.payout)
+  }else state.pendingXp+=m.xp||2
   ui('.runClock span').textContent=state.kills
  }
  function contact(damage=10){
@@ -196,7 +203,7 @@ const battle=(()=>{
   pause('Вибери поліпшення','РІВЕНЬ '+state.level+'　 /　 ЗБРОЯ '+state.items.length+'/3　 /　 НАВИЧКИ '+Object.keys(state.traits).length+'/'+state.slots,automatic)
   const weaponLimit=12+4*state.stage
   const available=(state.items.length<3?Object.keys(arsenal.weapons):state.items.map(w=>w.id))
-   .filter(id=>id!=='crypto')
+   .filter(id=>id!=='crypto'&&(id!=='desk'||state.heroId==='evgeniy'))
    .filter(id=>(state.items.find(w=>w.id===id)?.rank||0)<(id==='phone'?9:id==='coffee'?9:weaponLimit))
   const traits=Object.keys(D.skills).filter(id=>(state.traits[id]||Object.keys(state.traits).length<state.slots)&&
    D.stat(id)<D.limit(id))
@@ -278,15 +285,14 @@ const battle=(()=>{
   if(tutorial.active||transport.locked){tick();return}
   const previous=state.wave
   state.elapsed+=dt
-  const local=state.elapsed-state.stageStart
-  state.wave=state.endless?runRules.schedule.at(-1):runRules.schedule[runRules.phase(local)]
+  const index=runRules.phase(state.elapsed)
+  if(previous.index!==index)state.wave=runRules.waveAt(index)
   if(previous!==state.wave)state.shield=8*districtRun.stat('shield')
   districtRun.step(dt)
   const baseXp=state.pendingXp
   state.pendingXp=0
   state.extraXp+=baseXp*12*districtRun.stat('study')
-  // Catch up a defensive build that fell well behind this district's pace.
-  const target=10*(state.stage-1)+Math.floor(Math.min(1,local/runRules.final)*16)
+  const target=Math.min(36,Math.floor(index*.8))
   if(state.level<target)state.extraXp+=baseXp*Math.min(60,10*(target-state.level))
   const gained=baseXp+Math.floor(state.extraXp/100)
   state.extraXp%=100
@@ -313,34 +319,15 @@ const battle=(()=>{
    state.revives--;state.hp=Math.ceil(state.maxHp/2);state.immune=4
    districtRun.say('Відродження · захист на 4 с');draw()
   }
-  if(!state.hp||state.won){
+  if(!state.hp){
    if(casting.current?.id==='revo')casting.reset()
    sfx.stop()
-   sfx.play(state.won&&state.hp?'level':'loss',1.25,.84)
+   sfx.play('loss',1.25,.84)
    career.settle(state)
-   pause(state.endless?'Натиск завершено':state.won&&state.hp?(state.stage===runRules.stages?'Місто пройдено!':'Перемога!'):'Забіг завершено',
-    runRules.format(state.elapsed)+(state.endless?'　 /　 НАТИСК '+runRules.format(runRules.overtime):'')+'　 /　 РІВЕНЬ '+state.level+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills+'　 /　 СМІТТЯ +'+state.payout)
+   pause('Забіг завершено',runRules.format(state.elapsed)+'　 /　 РІВЕНЬ '+state.level+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills+'　 /　 СМІТТЯ +'+state.payout)
    const report=document.createElement('p')
    report.textContent=districtRun.damageReport()
    dialog.querySelector('h2').after(report)
-   if(state.won&&state.hp){
-    const next=document.createElement('button')
-    const final=state.stage===runRules.stages
-    next.textContent=final?'Нескінченний натиск':'Наступний район · Етап '+(state.stage+1)
-    next.onclick=()=>{
-     if(final){
-      state.endless=true;state.endlessStart=state.elapsed;state.won=false
-      state.previousKills=state.kills;state.settled=false
-      state.wave=runRules.schedule.at(-1);state.hp=state.maxHp;state.immune=3
-      state.shield=8*districtRun.stat('shield');resume();return
-     }
-     const [x,z,heading]=nextStart()
-     hero.position.set(x,footHeight(x,z),z);yaw=heading;pitch=-.125
-     resetFacing();period=attacks=0;bonus=1;cameraReach=Infinity
-     combatFX.reset(true);lockCamera()
-    }
-    dialog.querySelector('section div').append(next)
-   }
    const restart=document.createElement('button')
    restart.textContent='Ще раз';restart.onclick=()=>menu(false)
    dialog.querySelector('section div').append(restart)
@@ -350,8 +337,8 @@ const battle=(()=>{
  }
  function key(e){
   if(e.repeat)return
-  if(e.code==='KeyP')state.won||!state.hp?menu(true):pauseRun()
-  else if(e.code==='KeyR')state.won||!state.hp?menu(false):pauseRun('restart')
+  if(e.code==='KeyP')!state.hp?menu(true):pauseRun()
+  else if(e.code==='KeyR')!state.hp?menu(false):pauseRun('restart')
   else if(/^[123]$/.test(e.key))dialog.querySelectorAll('button')[Number(e.key)-1]?.click()
  }
  return state

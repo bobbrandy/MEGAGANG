@@ -1,0 +1,128 @@
+import json,sys
+from math import hypot,atan2,cos,sin,pi
+from mesh_kit import bm,bar,rod
+from site_export import root,scene,finish,export,check_eaves
+from square_kit import face,rotate
+osm=int(sys.argv[1])
+scene['osm']=str(osm)
+rows=json.loads((root/'maps/center.html').read_text().split('const data=\n')[1].splitlines()[0])
+points=next(r[1] for r in rows if len(r)>4 and r[4]==osm)
+points=[tuple(map(float,s.split(','))) for s in points[1:].split()[:-1]]
+from square_kit import window
+from brick_courses import brickwork,horizontal_joint
+def table(file,marker):
+    return json.loads((root/file).read_text().split(marker,1)[1].splitlines()[0])
+# Oblique views from Miniaila and Hrodzynskykh. Street elevations estimated.
+num,door,depth,wall,roof,fence=table('maps/boulevard.js','const halOdd=')[str(osm)]
+name='hal'+str(num)
+start,step,h=0,(1 if num==5 else -1),3.49
+X,Z=points[start]
+U,V=points[(start+step)%4]
+a=atan2(V-Z,U-X)
+def local(x,z):
+    return ((x-X)*cos(a)+(z-Z)*sin(a),(x-X)*sin(a)-(z-Z)*cos(a))
+plan=[local(*points[(start+step*j)%4]) for j in range(4)]
+assert all(y<0 for x,y in plan[2:]), "footprint extends into street"
+w=plan[1][0]
+white,iron,stone,green='f3eee6','434849','888279','324b41'
+trim={3:'f1e6d1',5:'ecd1b6',7:'8e7158',11:'f1e7d4',13:'e8e4d7',15:'b4afa1'}[num]
+gable=num in (5,11)
+rise=2.48 if num==5 else 3.12
+front={3:[1.88,8.16],5:[1.56,3.87,6.14],7:[4.11,7.65],11:[4.21,6.51,8.81],13:[1.69,4.13],15:[1.72,4.52,7.23]}
+for i,(x,y) in enumerate(plan):
+    u,v=plan[(i+1)%4]
+    l=hypot(u-x,v-y)
+    prior=set(bm.verts)
+    for lo,hi,c in [(-1,.47,'786e61'),(.47,h,wall)]:
+        face([(0,0,lo),(0,0,hi),(l,0,hi),(l,0,lo)],c)
+    if num==5 and i in (0,2):brickwork(l,.51,20,'965338')
+    if num==7:
+        for j in range(10):horizontal_joint(l,.66+.26*j,'a69785',thickness=.019)
+    if num==13 and i%2==0:brickwork(l,.51,20,'96644c')
+    if num==15:
+        for j in range(19):horizontal_joint(l,.61+.144*j,'b7aa91')
+    if gable and i%2==0:
+        face([(0,0,h),(l*.5,0,h+rise),(l,0,h)],'926347' if num==5 else 'af7155')
+        for j in range(1,39):
+            ht=min(j,39-j)*rise/19.5
+            bar(j*l/39,.023,h+ht/2,.033,.052,ht,'825644')
+        window(l/2,h+1.15,1.3,1.58)
+        for end in [0,l]:rod((end,.1,h),(l/2,.1,h+rise),.105,roof)
+    bar(l/2,.055,h-.1,l+.29,.37,.2,trim)
+    for t in [.17,l-.17]:bar(t,.046,h*.5,.34,.124,h,trim)
+    bays=front[num] if i==0 else [l*.21,l*.5,l*.79] if i==2 and num==11 else [l*.24,l*.71]
+    for t in bays:
+        width={3:2.24,5:1.16,7:1.84,11:1.26,13:1.51,15:1.75}[num]
+        window(t,1.77,width,1.69)
+        if num==5:
+            bar(t,.08,2.74,1.62,.21,.17,trim)
+            for s in [-1,1]:bar(t+s*.71,.081,1.84,.086,.173,1.85,trim)
+        elif num==7:
+            bar(t,.12,2.72,2.19,.25,.13,'876b55')
+            for s in [-1,1]:bar(t+s*.46,.16,1.77,.04,.055,1.69,white)
+        elif num==11:
+            for sign in [-1,1]:bar(t+sign*.82,.115,1.77,.16,.193,1.97,'7b5946')
+        elif num==13:
+            bar(t,.08,2.77,width+.42,.18,.17,trim)
+            for k in range(4):bar(t+(k-1.5)*.33,.2,1.77,.026,.038,1.69,iron)
+        else:
+            for sign in [-1,1]:bar(t+sign*.43,.154,1.77,.054,.06,1.69,white)
+            bar(t,.18,2.79,2.28,.42,.12,'826a52')
+    rotate(prior,atan2(v-y,u-x),x,y)
+if gable:
+    for s in (1,3):
+        A,B,C,D=[plan[(j+s)%4] for j in range(4)]
+        def apex(p,q):return ((p[0]+q[0])/2,(p[1]+q[1])/2,h+rise)
+        face([(*A,h),apex(A,D),apex(B,C),(*B,h)],roof)
+        rod((*A,h),(*B,h),.105,'68696b')
+    rod(apex(plan[0],plan[1]),apex(plan[2],plan[3]),.104,roof)
+else:
+    verts,faces,pitch,_=table('maps/roof-data.js','=')[str(osm)]
+    check_eaves(plan,verts,local)
+    for indices in faces:
+        face([(*local(*verts[k][:2]),h+verts[k][2]*({15:.84,7:.74,3:.51}.get(num,.6))) for k in indices[::-1]],roof)
+bar(w*.32,-3.22,5.02,.46,.49,2.87,'885a48')
+bar(w*.32,-3.22,6.51,.61,.63,.1,iron)
+for t in [.26,w-.26]:
+    rod((t,.23,.31),(t,.23,h-.14),.071,'827d76')
+    rod((t,.23,.31),(t,.44,.21),.074,'827d76')
+bar(door,.07,1.32,1.49,.18,2.62,trim)
+bar(door,.19,1.32,1.28,.116,2.44,'755446' if num==11 else '534b3e')
+bar(door,.28,1.69,1.06,.08,1.24,'41505a')
+bar(door+.5,.35,1.11,.052,.11,.31,white)
+bar(door,.73,2.77,2.48,1.68,.14,roof)
+for s in [-1,1]:rod((door+s*.95,.18,2.22),(door+s*.95,1.22,2.72),.048,iron)
+finish(name+'House','building')
+bar(door,.71,-.18,2.13,1.42,.59,stone)
+sections=[(0,door-1.42),(door+1.42,w)] if num==3 else [(door+1.42,w) if door<3 else (0,door-1.42)]
+for a,b in sections:
+    length=b-a
+    if num==3:
+        bar((a+b)/2,depth,.63,length,.09,1.83,fence)
+        for k in range(18):bar(a+(k+.5)*length/18,depth+.065,.63,.043,.05,1.83,'8c8a83')
+    elif num==5:
+        for k in range(12):bar((a+b)/2,depth,.05+k*.13,length,.073,.109,fence)
+    elif num==7:
+        for k in range(33):bar(a+(k+.5)*length/33,depth,.59,.117,.072,1.81,fence)
+        bar((a+b)/2,depth,1.54,length,.13,.09,iron)
+    elif num==15:
+        bar(length/2,depth,.58,length,.104,1.86,fence)
+        for j in range(45):bar((j+.5)*length/45,depth+.065,.58,.046,.057,1.86,'526e78')
+    elif num==13:
+        for j in range(26):
+            t=a+(j+.5)*length/26
+            bar(t,depth,.56,.091,.084,1.75,fence)
+            rod((t,depth,1.43),(t,depth,1.56),.065,iron,r2=.005,n=4)
+    else:
+        for j in range(41):
+            bar(a+(j+.5)*length/41,depth,.65,.133,.067,1.88,fence if j%4 else '725c46')
+    for z in [.26,1.22]:bar((a+b)/2,depth-.069,z,length,.09,.09,iron)
+    for j in range(4):
+        t=a+length*j/3
+        bar(t,depth,.72,.24,.25,2.11,trim)
+        bar(t,depth,1.81,.32,.33,.109,stone)
+    for t in [a+1,b-1]:
+        bar(t,1.69,-.056,1.8,1.04,.21,'564636')
+        for sign in [-1,1]:bar(t,1.69+sign*.52,.012,1.93,.085,.23,stone)
+finish(name+'Site','site')
+export(f'{name}-{osm}.blend',name+'Kit')

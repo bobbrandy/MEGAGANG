@@ -24,10 +24,10 @@ const casting=(()=>{
   }
   if(active&&active.time+1e-8>=active.duration)active=null
   const items=battle.items
-  if(!active){
+  if(!active&&!deskMode.preparing){
    for(let j=0;j<items.length;j++){
     const i=(next+j)%items.length,w=items[i],id=w.id
-    if(w.time>1e-7||busy(id))continue
+    if(id==='desk'||w.time>1e-7||busy(id))continue
     const [,,base,,range]=arsenal.weapons[id]
     const target=targets.find(t=>t.dist<=range&&t.m.body.visible&&inArc(id,t))
     if(id==='crypto'){
@@ -50,7 +50,7 @@ const casting=(()=>{
     break
    }
   }
-  for(const w of items)if(active?.id!=='jug'||w.id==='jug')w.time=Math.max(0,w.time-dt*(1+.09*districtRun.stat("tempo")))
+  for(const w of items)if(w.id!=='desk'&&(active?.id!=='jug'||w.id==='jug'))w.time=Math.max(0,w.time-dt*(1+.09*districtRun.stat("tempo")))
   battle.call=0
   if(!active)return
   const a=active
@@ -203,6 +203,7 @@ const pastryTrap=(()=>{
   q.set(x,0,z)
   if(!free(x,z)||!clearPath(p,q))q.copy(p)
   q.y=footHeight(q.x,q.z)
+  onlineCity.launch('cheburek',q,q,0)
   age=0;damage=amount;pile.visible=true
   pile.scale.setScalar(1)
   sfx.play('splash',.5,.75)
@@ -219,7 +220,7 @@ const pastryTrap=(()=>{
   const origin=pile.position.clone()
   origin.y+=.23
   const radius=arsenal.weapons.cheburek[4]
-  for(const m of mobs){
+  for(const m of mobs.concat(onlineCity.targets)){
    const q=m.body.position
    if(m.body.visible&&Math.hypot(q.x-origin.x,q.z-origin.z)<=radius&&clearPath(origin,q))
     hit(m,damage,brown.color,'cheburek')
@@ -233,7 +234,7 @@ const pastryTrap=(()=>{
   sfx.play('splash',volume,.89,.075)
  }
  reset()
- return {place,step,reset,get active(){return pile.visible}}
+ return {pile,place,step,reset,get active(){return pile.visible}}
 })()
 const rearGas=new T.InstancedMesh(new T.IcosahedronGeometry(1,1),
  new T.MeshBasicMaterial({color:0xb8bd49,transparent:true,opacity:.22,depthWrite:false}),80)

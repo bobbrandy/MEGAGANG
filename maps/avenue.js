@@ -2,33 +2,14 @@
 // Spatial lookup is permanent. Only nearby 200 m tiles own GPU resources.
 function createAvenue(){
  const {zones,homes,roads,areas,rail,stops}=avenueData
- const dem=new Int16Array(Uint8Array.from(atob(avenueData.dem),c=>c.charCodeAt(0)).buffer)
  const starts={churchBridge:[268,727,-2.29],vokzalna:[-172.4,-1025,.5],stationSquare:[283.4,-1587.2,-.6],dns:[-1042,-1550.8,.46],levan:[3453.2,1336.6,.24],rotok:[5935.2,1887,-1.56],terminal:[6370,1601.2,-1.28]}
  const labels=[[-1016,-1610,'Критий ринок'],[158,-1600,'Вокзальна'],[780,65,'БРУМ'],[1620,315,'Центральний ринок'],[3280,1110,'Леван'],[3490,1192,'БК «Росава»'],[4538,1330,'Льодова арена'],[5350,1480,'Завод ГТВ'],[5870,1889,'Станція Роток'],[6388,1608,'Шинний завод']]
  const [west,north,east,south]=avenueData.bounds
- const stride=(east-west)/10+1,rows=(south-north)/10+1
  const covered=(x,z)=>!!at(x,z)
  Object.assign(starts,{"alex": [-2405.25, -2347.55, 0.822], "selection": [-3395.55, -2369.8, 1.466], "sand": [-872.3, 1283.55, -0.886], "river": [-1376.4, 45.85, -0.54], "grove": [-4088.2, -1360.7, -2.306], "farm": [-5891.9, -1271.65, 1.74], "yarm": [3514.35, 1963.5, 0.02], "tar": [1675.8, 2629.6, -2.003], "letra": [2332.8, 3129.95, -2.403], "royal": [1121.75, 2819.9, -0.448], "train": [845.85, -1912.95, -1.06], "four": [3033.8, 617.9, 1.642], "fish": [3107.2, -555.15, 1.211]})
  const districts=[[-2464, -2430, "Олександрійський"], [-3385, -2407, "Селекція"], [-923, 1316, "Піщаний"], [-1425, 68, "Заріччя"], [-4083, -1343, "Гайок"], [-5907, -1244, "Хуторок"], [3550, 1959, "Ярмоли"], [1717, 2772, "Таращанський"], [2350, 3148, "Летра"], [1162, 2791, "Царське Село"], [823, -1877, "Залізничний"], [2942, 383, "4-й мікрорайон"], [3087, -632, "Рибгосп"]]
  const inside=(x,z)=>x>=0&&x<=1000&&z>=0&&z<=1000
- function height(x,z){
-  const u=Math.max(0,Math.min(stride-1.001,(x-west)/10)),v=Math.max(0,Math.min(rows-1.001,(z-north)/10))
-  const j=Math.floor(u)+stride*Math.floor(v),a=u%1,b=v%1
-  const h=((1-b)*((1-a)*dem[j]+a*dem[j+1])+b*((1-a)*dem[j+stride]+a*dem[j+stride+1]))*.01
-  const cx=Math.max(0,Math.min(1000,x)),cz=Math.max(0,Math.min(1000,z))
-  const dist=Math.hypot(cx-x,cz-z)
-  if(dist>=70)return h
-  const mapped=T.MathUtils.lerp(terrainHeight(cx,cz),h,T.MathUtils.smoothstep(dist,10,70))
-  // Continue the central 10.55 m building pads over the eastern DEM seam.
-  if(x>1000&&x<1069&&z>65&&z<178){
-   const a=x-998.24,b=z-105.17,c=x-1028.47,d=z-137.61
-   const gap26=Math.hypot(Math.max(0,Math.abs(.738*a-.675*b)-34.3),Math.max(0,Math.abs(.675*a+.738*b)-6.9))
-   const gap28=Math.hypot(Math.max(0,Math.abs(.724*c-.69*d)-34.25),Math.max(0,Math.abs(.69*c+.724*d)-7.47))
-   const apron=1-T.MathUtils.smoothstep(Math.min(gap26,gap28),3.7,10)
-   return T.MathUtils.lerp(mapped,10.55,apron*T.MathUtils.smoothstep(x,1000,1004))
-  }
-  return mapped
- }
+ const height=avenueHeight
  const cells=new Map(),key=(i,j)=>i+j*256
  for(const [x0,z0,x1,z1] of zones)for(let x=x0;x<x1;x+=200)for(let z=z0;z<z1;z+=200){
   cells.set(key(x/200,z/200),{x,z,plots:[],roads:[],houses:[],rails:[],stops:[],lamps:[],water:[],bridges:[]})
@@ -54,6 +35,10 @@ function createAvenue(){
  for(const [,name,x,z,a,d=1] of playSites){
   const cell=at(x,z)
   if(cell)(cell.play??=[]).push([name,x,z,a,d])
+ }
+ for(const [,closed,q] of platformSites){
+  const strip=path(q,closed)
+  each(q,cell=>(cell.platforms??=[]).push([strip,closed]),3)
  }
  indexParking(each,at,path)
  indexPitches(each,at)
@@ -295,6 +280,17 @@ function createAvenue(){
    ctx.fill(m)
   }
   drawPitches(ctx,cell)
+  if(cell.platforms){
+   ctx.save()
+   ctx.strokeStyle=ctx.fillStyle='#bfb49e'
+   ctx.lineWidth=4.2
+   for(const [strip,closed] of cell.platforms)closed?ctx.fill(strip):ctx.stroke(strip)
+   // Estimated paved apron between the six mapped benches and the hall.
+   ctx.translate(330.9,-1598.35)
+   ctx.rotate(Math.atan2(.468,.885))
+   ctx.fillRect(-41,-25.1,81,14.4)
+   ctx.restore()
+  }
   if(x===1000&&z===0){
    // Paving along the commercial frontage and links to the parallel sidewalk.
    ctx.save()
@@ -473,7 +469,7 @@ function createAvenue(){
     }
     continue
    }
-   let longest=0
+   let stack=null,longest=0
    for(let j=0;j<pts.length;j++){
     const a=pts[j],b=pts[(j+1)%pts.length],l=a.distanceTo(b)
     if(l>pts[longest].distanceTo(pts[(longest+1)%pts.length]))longest=j
@@ -518,7 +514,7 @@ function createAvenue(){
     if((home||k===1)&&l>5&&!mapped&&!bespoke){
      district.put('drain',a+c*.33+s*sign*.15,base+h/2,b+s*.33-c*sign*.15,facing,1,h)
      if(home&&j===longest&&id%4!==0){
-      district.put('chimney',a+c*l*.35-s*sign*1.6,roof+.82,b+s*l*.35+c*sign*1.6,facing)
+      stack=[a+c*l*.35-s*sign*1.6,b+s*l*.35+c*sign*1.6,facing]
      }
     }
     if(home&&windows&&j===entry&&!entries&&n===1&&!bespoke){
@@ -626,7 +622,16 @@ function createAvenue(){
      }
     }
    }
-   neighbourhoodRoof(plan,pts,roof+.35,cap,tone,quad,roofType,slope)
+   if(stack){
+    const [x,z,rotation]=stack,support=roofSupport(x,z,rotation)
+    neighbourhoodRoof(plan,pts,roof+.35,cap,tone,(a,b,c,d,color)=>{
+     quad(a,b,c,d,color)
+     support.face(a,b,c)
+     if(c!==d)support.face(a,c,d)
+    },roofType,slope)
+    const top=support.level()
+    if(top!==null)district.put('chimney',x,top,z,rotation)
+   }else neighbourhoodRoof(plan,pts,roof+.35,cap,tone,quad,roofType,slope)
   }
   for(const [,name,u,v,a] of cell.furniture||[]){
    if(name==='shelter')district.put(name,u,terrainHeight(u,v),v,a)
@@ -659,6 +664,7 @@ function createAvenue(){
   for(const [u,v,a] of cell.lamps){
    const i=4*(Math.floor((u-x)*2.56)+512*Math.floor((v-z)*2.56))
    if(pixels[i]<150||pixels[i+1]>pixels[i]||insideWall(u,v))continue
+   if(underCanopy(cell,u,v))continue
    if(cell.furniture?.some(([,,X,Z])=>Math.hypot(X-u,Z-v)<2.8))continue
    if(placed.some(([X,Z])=>Math.hypot(X-u,Z-v)<14))continue
    if(cell.stops.some(([X,Z])=>Math.hypot(X-u,Z-v)<3))continue
@@ -705,6 +711,8 @@ function createAvenue(){
     return Math.abs(dx*c-dz*s)<l/2+2&&Math.abs(dx*s+dz*c)<w/2+2
    }))continue
    if(cell.mappedTrees?.some(([,u,v])=>Math.hypot(X-u,Z-v)<3.15))continue
+   if(X>700&&X<725&&Z>=1000&&Z<1082&&millHeight(X,Z)!==null)continue
+   if(underCanopy(cell,X,Z))continue
    if(cell.furniture?.some(([,,u,v])=>Math.hypot(X-u,Z-v)<2.57))continue
    if(districtSurvey.markers.some(([,u,v,name])=>Math.hypot(u-X,v-Z)<(name==='plane'?17:5)))continue
    if(Math.hypot(X-4564,Z-1324)<11||Math.hypot(X+2347,Z+1393)<7)continue

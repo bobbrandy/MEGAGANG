@@ -11,10 +11,10 @@ for(const mode of (process.argv.slice(2).length?process.argv.slice(2):['move','s
 for(const i of (process.env.SLOTS||'0,1,2,3,4,5').split(',').map(Number))console.log(await page.evaluate(([i,mode])=>{
  let seed=8317+Number(mode.match(/-(\d+)/)?.[1]||0)
  Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- picker.selectedIndex=Math.floor(i/3);selectHero();choose(i%3);selecting=false;reset()
+ picker.selectedIndex=heroIds.indexOf(i<3?'nikita':'bogdan');selectHero();choose(i%3);selecting=false;reset()
  const dt=.05,stats=[],p=hero.position,start=p.clone()
  let distance=0
- for(let n=0;n<(runRules.final+80)/dt;n++){
+ for(let n=0;n<(runRules.bossInterval+80)/dt;n++){
   if(mode.startsWith('move')){
    const theta=n*dt*.61
    const dest=new V(start.x+6*Math.sin(theta),p.y,start.z+6*(Math.cos(theta)-1))
@@ -36,7 +36,7 @@ for(const i of (process.env.SLOTS||'0,1,2,3,4,5').split(',').map(Number))console
   combat(dt);battle.render(dt)
   if(n%600===599)stats.push(battle.hp)
   if(battle.paused){
-   if(!battle.hp||battle.won)break
+   if(!battle.hp)break
    const cards=[...document.querySelectorAll('#reward section>div button')]
    const scores=cards.map(btn=>{
     const title=btn.querySelector('strong').textContent
@@ -49,7 +49,7 @@ for(const i of (process.env.SLOTS||'0,1,2,3,4,5').split(',').map(Number))console
   }
  }
  selecting=true
- return [mode,i,classes[subclass],Math.floor(battle.elapsed),battle.won?'WIN':'loss','L'+battle.level,'kills',battle.kills,'m',Math.round(distance),'hp',stats.join('/'),battle.items.map(w=>w.id+w.rank).join(',')].join(' ')
+ return [mode,i,classes[subclass],Math.floor(battle.elapsed),battle.hp?'alive':'loss','L'+battle.level,'kills',battle.kills,'m',Math.round(distance),'hp',stats.join('/'),battle.items.map(w=>w.id+w.rank).join(',')].join(' ')
 },[i,mode]))
 }
 }finally{await browser.close()}

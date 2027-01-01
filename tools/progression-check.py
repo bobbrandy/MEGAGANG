@@ -21,7 +21,7 @@ for(let round=0;round<12;round++){
 }
 check(seen.size===streetCrew.length,'all street types')
 for(let i=0;i<6;i++){
- picker.selectedIndex=Math.floor(i/3);selectHero();choose(i%3);menu(false)
+ picker.selectedIndex=heroIds.indexOf(i<3?'nikita':'bogdan');selectHero();choose(i%3);menu(false)
  check(battle.hp===100 && battle.level===1 && battle.xp===0 && battle.elapsed===0,'restart')
  const m=streetCrew[0]
  m.body.position.copy(hero.position);m.body.position.x+=10;m.body.position.y+=.9
@@ -29,7 +29,7 @@ for(let i=0;i<6;i++){
  check(battle.xp===1&&battle.kills===1,'automatic XP at distance')
  battle.elapsed=29.99
  for(let j=0;j<20;j++)battle.update(.05)
- check(battle.xp===1 && battle.wave===runRules.schedule[1],'no duplicate XP')
+ check(battle.xp===1 && battle.wave.index===1,'no duplicate XP')
  for(let j=0;j<3;j++)battle.kill({xp:3})
  battle.update(.05)
  check(battle.paused && battle.level===2,'first offer')
@@ -37,37 +37,42 @@ for(let i=0;i<6;i++){
  check(battle.paused && battle.level===3 && battle.xp===2,'carry')
  battle.key({key:'2'})
  check(!battle.paused && battle.totalXp===10,'resume')
- battle.elapsed=runRules.final-.01;combat(.05);combat(.05)
+ battle.elapsed=battle.nextBoss-.01;combat(.05);combat(.05)
  check(leader.body.visible && leader.hp===leader.maxHp,'boss spawn')
  leader.hp=.01
  for(const enemy of streetCrew){enemy.body.visible=false;enemy.delay=99}
- for(let j=0;j<120&&!battle.paused;j++){
+ for(let j=0;j<120&&!battle.bosses;j++){
   const q=leader.body.position,p=hero.position
   hero.rotation.y=Math.atan2(p.x-q.x,p.z-q.z)
   combat(.05)
  }
- check(battle.won && battle.paused && document.querySelector('#reward h2').textContent==='Перемога!','win '+i)
+ check(battle.bosses===1&&!battle.paused,'continuous battle '+i)
  reset();battle.contact(100);battle.update(.05)
- check(!battle.won && battle.paused && !battle.hp,'loss')
+ check(battle.paused && !battle.hp,'loss')
 }
 menu(false)
-const clock=()=>document.querySelector('.runClock time').textContent
-for(const [index,minutes] of [10,9,8].entries()){
- check(battle.stage===index+1 && runRules.final===minutes*60,'district')
- check(clock()===runRules.format(minutes*60),'starting clock '+clock())
- for(let n=0;n<minutes*60*20;n++)battle.update(.05)
- check(battle.wave===runRules.schedule.at(-1)&&clock()==='+00:00','expiry '+clock())
- combat(.05);combat(.05)
- check(leader.body.visible,'timed spawn')
+check(!document.querySelector('.runClock time'),'no countdown')
+const before=career.data.bosses,kills=career.data.kills
+let previous=battle.wave
+for(let i=1;i<=5;i++){
+ battle.elapsed=battle.nextBoss
+ battle.update(.05);combat(.05)
+ check(leader.body.visible,'recurring boss')
+ const w=battle.wave
+ check(w.hp>previous.hp&&w.damage>previous.damage&&w.speed>previous.speed,'stronger wave')
+ previous=w
  leader.collapse();battle.kill(leader);battle.update(.05)
- check(battle.won&&battle.paused,'cleared')
- battle.key({key:'1'})
+ check(!battle.paused&&battle.bosses===i,'continue')
 }
-check(battle.endless&&battle.stage===3&&!battle.paused&&Math.abs(battle.elapsed-1620)<1,'27 minute run')
-for(let i=0;i<50;i++)combat(.05)
-check(!leader.body.visible&&clock()==='+00:02'&&runRules.overtime>2,'endless')
+battle.elapsed=7200;battle.update(.05)
+const attacker=streetCrew[0]
+spawn(attacker)
+attacker.body.position.copy(hero.position)
+battle.immune=0;combat(.05)
+check(!battle.hp&&battle.paused,'late enemy lethal')
+check(career.data.bosses===before+5&&career.data.kills===kills+5,'checkpoint rewards counted once')
 reset()
-check(!battle.endless&&battle.stage===1&&clock()==='10:00','fresh match')
+check(!battle.bosses&&battle.wave.index===0,'fresh match')
 document.body.setAttribute('data-progression','passed')
 """
 page = (root/'maps/center.html').read_text()

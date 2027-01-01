@@ -50,7 +50,7 @@ const revo=(()=>{
  function nearest(){
   const p=hero.position
   let best=null,range=arsenal.weapons.revo[4]
-  for(const m of mobs){
+  for(const m of mobs.concat(onlineCity.targets)){
    if(!m.body.visible||m.hp<=0)continue
    const q=m.body.position,d=Math.hypot(q.x-p.x,q.z-p.z)
    if(d<=range&&clearPath(p,q)){range=d;best=m}

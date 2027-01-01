@@ -1,0 +1,104 @@
+// One city per server. Each runner simulates their wave, including navigation
+// and rewards. Other runners can hit the same spawn until its owner retires it.
+const {randomBytes}=require('node:crypto')
+const players=new Map()
+const range=new Map(Object.entries({
+ desk:5,iqos:14,cheburek:3.5,revo:10,shawarma:5,jug:6,mud:16,spit:9,
+ beer:18,voice:21,camera:5,paint:23
+}))
+let serial=0
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z)
+const bounded=(n,max)=>Number.isFinite(n)&&Math.abs(n)<=max
+const pose=p=>p&&bounded(p.x,20000)&&bounded(p.z,20000)&&bounded(p.y,2000)&&bounded(p.angle,1000000)
+const index=(n,count)=>Number.isInteger(n)&&n>=0&&n<count
+const actions=new Set([...range.keys(),'phone','coffee','crypto'])
+const shots=new Set(['beer','paint','voice','mud','spit','cheburek'])
+function point(v,p,r){
+ return Array.isArray(v)&&v.length===3&&v.every(n=>bounded(n,20000))&&Math.hypot(v[0]-p.x,v[1]-p.y,v[2]-p.z)<=r
+}
+function attack(a,p){
+ if(!actions.has(a?.id))return
+ if(a.id==='desk')return {id:a.id,angle:bounded(a.angle,10)?a.angle:0}
+ if(!Array.isArray(a.pose)||![16,23].includes(a.pose.length)||!a.pose.every(n=>bounded(n,2)))return
+ const aim=a.id==='iqos'&&point(a.aim,p,16)?a.aim:undefined
+ const burst=!!a.burst&&['camera','jug','shawarma'].includes(a.id)
+ const torso=Array.isArray(a.torso)&&a.torso.length===8&&a.torso.every(n=>bounded(n,1))?a.torso:undefined
+ return {id:a.id,pose:a.pose,torso,aim,burst}
+}
+function launches(events,p){
+ const result=[]
+ if(Array.isArray(events))for(const e of events.slice(-8)){
+  if(!shots.has(e?.id)||!Number.isSafeInteger(e.seq)||e.seq<=0||!point(e.from,p,20)||!point(e.to,p,45))continue
+  const {id,seq,from,to,color}=e
+  if(index(color,id==='voice'?3:16777216))result.push({id,seq,from,to,color})
+ }
+ return result
+}
+function expire(){
+ const cutoff=Date.now()-8000
+ for(const [key,p] of players)if(p.last<cutoff)players.delete(key)
+}
+setInterval(expire,2000).unref()
+
+module.exports=function exchange(input,send){
+ const {key,runner,mobs,hits,ack}=input
+ let player=players.get(key)
+ if(input.leave){
+  if(player&&input.defeat&&input.defeat===player.lastHit?.seq){
+   const killer=players.get(player.lastHit.source)
+   if(killer&&killer.pending.length<64)
+    killer.pending.push({seq:++killer.seq,defeated:player.id})
+  }
+  players.delete(key)
+  return send(200,{online:players.size})
+ }
+ if(!runner)return send(200,{online:players.size})
+ if(!pose(runner)||!index(runner.hero,5)||!index(runner.style,3)||!bounded(runner.life,1)||runner.life<=0||
+    !Array.isArray(mobs)||mobs.length>11||!Array.isArray(hits)||hits.length>32)return send(400)
+ const wave=[]
+ for(const m of mobs){
+  if(!pose(m)||!index(m.slot,11)||!Number.isSafeInteger(m.spawn)||!bounded(m.hp,100000)||m.hp<=0||distance(runner,m)>65)return send(400)
+  const {x,y,z,angle,slot,spawn,hp}=m
+  wave.push({x,y,z,angle,slot,spawn,hp,elite:!!m.elite})
+ }
+ if(!player){
+  if(key)return send(410)
+  if(players.size>=256)return send(503)
+  player={id:++serial,key:randomBytes(24).toString('hex'),pending:[],seq:0,ready:Date.now()+3000,attacks:new Map()}
+  players.set(player.key,player)
+ }
+ if(player.state&&Date.now()-player.last<40)return send(429)
+ const {x,y,z,angle,hero,life,style}=runner
+ const now=Date.now()
+ player.state={id:player.id,x,y,z,angle,hero,life,style,paused:!!runner.paused,safe:now<player.ready}
+ player.last=Date.now()
+ player.wave=runner.paused?[]:wave
+ player.attack=runner.paused?undefined:attack(input.attack,runner)
+ player.launches=launches(input.launches,runner)
+ if(Number.isSafeInteger(ack))player.pending=player.pending.filter(h=>h.seq>ack)
+ const peers=[]
+ for(const other of players.values()){
+  if(other===player)continue
+  const near=distance(other.state,runner)<110
+  peers.push(near?{...other.state,mobs:other.wave,attack:other.attack,launches:other.launches}:other.state)
+  if(!near||other.pending.length>=64||runner.paused||other.state.paused)continue
+  for(const hit of hits){
+   if(hit?.id!==other.id||!bounded(hit.damage,1000)||hit.damage<=0)continue
+   const reach=range.get(hit.weapon)
+   if(!reach||other.pending.length>=64)continue
+   if(hit.slot===-1){
+    if(now<other.ready||now<player.ready||distance(runner,other.state)>reach+2||Math.abs(y-other.state.y)>5)continue
+    const previous=player.attacks.get(other.id)||0
+    if(now-previous<250)continue
+    player.attacks.set(other.id,now)
+    other.lastHit={seq:other.seq+1,source:player.key}
+    other.pending.push({seq:++other.seq,slot:-1,from:player.id,damage:Math.min(35,hit.damage)})
+    continue
+   }
+   const target=other.wave.find(m=>m.slot===hit.slot&&m.spawn===hit.spawn)
+   if(!target||distance(target,runner)>reach+2)continue
+   other.pending.push({seq:++other.seq,slot:target.slot,spawn:target.spawn,damage:Math.min(100,hit.damage)})
+  }
+ }
+ return send(200,{key:player.key,id:player.id,online:players.size,safe:player.state.safe,peers,hits:player.pending})
+}

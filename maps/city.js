@@ -188,10 +188,21 @@ function cityWall(points,h,id,heights,kind){
   const dx=(u-x)/length,dz=(v-z)/length,A=-Math.atan2(dz,dx)
   const n=Math.max(1,Math.round(length/spacing)),step=length/n
   spans.set(i,{step,n})
-  if(id===284493416){
+  if(id===108637779||id===108639481||id===96712957||id===284493416||id===132224303||id===129649728){
    // Keep the seeded shop and window sequence stable for later buildings.
    randomTown()
-   for(let k=0;k<n*(heights.length-1);k++)randomTown()
+   for(let k=0;k<n*(id===108637779?4:heights.length-1);k++)randomTown()
+   continue
+  }
+  if(id===284275895||id===284255048||id===284135116||id===284135121||id===284139288||id===284139289||id===288204930||id===287906999||id===288204933||id===288204932||id===288154265||id===223287531||id===107843246||id===107843310||id===108642983||id===96713005||id===108639479||id===223289438){
+   // Advance the original shop and window sequence, excluding retail glass.
+   randomTown()
+   const originalFloors=id===284275895?2:id===288204930?2:id===288204933?1:id===223289438||id===96713005?2:heights.length-1
+   for(let j=0;j<n;j++){
+    const retail=store&&length>3.1&&businesses.some(b=>b[0]===id&&Math.hypot(x+dx*(j+.5)*step-b[2],z+dz*(j+.5)*step-b[3])<10)
+    const cafe=id===108642983&&i===6&&j>=11&&j<=13
+    for(let k=retail&&!cafe?1:0;k<originalFloors;k++)randomTown()
+   }
    continue
   }
   function trim(y,w,d,c){batch(new T.BoxGeometry(length+.06,w,d),c,(x+u)/2,y,(z+v)/2,A)}
@@ -224,24 +235,20 @@ function cityWall(points,h,id,heights,kind){
     const nearbyShop=store&&floor===0&&length>3.1&&businesses.some(b=>b[0]===id&&Math.hypot(x+dx*(j+.5)*step-b[2],z+dz*(j+.5)*step-b[3])<10)
     // Preserve the city-wide seeded window sequence when replacing shop bays.
     const manual=id===96712812&&index===0
+    if(id===96712880&&i===3&&!index&&Math.abs((j+.5)*step-length/2)<3.55){if(!nearbyShop)randomTown();continue}
     if((manual&&i===5&&(j+.5)*step<20.1)||(id===96712880&&i===4&&!index&&(j+.5)*step>17)){if(!nearbyShop)randomTown();continue}
     const retail=nearbyShop&&(!manual||i===6)
     const w=retail?step*.97:Math.min(step,factory?5.45:house?2.16:institution?2.75:dorm?2.33:family?3.12:2.4+(id%6)*.31)
     const spanY=retail?span:Math.min(span,factory?3.54:institution?3.46:house?2.51:family?2.64:span)
     const bottom=floor+(retail?0:Math.min(.54,(span-spanY)*.63))
     const mid=(j+.5)*step,off=retail?.125:.04
-    if(id===284909389||millOpening(id,i,n,j,index)||mudryiOpening(id,i,n,j,index)||(!index&&squareShopBay(id,i,j))||(index>0&&mlynovaBalcony(id,i,n,j))||
+    if(id===284909389||millOpening(id,i,n,j,index)||mudryiOpening(id,i,n,j,index)||(index>0&&mlynovaBalcony(id,i,n,j))||
        (id===98616297&&i===5&&!index&&Math.abs(mid-length/2)<w*.36+1.72)){
      if(!retail)randomTown()
      continue
     }
     // Ground floor cafe bays have their own frames and interior.
     if(id===108643514&&i===4&&!index&&Math.abs((j+.5)*step-length/2)<2.06){randomTown();continue}
-    if(id===129649728&&i===1&&!index&&j===Math.floor(n/2)){randomTown();continue}
-    if(id===284255048&&i===2&&Math.abs(j-Math.floor(n/2))===(index?1:0)){
-     randomTown()
-     continue
-    }
     if(id===132151666&&i===3&&[.25,.75].some(f=>Math.abs(j-Math.floor(n*f))===(index?1:0))){
      randomTown()
      continue
@@ -250,8 +257,6 @@ function cityWall(points,h,id,heights,kind){
      randomTown()
      continue
     }
-    if(id===107843246&&(i===4||i===5)){randomTown();continue}
-    if(id===108642983&&i===6&&!index&&j>=11&&j<=13){randomTown();continue}
     if(i===entrance&&!index&&Math.abs(mid-length/2)<w*.36+.97){
      randomTown() // keep all subsequent window variants stable
      continue
@@ -304,7 +309,9 @@ function streets(){
    const [x,z]=q[i-1],[u,v]=q[i],l=Math.hypot(u-x,v-z)
    if(l<.1)continue
    const dx=(u-x)/l,dz=(v-z)/l
-   roads.push({x,z,dx,dz,l,travel});travel+=l
+   if(d===miniailaPath)continue
+   roads.push({x,z,dx,dz,l,travel})
+   travel+=l
    for(;gap<=l;gap+=34){
     const a=x+gap*dx+dz*4.4,b=z+gap*dz-dx*4.4
     if(a<3||a>997||b<3||b>997||!free(a,b))continue
@@ -313,6 +320,7 @@ function streets(){
    gap-=l
   }
  }
+ miniailaLighting(pole.sites)
  roadside(roads,crossings)
  avenuePlanting(roads,crossings,pole.sites)
  const signFace=pedestrianSigns()

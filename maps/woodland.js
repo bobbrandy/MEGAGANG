@@ -39,6 +39,32 @@ function bendTree(shader){
   transformed.xz+=position.xz*branch*(habit.zx*.22+.09*habit.y);
   transformed.y+=branch*dot(position.xz,habit.yz)*.27*smoothstep(1.,3.,position.y);`)
 }
+// Both meshes use the same screen-door mask, including in the shadow map.
+// Depth writes stay enabled and each sample belongs to exactly one tier.
+const treeFocus={value:new T.Vector2()}
+function treeFade(surface,shoots=false){
+ const compile=surface.onBeforeCompile,key=surface.customProgramCacheKey()
+ surface.customProgramCacheKey=()=>key+(shoots?'_shootFade':'_treeFade')
+ surface.onBeforeCompile=shader=>{
+  compile.call(surface,shader)
+  shader.uniforms.treeFocus=treeFocus
+  shader.vertexShader=`uniform vec2 treeFocus;
+   ${shoots?'':'attribute float treeDetail;'}
+   varying float treeCoverage;
+  `+shader.vertexShader.replace('#include <project_vertex>',`
+   #include <project_vertex>
+   float treeDistance=distance(treeFocus,instanceMatrix[3].xz);
+   float coarse=smoothstep(${shoots?'9.,14.':'12.,24.'},treeDistance);
+   treeCoverage=${shoots?'1.-coarse':'treeDetail>.5 ? 1.-coarse : -coarse'};
+   if(treeCoverage==0.)gl_Position=vec4(2.,2.,2.,1.);`)
+  shader.fragmentShader='varying float treeCoverage;\n'+shader.fragmentShader.replace('#include <clipping_planes_fragment>',`
+   #include <clipping_planes_fragment>
+   if(abs(treeCoverage)<1.){
+    float rank=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
+    if(treeCoverage>0.?rank>=treeCoverage:rank<1.+treeCoverage)discard;
+   }`)
+ }
+}
 function forestFloor(){
  const bark=photo(barkPhoto)
  const mat=new T.MeshStandardMaterial({map:bark,bumpMap:bark,bumpScale:.006,roughness:.93,vertexColors:true})
@@ -53,7 +79,11 @@ function forestFloor(){
   patches.get(key).push(site)
  }
  const leaves=crownMaterials(canopy),sprays=crownMaterials(linden)
- const crowns=[0,1,2].map(v=>[crownGeometry(v,false),crownGeometry(v,true)])
+ const crowns=[0,1,2].map(v=>[crownGeometry(v,false,true),crownGeometry(v,true)])
+ for(const surface of [mat,woodDepth,leaves.mat,leaves.depth,sprays.mat,sprays.depth])treeFade(surface)
+ for(const pair of [...templates,...crowns])pair.forEach((g,tier)=>{
+  g.setAttribute('treeDetail',new T.BufferAttribute(new Uint8Array(g.attributes.position.count).fill(tier),1))
+ })
  const tiles=[]
  for(const sites of patches.values()){
   const pair=templates[sites[0][4]]
@@ -70,25 +100,43 @@ function forestFloor(){
   mesh.computeBoundingSphere()
   mesh.boundingSphere.radius+=2
   const foliage=crowns[sites[0][4]]
-  const crown=new T.InstancedMesh(foliage[1],leaves.mat,sites.length)
-  crown.instanceMatrix=mesh.instanceMatrix
-  crown.instanceColor=mesh.instanceColor
-  crown.customDepthMaterial=leaves.depth
-  crown.castShadow=crown.receiveShadow=true
-  crown.computeBoundingSphere()
-  crown.boundingSphere.radius+=3
-  tiles.push({mesh,pair,crown,foliage,pine:sites[0][4]===2});world.add(mesh,crown)
+  const surface=sites[0][4]===2?leaves:sprays
+  function companion(geometry,material,depth){
+   const part=new T.InstancedMesh(geometry,material,sites.length)
+   part.instanceMatrix=mesh.instanceMatrix;part.instanceColor=mesh.instanceColor
+   part.customDepthMaterial=depth
+   part.castShadow=part.receiveShadow=true
+   part.computeBoundingSphere();part.boundingSphere.radius+=3
+   return part
+  }
+  const crown=companion(foliage[1],surface.mat,surface.depth)
+  const trunkLow=companion(pair[0],mat,woodDepth)
+  const crownLow=companion(foliage[0],surface.mat,surface.depth)
+  tiles.push({mesh,crown,trunkLow,crownLow,sites})
+  world.add(mesh,crown,trunkLow,crownLow)
  }
+ // Refresh the coarse visibility bounds only on cell changes. Allow for
+ // up to sqrt(8) metres of motion while the GPU interpolates each frame.
+ let lastCell
  return p=>{
-  for(const {mesh,pair,crown,foliage,pine} of tiles){
+  treeFocus.value.set(p.x,p.z)
+  const cell=Math.floor(p.x/2)+Math.floor(p.z/2)*1024
+  if(lastCell===cell)return
+  lastCell=cell
+  for(const {mesh,crown,trunkLow,crownLow,sites} of tiles){
    const b=mesh.boundingSphere,dist=b.center.distanceTo(p)-b.radius
-   crown.visible=mesh.visible=dist<210
-   const near=dist<12
-   const foliageMaterials=near&&!pine?sprays:leaves
-   crown.material=foliageMaterials.mat
-   crown.customDepthMaterial=foliageMaterials.depth
-   crown.geometry=foliage[near?1:0]
-   mesh.geometry=pair[dist<16?1:0]
+   let near=false,far=dist<210
+   if(dist<30){
+    far=false
+    for(const site of sites){
+     const d=(site[0]-p.x)**2+(site[1]-p.z)**2
+     if(d<27**2)near=true
+     if(d>9**2)far=true
+     if(near&&far)break
+    }
+   }
+   crown.visible=mesh.visible=near
+   crownLow.visible=trunkLow.visible=far
   }
  }
 }
@@ -206,7 +254,9 @@ function nearShrubs(){
 
 // Crown geometry uses the same local ten-metre coordinate system as the forks.
 // Each cluster curves around its branch and faces outwards at a different angle.
-function crownGeometry(type,detail){
+// Street trees outside the playable forest keep their three-card impostor.
+// Within it, simplify each curved spray into a plane at its mean offset.
+function crownGeometry(type,detail,matched=false){
  const pos=[],uv=[],idx=[],col=[],mask=[]
  const pine=type===2
  let seed=1273+type*472
@@ -215,14 +265,14 @@ function crownGeometry(type,detail){
   const [l,r]=[[12,485],[524,1052],[1088,1532]][atlas]
   const n=detail?3:1,m=detail?2:1,base=pos.length/3
   const ca=Math.cos(azimuth),sa=Math.sin(azimuth),ct=Math.cos(tilt),st=Math.sin(tilt)
-  const bottom=detail?(pine?.45:.53):[.29,.34,.19][atlas]
+  const bottom=detail||matched?(pine?.45:.53):[.29,.34,.19][atlas]
   const mirror=random()<.5
   for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
    const u=i/n-.5,v=j/m-.5
-   const arch=detail?width*(.10-.51*u*u-.28*v*v+.14*u*v):0
+   const arch=detail?width*(.10-.51*u*u-.28*v*v+.14*u*v):matched?width*.021:0
    const along=height*v*st+arch*ct
    pos.push(x+ca*u*width+sa*along,y+height*v*ct-arch*st,z-sa*u*width+ca*along)
-   if(detail&&!pine)uv.push(mirror?1-i/n:i/n,j/m)
+   if((detail||matched)&&!pine)uv.push(mirror?1-i/n:i/n,j/m)
    else uv.push((l+(r-l)*(mirror?1-i/n:i/n))/1536,bottom+(1-bottom)*j/m)
    mask.push(u,v)
    const light=shade*(1+.29*v)
@@ -233,7 +283,7 @@ function crownGeometry(type,detail){
    }
   }
  }
- if(!detail){
+ if(!detail&&!matched){
   for(let j=0;j<3;j++)cluster(0,pine?5.95:6.48,0,j*Math.PI/3,0,pine?4.6:7,pine?8.1:7,type,1)
  }else if(!pine){
   broadleafSprays(type,(x,y,z,angle,tilt,w,shade,j)=>{
@@ -384,6 +434,7 @@ function nearBranches(){
    transformed.y+=.011*uv.y*sin(phase*3.+position.x*5.);
    #include <project_vertex>`)
  }
+ treeFade(material,true)
  const batches=[0,1].map(type=>{
   const m=new T.InstancedMesh(hangingShoots(type),material,48)
   m.receiveShadow=true;m.frustumCulled=false;m.count=0;world.add(m)

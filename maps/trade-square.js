@@ -1,133 +1,89 @@
-// Confirmed footprints, POI uses and floor counts are tracked separately in review/buildings.csv.
-// Colours, joinery and roof pitches here are visual estimates.
-function squareWest(id,main,h){
- const {l,boxAt:box,at,A}=main
- const ivory='#f3ead4',graphite='#3c464a',metal='#5a615b'
- if(id===107843310){
-  const center=l/2
-  for(const s of [-1,1]){
-   const t=center+s*4.05
-   box(t,.25,h/2,.67,h,.47,ivory)
-   box(t,.32,h-.5,.9,.42,.59,ivory)
-   box(t,.33,.51,.95,1.02,.64,'#98897c')
-   box(center+s*2.7,.6,1.48,.37,2.96,1.22,ivory)
-   const [X,Z]=at(center+s*2.65,2.37)
-   batch(new T.CylinderGeometry(.115,.145,3.05,12),graphite,X,1.55,Z)
-  }
-  for(const y of [3.16,9,9.34])box(center,.24,y,l,.19,.56,ivory)
-  box(center,1.35,3.12,6.34,.24,2.99,graphite)
-  box(center,.27,1.55,5.2,3.1,.42,'#26313a')
-  for(let i=-2;i<=2;i++){
-   box(center+i,.51,1.71,.935,2.52,.08,'#506676')
-   box(center+i,.57,2.47,.96,.055,.06,'#cbbc94')
-  }
-  for(let i=0;i<3;i++)box(center,1.4-i*.22,.07+i*.13,6.4-i*.2,.14,3.6-i*.5,'#ada699')
-  const [X,Z]=at(center,.68)
-  letters('ГОТЕЛЬ   КИЇВ',7.4,.91,'#694033',X,8.94,Z,A+Math.PI)
-  displayedBusinesses.push(['Київ',X,Z])
-  for(let i=0;i<2;i++){
-   const j=i?l-5:5
-   box(j,.78,6.35,4.35,.17,1.5,ivory)
-   box(j,1.5,7.23,4.35,.078,.073,graphite)
-   for(let b=-2;b<=2;b+=.23)box(j+b,1.5,6.79,.035,.87,.035,graphite)
-  }
+// Torhova Square 3. Local positive depth faces the square.
+const kyivAngle=-Math.atan2(37.11,36)
+let kyivDatum
+function kyivSteps(x,z){
+ const c=Math.cos(kyivAngle),s=Math.sin(kyivAngle)
+ const t=(x-670.61)*c-(z-106.565)*s,d=-(x-670.61)*s-(z-106.565)*c
+ if(d<0||d>2.865||Math.abs(t)>6.475)return null
+ for(let j=2;j>=0;j--)if(d<=2.865-.31*j&&Math.abs(t)<=6.475-.09*j)return kyivDatum+.13*(j+1)
+ return null
+}
+function kyivFront(){
+ kyivDatum=pad
+ const f=parkFrame(670.61,106.565,kyivAngle)
+ Object.assign(cityKit,kyivHotelSite)
+ for(const name of Object.keys(kyivHotelSite))facadePart(name,670.61,0,106.565,kyivAngle)
+ for(const s of [-1,1]){
+  for(const t of [2.04,5.78])f.solid(s*t,-1.43,.88,.95)
+  for(const t of [8.5,21.5])f.solid(s*t,-1.31,.76,.76)
  }
-
+ for(const s of [-1,0,1]){
+  const [x,z]=f.at(s*4.22,s?-2.33:-2.42)
+  letters(s?'ГОТЕЛЬ':'КИЇВ',s?3.72:4.22,s?.76:1.04,'#398754',x,s?8.29:8.48,z,kyivAngle+Math.PI)
+ }
+ const along=parkFrame(688.61,125.12,-Math.atan2(19,-19.7))
+ along.solid(14.5,-2.22,21,.4)
+ for(const t of [4,25])along.solid(t,-1.24,.38,2.18)
+ const [sx,sz]=f.at(22.36,-.4)
+ letters('ТЕАТР ПАЛАС',5.73,.63,'#4d7337',sx,3.96,sz,kyivAngle+Math.PI)
+ displayedBusinesses.push(['Театр Палас',sx,sz])
+ displayedBusinesses.push(['Київ',...f.at(0,-2.5)])
 }
 
-// Kurbasa 4. Roof silhouette follows the long street wing. Window and
-// entrance spacing are reconstructed independently of the courtyard block.
-function printFront(edges,levels,roof){
- const h=levels.at(-1),trim='#e7dcc2',iron='#3e514d',stone='#776f63'
- pitchedRoof(108639477,h,roof,edges)
- const street=edges[0]
+// Street wing, independent of the rear factory building.
+const k4Angle=-Math.atan2(51.41,-55.21)
+const k4Frame=parkFrame(663.91,149.72,k4Angle)
+let k4Base
+function kurbasaFourSteps(x,z){
+ const t=(x-663.91)*Math.cos(k4Angle)-(z-149.72)*Math.sin(k4Angle)
+ const d=-(x-663.91)*Math.sin(k4Angle)-(z-149.72)*Math.cos(k4Angle)
+ if(d<0||d>3.44||Math.abs(t-57.3)>1.98)return null
+ for(let j=4;j>=0;j--)if(d<=3.1-.33*j)return k4Base+.15*(j+1)
+ return k4Base
+}
+function printFront(){
+ k4Base=pad
+ Object.assign(cityKit,kurbasaFourKit)
+ for(const name of Object.keys(kurbasaFourKit))facadePart(name,663.91,0,149.72,k4Angle)
+ for(const t of [55.21,59.39])k4Frame.solid(t,-1.46,.22,2.92)
  for(const t of [9,30,42,49,66]){
-  const [x,z]=street.at(t,3.8)
+  const [x,z]=k4Frame.at(Math.hypot(55.21,51.41)-t,t===9?-3: -3.8)
   if(free(x,z))plantTree(x,z,1,5.1+.7*Math.cos(t),t)
  }
- for(const [i,e] of edges.entries()){
-  const {l,boxAt:b}=e,n=i%2?4:19,w=l/n
-  b(l/2,.095,.35,l,.7,.21,stone)
-  b(l/2,.12,levels[1],l,.16,.31,trim)
-  b(l/2,.2,h-.07,l+.24,.28,.48,trim)
-  for(let j=0;j<n;j++){
-   const t=(j+.5)*w,entry=i===0&&(j===4||j===14)
-   if(i===2&&j>=8)continue
-   if(entry){
-    b(t,.13,1.42,2.52,2.84,.29,iron)
-    for(const s of [-1,1]){
-     b(t+s*1.41,.2,1.5,.32,3,.46,trim)
-     b(t+s*.588,.31,1.34,1.12,2.52,.13,'#5d7168')
-     boulevardPane(b,t+s*.588,.34,1.69,.86,1.41,iron,1)
-     b(t+s*.126,.55,1.13,.052,.44,.08,trim)
-    }
-    b(t,.8,2.92,3.54,.14,1.75,iron)
-    b(t,.77,.053,3.27,.13,1.66,stone)
-    if(j===4){
-     const [x,z]=e.at(t+1.68,.37)
-     letters('4',.36,.32,'#264860',x,2.23,z,e.A+Math.PI)
-    }
-   }else boulevardPane(b,t,.035,1.79,w*.57,1.78,trim,3)
-   boulevardPane(b,t,.035,levels[1]+1.54,w*.55,1.69,trim,3)
-   if(j%5===0||entry){
-    b(j*w+.15,.135,h/2,.3,h,.3,trim)
-    const [x,z]=e.at(j*w+.21,.38)
-    batch(new T.CylinderGeometry(.062,.075,h,8),iron,x,h/2,z)
-   }
-  }
- }
 }
 
-// Commercial building on Kurbasa. The flat roof and forecourt follow
-// aerial imagery. Floor count and fenestration remain estimates.
-function kurbasaThree(edges,levels){
- const h=levels.at(-1),stone='#7c766c',cap='#565854',frame='#e3ded0',metal='#435357'
- for(const [index,e] of edges.entries()){
-  const {boxAt:b,l}=e,street=index===3,side=index===2
-  const n=street?7:side?6:5,w=l/n
-  b(l/2,.095,.35,l,.7,.21,stone)
-  b(l/2,.14,levels[1]-.14,l,.29,.39,stone)
-  b(l/2,-.08,h+.36,l+.07,.75,.32,'#a19484')
-  b(l/2,-.08,h+.78,l+.18,.12,.43,cap)
-  for(const t of [.29,l-.29]){
-   b(t,.105,h/2,.58,h,.24,frame)
-   const [x,z]=e.at(t,.3)
-   batch(new T.CylinderGeometry(.065,.085,h,8),cap,x,h/2,z)
+// Lesia Kurbasa 3. Four occupied floors below the technical level.
+const k3Angle=-Math.atan2(-17.4,18.5)
+const k3Frame=parkFrame(667.06,185.03,k3Angle)
+let k3Base
+function kurbasaThreeSteps(x,z){
+ const c=Math.cos(k3Angle),s=Math.sin(k3Angle)
+ const t=(x-667.06)*c-(z-185.03)*s
+ const d=-(x-667.06)*s-(z-185.03)*c
+ if(d<0||d>3.48||Math.abs(t)>4.71)return null
+ for(let j=5;j>=0;j--)if(d<=3.48-.34*j&&Math.abs(t)<=4.71-.04*j)return k3Base+.148*(j+1)
+ return null
+}
+function kurbasaThree(){
+ k3Base=pad
+ Object.assign(cityKit,kurbasaThreeKit)
+ for(const name of Object.keys(kurbasaThreeKit))facadePart(name,667.06,0,185.03,k3Angle)
+ for(const s of [-1,1]){
+  k3Frame.solid(4.34*s,-2,.09,2.7)
+  for(let j=0;j<6;j++){
+   const t=s*(5.68+j*1.16)
+   k3Frame.solid(t,-1.17,1.02,1.21)
+   bush(...k3Frame.at(t,-1.17),1.31+.075*Math.cos(j),.98)
   }
-  for(let i=0;i<n;i++){
-   const t=(i+.5)*w
-   if((street&&i===3)||(side&&i===2)){
-    b(t,.11,1.52,2.77,3.04,.26,metal)
-    for(const s of [-1,1]){
-     b(t+s*.61,.26,1.48,1.18,2.8,.12,metal)
-     boulevardPane(b,t+s*.61,.28,1.74,.94,1.81,metal,1)
-     b(t+s*.61,.35,.48,.94,.46,.085,stone)
-     b(t+s*.137,.56,1.19,.058,.64,.097,frame)
-    }
-    b(t,.88,3.11,street?6.6:3.55,.18,1.93,metal)
-    b(t,.71,.055,w,.15,1.55,stone)
-    if(street){
-     const [x,z]=e.at(t+1.62,.39)
-     letters('3',.42,.39,'#244761',x,2.34,z,e.A+Math.PI)
-    }
-   }else if(street){
-    b(t,.06,1.84,w*.86,2.52,.14,metal)
-    boulevardPane(b,t,.13,1.59,w*.69,1.77,metal,3)
-    b(t,.18,2.74,w*.79,.35,.13,'#536562')
-   }else boulevardPane(b,t,.05,2,w*.61,1.75,metal,3)
-   for(let j=1;j<levels.length-1;j++){
-    const y=levels[j]+1.56
-    boulevardPane(b,t,.06,y,w*(street?.73:.58),1.74,frame,3)
-    b(t,.22,y-.98,w*.8,.103,.38,stone)
-   }
-  }
-  if(street||side)for(let i=1;i<n;i++)b(i*w,.14,h/2,.24,h,.31,frame)
  }
- const {boxAt:b}=edges[3]
- for(const [t,d,w,l] of [[5,5,1.1,2.7],[18,8,1.6,2.3],[13,16,3.2,3.8],[7,19,1.3,2.2]]){
-  b(t,-d,h+.78,w,.9,l,stone)
-  b(t,-d,h+1.26,w+.21,.13,l+.21,cap)
+ const [x,z]=k3Frame.at(3.21,-.53)
+ letters('3',.51,.44,'#244761',x,4.87,z,k3Angle+Math.PI)
+ for(const [t,name,bg] of [[-9.48,'ФОТО','#864443'],[-6.12,'ДВЕРІ','#823a36'],[3.44,'ЖАЛЮЗІ','#935152'],[7.34,'ВХІДНІ ДВЕРІ','#325879']]){
+  const [u,v]=k3Frame.at(t,-.63)
+  letters(name,2.14,.49,bg,u,5.04,v,k3Angle+Math.PI)
  }
+ const [u,v]=k3Frame.at(-11.39,-.72)
+ letters('БРОНЕДВЕРІ',2.11,.61,'#954b48',u,1.72,v,k3Angle+Math.PI)
  for(const [x,z] of [[679,174],[685,178],[694,189],[691,203],[697,197],[702,186]]){
   if(free(x,z))plantTree(x,z,1,6.6+1.7*Math.sin(x),z)
  }
@@ -135,31 +91,27 @@ function kurbasaThree(edges,levels){
 
 // OSM node 4235209159 projected onto the square-facing wall.
 // Joinery and lettering are a reconstruction, not a current tenant survey.
-function tradeCafe(e){
- const {boxAt:b,l,A}=e,w=l/15,m=w*12.5
- const enamel='#344341',brass='#ba945e',stone='#897f72',glass='#364957'
- b(m,.13,1.52,3*w,3.04,.28,enamel)
+function squareTwoFront(){
+ const a=-Math.atan2(36.91,35.8),w=Math.hypot(35.8,36.91)/15
+ const f=parkFrame(723.71,164.375,a),m=-5*w
+ Object.assign(cityKit,squareTwoSite)
+ for(const name of Object.keys(squareTwoSite))facadePart(name,723.71,0,164.375,a)
  for(const side of [-1,1]){
-  const t=m+w*side
-  b(t,.27,1.43,w-.36,1.89,.16,glass)
-  for(const d of [-1,1])b(t+d*.57,.39,1.43,.052,1.96,.082,enamel)
-  b(t,.4,2.01,w-.31,.05,.11,enamel)
-  b(t,.41,.42,w-.19,.105,.36,brass)
-  b(m+side*.51,.32,1.34,.92,2.19,.15,glass)
-  b(m+side*.13,.5,1.16,.048,.61,.09,brass)
-  for(const u of [1.08,w*1.5-.12])b(m+u*side,.36,1.39,.16,2.73,.27,'#605043')
-  b(m+side*1.35,.49,2.01,.13,.43,.15,'#f3d9a1')
+  f.solid(m+side*6,-2,.43,4.36)
+  f.solid(m+side*3.86,-4,4.27,.46)
+  f.solid(m+side*3.8,-2,1.44,.95)
  }
- b(m,.72,.034,3.2,.19,1.56,stone)
- b(m,.39,2.8,w*3+.07,.66,.45,enamel)
- b(m,.52,3.14,w*3+.21,.09,.79,brass)
- const [x,z]=e.at(m,.64)
- letters('КВАРТИРА 36',4.38,.49,'#354440',x,2.8,z,A+Math.PI)
- displayedBusinesses.push(['Квартира 36',x,z])
+ f.solid(-24.4,-2.75,2.52,.19)
+ for(const t of [-24.93,-23.76])f.solid(t,-1.77,.52,.52)
  g.save();g.scale(3,3)
- for(const [t,span,length] of [[m,w*3+1,7.1],[l/2,2.85,7.1]]){
+ for(const [t,span,name] of [[m,13.2,'Квартира 36'],[0,2.85,''],[4*w,10.3,'GRAND COFFEE']]){
+  if(name){
+   const [x,z]=f.at(t,-.55)
+   letters(name.toUpperCase(),4.58,.44,'#374a42',x,3.49,z,a+Math.PI)
+   displayedBusinesses.push([name,x,z])
+  }
   g.beginPath()
-  for(const [u,d] of [[-1,0],[1,0],[1,length],[-1,length]])g.lineTo(...e.at(t+u*span/2,d))
+  for(const [u,d] of [[-1,0],[1,0],[1,7.1],[-1,7.1]])g.lineTo(...f.at(t+u*span/2,-d))
   g.closePath();g.fillStyle='#b9b1a3';g.fill()
  }
  g.restore()
@@ -184,47 +136,37 @@ function tradeCourt(){
 
 // Dacha, OSM 1058002879. Light sheet roof and a recessed centre aisle
 // between two short seating areas. Furniture dimensions are estimates.
-function dachaTerrace(e,h){
- const {boxAt:b,l,A}=e,m=l/2,wood='#654937',green='#364f45',cream='#e1d9bf'
- const f=parkFrame(...e.at(m,0),A)
- b(m,.08,1.66,l,3.32,.19,green)
- for(let i=0;i<15;i++)b((i+.5)*l/15,-10.65,h+.395,.046,.09,21.43,'#969b99')
- b(m,1.35,3.36,l+.18,.18,2.88,cream)
- b(m,2.76,3.27,l+.23,.32,.15,green)
- b(m,.25,.034,l,.16,.63,wood)
+const dachaAngle=-Math.atan2(10.81,10.4)
+const dachaFrame=parkFrame(647.21,82.705,dachaAngle)
+let dachaDeck
+function dachaHeight(x,z){
+ const c=Math.cos(dachaAngle),s=Math.sin(dachaAngle)
+ const t=(x-647.21)*c-(z-82.705)*s
+ const d=-(x-647.21)*s-(z-82.705)*c
+ return Math.abs(t)<7.49&&d>=0&&d<=2.445?dachaDeck:null
+}
+function dachaTerrace(){
+ dachaDeck=pad+.077
+ Object.assign(cityKit,dachaKit)
+ for(const name of Object.keys(dachaKit))facadePart(name,647.21,0,82.705,dachaAngle)
+ const f=dachaFrame
  for(const s of [-1,1]){
-  b(m+s*.54,.24,1.45,.97,2.56,.14,'#364957')
-  b(m+s*.14,.38,1.25,.04,.6,.072,'#c7a263')
-  for(let j=0;j<4;j++){
-   const t=m+s*(1.9+j*1.57)
-   b(t,.21,1.61,1.47,2.32,.13,'#364957')
-   b(t,.31,2.3,1.5,.056,.075,wood)
-   b(t,.3,.43,1.53,.1,.23,cream)
-  }
-  b(m+s*4.43,1.53,-.075,5.97,.29,2.43,wood)
-  f.solid(s*4.43,-1.53,5.97,2.43)
-  for(const u of [1.53,4.43,7.33]){
-   b(m+s*u,2.61,1.66,.135,3.31,.135,wood)
-   b(m+s*u,1.7,3.01,.22,.29,.22,'#f8deb4')
-  }
-  for(const u of [2.98,5.88]){
-   const t=m+s*u
-   b(t,1.44,.85,1.02,.087,.83,'#b5865c')
-   b(t,1.44,.46,.115,.76,.12,green)
-   for(const a of [-1,1]){
-    b(t+a*.79,1.44,.49,.5,.083,.56,wood)
-    b(t+a*1.03,1.44,.76,.061,.55,.56,wood)
-    for(const k of [-1,1])b(t+a*.79,1.44+k*.21,.26,.38,.42,.048,green)
-   }
-   b(t,2.52,.38,2.51,.59,.36,wood)
-   for(let j=-2;j<=2;j++)bush(...e.at(t+j*.45,2.52),.92+.08*Math.sin(j),.61)
+  f.solid(s*4.33,-2.31,6.23,.16)
+  f.solid(s*7.36,-1.15,.135,2.3)
+  for(const t of [3.39,6.05]){
+   f.solid(s*t,-1.76,.92,.61)
+   for(const a of [-1,1])f.solid(s*t+a*.767,-1.76,.5,.49)
   }
  }
- const [x,z]=e.at(m,2.88)
- letters('Дача',3.08,.64,green,x,3.27,z,A+Math.PI)
+ for(const t of [-4.7,3.8]){
+  const [u,v]=f.at(t,-5.08)
+  plantTree(u,v,0,t<0?6.6:6.18,t)
+ }
+ const [x,z]=f.at(0,-2.85)
+ letters('Дача',3.04,.55,'#395336',x,3.21,z,dachaAngle+Math.PI)
  displayedBusinesses.push(['Дача',x,z])
  g.save();g.scale(3,3)
- g.beginPath();g.moveTo(...e.at(m,0));g.lineTo(...e.at(m,5))
+ g.beginPath();g.moveTo(...f.at(0,0));g.lineTo(...f.at(0,-5))
  g.strokeStyle='#b9b1a3';g.lineWidth=2.7;g.stroke();g.restore()
 }
 
@@ -251,128 +193,61 @@ function hotelOutbuilding(id,edges,h){
 }
 
 // Street elevations from Commons photographs of Torhova 5 and 6.
-// t increases towards the viewer's left. Rear elevations are inferred.
-function northSquarePair(id,edges,levels,roof){
- const five=id===146485666,front=edges[five?1:6],h=levels.at(-1)
- const white='#f3eee1',dark='#343334',blue='#3679ac',iron='#414347'
- pitchedRoof(id,h,roof,edges)
- for(const e of edges){
-  const {boxAt:b,l}=e
-  b(l/2,.095,.35,l,.71,.24,five?'#494850':'#908778')
-  b(l/2,.17,h-.13,l+.15,.23,.39,white)
-  if(e===front||l<4)continue
-  const n=Math.floor(l/3.5)
-  for(let j=0;j<n;j++){
-   const t=l*(j+.5)/n
-   boulevardPane(b,t,.035,five?2.1:2.79,1.52,1.92,five?white:dark,2)
-   if(five)boulevardPane(b,t,.035,6.37,1.5,2.1,white,2)
-  }
- }
- const {l,boxAt:b,at,A}=front,m=l/2
- function disc(t,y,r,d,color){
-  const [x,z]=at(t,d)
-  batch(new T.CylinderGeometry(r,r,.12,16).rotateX(Math.PI/2),color,x,y,z,A)
- }
- function paving(t,w,depth){
-  g.save();g.scale(3,3);g.beginPath()
-  for(const [s,d] of [[-1,0],[1,0],[1,depth],[-1,depth]])g.lineTo(...at(t+s*w/2,d))
-  g.closePath();g.fillStyle='#b9b1a3';g.fill();g.restore()
- }
- paving(m,l,5.6)
- if(!five){
-  const door=m+1.12
-  for(let j=0;j<57;j++){
-   const t=(j+.5)*l/57
-   b(t,.14,4.85,.19,.57,.28,white)
-   disc(t,4.57,.097,.215,white)
-  }
-  for(const t of [.22,door-2.03,door+2.03,l-.24])b(t,.13,2.68,.37,4.14,.32,white)
-  for(const t of [2.41,5.42,8.43,door+3.46,door+5.57,door+7.68,door+9.79]){
-   const w=t<door?1.44:1.55
-   b(t,.065,1.27,w+.47,.81,.16,'#ba935c')
-   b(t,.17,1.27,w+.18,.61,.12,white)
-   boulevardPane(b,t,.08,2.98,w,2.06,dark,2)
-   for(let j=-3;j<=3;j++)b(t+j*.18,.34,2.84,.023,1.55,.048,iron)
-   b(t,.34,2.78,w,.044,.08,iron)
-  }
-  b(door,.105,2.06,3.54,3.14,.24,white)
-  b(door,.25,1.59,1.55,2.57,.18,'#25272a')
-  b(door+.48,.4,1.53,.042,.28,.11,white)
-  b(door,.28,3.19,1.25,.44,.12,'#364c78')
-  for(let j=0;j<3;j++)b(door,.45+j*.39,.125-j*.062,2.15+j*.17,.32,.49,'#777475')
-  for(let j=-6;j<=6;j++){
-   const t=j*.29
-   const [x,z]=at(door+t,1)
-   batch(new T.BoxGeometry(.31,.075,1.8).rotateZ(-.25*t),iron,x,4.04-.125*t*t,z,A)
-  }
-  for(const s of [-1,1])b(door+s*1.78,.9,3.57,.065,.09,1.69,iron)
-  return
- }
- const left=m+2.45
- b(m,.13,7.99,l,.18,.37,white)
- for(let j=0;j<49;j++){
-  const t=(j+.5)*l/49
-  b(t,.17,8.39,.23,.46,.31,white)
-  disc(t,8.16,.11,.24,white)
- }
- for(const t of [.32,m-2.48,left,l-.32]){
-  const centre=t>1&&t<l-1,w=centre?2.27:.59
-  b(t,.15,4.79,w,8.45,.35,white)
-  b(t,.24,9.12,w+.17,.86,.46,white)
-  for(const s of [-1,1])disc(t+s*w*.33,9.52,.23,.46,white)
-  if(centre){
-   b(t,.36,8.23,.86,1.49,.18,blue)
-   disc(t,7.56,.42,.4,blue)
-   boulevardPane(b,t,.44,6.05,1.29,2.32,white,2)
-  }
- }
- for(const t of [1.73,3.63,5.53,m,l-5.53,l-3.63,l-1.73]){
-  const w=t===m?1.71:1.38
-  b(t,.095,6.04,w+.54,2.77,.23,white)
-  boulevardPane(b,t,.23,6.1,w,2.04,white,2)
-  b(t,.32,4.68,w+.25,.13,.31,white)
- }
- // White relief below the three-window groups and between the attic piers.
- for(const t of [3.63,l-3.63]){
-  b(t,.24,4.59,5.75,.16,.41,white)
-  for(const d of [-2.4,-1.7,-.52,.52,1.7,2.4])b(t+d,.24,4.4,.15,.32,.28,white)
- }
+// Torhova 6. The facade has a single visible level. Keep the survey discrepancy.
+const squareSixAngle=-Math.atan2(16.5,-18.1)
+const squareSixFrame=parkFrame(668.46,15.34,squareSixAngle)
+let squareSixBase
+function squareSixFloor(x,z){
+ const c=Math.cos(squareSixAngle),s=Math.sin(squareSixAngle)
+ const t=(x-668.46)*c-(z-15.34)*s-1.12
+ const d=-(x-668.46)*s-(z-15.34)*c
+ if(d<0||d>1.64||Math.abs(t)>1.23)return null
+ for(let j=2;j>=0;j--)if(d<=1.64-j*.34&&Math.abs(t)<=1.23-j*.07)return squareSixBase+.13*(j+1)
+ return null
+}
+function northSquareSix(){
+ squareSixBase=pad
+ Object.assign(cityKit,squareSixKit)
+ for(const name of Object.keys(squareSixKit))facadePart(name,668.46,0,15.34,squareSixAngle)
+ squareSixFrame.solid(-.73,-4.97,.45,.45)
+ const [x,z]=squareSixFrame.at(-6.19,-4.87)
+ plantTree(x,z,0,6.43,2.13)
+ g.save();g.scale(3,3);g.beginPath()
+ for(const [t,d] of [[-12.25,0],[12.25,0],[12.25,5.6],[-12.25,5.6]])g.lineTo(...squareSixFrame.at(t,-d))
+ g.closePath();g.fillStyle='#b9b1a3';g.fill();g.restore()
+}
+
+// Torhova Square 5. The gate is open in the game to preserve courtyard access.
+const torhovaFiveAngle=-Math.atan2(14.61,-15)
+const torhovaFiveFrame=parkFrame(644.41,37.995,torhovaFiveAngle)
+function squareFiveFront(){
+ const f=torhovaFiveFrame
+ Object.assign(cityKit,squareFiveKit)
+ for(const name of Object.keys(squareFiveKit))facadePart(name,644.41,0,37.995,torhovaFiveAngle)
  for(const s of [-1,1]){
-  b(m+s*2.48,.46,8.94,2.34,.14,.24,white)
-  b(m+s*2.48,.46,7.23,2.38,.13,.24,white)
-  b(m+s*2.48,.39,4.06,2.43,.2,.3,white)
+  const t=-15.55+s*2.86
+  f.solid(t,.34,.67,.78)
+  f.solid(t+s*1.29,.34,1.95,.45)
+  f.solid(t-s*.31,1.62,.07,2.56)
  }
- for(let j=-7;j<=7;j++)b(m+j*.196,.19,9.12,.038,.72,.05,iron)
- for(const y of [8.83,9.45])b(m,.19,y,3.05,.062,.07,iron)
- const balcony=3.63
- b(balcony,.76,4.41,3.62,.16,1.56,iron)
- for(let j=-9;j<=9;j++)b(balcony+j*.187,1.47,4.9,.034,.95,.044,iron)
- for(const y of [4.57,5.37])b(balcony,1.47,y,3.55,.061,.071,iron)
- for(const t of [l-1.83,l-5.54]){
-  b(t,.24,1.93,1.72,2.72,.39,white)
-  for(const s of [-1,1]){
-   b(t+s*.38,.48,1.94,.72,2.46,.13,blue)
-   for(const y of [1.03,2.85])b(t+s*.38,.57,y,.68,.091,.069,'#2c638b')
-  }
+ for(const [t,h] of [[-8.01,6.1],[.18,0],[5.25,6.3]]){
+  const [x,z]=f.at(t,-4.24)
+  if(h)plantTree(x,z,0,h,t)
+  f.solid(t,-4.24,.42,.42)
+  bush(x+.31,z+.19,.57,.79)
  }
- for(const t of [l-3.68,left,5.22]){
-  b(t,.39,1.71,1.83,3.28,.21,white)
-  b(t,.53,1.55,1.47,2.97,.14,'#32343c')
-  b(t+.46,.67,1.48,.06,.27,.11,white)
-  b(t,.77,.042,1.91,.17,1.76,'#716960')
+ for(const [t,w] of [[-8.05,3.35],[-5.22,1.64],[-1.22,4.22]]){
+  const [x,z]=f.at(t,-.69)
+  letters('НЕПТУН',w,.45,'#a45154',x,3.47,z,torhovaFiveAngle+Math.PI)
  }
- for(const t of [1.33,3.19,7.48,9.39,11.22])boulevardPane(b,t,.24,1.79,1.66,2.38,white,2)
- for(const t of [1.13,10.85,13.16]){
-  b(t,.51,4.21,.89,.53,.42,'#cdc7bb')
-  disc(t+.14,4.21,.19,.74,'#696a68')
- }
- for(const t of [l-3.68,left]){
-  b(t,.62,1.55,.038,2.96,.06,iron)
-  b(t,.64,2.51,1.46,.06,.062,iron)
- }
- b(l-4.81,.42,2.35,.41,.61,.12,'#705a42')
- b(6.34,.4,3.39,11.61,.64,.34,'#9b4944')
- b(left,.73,3.47,2.48,.18,1.45,iron)
+ const [x,z]=f.at(-15.55,-.03)
+ letters('РИБАЛЬСЬКЕ ПОДВІР’Я',4.04,.46,'#383433',x,3.98,z,torhovaFiveAngle+Math.PI)
+ g.save();g.scale(3,3);g.beginPath()
+ for(const [t,d] of [[-10.47,0],[10.47,0],[10.47,5.6],[-10.47,5.6]])g.lineTo(...f.at(t,-d))
+ g.closePath();g.fillStyle='#b9b1a3';g.fill();g.restore()
+ g.save();g.scale(3,3);g.beginPath()
+ for(const [t,d] of [[-17.91,5],[-13.19,5],[-13.19,-17],[-17.91,-17]])g.lineTo(...f.at(t,-d))
+ g.closePath();g.fillStyle='#998f82';g.fill();g.restore()
 }
 
 // 1/7 Bohdana Khmelnytskoho. The main elevation faces the square.
@@ -460,38 +335,24 @@ function squareCornerSeven(edges,levels,roof){
 
 // Torhova 4/27. Four stairwells inferred on the courtyard side.
 const tradeFlatDoors=[]
-function tradeFlats(edges,levels){
- const rear=edges[4],h=levels.at(-1),w=(rear.l+edges[3].l)/4
- const b=rear.boxAt,stone='#847e73',white='#e1ddd2',metal='#475354'
- for(const e of edges)e.boxAt(e.l/2,-.08,h+.37,e.l+.13,.45,.32,stone)
+const torhovaFourAngle=-Math.atan2(49.21,47.61)
+const torhovaFourFrame=parkFrame(615.005,49.995,torhovaFourAngle)
+function tradeFlats(){
+ const step=Math.hypot(49.21,47.61)/8
+ Object.assign(cityKit,squareFourKit)
+ for(const name of Object.keys(squareFourKit))facadePart(name,615.005,0,49.995,torhovaFourAngle)
+ for(const t of [-28,-22,-12,-6,0,6,9,16,19,25,31])torhovaFourFrame.solid(t,-5.43,.225,.225)
+ for(const t of [8.96,12.36])torhovaFourFrame.solid(t,-2.29,.105,.105)
+ torhovaFourFrame.solid(4.72,-1.92,1.48,.91)
+ const rear=parkFrame(628.91,84.21,torhovaFourAngle+Math.PI)
  for(let i=0;i<4;i++){
-  const t=(i+.5)*w-edges[3].l
+  const t=(2*i+1)*step
   tradeFlatDoors.push(rear.at(t,0))
-  for(const s of [-1,1]){
-   b(t+s*1.22,.72,.54,.055,.91,.057,metal)
-   b(t+s*1.22,.63,1.02,.067,.067,1.28,metal)
-   b(t+s*1.22,.24,2.49,.14,.28,.18,'#f3d9a1')
-  }
-  b(t,.11,1.31,1.85,2.61,.26,stone)
-  b(t,.28,1.23,1.49,2.32,.19,metal)
-  b(t-.39,.4,1.29,.055,.57,.11,white)
-  b(t+.93,.27,1.52,.17,.28,.13,'#363637')
-  b(t,.87,2.75,3.21,.2,1.94,stone)
-  b(t,.65,.025,2.78,.24,1.41,stone)
-  const [x,z]=rear.at(t,.42)
-  letters(String(i+1),.43,.31,'#334b57',x,2.39,z,rear.A+Math.PI)
-  for(let j=0;j<5;j++){
-   const y=levels[j]+1.62
-   if(j)boulevardPane(b,t,.035,y-.26,1.54,1.86,white,2)
-   for(const s of [-1,1])for(const offset of [3.23,6.81]){
-    boulevardPane(b,t+offset*s,.032,y,offset<4?1.67:2.11,1.52,white,offset<4?2:3)
-   }
-  }
-  b(t,-5,h+.81,2.13,1.13,1.39,stone)
-  b(t,-5,h+1.41,2.47,.15,1.64,metal)
+  const [x,z]=rear.at(t,-.5)
+  letters(String(i+1),.43,.31,'#334b57',x,2.38,z,torhovaFourAngle)
  }
  g.save();g.scale(3,3);g.beginPath()
- for(const [t,d] of [[-7,0],[-7,6],[rear.l,6],[rear.l,0]])g.lineTo(...rear.at(t,d))
+ for(const [t,d] of [[0,0],[0,6],[8*step,6],[8*step,0]])g.lineTo(...rear.at(t,-d))
  g.closePath();g.fillStyle='#ada798';g.fill();g.restore()
 }
 
@@ -570,48 +431,142 @@ function tradeEastGarden(){
  pad=saved
 }
 
-// The addresses are documented. Exact shop widths and positions remain estimates.
-function squareShopBay(id,edge,j){
- return (id===96713005&&edge===2&&j>=2&&j<=4)||
-        (id===108642983&&edge===6&&j>=1&&j<=3)
-}
-function squareShop(id,e){
- const books=id===96713005,w=e.bays.step,t=(books?3.5:2.5)*w,b=e.boxAt
- const paint=books?'#963638':'#344341',frame='#373630',gold='#ba945e'
- const name=books?'КНИГАРНЯ Є':'GRAND COFFEE'
- b(t,.105,1.52,w*3-.09,3.04,.24,frame)
- b(t,.29,2.77,w*3-.04,.59,.22,paint)
- b(t,.51,3.11,w*3+.07,.11,.99,frame)
- const [x,z]=e.at(t,.43)
- letters(name,books?5.4:4.7,.53,paint,x,2.77,z,e.A+Math.PI)
- displayedBusinesses.push([name,x,z])
- for(const s of [-1,1]){
-  const m=t+s*w
-  b(t+s*.49,.28,1.26,.91,2.32,.11,'#354c5a')
-  b(t+s*.13,.39,1.12,.054,.51,.08,gold)
-  b(t+s*1.04,.32,1.26,.13,2.5,.15,paint)
-  b(m,.25,1.39,w-.24,2.03,.095,'#415765')
-  b(m,.36,.33,w-.11,.14,.48,'#d8d0bc')
-  b(m,.35,2.01,w-.17,.048,.12,frame)
-  if(books){
-   for(const y of [.5,1.2]){
-    b(m,.38,y,w-.24,.066,.24,frame)
-    for(let i=0;i<8;i++){
-     const h=.29+.06*((i+(s+1)*2+Math.round(y*10))%4)
-     b(m+(i-3.5)*(w-.32)/8,.36,y+.033+h/2,(w-.32)/8-.049,h,.067,
-      [gold,paint,'#d8d0bc','#344341','#526776'][(i+(s+1)+Math.round(y*10))%5])
-    }
-   }
-  }else{
-   for(let j=-1;j<=1;j++){
-    b(m+j*.81,.38,1.82,.028,.48,.028,frame)
-    b(m+j*.81,.38,1.57,.23,.15,.15,'#f3d9a1')
-   }
+// 1/13. The archival panorama shows four storeys. Store widths are approximate.
+let squareOneDatum
+function squareOneFront(){
+ squareOneDatum=pad
+ const a=-Math.atan2(37.71,35.5),w=Math.hypot(35.5,37.71)/13
+ const f=parkFrame(780.46,226.685,a)
+ Object.assign(cityKit,squareOneSite)
+ for(const name of Object.keys(squareOneSite))facadePart(name,780.46,0,226.685,a)
+ const side=parkFrame(798.21,245.54,-Math.atan2(14.01,-15))
+ side.solid(2.28,-.56,2.24,.64)
+ side.solid(4,-4.52,7.2,.085)
+ side.solid(15.25,-4.52,8.1,.085)
+ g.save();g.scale(3,3)
+ for(const [t,name,color] of [[-3*w,'КНИГАРНЯ Є','#943431'],[0,'',''],[3*w,"Мар'яна",'#56483e']]){
+  if(name){
+   const [x,z]=f.at(t,-.69)
+   letters(name,5.15,.52,color,x,3.71,z,a+Math.PI)
+   displayedBusinesses.push([name,x,z])
   }
-  b(m,.49,1.36,.063,2.16,.077,frame)
+  g.beginPath()
+  for(const [u,d] of [[-1,0],[1,0],[1,7.1],[-1,7.1]])g.lineTo(...f.at(t+u*(name?2.12:1.55),-d))
+  g.closePath();g.fillStyle='#b9b1a3';g.fill()
  }
- b(t,.75,.062,2.74,.17,1.52,'#847e75')
- g.save();g.scale(3,3);g.beginPath()
- for(const [a,d] of [[-1,0],[1,0],[1,7.1],[-1,7.1]])g.lineTo(...e.at(t+a*1.64,d))
- g.closePath();g.fillStyle='#b9b1a3';g.fill();g.restore()
+ g.restore()
+}
+
+const k5Angle=-Math.atan2(-37.51,42.01)
+const k5Frame=parkFrame(607.7,237.44,k5Angle)
+const k5Mid=Math.hypot(42.01,37.51)/2
+let k5Base
+function kurbasaFiveSteps(x,z){
+ const t=(x-607.7)*Math.cos(k5Angle)-(z-237.44)*Math.sin(k5Angle)
+ const d=-(x-607.7)*Math.sin(k5Angle)-(z-237.44)*Math.cos(k5Angle)
+ if(d<0||d>3.12||Math.abs(t-k5Mid)>3.3)return null
+ for(let j=3;j>=0;j--)if(d<=3.12-.34*j)return k5Base+.15*(j+1)
+ return null
+}
+function kurbasaFive(){
+ k5Base=pad
+ Object.assign(cityKit,kurbasaFiveKit)
+ for(const name of Object.keys(kurbasaFiveKit))facadePart(name,607.7,0,237.44,k5Angle)
+ for(const s of [-1,1]){
+  k5Frame.solid(k5Mid+s*3.26,-1.8,.11,2.66)
+  for(const off of [7.1,13.9])k5Frame.solid(k5Mid+s*off,-1,4.52,1.35)
+ }
+ for(const t of [9.6,37.9,51.4]){
+  const [x,z]=k5Frame.at(t,t===9.6?-7.04:-7.7)
+  if(free(x,z))plantTree(x,z,1,6.8+.83*Math.sin(t),t)
+ }
+ const [x,z]=k5Frame.at(k5Mid*29/17,-.55)
+ letters('Моцарт',3.31,.53,'#4e3830',x,3.87,z,k5Angle+Math.PI)
+ displayedBusinesses.push(['Моцарт',x,z])
+}
+
+const k7Pitch=Math.hypot(35,39.31)/16
+const k7Entries=[[614.9,303.06,-Math.atan2(-39.31,-35),[4,6,13].map(j=>k7Pitch*(j+.5)),3,.14,1.96,.255,1.43],
+ [579.9,263.75,-Math.atan2(-16.71,18.9),[Math.hypot(18.9,16.71)/2],3,.14,2.35,.32,1.49]]
+let k7Base
+function kurbasaSevenSteps(x,z){
+ for(const [u,v,a,doors,n,h,l,b,w] of k7Entries){
+  const t=(x-u)*Math.cos(a)-(z-v)*Math.sin(a)
+  const d=-(x-u)*Math.sin(a)-(z-v)*Math.cos(a)
+  if(d<0||d>l||!doors.some(q=>Math.abs(t-q)<=w))continue
+  for(let j=n-1;j>=0;j--)if(d<=l-b*j)return k7Base+h*(j+1)
+ }
+ return null
+}
+function kurbasaSeven(){
+ k7Base=pad
+ Object.assign(cityKit,kurbasaSevenKit)
+ for(const name of Object.keys(kurbasaSevenKit))facadePart(name,614.9,0,303.06,k7Entries[0][2])
+ for(const [u,v,a,doors,n,h,l,b,w] of k7Entries){
+  const f=parkFrame(u,v,a)
+  for(const t of doors)for(const s of [-1,1])f.solid(t+s*w,doors.length===3?-1.305:-.81,.16,doors.length===3?1.17:1.64)
+  if(doors.length===3){
+   f.solid(doors[0],-.32,2.56,.64)
+   for(const t of [5,28,37,51]){
+    const [x,z]=f.at(t,-5.24)
+    if(free(x,z))plantTree(x,z,1,7.4+.85*Math.sin(t),t)
+   }
+   const [x,z]=f.at(doors[0],-2.46)
+   letters('ВЗУТТЯ',2.22,.32,'#365286',x,3.64,z,a+Math.PI)
+  }else for(const t of [1.32,22.94]){
+   const [x,z]=f.at(t,-.46)
+   letters('7/1',.62,.27,'#24538c',x,4.88,z,a+Math.PI)
+  }
+ }
+}
+
+const kaAngle=-Math.atan2(-4.8,5.4)
+const kaFrame=parkFrame(600.6,240.44,kaAngle)
+let kaBase
+function kurbasaAnnex(){
+ kaBase=pad
+ Object.assign(cityKit,kurbasaAnnexKit)
+ for(const name of Object.keys(kurbasaAnnexKit))facadePart(name,600.6,0,240.44,kaAngle)
+ kaFrame.solid(-.29,4.72,.065,8.52)
+ kaFrame.solid(1.24,.08,1.61,.16)
+}
+function annexStep(x,z){
+ const t=(x-600.6)*Math.cos(kaAngle)-(z-240.44)*Math.sin(kaAngle)
+ const d=-(x-600.6)*Math.sin(kaAngle)-(z-240.44)*Math.cos(kaAngle)
+ if(d<0||d>1.3||Math.abs(t-1.24)>.815)return null
+ return kaBase+(d<=.98?.28:.14)
+}
+
+const k6Entries=[[605,204.53,-Math.atan2(20.41,-21.3),[6.3,23.96]],
+ [583.7,224.94,-Math.atan2(-19.41,-18.7),[12.15,19.65]]]
+let k6Base
+function kurbasaSixSteps(x,z){
+ for(const [u,v,a,doors] of k6Entries){
+  const t=(x-u)*Math.cos(a)-(z-v)*Math.sin(a)
+  const d=-(x-u)*Math.sin(a)-(z-v)*Math.cos(a)
+  if(d<0||d>2.19||!doors.some(q=>Math.abs(t-q)<=1.06))continue
+  for(let j=3;j>=0;j--)if(d<=2.19-.32*j)return k6Base+.121*(j+1)
+ }
+ return null
+}
+function kurbasaSix(){
+ k6Base=pad
+ Object.assign(cityKit,kurbasaSixKit)
+ for(const name of Object.keys(kurbasaSixKit))facadePart(name,605,0,204.53,k6Entries[0][2])
+ for(const [u,v,a,doors] of k6Entries){
+  const f=parkFrame(u,v,a)
+  for(const t of doors){
+   for(const s of [-1,1])f.solid(t+s*1.13,-.54,.14,1.08)
+   pavedEntrances.push([...f.at(t,-1.82),Math.cos(a),-Math.sin(a),1.29])
+  }
+  if(u===605){
+   const [x,z]=f.at(5.04,-.35)
+   letters('6',.4,.31,'#25558a',x,2.75,z,a+Math.PI)
+  }else{
+   f.solid(16.72,-2.54,.31,.31)
+   const [x,z]=f.at(10.73,-.22)
+   letters('Віденська Кава',1.26,.52,'#273832',x,2.37,z,a+Math.PI)
+   displayedBusinesses.push(['Віденська Кава',x,z])
+  }
+ }
 }

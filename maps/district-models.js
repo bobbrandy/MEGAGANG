@@ -10,7 +10,7 @@ const districtGlass=new Set(['#426076','#57707c','#294962','#354c55','#3e515e',
  '#32495a','#475d6b','#3e515b','#406778','#415d6b','#416478','#375363','#526b7a','#495d62','#698796'])
 function districtMesh(name,material,count){
  if(!districtGeometry.has(name)){
-  const [xyz,groups]=districtKit[name],positions=[],colors=[],panes=[],color=new T.Color()
+  const [xyz,groups]=districtKit[name]||brumGallerySite[name],positions=[],colors=[],panes=[],color=new T.Color()
   for(const [hex,indices] of Object.entries(groups)){
    color.set(hex)
    const tile=(name.startsWith('bc64_')||name.startsWith('pr')&&name.length===3)&&['#c6b8a7','#baaf98','#89705e','#d0c3ad'].includes(hex)
@@ -57,8 +57,41 @@ function installSurvey(){
   if(!batches.has(name))batches.set(name,[])
   m.toArray(batches.get(name),batches.get(name).length)
  }
+ // A thin layer of the existing leaf atlas softens the clipped silhouettes.
+ const leaves=new T.InstancedMesh(shrubs.geometry,shrubs.material,512)
+ leaves.count=0
+ leaves.receiveShadow=true
+ const tint=new T.Color(.49,.65,.41),dark=new T.Color(.33,.51,.31)
+ // Ground the BRUM garden only after loading both sides of the tile edge.
+ for(const [name,x,,z,a] of brumGallerySiteLayout){
+  if(!marketGardenParts.has(name))continue
+  const X=776+x,Z=56+z,c=Math.cos(a),s=Math.sin(a)
+  const h=terrainHeight(X,Z)
+  m.makeRotationY(a).setPosition(X,h,Z)
+  if(name==='brumThuja'){
+   for(let j=0;j<7;j++)for(let i=0;i<6;i++){
+    const r=.54-.23*(j/6)**3,t=i*Math.PI/3+j*.78
+    plantCard(leaves,X+r*Math.sin(t),h+.22+j*.69,Z+r*Math.cos(t),r*1.76,1.25,t,dark)
+   }
+  }else{
+   for(const side of [-1,1]){
+    const u=X+side*s*.44,v=Z+side*c*.44
+    plantCard(leaves,u,terrainHeight(u,v)-.04,v,1.4,1.14,a,tint)
+   }
+   for(let i=0;i<3;i++)plantCard(leaves,X,h+.42,Z,1.19,.72,a+i*Math.PI/3,tint)
+   m.elements[1]=terrainHeight(X+c*.5,Z-s*.5)-terrainHeight(X-c*.5,Z+s*.5)
+   m.elements[9]=terrainHeight(X+s*.5,Z+c*.5)-terrainHeight(X-s*.5,Z-c*.5)
+  }
+  add(name)
+ }
+ groundBatch(leaves,16,6)()
+ world.add(leaves)
  // Shear the section with the slope. Posts stay vertical on both ends.
- for(const [,name,h,parts] of districtSurvey.lines)for(const p of parts){
+ for(const [id,name,h,parts] of districtSurvey.lines)for(const p of parts){
+  if(id===1071092612)continue // linked hedge modules from the BRUM scene
+  // Museum railings replace these generic concrete panels. Keep the
+  // separate sections beyond the stairs and the bridge untouched.
+  if((id===498237784&&p[0]===348.86)||(id===498237785&&p[0]===389.22))continue
   for(let i=2;i<p.length;i+=2){
    const x=p[i-2],z=p[i-1],dx=p[i]-x,dz=p[i+1]-z,l=Math.hypot(dx,dz)
    if(l<.05)continue
@@ -161,14 +194,15 @@ function districtTile(group,material){
   if(id===660357919){put('ruins',-2347,y,-1397,.428);return true}
   if(id===95943974){
    const a=Math.atan2(.468,-.885)
-   put('station',325,y,-1587.2,a)
-   for(const side of [-1,1])for(let i=0;i<8;i++){
-    const t=side*(8.92+i*3.59)
-    put('stationBay',326+.885*t,y,-1589.02+.468*t,a)
+   put('station',330.9,y,-1598.35,a)
+   for(const u of [-19.05,-11.7,7.1,14.6]){
+    const v=u<0?18.4:19.2
+    const x=330.9+.884*u+.468*v,z=-1598.35+.468*u-.884*v
+    put('stationBed',x,terrainHeight(x,z),z,a)
    }
-   put('ridge',330.5,y+7.98,-1598.99,a,75,1.81,22.4)
-   sign('БІЛА ЦЕРКВА',325,y+9.84,-1587.2,a,.55,9,.78,'#48382e')
-   return [1,2,3,4,5,6]
+   sign('ВОКЗАЛ',330.9,y+9.62,-1598.35,a,12.76,4.64,.72,'#fff6d8')
+   sign('БІЛА ЦЕРКВА',330.9,y+9.62,-1598.35,a+Math.PI,12.87,6.2,.65,'#fff6d8')
+   return true
   }
   if(id===95842995){
    const a=Math.atan2(.132,-.991)

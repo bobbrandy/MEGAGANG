@@ -58,57 +58,156 @@ for j in range(120):
     rod((.46*cos(a),.46*sin(a),j*.31),(1.54*cos(a),1.54*sin(a),j*.31),.092,zinc,n=4)
 save('shukhov')
 
-# The middle bay of the station sits on the existing entrance node.
-for s in (-1,1):
-    for x in (4.72,6.48):
-        x*=s
-        bar(x,.45,4.5,.85,.77,9,cream)
-        for z,w,h,c in [(.42,1.12,.84,stone),(1,1.08,.14,lime),(8.2,1.08,.18,lime),(8.54,1.23,.33,lime)]:
-            bar(x,.49,z,w,1.02,h,c)
-    bar(s*3.84,.5,10.36,8.26,1.21,.31,lime,s*.329)
-    bar(s*3.84,-5.7,10.64,8.39,14,.18,'574944',s*.329)
-    bar(s*2.3,.29,2.88,.5,.5,5.76,lime)
-face([(-7.65,.43,9.12),(0,.43,11.76),(7.65,.43,9.12)],'e5c390')
-bar(0,0,4.55,13.93,.44,9.1,'dfbe91')
-bar(0,.27,3.8,7.66,.14,3.35,glass)
-arch(0,.365,5.31,0,3.19,glass,30)
-arch(0,.44,5.31,3.19,.28,lime,30)
-for j in range(1,12):
-    a=pi*j/12
-    rod((0,.39,5.31),(3.17*cos(a),.39,5.31+3.17*sin(a)),.044,cream,n=5)
-for j in range(-4,5):
-    bar(j*.84,.38,3.71,.074,.11,3.3,cream)
-for z in (2.62,4,5.33):
-    bar(0,.389,z,7.76,.11,.11,lime)
-for z,w,h in [(8.91,15.14,.28),(9.19,15.56,.19),(9.34,15.91,.1)]:
-    bar(0,.5,z,w,1.31,h,lime)
-for x in (-1.68,0,1.68):
-    bar(x,.49,1.38,1.61,.39,2.76,'4f3627')
+# Bila Tserkva railway station. OSM 95943974, local +Y faces the square.
+# Photographic references and unresolved details in survey/photo-references.csv.
+ochre,ivory,plinth,roof='d48847','f5eee1','73504a','29645e'
+pane='385261'
+
+def station_window(x,y,bottom,width,spring,door=False):
+    r=width/2
+    h=spring-bottom
+    bar(x,y+.075,bottom+h/2,width+.39,.16,h,ivory)
+    bar(x,y+.17,bottom+h/2,width,.074,h,pane)
+    arch(x,y+.212,spring,0,r,pane)
+    arch(x,y+.216,spring,r,.2,ivory)
+    for dx in (-r,0,r):
+        bar(x+dx,y+.23,bottom+h/2,.076,.064,h,ivory)
+    for z in (spring,spring-h*.26,bottom+.08):
+        bar(x,y+.23,z,width+.18,.075,.09,ivory)
+    for k in (1,2,3):
+        t=k*pi/4
+        rod((x,y+.231,spring),(x+r*cos(t),y+.231,spring+r*sin(t)),.027,ivory,n=4)
+    if door:
+        bar(x,y+.26,1.31,width+.12,.14,2.62,ivory)
+        bar(x,y+.34,2.82,width+.17,.13,.23,ivory)
+        for side in (-1,1):
+            bar(x+side*width*.242,y+.342,1.71,width*.429,.056,1.66,pane)
+            bar(x+side*.12,y+.396,1.14,.043,.063,.42,brass)
+        bar(x,y+.46,.015,width+.4,.94,.18,stone)
+    else:
+        bar(x,y+.2,bottom-.09,width+.52,.42,.18,ivory)
+
+def station_gable(x,y,half,eave,rise):
+    face([(x-half,y,eave),(x,y,eave+rise),(x+half,y,eave)],ochre)
+    for side in (-1,1):
+        bar(x+side*half/2,y+.13,eave+rise/2,((half+.25)**2+rise**2)**.5,.51,.28,ivory,side*atan2(rise,half))
+
+def station_roof(x,half,depth,eave,rise):
+    for side in (-1,1):
+        bar(x+side*half/2,-.44,eave+rise/2+.12,(half**2+rise**2)**.5,depth,.21,roof,side*atan2(rise,half))
+    bar(x,-.44,eave+rise+.25,.32,depth,.13,'356f66')
+
+def pilot(x,y,height):
+    bar(x,y+.09,height/2,.6,.35,height,ivory)
+    for z,w,h in [(.41,.84,.82),(height-.68,.71,.18),(height-.33,.89,.26)]:
+        bar(x,y+.17,z,w,.47,h,plinth if z<1 else ivory)
+
+from math import atan2
+from mathutils import Matrix
+# Stepped massing, with the wings and the projecting entrance at different depths.
+bar(1.29,-.53,3.21,74.77,21.92,8.48,ochre)
+bar(0,-.045,4.14,15.78,25.32,10.48,ochre)
+station_roof(0,8.08,26.8,9.42,3.68)
+for x in (-31.49,34.07):station_roof(x,4.89,23.77,7.61,2.14)
+for side in (-1,1):
+    y=10.43 if side==1 else 11.49
+    mid=12.615 if side==1 else 12.705
+    old=set(bm.verts)
+    station_gable(0,mid+.035,7.96,9.36,3.68)
+    for x in (-2.82,0,2.82):
+        station_window(x,mid,.71,2.45,7.06,x!=0 or side==1)
+        if x==0 and side==-1:
+            bar(x,mid+.28,2.73,2.5,.19,.28,ivory)
     for s in (-1,1):
-        bar(x+.38*s,.705,1.64,.66,.06,1.89,glass)
-        bar(x+.12*s,.765,1.04,.04,.055,.47,brass)
-bar(0,1.14,2.89,7.74,2.5,.16,'61574c')
-rod((0,.45,7.12),(0,.6,7.12),.96,iron,n=32)
-rod((0,.6,7.12),(0,.62,7.12),.84,lime,n=32)
-for j in range(12):
-    a=pi*j/6
-    bar(.715*sin(a),.65,7.12+.715*cos(a),.052,.049,.156,iron,a)
-bar(.18,.69,7.27,.046,.054,.51,iron,.88)
-bar(-.23,.69,7.31,.044,.058,.61,iron,-.88)
+        pilot(s*7.53,mid,9.38)
+        bar(s*5.96,mid+.08,2.04,1.73,.19,2.41,ivory)
+        bar(s*5.96,mid+.21,2.07,1.46,.1,2.14,pane)
+        for dx in (-.26,.26):bar(s*5.96+dx,mid+.29,2.06,.062,.07,2.19,ivory)
+        bar(s*5.96,mid+.29,2.63,1.49,.07,.07,ivory)
+        bar(s*6.06,mid+.18,6.52,3.74,.47,.29,ivory)
+        bar(s*6.06,mid+.1,.33,3.68,.37,1.12,plinth)
+    bar(0,mid+.14,11.42,.78,.17,1.03,'8a4136')
+    bar(0,mid+.24,11.42,.39,.07,.49,'dfb871')
+    # The centre of the plan is offset 1.29 m from the doors.
+    for s in (-1,1):
+        end=32.78+s*side*1.29
+        length=end-4.63-7.89
+        x=s*(7.89+length/2)
+        for z,h,d,color in [(.28,1.04,.23,plinth),(6.34,.17,.33,ivory),(7.13,.37,.45,ivory),(7.42,.16,.68,ivory)]:
+            bar(x,y+.08,z,length,d,h,color)
+        for k in range(5):
+            u=s*(7.89+length*(k+.5)/5)
+            station_window(u,y,.98,1.73,5.04,k==2)
+            if k:pilot(s*(7.89+length*k/5),y,6.39)
+        for u in (end-4.28,end+4.28):pilot(s*u,y,7.55)
+        station_gable(s*end,y+.024,4.76,7.5,2.14)
+        arch(s*end,y+.12,7.02,0,1.04,pane)
+        arch(s*end,y+.15,7.02,1.04,.26,ivory)
+        bar(s*end,y+.02,3.5,9.27,.12,7,ochre)
+        for dx in (-2.5,2.5):
+            xx=s*end+dx
+            bar(xx,y+.14,2.17,1.23,.19,2.44,ivory)
+            bar(xx,y+.26,2.17,.92,.07,2.05,pane)
+            bar(xx,y+.31,2.17,.052,.04,2.05,ivory)
+            bar(xx,y+.31,2.69,.99,.04,.055,ivory)
+            face([(xx-.75,y+.26,3.44),(xx,y+.26,4.34),(xx+.75,y+.26,3.44)],ivory)
+        bar(s*end,y+.13,3.48,.21,.23,6.96,ivory)
+        bar(s*end,y+.2,1.27,1.56,.16,2.54,ivory)
+        bar(s*end,y+.16,5.79,1.21,.17,2.36,pane)
+        bar(s*end,y+.31,5.79,.075,.07,2.36,ivory)
+        bar(s*end,y+.31,6.35,1.27,.07,.074,ivory)
+        bar(s*end,y+.22,6.76,8.53,.28,.18,ivory)
+        bar(s*end,y+.14,.26,9.24,.19,1.12,plinth)
+        bar(s*end,y+.31,1.41,.054,.04,2.26,stone)
+        bar(s*end,y+.34,1.21,.17,.05,.04,iron)
+        # Roof vents over the arched windows.
+        for k in (1,3):
+            u=s*(7.89+length*(k+.5)/5)
+            rod((u,y-4.1,8.07),(u,y-.91,8.07),.74,roof,n=16)
+            rod((u,y-.92,8.07),(u,y-.88,8.07),.62,iron,n=16)
+        p,q=7.76,10.24
+        front=y+.29
+        back=-side*.53
+        face([(s*7.88,front,p),(s*7.88,back,q),(s*(end-4.48),back,q),(s*(end-4.48),front,p)],roof)
+        bar(x,y+.25,7.66,length+.22,.31,.21,roof)
+        bar(x,y+.045,7.58,length,.28,.31,ivory)
+        for k in range(1,19):
+            u=s*(7.88+length*k/19)
+            rod((u,front,p),(u,back,q),.035,'36736d',n=4)
+    if side<0:
+        rotation=Matrix.Rotation(pi,3,'Z')
+        for v in set(bm.verts)-old:v.co=rotation@v.co
+# Side elevations reconstructed from the visible corner returns.
+for s in (-1,1):
+    old=set(bm.verts)
+    for dx in (-7.9,-3.95,0,3.95,7.9):
+        station_window(dx,0,1.02,1.63,5.04)
+    for z,h,d,color in [(.29,1.05,.26,plinth),(6.34,.17,.34,ivory),(7.13,.37,.45,ivory),(7.42,.16,.68,ivory)]:
+        bar(0,.12,z,22.03,d,h,color)
+    for dx in (-10.53,10.53):pilot(dx,0,7.56)
+    transform=Matrix.Translation((1.29+s*37.39,-.53,0))@Matrix.Rotation(-s*pi/2,4,'Z')
+    for v in set(bm.verts)-old:v.co=transform@v.co
+    # Close attic returns between the raised roofs and lower wings.
+    join=1.29+s*28.11
+    face([(join,-11.76,7.53),(join,-.53,10.24),(join,10.72,7.53)],roof)
+    bar(s*7.85,-.045,9.37,.13,25.26,.62,ivory)
+    for x in (s*5.25,1.29+s*32.78):
+        h=10.9 if abs(x)<7 else 9.84
+        bar(x,-1,h,.61,.64,1.08,roof)
+        bar(x,-1,h+.59,.85,.83,.11,'41766b')
 save('station')
-# Wing bay, repeated on either side of the entrance.
-bar(0,.06,3.89,3.68,.22,7.78,'e7c89b')
-for z in (1.95,5.49):
-    bar(0,.194,z,1.69,.13,2.33,cream)
-    bar(0,.295,z,1.44,.083,2.1,glass)
-    for x in (-.24,.24):
-        bar(x,.353,z,.051,.056,2.1,lime)
-    bar(0,.36,z+.38,1.43,.045,.065,cream)
-    bar(0,.24,z-1.21,1.85,.56,.14,lime)
-bar(-1.61,.186,3.76,.375,.46,7.52,lime)
-for z in (.37,3.6,7.31,7.77):
-    bar(0,.166,z,3.69,.62,.18,stone if z<1 else cream)
-save('stationBay')
+
+# Raised planting beds alongside benches on the platform.
+bar(0,0,-.045,4.35,1.59,.31,'594b41')
+for s in (-1,1):
+    bar(0,s*.81,-.015,4.57,.14,.46,'b3ab97')
+    bar(s*2.22,0,-.015,.14,1.49,.46,'ada791')
+for j in range(7):
+    x=.56*(j-3)
+    drum(x,0,.1,.24,.21,'405437',.265,7)
+    drum(x,0,.34,.19+.065*(j%3),.265,'627747',.103,7)
+save('stationBed')
+
 # Rosava. Thin paired uprights and high recessed glazing behind a deep soffit.
 bar(0,.02,6.65,98.61,.41,13.34,'ddd8c9')
 bar(0,.325,7.11,79.8,.24,7.97,'344f60')
@@ -287,9 +386,13 @@ for hood in (False,True):
         for x in (-.43,.43):
             rod((x,.03,.87),(x,.59,.98),.009,iron,n=4)
     save('garageHood' if hood else 'garagePlain')
-bar(0,0,.13,.43,.42,3.54,'955e48')
-bar(0,0,1.79,.54,.52,.15,stone)
-bar(0,0,1.94,.34,.34,.16,iron)
+# Origin at the highest supported corner of the roof opening.
+bar(0,0,-.04,.43,.42,2.38,'955e48')
+bar(0,0,.04,.47,.46,.165,zinc)
+bar(0,0,1.09,.49,.48,.12,'76483b')
+bar(0,0,1.19,.54,.52,.095,stone)
+bar(0,0,1.285,.31,.30,.103,iron)
+bar(0,0,1.37,.39,.39,.067,zinc)
 save('chimney')
 bar(0,0,0,.092,.13,1,zinc)
 for z in (-.39,0,.39):
