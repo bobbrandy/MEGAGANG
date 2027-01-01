@@ -43,13 +43,13 @@ const parkRaid=(()=>{
  }
  document.querySelector('#start').addEventListener('click',prepareVoice)
  function speak(){
-  if(!lines.length||performance.now()<until||Math.random()>.48)return
+  if(!lines.length||context.state!=='running'||performance.now()<until)return
   last=(last+1+Math.floor(Math.random()*(lines.length-1)))%lines.length
   voice=context.createBufferSource()
   voice.buffer=lines[last]
   voice.connect(volume)
   voice.start()
-  until=performance.now()+7600
+  until=performance.now()+2000+Math.random()*13000
  }
  const bar=document.createElement('div')
  bar.id='parkHealth';bar.hidden=true
@@ -68,11 +68,14 @@ const parkRaid=(()=>{
  const base=mats.grey.color.clone()
  const offline={hp:12000,maxHp:12000,count:0,ready:false}
  let state=null,stamp=0,clock=0
- function sync(data){
+ function sync(data,audible=false){
+  const previous=state
   state=data;stamp=performance.now()
   if(!data?.hp){bar.hidden=true;voice?.stop();voice=null;body.visible=target.canHit=false;return}
   Object.assign(target,{hp:data.hp,spawn:data.spawn,canHit:data.ready})
   step(0);display()
+  // Compare consecutive snapshots of the same boss, including hits by other players.
+  if(audible&&data.ready&&previous?.spawn===data.spawn&&previous?.hp>data.hp)speak()
  }
  function step(dt){
   const age=performance.now()-stamp
@@ -101,5 +104,5 @@ const parkRaid=(()=>{
  function nearby(){
   return body.visible&&body.position.distanceTo(hero.position)<40?(state||offline):null
  }
- return {speak,target,sync,step,nearby,get state(){return state}}
+ return {target,sync,step,nearby,get state(){return state}}
 })()

@@ -338,7 +338,7 @@ const onlineCity=(()=>{
     }else districtRun.say(event.winner?'Фуражку отримав гравець #'+event.winner:'Максимку здолано')
     continue
    }
-   if(event.stomp){parkRaid.speak();battle.contact(event.stomp);continue}
+   if(event.stomp){battle.contact(event.stomp);continue}
    if(event.defeated){
     districtRun.say('PvP · '+(++score)+' · Здолано гравця #'+event.defeated)
     continue
@@ -441,7 +441,7 @@ const onlineCity=(()=>{
      }
     }
     for(const event of data.hits)if(event.seq>ack){inbox.push(event);ack=event.seq}
-    parkRaid.sync(data.raid);sync(data.peers)
+    parkRaid.sync(data.raid,!paused());sync(data.peers)
    }
   }catch(error){
    if(version===generation){status(null);clear();delay=1200;console.warn('Онлайн',error)}
