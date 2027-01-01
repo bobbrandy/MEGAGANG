@@ -3,9 +3,9 @@ const marketWalls=[]
 let marketBase
 function marketFloor(x,z){
  const t=(x-776+z-56)*Math.SQRT1_2,d=(776-x+z-56)*Math.SQRT1_2
- // The two high corners and the covered walks share a continuous slab.
+ // The four corners and the covered walks share a continuous slab.
  const outside=Math.max(Math.abs(t),Math.abs(d)),along=Math.min(Math.abs(t),Math.abs(d))
- if(outside>=30.85&&outside<=34.27&&along>=4.5&&d<9.86)return marketBase+2.22
+ if(outside>=30.85&&outside<=34.27&&along>=4.5)return marketBase+2.22
  if(d<16||d>42.1||Math.abs(t)>(d>37?2.15:2.45))return null
  return marketBase+(d<=36?(d-16)*.1105:Math.min(13,1+Math.floor((42.1-d)/.34))*.17)
 }
@@ -16,21 +16,8 @@ function marketHall(outline){
  const pool=new Path2D()
  pool.arc(776,56,2.18,0,Math.PI*2)
  indexWall(pool,[[776,56]],2.2);marketWalls.push(pool)
- function turned(points,color,segments=40){
-  batch(new T.LatheGeometry(points.map(([r,y])=>new T.Vector2(r,y)),segments),color,776,0,56)
- }
- turned([[2.12,-.15],[2.12,.51],[1.94,.51],[1.94,.22]],'#514941')
- turned([[2.18,.48],[2.18,.56],[1.91,.56],[1.91,.47]],'#403c38')
- for(let row=0;row<3;row++)for(let j=0;j<36;j++){
-  const a=(j+.5*(row%2))*Math.PI/18
-  batch(new T.BoxGeometry(.355,.147,.072),['#786d64','#72655a','#5a554e','#938478'][(j*7+row+Math.floor(j/4))%4],
-   776+2.123*Math.sin(a),.079+row*.16,56+2.123*Math.cos(a),a)
- }
- batch(new T.CylinderGeometry(1.95,1.95,.11,48),'#576d6b',776,.325,56)
- turned([[.46,.36],[.48,.46],[.34,.51],[.3,.57],[.21,.61],[.16,.83],[.27,.91],
-  [.29,1.01],[.17,1.12],[.2,1.19],[.41,1.24],[.62,1.38],[.64,1.46],[.55,1.47],[.34,1.33],[0,1.32]],'#996448',28)
- turned([[.33,.55],[.33,.6],[.26,.61]],'#bb8d63',28)
- batch(new T.CylinderGeometry(.51,.51,.025,32),'#566b6b',776,1.4,56)
+ Object.assign(cityKit,brumGallerySite)
+ for(const name of ['brumWalks','brumBasin'])facadePart(name,776,0,56)
  const W=34.1,finish=limePlinth()
  for(let side=0;side<4;side++){
   const a=Math.PI/4+side*Math.PI/2,c=Math.cos(a),s=Math.sin(a)
@@ -108,22 +95,14 @@ function marketHall(outline){
   segment(W,.01,4.24,18,25.1,plaster)
   segment(30.88,4.36,4.6,14.7,23.49,'#938776')
   segment(W+.12,2.14,.16,18.55,25,'#acaa99')
-  // Narrow cross joints in the stone floor and an end rail at the drop.
+  // The drop is guarded at the outer arches, not across the covered walk.
   for(const sign of [-1,1]){
-   const short=side===0&&sign<0||side===2&&sign>0
    // White barrel vault and a limewashed shop wall behind the open arcade.
    const end=30.88
    box(sign*(4.5+end)/2,4.23,30.863,end-4.5,4.07,.041,plaster)
    for(let j=0;j<14;j++){
     const vault=(k,t)=>[sign*t,5.27+.98*Math.sin(k*Math.PI/14),32.18+1.34*Math.cos(k*Math.PI/14)]
     face([vault(j,4.5),vault(j+1,4.5),vault(j+1,end),vault(j,end)],trim)
-   }
-   if(stair)continue
-   const limit=short?9.86:30.88
-   for(let x=5;x<limit;x+=1.17)box(sign*x,2.224,32.59,.015,.008,2.97,'#847d72')
-   if(short){
-    box(sign*limit,3.14,32.43,.045,.055,2.78,iron)
-    for(let k=0;k<14;k++)box(sign*limit,2.69,31.12+k*.2,.04,.94,.04,iron)
    }
   }
   {
@@ -220,7 +199,7 @@ function marketHall(outline){
    for(const [j,w] of widths.entries()){
     const x=sign*(start+w/2),r=(w-.88)/2,base=4.13,rise=j===5?1.32:1.88
     const downhill=side===3||side===0&&sign<0&&j>=1||side===2&&sign>0&&j>=1
-    if(downhill)barrier(x-w/2,x+w/2,31,34.2)
+    if(downhill)barrier(x-w/2,x+w/2,33.34,34.2)
     else{
      for(const dir of [-1,1]){
       const pillar=x+dir*(r+.22)
@@ -265,10 +244,8 @@ function marketHall(outline){
      box(x+dir*(r+.18),base,33.74,.47,.16,.85,trim)
      box(x+dir*(r+.18),2.37,33.74,.44,.28,.8,'#dcd3bd')
     }
-    if(j<5&&!downhill)ornament('brLamp',x,6.26,32.18)
+    if(j<5)ornament('brLamp',x,6.26,32.18)
     if(side===0&&sign===1&&j<4)ornament('brCafe',x,2.222,33.21)
-    if(downhill)for(let k=0;k<2;k++)box(x,2.33+k*.79,33.92,r*2,.04,.04,iron)
-    if(downhill)for(let k=-r+.1;k<r;k+=.2)box(x+k,2.72,33.92,.023,.8,.025,iron)
     if(j<5){
      if(side===0&&sign===1&&j<4){
       ornament('brOpen',x,2.22,30.99)
@@ -340,7 +317,7 @@ function marketHall(outline){
    }
   }
   segment(4.5,2.2,4.4,6.4,32.85,plaster)
-  for(const dir of [-1,1])barrier(dir*gap,dir*4.55,34,37)
+  for(const dir of [-1,1])barrier(dir*gap,dir*4.55,29.65,37)
   {
    const arch=new T.Shape()
    arch.moveTo(-4.5,4.4);arch.lineTo(-2.39,4.4);arch.lineTo(-2.39,5.84)

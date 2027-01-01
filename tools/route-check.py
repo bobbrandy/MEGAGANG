@@ -85,6 +85,27 @@ for(const [side,sign] of [[0,1],[1,-1],[1,1],[2,-1]]){
  }))
  test.gallery.push({clear,bays})
 }
+// Follow the centre of both legs round each corner and test the protective rail
+// independently of the five open bays on the high side.
+test.galleryTurns=[]
+for(let side=0;side<4;side++){
+ const f=parkFrame(776,56,Math.PI/4+side*Math.PI/2)
+ const next=parkFrame(776,56,Math.PI/4+((side+1)%4)*Math.PI/2)
+ const walk=[]
+ for(let j=0;j<=270;j++){
+  walk.push(f.at(32.31-j*.1,32.31))
+  walk.unshift(next.at(-32.31+j*.1,32.31))
+ }
+ if(Math.hypot(walk[270][0]-walk[271][0],walk[270][1]-walk[271][1])>.001)throw Error("gallery corner")
+ const clear=walk.every(p=>free(...p)&&Math.abs(footHeight(...p)-marketBase-2.22)<.015)
+ const stops=[-1,1].every(s=>!free(...f.at(4*s,32.31)))
+ const rails=[-1,1].every(s=>[0,1,2,3,4,5].every(j=>{
+   const highDrop=side===3||j>=1&&(side===0&&s<0||side===2&&s>0)
+   const t=s*(4.5+5.36*j+(j===5?1.4:2.68))
+   return !highDrop||!free(...f.at(t,33.92))
+ }))
+ test.galleryTurns.push({clear,stops,rails})
+}
 test.marketGrade=[0,1,2].map(side=>{
  const f=parkFrame(776,56,Math.PI/4+side*Math.PI/2)
  const samples=Array.from({length:471},(_,i)=>footHeight(...f.at(0,14+i*.1)))
@@ -640,6 +661,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(d>32 and abs(h-2.21)<.01 for d,h in results["marketRuns"])
  assert results["stairRoutes"] and results["annex"] and results["beds"]
  assert all(abs(w["rise"]-2.12)<.02 and w["maxSlope"]<.26 for w in results["marketGrade"])
+ assert len(results["galleryTurns"])==4 and all(all(w.values()) for w in results["galleryTurns"])
  assert all(w["clear"] and all(w["bays"]) for w in results["gallery"])
  assert results["randomStart"] and results["returnMarket"]
  assert results["basinWalk"] and results["diningSteps"] and results["diningRoute"]
