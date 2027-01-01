@@ -87,3 +87,9 @@ tools/theatre-three.py формирует models/teatralna-132224303.blend, пр
 tools/mudroho-seventeen.py создаёт models/mudroho-108642984.blend и maps/assets/mudrohoSouth.js. maps/center.html и maps/mudroho17.js подключают юго-восточный фасад с арочным входом, двумя крыльцами, оградой и четырьмя посадками. Адрес дополнен по карточке банка. В tools/city-inventory.py, survey и CITY_PROGRESS.md учтена частичная проверка. Внутренний двор и остальные фасады пока не приняты. Механика лестницы на северо-западе не менялась.
 
 Для проверки запустить генератор с bpy, sh tools/check-js.sh и tools/city-check.py --facades --osm 108642984 в Chrome. Позиции для двух замеров добавлены в survey/facade-views.csv.
+
+## Проезд в дом № 17 · bobbrandy · bobbrandy/city-audit
+
+Обновлены tools/mudroho-seventeen.py, models/mudroho-108642984.blend, maps/assets/mudrohoSouth.js, maps/center.html и maps/mudroho17.js. Западное крыло получило вход с двумя лестницами и проём под вторым этажом. Контур препятствий соответствует проёму. Движок движения не менялся. Размеры оценочные, фасад сверен с панорамами 2011 года.
+
+Проверка — генератор с bpy, sh tools/check-js.sh, tools/city-check.py --facades --osm 108642984 с тестом свободного прохода и боковых стен. Четыре ракурса и замеры в survey/facade-views.csv, survey/facade-performance.csv и CITY_PROGRESS.md.

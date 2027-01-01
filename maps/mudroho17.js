@@ -55,14 +55,22 @@ function workshopHouse(rings,h){
     }
     continue
    }
+   if(row===outer&&i===3){
+    for(const [t,d,y,w,label,color] of [[17,2.23,4.49,4.42,'ЮВЕЛІРНИЙ','#34588d'],[24,.69,4.75,4.35,'ОБРУЧКИ','#903b33']]){
+     const [X,Z]=g.at(l-t,-d)
+     letters(label,w,.66,color,X,y,Z,-Math.atan2(v-z,u-x)+Math.PI)
+    }
+    continue
+   }
    const side=row===inner?1:-1
    const wall=(t,d,y,w,H,D,color)=>g.box(t,y,side*d,w,H,D,color)
-   wall(l/2,.08,.51,l,1.08,.22,dark)
+   if(i!==3)wall(l/2,.08,.51,l,1.08,.22,dark)
+   else for(const [t,w] of [[4.04,8.08],[(l+12.14)/2,l-12.14]])wall(t,.08,.51,w,1.08,.22,dark)
    wall(l/2,.16,h-.18,l+.32,.37,.45,cream)
    const count=Math.floor(l/3.92)
    for(let k=0;k<count;k++){
     const t=l*(k+.5)/count
-    boulevardPane(wall,t,.02,2.41,1.75,2.18,cream,2)
+    if(i!==3||t<7.1||t>13.15)boulevardPane(wall,t,.02,2.41,1.75,2.18,cream,2)
     boulevardPane(wall,t,.02,6.17,1.83,2.38,cream,2)
    }
   }

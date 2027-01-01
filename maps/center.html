@@ -99,6 +99,17 @@ g.scale(3,3);g.fillStyle='#798956';g.fillRect(0,0,1000,1000)
 g.lineJoin=g.lineCap='round'
 function paint(p,f,s,w){if(f){g.fillStyle=f;g.fill(p)}if(s){g.strokeStyle=s;g.lineWidth=w;g.stroke(p)}}
 // Cathedral forecourt and shop aprons. Roads and footprints paint over these paths.
+function workshopGround([outer,inner]){
+ // Intersect the two parallel passage walls with the outer and inner edges.
+ const [x,z]=outer[5],dx=outer[0][0]-x,dz=outer[0][1]-z,L=Math.hypot(dx,dz)
+ const along=([u,v])=>((u-x)*dx+(v-z)*dz)/L
+ function cut(a,b,t){
+  const k=(t-along(a))/(along(b)-along(a))
+  return a.map((v,i)=>v+(b[i]-v)*k)
+ }
+ const out=t=>cut(outer[5],outer[0],t),inside=t=>cut(inner[1],inner[3],t)
+ return [...outer.slice(0,6),out(22),inside(22),inner[1],inner[0],inner[4],inner[3],inside(26),out(26),outer[0]]
+}
 // Estimated recess under the hotel overhang. Keep the two ground-floor
 // walls parallel through the passage, without changing the surveyed roof line.
 function hotelPodium(points){
@@ -162,6 +173,7 @@ for(let [k,d,n,b,way] of data){
    'M656,451 702,411 709,420 668,459 688,481 684,485 662,461 650,465Z'
   ])paint(new Path2D(path),'#b6aea2')
  }
+ if(way===108642984)d='M'+workshopGround(d.slice(1).split(' M').map(r=>r.split(' ').map(pair=>pair.split(',').map(Number)))).join(' ')
  if(way===284493400)d='M'+hotelPodium(d.slice(1).split(' ').map(pair=>pair.split(',').map(Number))).join(' ')
  if(way===132151667)d=brigadeCorner(d)
  if(way===1576361010)d='M'+dynastiaPodium(d.slice(1).split(' ').map(pair=>pair.split(',').map(Number))).join(' ')
@@ -498,7 +510,8 @@ for(let [k,d,levels,bridge,id,kind] of data){
   details(id,kind,points,h,roof,heights);continue
  }
  if(id===108642984){
-  block(-2,2,'#726c63');block(0,h,wall);block(h,.36,roof)
+  const ground=new T.Shape(vec(workshopGround(rings)))
+  block(-2,2,'#726c63',ground);block(0,4.2,wall,ground);block(4.2,h-4.2,wall);block(h,.36,roof)
   workshopHouse(rings,h);continue
  }
  if(id===132197979){

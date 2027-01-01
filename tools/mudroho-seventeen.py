@@ -93,4 +93,65 @@ for t in (5,17.4,34.9,42):
         b(t+s*.6,4.32,.055,.09,.13,1.28,'a59b8c')
         b(t,4.32+s*.6,.055,1.12,.13,.09,'a59b8c')
 finish('mudroho17Steps','site')
+# West wing. Build in its own street frame before rotating into the south scene.
+from mesh_kit import bm
+from mathutils import Matrix
+def west_frame():
+    angle=math.atan2(37.11,39.6)-math.atan2(-35.41,33.5)
+    bm.transform(Matrix.Rotation(-angle,4,'Z') @ Matrix.Translation((-math.hypot(33.5,35.41),0,0)))
+W=math.hypot(33.5,35.41)
+for lo,hi in [(0,22),(26,W)]:
+    t=(lo+hi)/2
+    b(t,.105,2.08,hi-lo,4.23,.25,'dacfc0')
+    b(t,.22,.71,hi-lo,1.49,.18,stone)
+    b(t,.24,1.49,hi-lo,.084,.26,'a69282')
+    for j in range(int(hi-lo)):
+        b(lo+.46+j,.316,.72,.021,1.42,.02,'736a63')
+b(W/2,.095,6.31,W,4.23,.28,'dacfc0')
+b(W/2,.16,8.29,W,.31,.48,white)
+for i,t in enumerate((5,9,13,17,20.2,24,28,31.9,35.8,39.7,43.6,47)):
+    pane(t,.33,6.32,1.52,2.15,('43505d','364346','5a5350')[i%3])
+    if t not in (5,9,17,20.2,24):
+        pane(t,.33,2.94,1.47,1.89,'454e53')
+for t in (35.8,39.7,43.6):
+    b(t,.35,.72,1.58,.85,.11,'27272b')
+    for j in range(7):
+        rail(t-.66+j*.22,.43,.32,t-.66+j*.22,.43,1.12,.025,'93867b')
+    for z in (.38,1.09):b(t,.44,z,1.61,.045,.045,iron)
+for t in (13,32,44):
+    b(t+1.24,.58,4.01,.92,.61,.47,'c4beb1')
+    for j in range(7):b(t+.96+j*.09,.83,4.01,.039,.41,.035,'766d66')
+pane(17,.42,2.74,2.26,2.55,'3d4a53')
+b(17,1.05,4.24,4.38,.19,2.18,'494e66')
+b(17,2.12,4.49,4.62,.76,.16,'34588d')
+b(24,.43,4.75,4.55,.97,.45,'ded1ac')
+# Gate leaves lie folded against the reveals, keeping the route clear.
+b(24,-3.74,4.17,4.02,.12,7.66,'776d62')
+for sign in (-1,1):
+    t=24+sign*1.95
+    b(t,-3.74,2.04,.15,4.13,7.66,'958679')
+    b(t,-3.74,.63,.21,1.28,7.66,'574f4d')
+    for d in (.16,-7.49):b(t,d,2.04,.28,4.12,.29,'c0b49a')
+    b(t-sign*.15,-.94,.53,.14,.94,1.91,'827d73')
+    for z in (1,2.49,3.54):b(t-sign*.15,-.94,z,.086,.084,1.94,iron)
+    for j in range(10):
+        b(t-sign*.15,-.05-j*.2,2.24,.042,2.56,.04,iron)
+for d in (-2.4,-5.5):
+    b(24,d,4.02,3.83,.16,.34,'635951')
+    b(24,d,3.91,.73,.081,.19,'dbd2ae')
+west_frame()
+finish('mudroho17West','building')
+b(17,1.51,.675,3.31,1.35,2.96,'796c60')
+for s in (-1,1):
+    for j in range(9):
+        t=17+s*(1.79+.31*j)
+        b(t,1.5,.075*(9-j),.32,.15*(9-j),2.72,'ab9987')
+        rail(t,2.79,1.35-j*.15,t,2.79,2.25-j*.15)
+    rail(17+s*1.79,2.79,2.25,17+s*4.27,2.79,1.05,.047)
+b(17,2.94,.73,3.56,1.51,.22,'62594f')
+for j in range(6):
+    for k in range(9):
+        b(15.43+.389*k+.095*(j%2),3.08,.14+j*.235,.363,.21,.084,('72695e','86796c','504943')[(j+2*k)%3])
+west_frame()
+finish('mudroho17WestSteps','site')
 export('mudroho-108642984.blend','mudrohoSouth')

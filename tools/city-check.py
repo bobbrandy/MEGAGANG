@@ -70,6 +70,21 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='108642984' for row in views):
+        # Trace the opening from the pavement to the courtyard and check both jambs.
+        assert tab.evaluate("""()=>{
+          const a=Math.atan2(35.41,33.5),c=Math.cos(a),s=Math.sin(a)
+          const point=(t,d)=>[876.92+t*c-d*s,106.01+t*s+d*c]
+          for(const t of [23,24,25]){
+            let last
+            for(let i=0;i<=60;i++){
+              const [x,z]=point(t,2-i*.2),h=footHeight(x,z)
+              if(!free(x,z)||!Number.isFinite(h)||Math.abs(h-last)>.3)return false
+              last=h
+            }
+          }
+          return [21,22,26,27].every(t=>!free(...point(t,-4)))
+        }"""),'Mudroho 17 passage or side walls obstructed'
     for index,site in enumerate(locations):
         result = tab.evaluate(sample, site)
         if views:
