@@ -108,7 +108,7 @@ const profiles={
 
  95928822:[3,'#faf4e1','#973b3c'],95928819:[2,'#ede7d7','#756e62'],
  98662985:[5,'#c7ae8d','#666870'],98663061:[5,'#e1dacf','#666870'],
- 95928821:[4,'#53b2b1'],95928823:[5,'#ded4bf'],95928944:[5,'#cfc7b8','#666870'],108639473:[2,'#cac9bd'],
+ 95929867:[3,'#c89c78','#767570'],95928821:[4,'#53b2b1'],95928823:[5,'#ded4bf'],95928944:[5,'#cfc7b8','#666870'],108639473:[2,'#cac9bd'],
  491969493:[3,'#e4e6df'],1571745905:[2,'#e4e6df'],1571745906:[1,'#4e5053'],
  108639471:[5,'#c69879'],108637774:[4,'#d4ad8e','#72483c'],
  132151376:[3,'#e3ae6d','#686660'],132151437:[2,'#f3d9a1','#57736e'],
@@ -550,6 +550,7 @@ function apartmentBalcony(e,t,y,key,top){
  }
 }
 function details(id,kind,points,h,roof,heights){
+ if(id===95929867)return sobornaEleven()
  if(id===95928822)return councilHouse()
  if(id===95928819)return mudrohoFour()
  if(id===95928821)return dorm12()
@@ -1016,7 +1017,7 @@ function mudrohoTen(){
 
 // D3. Street directions from mapped fronts. Cornices, opening rhythm and
 // door surrounds are reconstruction details pending contemporary street photos.
-const precinctRoofs=new Set([132151223,95928819,95928944,95929665,95929867,96712810,96712813,96712817,141950580])
+const precinctRoofs=new Set([132151223,95928819,95928944,95929665,96712810,96712813,96712817,141950580])
 function precinctFacade(id,edges,ys){
  if(id===96712817){
   const front=edges[4],{boxAt:b,bays:{n,step}}=front
@@ -1028,7 +1029,7 @@ function precinctFacade(id,edges,ys){
   }
  }
  if(id===95929665)mlynovaEight(edges[0],ys[1])
- const h=ys.at(-1),shop=id===141950580||id===95929867
+ const h=ys.at(-1),shop=id===141950580
  const trim=shop?'#d8d0bc':'#eee5cd'
  const long=edges.reduce((a,b)=>a.l>b.l?a:b)
  const entrance=edges.find(e=>e.l>long.l*.94&&(id===95928944||id===132151223?e.dx>0:e.dx<0))||long
@@ -1076,7 +1077,7 @@ function precinctFacade(id,edges,ys){
   b(t,.83,3.22,w+.4,.19,1.72,'#535754')
   b(t,.92,.01,w+.32,.2,1.89,'#8d877d')
  }
- if([96712817,96712813,95929867,95929665].includes(id)){
+ if([96712817,96712813,95929665].includes(id)){
   const n=id===96712817?4:2
   for(let i=0;i<n;i++){
    const t=long.l*(.26+.48*i/(n-1))
@@ -1422,4 +1423,18 @@ function fourLevel(x,z){
  const t=(x-633.81)*c-(z-437.19)*s,d=(x-633.81)*s+(z-437.19)*c
  if(Math.abs(t-fourDoor)>1.87||d<0||d>3.14)return null
  return fourBase+.14*Math.min(4,1+Math.floor((3.14-d)/.35))
+}
+
+const soborna11Angle=-Math.atan2(-8.3,-36.8)
+function sobornaEleven(){
+ const f=parkFrame(682.51,581.32,soborna11Angle)
+ Object.assign(cityKit,soborna11Site)
+ facadePart('soborna11House',682.51,0,581.32,soborna11Angle)
+ cityAdditions.push(['soborna11Hedges',682.51,0,581.32,soborna11Angle,1,1,true])
+ for(const t of [5,13,27])f.solid(t,6.3,6,.83)
+ for(const [t,w] of [[9,14],[30,12]])f.solid(t,-18,w,.09)
+ const [,name,,,color]=businesses.find(([id])=>id===95929867)
+ const [x,z]=f.at(Math.hypot(36.8,8.3)-20.3,-14.97)
+ letters(name,8.15,.72,color,x,3.36,z,soborna11Angle+Math.PI)
+ displayedBusinesses.push([name,x,z])
 }

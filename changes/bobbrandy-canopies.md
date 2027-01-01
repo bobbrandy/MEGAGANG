@@ -192,3 +192,10 @@ bobbrandy · bobbrandy/city-audit. Запуск tools/mudroho2.py в Python с b
 
 Chrome на M4, ширина 1152, три точки около 60 FPS, p95 до 17,8 мс. Проверены три подхода, столкновения с фонарями и вазонами. Кадры на SSD в review/city/m10 и review/city/m12ap.
 bobbrandy · bobbrandy/city-audit. Запуск tools/apelsin.py через Python с bpy сохраняет models/apelsin-491969493.blend и maps/assets/apelsinSite.js. Изменены center.html, district.js, survey и tools/city-inventory.py. Повторить sh tools/check-js.sh и на свежей сборке CITY_CHECK_URL=http://127.0.0.1:18858/ python tools/city-check.py --facades --osm 491969493.
+
+### Соборная площадь, 11 · 95929867
+
+Три этажа видны с [площади](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.114145%2C49.792636&panorama%5Bdirection%5D=180%2C4&panorama%5Bfull%5D=true), [с торца](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113702%2C49.792423&panorama%5Bdirection%5D=120%2C4&panorama%5Bfull%5D=true) и [со стороны проспекта](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.114357%2C49.791942&panorama%5Bdirection%5D=356%2C4&panorama%5Bfull%5D=true). В игре три этажа, исходные данные OSM сохраняют два. В Blender собраны крыша, балконы, витрины, ограда, дорожки и посадки. [Объявление магазина](https://robota.ua/company0/vacancy9839258) подтверждает адрес. Положение вывески, часть окон и восточный торец приблизительны. Независимую фотографию фасада ещё предстоит найти. Кадры на SSD в review/city/s110 и review/city/s114.
+
+В Chrome на M4 при ширине 1152 проверены четыре подхода, этажность, ограда и изгородь. В трёх ракурсах около 60 FPS, p95 до 18,2 мс.
+bobbrandy · bobbrandy/city-audit. Запуск tools/soborna11.py в Python с bpy сохраняет models/soborna11-95929867.blend и maps/assets/soborna11Site.js. Изменены center.html, district.js, environment.js, scale.js, survey и tools/city-inventory.py. Повторить sh tools/check-js.sh и на свежей сборке CITY_CHECK_URL=http://127.0.0.1:18858/ python tools/city-check.py --facades --osm 95929867.

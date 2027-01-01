@@ -183,6 +183,14 @@ function plantCard(m,x,y,z,w,h,angle,tint){
 function plantTree(x,z,type,h,turn){
  if(z>930&&z<995&&southPaths.some(path=>g.isPointInPath(path,x,z)))return
  if(railClearance(x,z))return
+ // Soborna 11. Keep the two shop approaches and the east wall clear.
+ if(x>640&&x<687&&z>560&&z<595){
+  const c=Math.cos(soborna11Angle),s=Math.sin(soborna11Angle)
+  const t=(x-682.51)*c-(z-581.32)*s,d=(x-682.51)*s+(z-581.32)*c
+  if(d>0&&d<12&&(Math.abs(t-20.3)<3||Math.abs(t-34.1)<2))
+   [x,z]=parkFrame(682.51,581.32,soborna11Angle).at(t<27?14:29,d>7.5?d:4.1)
+  if(t<0&&t>-2&&d<0&&d>-13)[x,z]=parkFrame(682.51,581.32,soborna11Angle).at(-3.3,d)
+ }
  treeSites.push([x,z,h,turn,type])
 }
 function addTree(x,z){
