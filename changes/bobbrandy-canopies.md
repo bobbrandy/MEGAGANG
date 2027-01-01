@@ -69,3 +69,9 @@
 В tools/cinema-site.py добавлены западная стена, входы, ступени и пять посадок с макетами крон. Исходник models/cinema-108643516.blend и экспорт maps/assets/cinemaSite.js проверяет tools/cinema-site-check.py. В maps/center.html и maps/environment.js добавлены дорожки и посадки. Пропорции закрытых деревьями участков приблизительны. Статус частичный.
 
 Проверка — запустить оба скрипта по порядку с bpy, затем sh tools/check-js.sh. В Chrome проверить проход с запада и вход со стороны площади через tools/city-check.py --facades --osm 108643516. Результаты в CITY_PROGRESS.md и survey/facade-performance.csv.
+
+## Театральная, 3 · bobbrandy · bobbrandy/city-audit
+
+tools/theatre-three.py формирует models/teatralna-132224303.blend, проверяет геометрию после повторного открытия и пишет maps/assets/teatralnaThree.js. В maps/center.html, campus.js, city.js и district.js подключена отдельная модель с входными площадками. По двум панорамам 2011 года видны три этажа. Расхождение с пятью этажами в исходных данных отмечено в tools/city-inventory.py, survey и CITY_PROGRESS.md. Современное состояние не подтверждено.
+
+Проверки — запуск генератора с bpy, sh tools/check-js.sh, Chrome через tools/city-check.py --facades --osm 132224303 и пересчёт реестра, центра и районов.

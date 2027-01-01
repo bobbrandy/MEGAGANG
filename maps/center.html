@@ -448,7 +448,7 @@ function batch(geo,color,x,y,z,angle=0){
   b.array.set(v,b.length-v.length)
  }
 }
-</script><script src="assets/foliage.js"></script><script src="assets/ash.js"></script><script src="assets/linden.js"></script><script src="assets/cityKit.js"></script><script src="assets/cinemaSite.js"></script><script src="assets/cityShade.js"></script><script src="city-kit.js"></script><script src="woodland.js"></script><script src="assets/centreGreen.js"></script><script src="environment.js"></script><script src="hotel.js"></script><script src="arcade.js"></script><script src="mudroho17.js"></script><script src="east-square.js"></script><script src="trade-square.js"></script><script src="roof-data.js"></script><script src="roofs.js"></script><script src="club-lane.js"></script><script src="park-rides.js"></script><script src="campus.js"></script><script src="mlynova.js"></script><script src="mill.js"></script><script src="castle-hill.js"></script><script src="theatre.js"></script><script src="shevchenko.js"></script><script src="east-houses.js"></script><script src="boulevard.js"></script><script src="mudroho.js"></script><script src="district.js"></script><script src="scale.js"></script><script src="roadside.js"></script><script src="city.js"></script><script>
+</script><script src="assets/foliage.js"></script><script src="assets/ash.js"></script><script src="assets/linden.js"></script><script src="assets/cityKit.js"></script><script src="assets/cinemaSite.js"></script><script src="assets/teatralnaThree.js"></script><script src="assets/cityShade.js"></script><script src="city-kit.js"></script><script src="woodland.js"></script><script src="assets/centreGreen.js"></script><script src="environment.js"></script><script src="hotel.js"></script><script src="arcade.js"></script><script src="mudroho17.js"></script><script src="east-square.js"></script><script src="trade-square.js"></script><script src="roof-data.js"></script><script src="roofs.js"></script><script src="club-lane.js"></script><script src="park-rides.js"></script><script src="campus.js"></script><script src="mlynova.js"></script><script src="mill.js"></script><script src="castle-hill.js"></script><script src="theatre.js"></script><script src="shevchenko.js"></script><script src="east-houses.js"></script><script src="boulevard.js"></script><script src="mudroho.js"></script><script src="district.js"></script><script src="scale.js"></script><script src="roadside.js"></script><script src="city.js"></script><script>
 const shadowBlocks=[]
 const skylineCanvas=document.createElement('canvas'),skylineContext=skylineCanvas.getContext('2d')
 skylineCanvas.width=skylineCanvas.height=1024
@@ -463,7 +463,7 @@ for(let [k,d,levels,bridge,id,kind] of data){
  const vec=ring=>ring.map(([x,z])=>new T.Vector2(x,-z))
  const shape=new T.Shape(vec(points))
  for(const hole of rings.slice(1))shape.holes.push(new T.Path(vec(hole)))
- const [floors,wall,roof='#686768']=design(id,kind,levels,points),heights=floorSchedule(id,kind,floors,levels),h=id===371484184?15.6:id===98649867?15.75:heights[floors]
+ const [floors,wall,roof='#686768']=design(id,kind,levels,points),heights=floorSchedule(id,kind,floors,levels),h=id===132224303?10.76:id===371484184?15.6:id===98649867?15.75:heights[floors]
  // Store roof and grade in quarter metres for distant glass reflections.
  skylineContext.fillStyle='rgb('+[Math.round((pad+h+16)*4),Math.round((pad+16)*4),id%255].join(',')+')'
  skylineContext.fill(new Path2D(d),'evenodd')
@@ -485,6 +485,11 @@ for(let [k,d,levels,bridge,id,kind] of data){
   const geo=new T.ExtrudeGeometry(shell,{depth:h+2,bevelEnabled:false})
   batch(geo.rotateX(-Math.PI/2),wall,0,-2,0)
   batch(new T.ExtrudeGeometry(shell,{depth:.36,bevelEnabled:false}).rotateX(-Math.PI/2),roof,0,h,0)
+  details(id,kind,points,h,roof,heights);continue
+ }
+ if(id===132224303){
+  block(-2,2,'#705b53')
+  cityWall(points,h,id,heights,kind)
   details(id,kind,points,h,roof,heights);continue
  }
  if(id===108642984){
