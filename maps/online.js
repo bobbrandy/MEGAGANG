@@ -331,13 +331,14 @@ const onlineCity=(()=>{
   defeat=0
   for(const event of inbox){
    if(event.raidWin){
-    if(event.reward===null){districtRun.say('Атланта Шепеля здолано');continue}
-    const item=event.reward==='shades'?'shades':'peak'
-    const name=item==='shades'?'Окуляри Наташі':'Фуражка Максимки'
+    const item=event.reward
+    const reward=equipmentRoom.reward(item)
+    if(!reward)continue
+    const {name,bonus}=reward
     if(event.loot){
      if(!career.data.inventory.includes(item))career.data.inventory.push(item)
      career.save()
-     districtRun.say('У рюкзаку · '+name+(item==='shades'?' · +5% захисту':' · +10% шкоди'))
+     districtRun.say('У рюкзаку · '+name+' · '+bonus)
     }else districtRun.say(event.winner?name+' · Гравець #'+event.winner:'Боса здолано')
     continue
    }

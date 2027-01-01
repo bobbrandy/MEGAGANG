@@ -10,10 +10,13 @@ const equipmentRoom=(()=>{
  items.peak=[0,'Фуражка Максимки','power',10]
  const type=i=>i===10||i===12?i-1:i
  items.shades=[11,'Окуляри Наташі','guard',5]
+ items.atlantChain=[1,'Ланцюжок Атланта','hpPercent',5]
+ const maxHealth=(level,gear)=>Math.round((99+level+gear.hp)*(100+(gear.hpPercent||0))/100)
  const bonus=id=>{
   const [,,key,n]=items[id]
-  return '+'+n+({hp:' здоров’я',power:'% шкоди',guard:'% захисту'})[key]
+  return '+'+n+({hpPercent:'% макс. здоров’я',hp:' здоров’я',power:'% шкоди',guard:'% захисту'})[key]
  }
+ const reward=id=>Object.hasOwn(items,id)?{name:items[id][1],bonus:bonus(id)}:null
  function restore(inventory,prior){
   const worn=Array(slots.length).fill(null)
   if(Array.isArray(prior))worn.forEach((_,i)=>{
@@ -23,16 +26,16 @@ const equipmentRoom=(()=>{
   return worn
  }
  function stats(h){
-  const totals={hp:0,power:0,guard:0}
+  const totals={hpPercent:0,hp:0,power:0,guard:0}
   for(const id of h.worn)if(id)totals[items[id][2]]+=items[id][3]
   return totals
  }
  const anchors={head,spine,handL:left.hand,handR:right.hand,legL:legs[0],legR:legs[1],footL:ankles[0],footR:ankles[1]}
  const mats={}
- const parts=gearModel.meshes.concat(clinicModel.meshes).filter(m=>Object.hasOwn(items,m.item)).map(({bone,item,color,xyz,tri})=>{
+ const parts=gearModel.meshes.concat(clinicModel.meshes,atlantModel.meshes).filter(m=>Object.hasOwn(items,m.item)).map(({bone,item,color,xyz,tri})=>{
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setIndex(tri);g.computeVertexNormals()
-  const palette=item==='shades'?clinicModel:gearModel
+  const palette=item==='atlantChain'?atlantModel:item==='shades'?clinicModel:gearModel
   const mat=mats[color]??=new T.MeshStandardMaterial({color:new T.Color(...palette.colors[color]),metalness:color==='gold' ? .45 : .06,roughness:.55})
   const part=make(anchors[bone],g,mat)
   part.visible=false
@@ -93,8 +96,8 @@ const equipmentRoom=(()=>{
    bag.append(b)
   }
   get('aside p').textContent='Натисни на річ у рюкзаку, щоб вдягнути. Натисни на вдягнену річ, щоб зняти.'
-  const {hp,power,guard}=stats(h)
-  get('output').textContent='Здоров’я '+(99+level+hp)+'　·　Шкода +'+power+'%　·　Захист '+guard+'%'+(message?'　/　'+message:'')
+  const gear=stats(h),{power,guard}=gear
+  get('output').textContent='Здоров’я '+maxHealth(level,gear)+'　·　Шкода +'+power+'%　·　Захист '+guard+'%'+(message?'　/　'+message:'')
  }
  function commit(message){
   wear(h);career.save()
@@ -125,5 +128,5 @@ const equipmentRoom=(()=>{
    ctx.drawImage(scene,(w-size)/2,0,size,height,0,0,pw,ph)
   }finally{stage.background=null;world.add(hero)}
  }
- return {restore,stats,wear,draw,get open(){return panel.open}}
+ return {reward,maxHealth,restore,stats,wear,draw,get open(){return panel.open}}
 })()

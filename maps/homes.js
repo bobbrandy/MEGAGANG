@@ -30,6 +30,6 @@ function vegaPose(now){
 function accountInventory(profile){
  const found=new Set(Array.isArray(profile?.inventory)?profile.inventory:[])
  if(Object.values(profile?.heroes||{}).some(h=>h?.peak===true))found.add('peak')
- return ['cap','chain','belt',...['peak','shades'].filter(id=>found.has(id))]
+ return ['cap','chain','belt',...['peak','shades','atlantChain'].filter(id=>found.has(id))]
 }
 if(typeof module!=='undefined')Object.assign(module.exports,{marketPose,vegaPose,accountInventory})

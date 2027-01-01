@@ -98,6 +98,12 @@ bar('silver',(0,.249,1.367),(.056,.013,.014))
 anchor='face'
 egg('hair',(0,-.038,1.947),(.154,.153,.081))
 egg('hair',(0,-.085,1.844),(.149,.111,.158))
+# Wearable version sized to the player's spine.
+slot='atlantChain'
+anchor='spine'
+ring('silver',(0,0,1.445),.143,.007,(-.5,0,0),1.25)
+bar('silver',(0,.17,1.326),(.013,.012,.082))
+bar('silver',(0,.171,1.341),(.048,.013,.013))
 # Packed Blender preview matching the in-game sections and portrait projection.
 import base64
 src=(root/'maps/assets/atlant.js').read_text().split("base64,")[1].split("'")[0]

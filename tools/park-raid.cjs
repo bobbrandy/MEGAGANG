@@ -32,7 +32,7 @@ function createRaid(pose,slot,reward,filename){
       fs.writeFileSync(file+'.tmp',JSON.stringify({next}))
       fs.renameSync(file+'.tmp',file)
      }
-     const candidates=reward?fighters.filter(q=>!q.inventory.has(reward)):[]
+     const candidates=fighters.filter(q=>!q.inventory.has(reward))
      const winner=candidates.length?candidates[randomInt(candidates.length)]:null
      if(winner)winner.inventory.add(reward)
      for(const q of fighters)q.pending.push({seq:++q.seq,raidWin:true,reward,winner:winner?.id,loot:q===winner})
@@ -51,5 +51,5 @@ function createRaid(pose,slot,reward,filename){
 }
 const park=createRaid(parkPose,-2,'peak','park-respawn.json')
 const market=createRaid(marketPose,-3,'shades','market-respawn.json')
-const vega=createRaid(vegaPose,-4,null,'vega-respawn.json')
+const vega=createRaid(vegaPose,-4,'atlantChain','vega-respawn.json')
 module.exports={park,market,vega,persist(directory){park.persist(directory);market.persist(directory);vega.persist(directory)}}
