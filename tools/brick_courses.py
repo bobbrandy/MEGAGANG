@@ -11,3 +11,8 @@ def brickwork(l,z,rows,tone):
         for k in range(int(l/.49)):
             x=.1+.49*k+.24*(j%2)
             strip(x-.008,x+.008,bottom+.007,bottom+.137)
+
+def horizontal_joint(length, height, tone, depth=.0175, thickness=.011):
+    """Preserve the front of a shallow mortar band without its hidden back and edges."""
+    low, high = height-thickness/2, height+thickness/2
+    face([(0,depth,low),(0,depth,high),(length,depth,high),(length,depth,low)],tone)

@@ -3,6 +3,7 @@ from math import hypot,atan2,cos,sin,pi
 from mesh_kit import bm,bar,rod
 from site_export import root,scene,finish,export,check_eaves
 from square_kit import face,rotate
+from brick_courses import horizontal_joint
 osm=int(sys.argv[1])
 scene['osm']=str(osm)
 rows=json.loads((root/'maps/center.html').read_text().split('const data=\n')[1].splitlines()[0])
@@ -40,7 +41,7 @@ for i,(x,y) in enumerate(plan):
         bar(t,.045,h/2,.47,.19,h,trim)
     if i==0:
         for j in range(int(h*7)-5):
-            bar(l/2,.008,.61+j*.142,l,.019,.011,'906753' if large else 'a35440')
+            horizontal_joint(l,.61+j*.142,'906753' if large else 'a35440')
         n=round(l/.35)
         for j in range(n):
             bar((j+.5)*l/n,.092,h-.42,.18,.19,.24,trim)
