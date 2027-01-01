@@ -694,7 +694,6 @@ function details(id,kind,points,h,roof,heights){
  if(id===132151667)return brigadeBank(edges,h,roof)
  if(westBlocks.has(id))return westBlock(id,edges,heights,roof)
  if(id===1070812859)return parkTwinAccess(edges)
- if(id===284496272)return parkServiceCourt(edges,h,roof)
  if(id===284493402)return rosevaOffice(edges,h,heights[1],roof)
  if(eastHomes[id])return eastHouse(id,edges,h)
  if(mudrohoBlocks.has(id))mudrohoBlock(id,edges,heights)

@@ -1593,7 +1593,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results['palacePosts']==[True]*4 and results['palaceHedges']==[True]*2
  assert results['orbitStone'] and results['orbitRing']==[True]*3 and results['orbitSpokes']==[True]*3
  assert results['house17']
- assert len(results['parkYardDoors'])==14 and all(ok and step<.05 for ok,step in results['parkYardDoors'])
+ assert len(results['parkYardDoors'])==15 and all(ok and step<.05 for ok,step in results['parkYardDoors'])
  assert len(results['parkYardGap'])==3 and all(r['samples']>900 and not r['blocked'] and not r['trees'] for r in results['parkYardGap'])
  assert len(results['rosePaths'])==3
  assert all(r['samples']>900 and not r['blocked'] and not r['trees'] and r['step']<.05 for r in results['rosePaths'])

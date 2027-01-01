@@ -261,39 +261,24 @@ function danceCourt(){
 // Western park edge. The two roof finishes follow the aerial view.
 // Openings, uses and heights are estimates pending street photography.
 const parkYardDoors=[]
-function parkYardDoor(e,t,w,tint){
- const b=e.boxAt
- b(t,.08,1.39,w+.2,2.78,.19,'#393c3b')
- for(const s of [-1,1]){
-  const u=t+s*w*.25
-  b(u,.19,1.34,w*.5-.045,2.64,.085,tint)
-  b(t+s*.097,.29,1.1,.046,.33,.083,'#2c3131')
-  for(const y of [.33,2.29])b(t+s*(w/2-.13),.245,y,.24,.064,.055,'#494949')
-  if(w>2.2)for(let k=-3;k<=3;k++)b(u+k*w*.056,.236,1.35,.03,2.57,.026,'#616764')
- }
- b(t,.45,2.88,w+.52,.115,1.03,'#535352')
- parkYardDoors.push({e,t})
-}
 function parkTwinAccess(edges){
  const [east,south,west,north]=edges
  parkYardDoors.push({e:east,t:east.l*.3},{e:south,t:south.l/2},
   {e:{at:(t,n)=>north.at(-t,n-.27)},t:14.85*2.5/4})
  parkFrame(...west.at(west.l/2,14.85/2),west.A).solid(0,0,west.l-.54,14.85)
 }
-function parkServiceCourt(edges,h,roof){
- pitchedRoof(284496272,h,roof,edges)
- for(const [i,e] of edges.entries()){
-  const {boxAt:b,l}=e
-  b(l/2,.08,.27,l,.54,.2,'#696461')
-  b(l/2,.11,h-.12,l,.18,.28,'#bdb5a8')
-  const count=Math.round(l/4.15)
-  for(let j=0;j<count;j++){
-   const t=(j+.5)*l/count
-   if(i===1||i===2)parkYardDoor(e,t,3.02,j%3===0?'#696961':'#586c68')
-   else if(i!==4||j%2)boulevardPane(b,t,.01,2.28,1.92,.76,'#cbc6b6',3,'#607880')
-   b(j*l/count+.12,.08,1.74,.23,3.48,.21,'#b8ab9a')
-  }
+function parkServiceCourt(id,[x,z]){
+ const garage=id===284496272
+ Object.assign(cityKit,garage?roseGarageKit:roseUtilityKit)
+ for(const [name,u,h,v,a] of garage?roseGarageKitLayout:roseUtilityKitLayout){
+  if(name.endsWith('Site'))cityAdditions.push([name,x+u,h,z+v,a,1,1,true])
+  else facadePart(name,x+u,h,z+v,a)
  }
+ for(const [u,v,a] of garage?roseGarageEntries:roseUtilityEntries){
+  const f=parkFrame(u,v,a)
+  parkYardDoors.push({e:{at:(t,d)=>f.at(t,-d)},t:0})
+ }
+ if(!garage)return
  g.save();g.scale(3,3)
  paint(new Path2D('M204.7,378 L216.29,374.57 225.69,406.68 214.4,409.5 207,394 200,382Z'),'#a69e92')
  g.restore()
