@@ -5988,9 +5988,9 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284291884,97.83,116.85,49.7964448,30.1064146,0/0,вулиця Академіків Гродзинських,12/1,detached,100.57,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=312.077941%2C4&panorama%5Bfull%5D=true,gro12,estimated,tested
 284291885,72.44,131.95,49.796309,30.1060619,0/0,вулиця Академіків Гродзинських,14/2,detached,88.66,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=32.157284%2C4&panorama%5Bfull%5D=true,gro14,estimated,tested
 284291887,56.51,107.71,49.796527,30.1058406,0/0,вулиця Віктора Міняйла,2-А,detached,110.74,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=357.793167%2C4&panorama%5Bfull%5D=true,min2a,estimated,tested
-284291888,42.99,90.26,49.7966839,30.105653,0/0,вулиця Віктора Міняйла,4,detached,87.03,,,,game,,base,,
-284291889,34.73,74.12,49.796829,30.1055382,0/0,вулиця Віктора Міняйла,6,detached,117.88,,,,game,,base,,
-284291890,17.59,55.6,49.7969955,30.1053001,0/0,вулиця Віктора Міняйла,8,detached,125.15,,,,game,,base,,
+284291888,42.99,90.26,49.7966839,30.105653,0/0,вулиця Віктора Міняйла,4,detached,87.03,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=145%2C4&panorama%5Bfull%5D=true,min4,estimated,tested
+284291889,34.73,74.12,49.796829,30.1055382,0/0,вулиця Віктора Міняйла,6,detached,117.88,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=75.492756%2C4&panorama%5Bfull%5D=true,min6,estimated,tested
+284291890,17.59,55.6,49.7969955,30.1053001,0/0,вулиця Віктора Міняйла,8,detached,125.15,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=3.630274%2C4&panorama%5Bfull%5D=true,min8,estimated,tested
 284291891,-1.81,42.36,49.7971145,30.1050308,-1/0,вулиця Віктора Міняйла,10,detached,107.1,,,,game,,base,,
 284291892,-16.38,28.26,49.7972413,30.1048283,-1/0,вулиця Віктора Міняйла,12,detached,92.88,,,,game,,base,,
 284291894,-29.14,17.65,49.7973367,30.1046512,-1/0,вулиця Віктора Міняйла,14,detached,129.27,,,,game,,base,,
@@ -6013,9 +6013,9 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284291911,-167.66,-132.65,49.798688,30.1027273,-1/-1,Водопійна вулиця,82,house,142.86,,,,game,,base,,
 284303712,51.32,147.47,49.7961695,30.1057685,0/0,вулиця Академіків Гродзинських,16/1,detached,129.98,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105950%2C49.796080&panorama%5Bdirection%5D=317.068664%2C4&panorama%5Bfull%5D=true,gro16,estimated,tested
 284303713,38.4,125.72,49.7963651,30.1055891,0/0,вулиця Віктора Міняйла,3,detached,106.51,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106066%2C49.796137&panorama%5Bdirection%5D=318%2C4&panorama%5Bfull%5D=true,min3,estimated,tested
-284303714,28.01,112.08,49.7964877,30.1054448,0/0,вулиця Віктора Міняйла,5,detached,66.4,,,,game,,base,,
-284303715,20.46,101.07,49.7965867,30.10534,0/0,вулиця Віктора Міняйла,7,detached,86.47,,,,game,,base,,
-284303716,8.15,84.5,49.7967356,30.1051691,0/0,вулиця Віктора Міняйла,9,detached,76.67,,,,game,,base,,
+284303714,28.01,112.08,49.7964877,30.1054448,0/0,вулиця Віктора Міняйла,5,detached,66.4,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=145%2C4&panorama%5Bfull%5D=true,min5,estimated,tested
+284303715,20.46,101.07,49.7965867,30.10534,0/0,вулиця Віктора Міняйла,7,detached,86.47,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=182.350797%2C4&panorama%5Bfull%5D=true,min7,estimated,tested
+284303716,8.15,84.5,49.7967356,30.1051691,0/0,вулиця Віктора Міняйла,9,detached,76.67,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105312%2C49.796840&panorama%5Bdirection%5D=227.684864%2C4&panorama%5Bfull%5D=true,min9,estimated,tested
 284303717,-3.91,73.4,49.7968355,30.1050015,-1/0,вулиця Віктора Міняйла,11,detached,99.28,,,,game,,base,,
 284303718,-14.0,65.56,49.7969059,30.1048615,-1/0,вулиця Віктора Міняйла,13,detached,64.51,,,,game,,base,,
 284303719,-25.52,57.6,49.7969775,30.1047013,-1/0,вулиця Віктора Міняйла,15,detached,65.41,,,,game,,base,,

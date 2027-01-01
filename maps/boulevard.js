@@ -535,3 +535,17 @@ function miniaila(id,front){
   for(const s of [-1,0,1])bush(...front.at(t+s*.71,1.69),.71+.21*Math.cos(t+s),1.05)
  }
 }
+
+// House number, entrance, fence offset, wall, roof, fence and panorama bearing.
+const minNorth={"284291888": [4, 7.94, 3.04, "e1c4a4", "514d49", "7e9285", 145], "284291889": [6, 7.78, 3.61, "e1ded4", "454952", "c2c1ba", 75.492756], "284291890": [8, 1.8, 3.37, "df9776", "786e60", "4b8467", 3.630274], "284303714": [5, 6.52, 4.35, "c2ac97", "616165", "686654", 145], "284303715": [7, 1.61, 3.51, "c98364", "56524f", "417b68", 182.350797], "284303716": [9, 1.68, 4.21, "a4513e", "55565a", "67453a", 227.684864]}
+function minNorthSite(id,front){
+ const [number,uDoor,d]=minNorth[id],{x,z,A,l}=front,setback=eastHomes[id][1]
+ const kit={4:min4Kit,5:min5Kit,6:min6Kit,7:min7Kit,8:min8Kit,9:min9Kit}[number]
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,x,0,z,A)
+ yardApproaches.push({id,front,uDoor,setback,walk:setback-(setback>8?3.55:2.06)})
+ squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42,n:1,rise:.115,base:pad})
+ const [a,b]=uDoor<3?[uDoor+1.42,l]:[0,uDoor-1.42]
+ parkFrame(x,z,A).solid((a+b)/2,-d,b-a+.35,.36)
+ for(const t of [a+1,b-1])bush(...front.at(t,1.64),number===6?.64:1.27,1.22)
+}

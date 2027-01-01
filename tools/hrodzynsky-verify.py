@@ -20,7 +20,7 @@ review = {r['osm']:r for r in rows('building-review.csv')}
 street = [r for r in rows('buildings.csv') if r['street'] in ('вулиця Академіків Гродзинських','вулиця Віктора Міняйла')
           and r['sector']=='0/0' and r['status']=='game' and r['model']!='base']
 assert sum(r['street']=='вулиця Академіків Гродзинських' for r in street)>=16
-assert {'284303713','284291887'} <= {r['osm'] for r in street}
+assert {r['number'] for r in street if r['street']=='вулиця Віктора Міняйла'} >= {'2-А','3','4','5','6','7','8','9'}
 triangles = 0
 for row in street:
     osm, name = row['osm'], row['model']
