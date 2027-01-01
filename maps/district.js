@@ -1241,87 +1241,22 @@ function councilHouse(){
 
 // Two entrances and roof structures seen in the listing for Mudroho 1.
 function orangeMall(edges){
- const orange='#ee902a',dark='#2e3031',white='#e6e9e9',glass='#354c5a'
  function sign(e,t,d,y,w,h,title,color){
   const [x,z]=e.at(t,d)
   letters(title,w,h,color,x,y,z,e.A+Math.PI)
   displayedBusinesses.push([title,x,z])
  }
- function frames(e,t,w,y,h,d){
-  const b=e.boxAt
-  b(t,d,y,w,h,.14,dark)
-  b(t,d+.075,y,w-.21,h-.18,.06,glass)
-  b(t,d+.13,y,.072,h,.072,dark)
-  b(t,d+.13,y+h*.17,w,.074,.072,dark)
- }
- const front=edges[0]
- for(const [i,e] of edges.entries()){
-  const {l,boxAt:b}=e
-  const curve=i>=4&&i<=13
-  if(!curve&&i!==0&&i!==2)continue
-  const n=curve?1:Math.round(l/3.15),step=l/n
-  b(l/2,.095,6.34,l+.08,6.45,.22,orange)
-  b(l/2,.22,9.58,l+.12,.19,.46,white)
-  for(let j=0;j<n;j++){
-   const t=(j+.5)*step
-   const screen=!curve&&(i===2||t<l*.36)
-   frames(e,t,step-.07,1.58,3.16,.19)
-   b(j*step,.22,1.59,.19,3.18,.38,curve?orange:dark)
-   for(const y of [4.84,7.88]){
-    b(t,.22,y-1.42,step,.04,.05,'#b86c27')
-    frames(e,t,step-.51,y,1.91,.27)
-   }
-   if(screen){
-    b(t,1.16,5.47,step+.015,4.52,1.73,white)
-    b(t,2.035,5.47,.05,4.51,.05,'#9b9d9b')
-    for(const k of [-1,1]){
-     const [x,z]=e.at(t+k*.76,2.05)
-     const shape=new T.Shape()
-     shape.moveTo(-.56,-.61);shape.lineTo(.56,-.29);shape.lineTo(.56,.64);shape.lineTo(-.56,.19);shape.closePath()
-     batch(new T.ExtrudeGeometry(shape,{depth:.085,bevelEnabled:false}).rotateZ((j%2?1:-1)*k*.92),dark,x,5.48+k*(j%2?.63:-.58),z,e.A+Math.PI)
-    }
-   }
-  }
-  if(!curve){
-   b(l/2,.84,3.19,l,.18,2.02,dark)
-   for(let j=0;j<2;j++)b(l/2,.21,9.84+j*.34,l,.045,.05,'#747476')
-   for(let j=0;j<n;j++)b(j*step,.21,9.91,.045,.75,.05,'#747476')
-  }
- }
- const x=549.54,z=461.24
- for(const [y,r,h,col] of [[9.62,5.89,.23,white],[11.03,4.72,2.74,white],[12.52,5.31,.32,'#d0ab71']])
-  batch(new T.CylinderGeometry(r,r,h,48),col,x,y,z)
- for(let j=0;j<16;j++){
-  const a=j*Math.PI/8,f=churchFrame(x,z,a)
-  f.box(0,11.02,4.72,1.09,2.31,.12,glass)
-  f.box(0,11.02,4.8,.061,2.31,.07,dark)
-  f.box(0,10.05,5.86,.047,.89,.05,dark)
-  for(const y of [9.97,10.45])f.box(0,y,5.86,2.36,.047,.05,dark)
- }
- for(const i of [6,7,8]){
-  const e=edges[i]
-  e.boxAt(e.l/2,.35,3.22,e.l+.04,.52,.24,orange)
- }
- sign(edges[7],edges[7].l/2,.49,3.22,3.16,.52,'СВІТ СУШІ','#284859')
- const t=front.l*.61,b=front.boxAt
- b(t,-2.16,11.24,9.6,3.42,5.12,'#626767')
- frames(front,t,9.35,11.23,3.02,.45)
- for(let j=-2;j<=2;j++)b(t+j*2.35,.61,11.24,.095,3.28,.11,white)
- for(let j=-3;j<=3;j++)b(t+j*1.12,.47,13.18,.052,.87,.07,dark)
- b(t,.51,13.08,8.48,.06,.09,dark)
- b(t,.568,13.32,8.16,.038,.132,dark)
- for(let j=-3;j<=3;j++){
-  const [u,v]=front.at(t+j*1.12,.13)
-  batch(new T.BoxGeometry(.044,.045,1.02).rotateX(.77),dark,u,13.18,v,front.A)
- }
- sign(front,t,.63,13.63,8.52,1.32,'АПЕЛЬСИН','#bd4227')
- sign(front,t,.65,9.28,4.1,.78,'Веранда','#60764a')
+ Object.assign(cityKit,apelsinSite)
+ facadePart('apelsinFacade',550,0,460)
+ cityAdditions.push(['apelsinPlanters',550,0,460,0,1,1,true])
+ const front=edges[0],t=front.l*.61
+ const f=parkFrame(front.x,front.z,front.A)
+ for(const u of [15.8,24.4])f.solid(u,-3.72,3.39,.76)
+ for(const u of [17.95,22.28])f.solid(u,-1.51,.15,.15)
+ sign(edges[7],edges[7].l/2,.56,3.22,3.16,.52,'СВІТ СУШІ','#284859')
+ sign(front,t,.82,13.63,8.52,1.32,'АПЕЛЬСИН','#bd4227')
+ sign(front,t,.72,9.28,4.1,.78,'Веранда','#60764a')
  sign(front,5,2.18,7.95,5.53,.81,'Подорожник','#258242')
- b(t,.44,3.21,6.2,.19,1.23,white)
- for(const s of [-1,1]){
-  b(t+s*.71,.41,1.51,1.36,3.03,.12,glass)
-  b(t+s*.13,.54,1.41,.054,.78,.09,white)
- }
 }
 
 // Unidentified building between the park and the main street. Keep the

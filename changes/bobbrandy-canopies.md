@@ -185,3 +185,10 @@ bobbrandy · bobbrandy/city-audit. Сборка через Blender Python tools/
 
 В Chrome на M4 при ширине 1152 три ракурса дали 59,98–60,01 FPS. Проверены подходы к дверям, коллизии опор и куста. Кадры до и после в review/city/m20 и review/city/m22 на SSD.
 bobbrandy · bobbrandy/city-audit. Запуск tools/mudroho2.py в Python с bpy сохраняет models/mudroho2-95928822.blend и maps/assets/mudroho2Site.js. Подключены center.html и district.js, обновлены survey и tools/city-inventory.py. Повторить sh tools/check-js.sh и на свежей сборке CITY_CHECK_URL=http://127.0.0.1:18858/ python tools/city-check.py --facades --osm 95928822.
+
+### Ярослава Мудрого, 1 · ТЦ «Апельсин» · 491969493
+
+По [панораме у входа](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113339%2C49.793447&panorama%5Bdirection%5D=279%2C4&panorama%5Bfull%5D=true) и [фото поставщика панелей](https://barvyshvydkosti.com/catalog/details/196-sc-apelsin) в Blender восстановлены витрины, угловая терраса и белые панели с наклонными проёмами и заглублёнными стёклами. Добавлены вазоны и фонари. Сторона парка, размеры и актуальность вывесок остаются без полной проверки.
+
+Chrome на M4, ширина 1152, три точки около 60 FPS, p95 до 17,8 мс. Проверены три подхода, столкновения с фонарями и вазонами. Кадры на SSD в review/city/m10 и review/city/m12ap.
+bobbrandy · bobbrandy/city-audit. Запуск tools/apelsin.py через Python с bpy сохраняет models/apelsin-491969493.blend и maps/assets/apelsinSite.js. Изменены center.html, district.js, survey и tools/city-inventory.py. Повторить sh tools/check-js.sh и на свежей сборке CITY_CHECK_URL=http://127.0.0.1:18858/ python tools/city-check.py --facades --osm 491969493.

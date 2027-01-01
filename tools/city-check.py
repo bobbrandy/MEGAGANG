@@ -70,6 +70,15 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='491969493' for row in views):
+        assert tab.evaluate('''()=>{
+          const f=parkFrame(586.2,420.38,-Math.atan2(26.71,-19.3))
+          const t=Math.hypot(26.71,19.3)*.61
+          for(const dx of [-.65,0,.65])
+            for(let j=0;j<=32;j++)if(!free(...f.at(t+dx,-1.1-j*.25)))return false
+          return [15.8,24.4].every(u=>!free(...f.at(u,-3.72)))
+            &&[17.95,22.28].every(u=>!free(...f.at(u,-1.51)))
+        }'''), 'Apelsin entrance, planting or lighting'
     if views and any(row['osm']=='95928822' for row in views):
         assert tab.evaluate('''()=>{
           const f=parkFrame(574.2,495.7,twoAngle)
