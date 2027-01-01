@@ -179,3 +179,15 @@ bobbrandy · `bobbrandy/centre-houses`
 Для повторного экспорта выполнить python tools/sholom-row.py 287358223 с bpy. В models/sholomRow4-287358223.blend раздельные коллекции дома и участка. После открытия сверены вершины и индексы с maps/assets/sholomRow4Kit.js. Передняя стена определяется двумя индексами контура. При объединении maps/center.html сохранить загрузку комплекта перед maps/sholom-row.js. Изменены также maps/scale.js, tools/city-inventory.py, tools/route-check.py, реестры survey и CITY_PROGRESS.md. Осмотр с (956, 246) в сторону (939, 268).
 
 Проверены sh tools/check-js.sh, сборка, tools/route-check.py, подходы ко всем пяти домам этой группы, повторная генерация записей, sector-progress.py и centre-audit.py. На M4 при ширине 1152 три ракурса показали 60,01–60,02 FPS без кадров дольше 50 мс.
+
+## Ярослава Мудрого, 16/2 и 18/1 · углы площади
+
+bobbrandy · `bobbrandy/centre-houses`
+
+Сверены [арки № 16/2](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116697%2C49.794891&panorama%5Bdirection%5D=228%2C11&panorama%5Bfull%5D=true), [торец № 18/1](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116697%2C49.794891&panorama%5Bdirection%5D=42%2C11&panorama%5Bfull%5D=true) и [фото улицы](https://commons.wikimedia.org/wiki/File:Вулиця_Ярослава_Мудрого_(Біла_Церква)2.jpg). Для № 7 и 9-А ближайшие панорамы показывают соседнюю застройку. Их модели не менялись.
+
+В окружении bpy выполнить tools/mudroho-corners.py с аргументами 96712815 и 96712880 по очереди. Модели square16 и square18 в models содержат стены, оконные рамы, кровлю по maps/roof-data.js, карнизы, перила и отдельные участки с дорожками или оградой. При повторном открытии сравнены вершины и индексы с maps/assets. Существующие балконы, банкомат, фронтон № 18/1 и озеленение добавляются в игре отдельно. В maps/center.html сохранить загрузку обоих комплектов, в maps/city.js и maps/roofs.js исключены дубли. В maps/scale.js сохранены этажи 3,95 и 3 м. Обновлены tools/city-inventory.py, tools/route-check.py, таблицы survey и CITY_PROGRESS.md.
+
+Из (838, 290) смотреть поочерёдно на оба дома. Арочные входы согласованы с проходами между клумбами. Точное число арок, размещение дверей, окон и форма ограды оценочные. Для приёмки нужны дополнительные виды со двора.
+
+Проверены sh tools/check-js.sh, сборка сайта, tools/route-check.py, повторная генерация записей в отдельной папке, sector-progress.py и centre-audit.py. На M4 при ширине 1152 восемь ракурсов в Chrome показали 59,97–60 FPS без кадров дольше 50 мс. Автотест проверяет высоты стен 12,95 и 9,95 м, три подхода к аркам, проход во двор и препятствия по обе стороны от него.

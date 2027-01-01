@@ -142,12 +142,12 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 96712812,820.11,358.42,49.7942729,30.1164458,0/0,Млинова вулиця,4,apartments,499.19,4,,,game,,mlynova,estimated,tested
 96712813,734.36,410.39,49.7938057,30.1152549,0/0,Преображенська вулиця,9,yes,282.66,,,,game,,base,,
 96712814,770.79,322.19,49.7945987,30.1157608,0/0,вулиця Ярослава Мудрого,14,yes,405.23,,,,game,https://www.cityparkhotelkiev.com.ua/city-park-hotel-bila-tserkva,cityPark14,partial,tested
-96712815,813.37,310.14,49.794707,30.1163522,0/0,вулиця Ярослава Мудрого,16/2,apartments,1050.96,4,,,game,https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-tsentr-yaroslava-mudrogo-ulitsa-35165909.html,mudryi,partial,tested
+96712815,813.37,310.14,49.794707,30.1163522,0/0,вулиця Ярослава Мудрого,16/2,apartments,1050.96,4,,,game,https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-tsentr-yaroslava-mudrogo-ulitsa-35165909.html,square16,partial,tested
 96712817,800.58,417.76,49.7937394,30.1161746,0/0,Млинова вулиця,6,apartments,500.57,2,,,game,,mlynova,estimated,tested
 96712877,871.8,404.12,49.793862,30.1171636,0/0,Млинова вулиця,5,apartments,724.92,5,,,game,,mlynova,estimated,tested
 96712878,865.57,277.02,49.7950048,30.1170771,0/0,площа Шевченка,3,retail,246.69,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116938%2C49.794716&panorama%5Bdirection%5D=40%2C4&panorama%5Bfull%5D=true,kryla,partial,tested
 96712879,896.86,292.34,49.794867,30.1175118,0/0,площа Шевченка,5,commercial,754.35,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116938%2C49.794716&panorama%5Bdirection%5D=82%2C4&panorama%5Bfull%5D=true,radon,partial,tested
-96712880,864.61,243.31,49.7953079,30.1170638,0/0,вулиця Ярослава Мудрого,18/1,residential,789.3,,,,game,https://commons.wikimedia.org/wiki/File:Вулиця_Ярослава_Мудрого_(Біла_Церква)2.jpg,mudryi,partial,tested
+96712880,864.61,243.31,49.7953079,30.1170638,0/0,вулиця Ярослава Мудрого,18/1,residential,789.3,,,,game,https://commons.wikimedia.org/wiki/File:Вулиця_Ярослава_Мудрого_(Біла_Церква)2.jpg,square18,partial,tested
 96712957,858.05,144.86,49.796193,30.1169727,0/0,вулиця Ярослава Мудрого,15,yes,411.56,,,,game,https://commons.wikimedia.org/wiki/Category:Bila_Tserkva_City_Council,council,partial,tested
 96712970,954.39,157.62,49.7960783,30.1183107,0/0,вулиця Ярослава Мудрого,22,yes,726.91,,,,game,https://yesyes.ua/catalog/u-26975,ceremony,partial,tested
 96713005,774.02,233.05,49.7954001,30.1158057,0/0,Торгова площа,1/13,apartments,919.44,2,,,game,https://book-ye.com.ua/contacts/bila-tserkva/,tradeSquare,estimated,tested

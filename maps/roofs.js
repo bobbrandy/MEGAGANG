@@ -1,5 +1,6 @@
 // Triangulate each pitched plane in plan view. Y points up, Z points south.
 function pitchedRoof(id,h,defaultColor,edges){
+ if(id===96712815||id===96712880)return // Pitched panels and seams are in the Blender models.
  const plan=roofPlans[id]
  if(!plan)return
  const [vertices,faces,slope,tone]=plan,triangles=[]

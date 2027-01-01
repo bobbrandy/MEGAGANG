@@ -688,6 +688,17 @@ function checkLotAccess(lots){return Object.entries(lots).map(([id,[num,i,j,h,le
 })
 }
 test.smoliana=checkLotAccess(smoliana)
+test.squareCorners=[96712815,96712880].every(id=>{
+ const bank=id===96712815
+ const [x,z,u,v]=bank?[799.31,282.65,842.41,328.66]:[861.92,242.84,846.82,257.55]
+ const l=Math.hypot(u-x,v-z),f=parkFrame(x,z,-Math.atan2(v-z,u-x))
+ if(!buildingScales.some(s=>s.id===id&&s.custom&&Math.abs(s.wall-(bank?12.95:9.95))<.01))return false
+ if(!bank&&[-4,4].some(s=>free(...f.at(l/2+s,-4.35))))return false
+ for(const t of bank?[1,7,14].map(k=>(k+.5)*l/17):[l/2])
+  for(const s of [-.35,0,.35])for(let d=.86;d<8.8;d+=.16)
+   if(!free(...f.at(t+s,-d)))return false
+ return true
+})
 test.sholomRow=checkLotAccess(sholomRow)
 test.mlynova=checkLotAccess(mlynova)
 test.shevRow=checkLotAccess(shevRow)
@@ -1541,6 +1552,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
+ assert results["squareCorners"]
  assert sorted(results["sholomRow"])==[[i,0,True,True] for i in [4,6,7,8,10]]
  assert results["mlynova"]==[[3,0,True,True]]
  assert sorted(results["shevRow"])==[[i,0,True,True] for i in [4,6,8,9,11,12,13,14,15,16,17]]
