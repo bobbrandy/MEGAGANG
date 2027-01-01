@@ -1,6 +1,6 @@
 // The feet are the combat target. Keep the giant's visual height out of ray tests.
 let raidAudio
-function createCityRaid({market=false,vega=false,model,portrait,clips,loudness,route,title,slot}){
+function createCityRaid({market=false,vega=false,model,portrait,clips,loudness,breaths=0,route,title,slot}){
  const shoulder=market ? .278 : .36,hip=market ? .126 : .16
  const body=group(world,0,0,0),rig=group(body,0,-1,0)
  body.visible=false
@@ -30,8 +30,8 @@ function createCityRaid({market=false,vega=false,model,portrait,clips,loudness,r
  if(market){face.scale.set(1.55,1.49,1.49);face.position.y=.194}
  else{face.scale.set(1.86,1.69,1.69);face.position.y=.209}
  // Decode embedded clips locally. The deployed page only accepts same-origin media URLs.
- let context,voice,last=-1,until=0
- const lines=[]
+ let context,voice,last=null,until=0
+ const lines=[],effort=[]
  function prepareVoice(){
   if(!window.AudioContext)return
   if(!context){
@@ -49,18 +49,21 @@ function createCityRaid({market=false,vega=false,model,portrait,clips,loudness,r
        samples[i]=Math.abs(v)<=.7?v:Math.sign(v)*(.7+.2*Math.tanh((Math.abs(v)-.7)/.2))
       }
      }
-     lines.push(buffer)
+     const pool=index>=clips.length-breaths?effort:lines
+     pool.push(buffer)
     }).catch(()=>{})
    }
   }
   if(context.state==='suspended')context.resume().catch(()=>{})
  }
  document.querySelector('#start').addEventListener('click',prepareVoice)
- function speak(){
-  if(!lines.length||context.state!=='running'||performance.now()<until)return
-  last=(last+1+Math.floor(Math.random()*(lines.length-1)))%lines.length
+ function speak(pool=lines){
+  if(!pool.length||context.state!=='running'||performance.now()<until)return
+  const choices=pool.filter(line=>line!==last)
+  const options=choices.length?choices:pool
+  last=options[Math.floor(Math.random()*options.length)]
   voice=context.createBufferSource()
-  voice.buffer=lines[last]
+  voice.buffer=last
   voice.connect(context.destination)
   voice.start()
   until=performance.now()+2000+Math.random()*13000
@@ -125,9 +128,9 @@ function createCityRaid({market=false,vega=false,model,portrait,clips,loudness,r
  function nearby(){
   return body.visible&&body.position.distanceTo(hero.position)<40?(state||offline):null
  }
- return {target,sync,step,nearby,get state(){return state}}
+ return {target,sync,step,nearby,stomp(){if(nearby()?.ready)speak(effort)},get state(){return state}}
 }
 const parkRaid=createCityRaid({model:gearModel,portrait:paniniFace,clips:paniniVoice,loudness:[-29.08,-30.64,-35.77,-38.76,-28.25,-30.03],route:parkPose,title:'Максимка МС Паніні',slot:-2})
 const marketRaid=createCityRaid({market:true,model:clinicModel,portrait:clinicFace,clips:clinicVoice,loudness:[-51.95,-53.10,-54.58,-52.45,-50.47,-53.50],route:marketPose,title:'Наташа Клініка',slot:-3})
-const vegaRaid=createCityRaid({vega:true,model:atlantModel,portrait:atlantFace,clips:[],loudness:[],route:vegaPose,title:'Атлант Шепель',slot:-4})
+const vegaRaid=createCityRaid({vega:true,model:atlantModel,portrait:atlantFace,clips:atlantVoice,loudness:atlantLevels,breaths:2,route:vegaPose,title:'Атлант Шепель',slot:-4})
 const cityRaids=[parkRaid,marketRaid,vegaRaid]
