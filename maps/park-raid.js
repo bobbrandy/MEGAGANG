@@ -60,7 +60,7 @@ const parkRaid=(()=>{
   const data=nearby()
   bar.hidden=!data
   if(!data)return
-  bar.querySelector('small').textContent=data.ready?'Рейд ×'+data.count:'Рейд · '+data.count+'/3'
+  bar.querySelector('small').textContent=data.ready?'Поруч · '+data.count:'Рейд'
   bar.querySelector('b').textContent=Math.ceil(data.hp)+' / '+data.maxHp
   bar.querySelector('i').style.width=data.hp/data.maxHp*100+'%'
  }
