@@ -6,7 +6,7 @@ function brigadeBay(n,j){return [1,3,5,7].some(k=>Math.floor(n*k/8)===j)}
 function brigadeEntry(n,j){return j===Math.floor(n/4)||j===Math.floor(3*n/4)}
 const brigadeDoors=[]
 function mudrohoBlock(id,edges,levels){
- const h=levels.at(-1),dorm=id===95928821,clinic=id===108639471
+ const h=levels.at(-1),clinic=id===108639471
  const light='#e9e3d6',stone='#92877c',iron='#4d4a47'
  function entry(e,t,wide=false){
   const b=e.boxAt,w=wide?3.42:1.75
@@ -125,11 +125,7 @@ function mudrohoBlock(id,edges,levels){
   const {boxAt:b,l}=e
   if(l<6)continue
   b(l/2,.095,.33,l,.66,.23,'#746d67')
-  b(l/2,.15,h-.31,l,.18,.31,dorm?light:'#aaa295')
-  if(dorm){
-   for(const t of [.45,l-.45])b(t,.12,h/2,.76,h-.33,.26,'#eee5cd')
-   for(const y of [levels[1],h-.72])b(l/2,.21,y,l,.16,.41,light)
-  }
+  b(l/2,.15,h-.31,l,.18,.31,'#aaa295')
  }
  // Estimated balcony axes along the square and the Mlynova courtyard.
  if(id===1576361009){
@@ -437,20 +433,6 @@ function mudrohoBlock(id,edges,levels){
    }
    b(start+len/2,.14,2.93,len,.86,.11,'#922f43')
    b(start+len/2,.36,3.5,len,.13,.86,light)
-  }
- }else if(dorm){
-  entry(main,main.l/2,true)
-  const b=main.boxAt
-  for(const s of [-1,1])b(main.l/2+s*3.1,.19,h/2,.48,h,.42,light)
-  b(main.l/2,.34,3.63,6.53,.39,.66,light)
-  for(let j=0;j<4;j++)b(main.l/2,.91+j*.29,.12-j*.05,4.76,.24,.31,stone)
-  for(const s of [-1,1]){
-   b(main.l/2+s*2.52,.47,1.79,.61,.41,.091,'#334d66')
-   for(const d of [.8,1.86])b(main.l/2+s*2.23,d,.6,.046,1.04,.046,iron)
-   b(main.l/2+s*2.23,1.33,1.11,.056,.061,1.24,iron)
-  }
-  for(const e of edges.filter(q=>q.l>14&&q!==main)){
-   for(let j=2.8;j<e.l;j+=4.5)e.boxAt(j,.18,.44,1.22,.39,.09,'#484743')
   }
  }else if(id===98662830||id===108639469||id===108639481){
   for(const e of edges.filter(q=>q.l>30)){
@@ -778,4 +760,28 @@ function mudroho26Level(x,z){
  if(d>=.855&&d<=2.185&&t>=50.81&&t<=58.2)
   return Math.max(elevation(x,z),m26Base+.56-Math.max(t-52.2,0)*.084)
  return null
+}
+
+const dorm12Angle=-Math.atan2(46.61,-50.6)
+let dorm12Base
+function dorm12Level(x,z){
+ const c=Math.cos(dorm12Angle),s=Math.sin(dorm12Angle)
+ const t=(x-745.71)*c-(z-337.16)*s,d=(x-745.71)*s+(z-337.16)*c
+ if(Math.abs(t-34.4)<1.56&&d>=0&&d<=2.08||
+    Math.abs(t-33.46)<1.56&&d<=-15.29&&d>=-17.37)return Math.max(elevation(x,z),dorm12Base+.171)
+ return null
+}
+function dorm12(){
+ dorm12Base=pad
+ const f=parkFrame(745.71,337.16,dorm12Angle)
+ const [x,z]=f.at(32.54,.284)
+ letters('12/7',.76,.42,'#22456a',x,2.17,z,dorm12Angle)
+ for(let j=0;j<7;j++)pavedEntrances.push([...f.at(33.46,-18.62-j*3.1),Math.cos(dorm12Angle),-Math.sin(dorm12Angle),1.26])
+ for(let j=0;j<4;j++)pavedEntrances.push([748.47+j*3.25,387.78,0,1,1.26])
+ Object.assign(cityKit,dorm12Site)
+ facadePart('dorm12Hall',745.71,0,337.16,dorm12Angle)
+ cityAdditions.push(['dorm12Beds',745.71,0,337.16,dorm12Angle,1,1,true])
+ facadePart('dorm12Stop',745.71,elevation(...f.at(60,7.42))-pad,337.16,dorm12Angle)
+ for(const t of [5,13,22,28,40,47,54,65])plantTree(...f.at(t,3.8),1,9.3+t%3,t)
+ for(const [t,d,w,r] of [[16.35,5.16,30.7,.79],[52.1,5.16,30,.79],[58.56,7.46,2.5,1.29],[61.6,7.15,2.69,.53],[63.04,6.74,.1,.1]])f.solid(t,d,w,r)
 }

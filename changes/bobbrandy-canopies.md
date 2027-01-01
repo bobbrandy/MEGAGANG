@@ -159,3 +159,9 @@ tools/culture-hall.py создаёт models/culture-98645515.blend и maps/asset
 Генератор tools/citypark14.py сохраняет models/citypark-96712814.blend и maps/assets/cityPark14Site.js. В maps/center.html и maps/district.js заменена прежняя модель, в maps/castle-hill.js учтены уровни ступеней и террасы. База survey и счётчик обновлены. На панораме стройка, для главного фасада и летней площадки использованы фотографии отеля. Двор, торцы и крыша требуют проверки.
 
 Для воспроизведения запустить генератор с bpy, sh tools/check-js.sh и tools/city-check.py --facades --osm 96712814 в Chrome. Подойти от тротуара к центральной двери, подняться по четырём ступеням и обойти стол со стороны входа. Проверяются проход, высота площадки и коллизии ограды и мебели.
+
+### bobbrandy · bobbrandy/city-audit · Общежитие № 3 БНАУ
+
+Генератор tools/dorm12.py с bpy сохраняет models/dorm12-95928821.blend и maps/assets/dorm12Site.js. В maps/center.html, maps/district.js, maps/scale.js и maps/mudroho.js подключена четырёхэтажная модель, зелёные полосы, дорожка и остановка. Пороги учитываются в maps/castle-hill.js. Обновлены реестр survey и счётчик. Для двора и расположения декоративных элементов нужны дополнительные фото.
+
+Для проверки запустить sh tools/check-js.sh и tools/city-check.py --facades --osm 95928821. Пройти к двери с улицы, обойти остановку и пройти по дорожке от дворового входа. Проверить проезд вдоль City Park Hotel.

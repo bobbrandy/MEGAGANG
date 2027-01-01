@@ -108,7 +108,7 @@ const profiles={
 
  95928822:[3,'#faf4e1','#973b3c'],95928819:[2,'#ede7d7','#756e62'],
  98662985:[5,'#c7ae8d','#666870'],98663061:[5,'#e1dacf','#666870'],
- 95928821:[5,'#eddbaa'],95928823:[5,'#ded4bf'],95928944:[5,'#cfc7b8','#666870'],108639473:[2,'#cac9bd'],
+ 95928821:[4,'#53b2b1'],95928823:[5,'#ded4bf'],95928944:[5,'#cfc7b8','#666870'],108639473:[2,'#cac9bd'],
  491969493:[3,'#e4e6df'],1571745905:[2,'#e4e6df'],1571745906:[1,'#4e5053'],
  108639471:[5,'#c69879'],108637774:[4,'#d4ad8e','#72483c'],
  132151376:[3,'#e3ae6d','#686660'],132151437:[2,'#f3d9a1','#57736e'],
@@ -550,6 +550,7 @@ function apartmentBalcony(e,t,y,key,top){
  }
 }
 function details(id,kind,points,h,roof,heights){
+ if(id===95928821)return dorm12()
  if(id===96712814)return cityParkFacade()
  const area=points.slice(1).reduce((a,[x,z],i)=>a+points[i][0]*z-points[i][1]*x,0)
  const edges=[]
