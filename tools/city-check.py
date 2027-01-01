@@ -70,6 +70,23 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='98662985' for row in views):
+        assert tab.evaluate('''()=>{
+          const f=parkFrame(1018.92,77,m26Angle)
+          for(const t of [23,37,49]){
+            for(let j=0;j<4;j++){
+              const [x,z]=f.at(t,3.26-(j+.5)*.36)
+              const y=Math.max(elevation(x,z),m26Base+.14*(j+1))
+              if(!free(x,z)||Math.abs(footHeight(x,z)-y)>.002)return false
+            }
+            if(!free(...f.at(t,9)))return false
+          }
+          for(let j=0;j<=20;j++){
+            const [x,z]=f.at(52.2+j*.29,1.52)
+            if(!free(x,z)||Math.abs(footHeight(x,z)-Math.max(elevation(x,z),m26Base+.56-j*.29*.084))>.002)return false
+          }
+          return !free(...f.at(12,9))
+        }''')
     if views and any(row['osm']=='287358269' for row in views):
         assert tab.evaluate('''()=>{
           const f=parkFrame(...calypsoFrame.at(calypsoOffset,0),calypsoAngle)

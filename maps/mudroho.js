@@ -60,9 +60,11 @@ function mudrohoBlock(id,edges,levels){
  }
  if(id===98662985||id===98663061){
   // Prozorro, Yaroslav Mudryi 28. Street-facing commercial floor and a shared canopy.
+  if(id===98662985)mudroho26()
   const shops=id===98663061
   for(const e of edges){
    const {l,boxAt:b}=e,front=e.dz<0&&l>40
+   if(front&&id===98662985)continue
    b(l/2,.055,.32,l,.64,.14,'#817971')
    b(l/2,.13,h-.16,l,.29,.43,light)
    if(l<40){
@@ -750,4 +752,30 @@ function mudryiGarden(e){
   for(let j=0;j<4*n;j++)b(a+(c-a)*(j+.5)/(4*n),2.4,.49,.032,.54,.032,green)
   b((a+c)/2,2.4,.029,c-a,.134,.18,'#92877c')
  }
+}
+
+const m26Angle=-Math.atan2(46.22,-50.6)
+let m26Base
+function mudroho26(){
+ m26Base=pad
+ const f=parkFrame(1018.92,77,m26Angle)
+ Object.assign(cityKit,mudroho26Site)
+ for(const name of ['mudroho26Street','mudroho26Entries'])facadePart(name,1018.92,0,77,m26Angle)
+ cityAdditions.push(['mudroho26Walk',1018.92,0,77,m26Angle,1,1,true])
+ for(const d of [1.65,4.86,7.65])pavedEntrances.push([...f.at(34,d),Math.cos(m26Angle),-Math.sin(m26Angle),34])
+ for(const [a,b] of [[0,19],[26,34],[40,46],[54,68]])f.solid((a+b)/2,9,b-a,.08)
+ for(const t of [9,16,30,43,60])plantTree(...f.at(t,7.7),1,7.9,t)
+ for(const [t,w,label] of [[22,9,'АПТЕКА'],[36,6,'ОПТИКА']]){
+  const [x,z]=f.at(t,1.54)
+  letters(label,w,.51,'#a13e40',x,2.81,z,m26Angle)
+ }
+}
+function mudroho26Level(x,z){
+ const c=Math.cos(m26Angle),s=Math.sin(m26Angle)
+ const t=(x-1018.92)*c-(z-77)*s,d=(x-1018.92)*s+(z-77)*c
+ if(d>=0&&d<=3.26&&[23,37,49].some(mid=>Math.abs(mid-t)<1.83))
+  return Math.max(elevation(x,z),m26Base+.14*Math.min(4,1+Math.floor((3.26-d)/.36)))
+ if(d>=.855&&d<=2.185&&t>=50.81&&t<=58.2)
+  return Math.max(elevation(x,z),m26Base+.56-Math.max(t-52.2,0)*.084)
+ return null
 }

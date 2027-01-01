@@ -324,7 +324,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 98661541,-1014.76,-1610.18,49.8119722,30.0909625,-2/-2,Олександрійський бульвар,,yes,1904.4,,,,game,https://wikimapia.org/1800405/uk/Критий-ринок,base,,
 98661731,-739.4,-1584.66,49.8117427,30.0947868,-1/-2,,,yes,738.64,,,,game,,base,,
 98662830,714.46,309.64,49.7947115,30.1149785,0/0,вулиця Ярослава Мудрого,7,apartments,718.76,5,,,game,https://ua.m2bomber.com/building/48951725-7/view/bilocerkivskii-raion-aroslava-mudrogo-vulica-7,mudryi,estimated,tested
-98662985,998.24,105.17,49.7965499,30.1189198,0/0,вулиця Ярослава Мудрого,26,apartments,939.73,5,,,game,https://ua.m2bomber.com/obj/1398086998/view/flat-sell/bilocerkivskii-raion-11-11913383/prodaz-1k-kvartiri-29-kv-m-na-vul-aroslava-mudrogo-26-id-34757059,mudryi,estimated,tested
+98662985,998.24,105.17,49.7965499,30.1189198,0/0,вулиця Ярослава Мудрого,26,apartments,939.73,5,,,game,https://ua.m2bomber.com/obj/1398086998/view/flat-sell/bilocerkivskii-raion-11-11913383/prodaz-1k-kvartiri-29-kv-m-na-vul-aroslava-mudrogo-26-id-34757059,mudroho26,partial,tested
 98662986,897.03,252.27,49.7952273,30.117514,0/0,,,yes,214.1,,,,game,,base,,
 98662987,1095.57,31.62,49.7972111,30.1202715,1/0,вулиця Ярослава Мудрого,36,yes,1200.23,,,,game,,base,,
 98662989,909.31,326.55,49.7945594,30.1176846,0/0,вулиця Шевченка,7,yes,351.33,,,,game,,base,,

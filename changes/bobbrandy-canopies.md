@@ -141,3 +141,9 @@ tools/culture-hall.py создаёт models/culture-98645515.blend и maps/asset
 В tools/calypso.py, models/calypso-287358269.blend и maps/assets/calypsoSite.js дверь перенесена на торец, кровля собрана из наклонных плоскостей с фальцами, добавлены водосток и кондиционер. В maps/east-square.js исправлена коллизия пристройки. Ширина оценена по фото Tomato.ua.
 
 Проверено через bpy, sh tools/check-js.sh и tools/city-check.py --facades --osm 287358269. При подходе от террасы дверь видна слева от лестницы. Тест проверяет свободный проход к ней и непроходимость стены. Замеры обновлены в survey/facade-performance.csv.
+
+### bobbrandy · bobbrandy/city-audit · Ярослава Мудрого, 26
+
+Запуск tools/mudroho26.py с bpy создаёт models/mudroho26-98662985.blend и maps/assets/mudroho26Site.js. В maps/center.html и maps/mudroho.js подключены фасад и тротуар с привязкой к рельефу. Высота ступеней и пандуса учитывается в maps/castle-hill.js. Обновлены реестр survey и CITY_PROGRESS.md. Вид с улицы относится к 2011 году, двор и торцы остаются приблизительными.
+
+Проверки — sh tools/check-js.sh, tools/city-check.py --facades --osm 98662985 и пересчёт района. Пройти через разрывы ограды ко всем трём лестницам и вдоль пандуса. Проверено 12 ступеней и 21 точка пандуса. Сравнены пять видов в Chrome.
