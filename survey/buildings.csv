@@ -1561,7 +1561,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 223287531,551.99,66.49,49.7968976,30.1127221,0/0,вулиця Героїв Небесної Сотні,29/1,commercial,338.53,,,,game,,base,,
 223287532,604.02,-96.76,49.7983653,30.1134447,0/-1,вулиця Богдана Хмельницького,7,apartments,313.39,1,,,game,,cottage,,
 223289437,752.76,282.47,49.7949558,30.1155104,0/0,вулиця Ярослава Мудрого,11-А,commercial,131.32,,,,game,,base,,
-223289438,585.37,209.96,49.7956077,30.1131856,0/0,вулиця Леся Курбаса,6,commercial,470.95,,,,game,,base,,
+223289438,585.37,209.96,49.7956077,30.1131856,0/0,вулиця Леся Курбаса,6,commercial,470.95,,,,game,https://ukraine-streets.openalfa.com/streets/klubnyi-lane-bila-tserkva-kyiv-oblast,kurbasa,estimated,tested
 223292447,862.21,-6.54,49.7975542,30.1170304,0/-1,Торгова площа,17,apartments,112.42,2,,,game,https://dom.ria.com/uk/realty-dolgosrochnaya-arenda-ofisnye-pomescheniya-belaya-tserkov-torgovaya-ploschad-35251636.html,tradeSquare,estimated,tested
 223296893,870.54,-108.35,49.7984696,30.1171462,0/-1,Театральна вулиця,10,apartments,255.5,5,,,game,,lowrise,,
 223296894,795.37,-138.99,49.7987451,30.1161022,0/-1,Театральна вулиця,11,apartments,727.76,10,,,game,,lowrise,,

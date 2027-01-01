@@ -82,7 +82,7 @@ const profiles={
  132564101:[1,'#c3b9a2','#514f4d'],132564102:[1,'#b7b1a1','#646465'],132564103:[1,'#c9bfb0','#56575b'],
  1058017112:[6,'#a87254','#636666'],1058017110:[1,'#eee5cd','#655e55'],
  132563008:[1,'#d4c197','#617676'],491969485:[1,'#d6b794','#785b4f'],
- 223289438:[2,'#eddebd','#636666'],
+ 223289438:[1,'#eddebd','#636666'],
  284503439:[1,'#faf4e1','#704537'],284503435:[2,'#faf4e1','#604638'],
  303381768:[2,'#e5c38a','#52453e'],
  1075662273:[1,'#faf4e1','#899699'],1075662276:[1,'#bdb6a8','#51524f'],
@@ -705,7 +705,7 @@ function details(id,kind,points,h,roof,heights){
     batch(new T.CylinderGeometry(.077,.082,.313,9,1,true).rotateX(-.83),'#747875',u,.143,v,e.A)
    }
   }
-  if(id!==141244581&&id!==141244579&&id!==223289438&&id!==132224303&&id!==129649728&&id!==223292447&&id!==107843310&&id!==491969493&&!precinctRoofs.has(id)&&id!==95928823&&h>6&&main.l>11){
+  if(id!==141244581&&id!==141244579&&id!==132224303&&id!==129649728&&id!==223292447&&id!==107843310&&id!==491969493&&!precinctRoofs.has(id)&&id!==95928823&&h>6&&main.l>11){
    const count=Math.floor(main.l/10)
    for(let i=0;i<count;i++){
     const t=(i+.5)*main.l/count
@@ -795,28 +795,6 @@ function details(id,kind,points,h,roof,heights){
   main.boxAt(main.l*.28,-1.7,h+2.94,.83,.14,.81,'#584d49')
  }
  if(id===129649728||id===223292447)tradeEastRoofs(id,edges,h)
- if(id===223289438){
-  // The ribbed canopy occupies the western third of the southeast wing.
-  const e=edges[3],b=e.boxAt,t=e.l-5.45
-  for(let i=-5;i<=5;i++){
-   const u=t+i*.88,[x,z]=e.at(u,1.52)
-   batch(new T.BoxGeometry(.876,.08,3.04).rotateX(.16),i%2?'#dedbcc':'#f1ecde',x,3.34,z,e.A)
-   b(u,2.994,3.008,.876,.22,.07,i%2?'#c3b9a2':'#ddd6c2')
-   if(i%2===0){
-    const [a,c]=e.at(u,1.42)
-    batch(new T.BoxGeometry(.058,.083,2.98).rotateX(.16),'#514f48',a,3.264,c,e.A)
-    batch(new T.BoxGeometry(.043,.046,2.9).rotateX(.396),'#414343',a,3.61,c,e.A)
-   }
-  }
-  b(t,2.88,3.05,9.69,.105,.1,'#514f48')
-  b(t,.24,1.38,2.44,2.76,.18,'#483b34')
-  for(const side of [-1,1]){
-   b(t+side*.56,.35,1.32,1.04,2.39,.082,'#39484a')
-   b(t+side*.58,.406,.39,.91,.39,.061,'#56493d')
-   b(t+side*.12,.45,1.08,.04,.48,.082,'#c7af79')
-  }
-  b(t,.52,.056,2.68,.112,1.04,'#928b7d')
- }
  if(id===491969493)orangeMall(edges)
  for(const [key,name,px,pz,color] of businesses){
   if(key!==id||id===491969493)continue
@@ -883,21 +861,6 @@ function details(id,kind,points,h,roof,heights){
     wall.boxAt(mid+.488*tile,1.205,.122,.483,.039,.043,'#aaa59a')
    }
    for(let i=0;i<3;i++)wall.boxAt(mid,1.148+.018*i,.145,2.374,.004,.008,'#534f47')
-   if(id===223289438){
-    // Stagger the joints and cut the end stones flush with the border.
-    const half=storeWidth*.5
-    pavedEntrances.push([...wall.at(mid,1.75),wall.dx,wall.dz,half])
-    wall.boxAt(mid,1.75,-.044,storeWidth,.155,3.2,'#514f48')
-    for(let row=0;row<10;row++){
-     for(let j=0;j*.62-row%2*.31<storeWidth;j++){
-      const left=Math.max(0,j*.62-row%2*.31),right=Math.min(storeWidth,(j+1)*.62-row%2*.31)
-      if(right-left<.01)continue
-      wall.boxAt(mid-half+(left+right)*.5,.31+row*.32,.017,right-left-.008,.072,.313,
-       ['#99968d','#88867e','#a6a296','#93918a'][(j*31+row*11+j*row)%4])
-     }
-    }
-    for(const d of [-1,1])wall.boxAt(mid+d*(half+.07),1.75,.016,.136,.11,3.2,'#686861')
-   }
   }
  }
 }

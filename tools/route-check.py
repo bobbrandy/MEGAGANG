@@ -724,6 +724,24 @@ test.tradePaths=[.5,12.5/15].map(t=>Array.from({length:64},(_,i)=>{
 }).every(Boolean))
 test.tradeRing=!free(708.6,181.5)&&Array.from({length:72},(_,i)=>
  free(708.6+4.15*Math.cos(i*Math.PI/36),181.5+4.15*Math.sin(i*Math.PI/36))).every(Boolean)
+test.kurbasaSixSite=k6Entries.map(([u,v,a,doors])=>{
+ const f=parkFrame(u,v,a)
+ return {
+  steps:doors.every(t=>[-.39,0,.39].every(s=>[1,-1].every(dir=>{
+   let prev=null
+   for(let j=0;j<=60;j++){
+    const d=.87+.05*(dir>0?j:60-j),p=f.at(t+s,-d),y=footHeight(...p)
+    if(!free(...p)||prev!==null&&Math.abs(y-prev)>.17)return false
+    if(d<1.23&&Math.abs(y-k6Base-.484)>.002)return false
+    prev=y
+   }
+   return true
+  }))),
+  edges:doors.every(t=>[-1.13,1.13].every(s=>!free(...f.at(t+s,-.95)))),
+  lamp:u===605||!free(...f.at(16.72,-2.54)),
+  walk:Array.from({length:251},(_,i)=>free(...f.at(1+i*.1,-3.66))).every(Boolean)
+ }
+})
 test.kurbasaAnnex={
  lane:[-1.1,-2,-3].every(t=>Array.from({length:211},(_,i)=>free(...kaFrame.at(t,-3+.1*i))).every(Boolean)),
  fence:[.56,4.7,8.92].every(d=>!free(...kaFrame.at(-.29,d))),
@@ -932,6 +950,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["dachaSite"].values()),results["dachaSite"]
  assert len(results["hotelDoors"])==6 and all(ok for _,ok in results["hotelDoors"]) and all(results["dacha"])
  assert all(results["tradePaths"]) and results["tradeRing"]
+ assert all(all(side.values()) for side in results["kurbasaSixSite"]),results["kurbasaSixSite"]
  assert all(results["kurbasaAnnex"].values()),results["kurbasaAnnex"]
  assert all(all(entry.values()) for side in results["kurbasaSeven"] for entry in side),results["kurbasaSeven"]
  assert all(results["kurbasaFiveSite"].values()),results["kurbasaFiveSite"]

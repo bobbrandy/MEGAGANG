@@ -536,3 +536,37 @@ function annexStep(x,z){
  if(d<0||d>1.3||Math.abs(t-1.24)>.815)return null
  return kaBase+(d<=.98?.28:.14)
 }
+
+const k6Entries=[[605,204.53,-Math.atan2(20.41,-21.3),[6.3,23.96]],
+ [583.7,224.94,-Math.atan2(-19.41,-18.7),[12.15,19.65]]]
+let k6Base
+function kurbasaSixSteps(x,z){
+ for(const [u,v,a,doors] of k6Entries){
+  const t=(x-u)*Math.cos(a)-(z-v)*Math.sin(a)
+  const d=-(x-u)*Math.sin(a)-(z-v)*Math.cos(a)
+  if(d<0||d>2.19||!doors.some(q=>Math.abs(t-q)<=1.06))continue
+  for(let j=3;j>=0;j--)if(d<=2.19-.32*j)return k6Base+.121*(j+1)
+ }
+ return null
+}
+function kurbasaSix(){
+ k6Base=pad
+ Object.assign(cityKit,kurbasaSixKit)
+ for(const name of Object.keys(kurbasaSixKit))facadePart(name,605,0,204.53,k6Entries[0][2])
+ for(const [u,v,a,doors] of k6Entries){
+  const f=parkFrame(u,v,a)
+  for(const t of doors){
+   for(const s of [-1,1])f.solid(t+s*1.13,-.54,.14,1.08)
+   pavedEntrances.push([...f.at(t,-1.82),Math.cos(a),-Math.sin(a),1.29])
+  }
+  if(u===605){
+   const [x,z]=f.at(5.04,-.35)
+   letters('6',.4,.31,'#25558a',x,2.75,z,a+Math.PI)
+  }else{
+   f.solid(16.72,-2.54,.31,.31)
+   const [x,z]=f.at(10.73,-.22)
+   letters('Віденська Кава',1.26,.52,'#273832',x,2.37,z,a+Math.PI)
+   displayedBusinesses.push(['Віденська Кава',x,z])
+  }
+ }
+}

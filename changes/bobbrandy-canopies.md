@@ -458,3 +458,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Пересборка через tools/kurbasa-annex.py с bpy создаёт models/kurbasa-annex-1058021521.blend и maps/assets/kurbasaAnnexKit.js. При объединении сохранить вызов kurbasaAnnex в maps/center.html и привязку двух ступеней в maps/castle-hill.js.
 
 Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 1058021521. Проход во двор проверен по трём линиям длиной 21 м, ограждение и обе ступени прошли тесты. Обход 94 806 точек дал прежние результаты. Chrome на Apple M4 при ширине 1152 px на трёх точках показал около 60 FPS, p95 17,8–18,1 мс.
+
+## Леся Курбаса, 6 · 223289438
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+На [Курбаса](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113367%2C49.795478&panorama%5Bdirection%5D=320%2C4&panorama%5Bfull%5D=true) и [в Клубном переулке](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113021%2C49.795543&panorama%5Bdirection%5D=48%2C4&panorama%5Bfull%5D=true) виден один этаж. [Ещё один ракурс](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.112918%2C49.795614&panorama%5Bdirection%5D=44%2C4&panorama%5Bfull%5D=true) уточняет решётки, входы и козырёк. [Справочник](https://ukraine-streets.openalfa.com/streets/klubnyi-lane-bila-tserkva-kyiv-oblast) подтверждает адрес кафе. Положение вывески оценочное. Современное фото, вид со двора и размеры требуют проверки.
+
+Модель включает оба крыла, скатную кровлю, водостоки, наличники, четыре лестницы, мощение и фонарь. При объединении сохранить вызов cityWall перед kurbasaSix для прежней последовательности окон и регистрацию kurbasaSixSteps в maps/castle-hill.js. Для пересборки models/kurbasa-six-223289438.blend и maps/assets/kurbasaSixKit.js запустить tools/kurbasa-six.py с bpy.
+
+Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 223289438. Проверены старый маршрут, четыре лестницы, ограждения, фонарь и 25 м вдоль каждой стороны. Обход 94 806 точек дал прежние результаты. Chrome на Apple M4 при ширине 1152 px на трёх точках показал около 60 FPS, p95 17,4–17,6 мс.
