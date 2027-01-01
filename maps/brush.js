@@ -133,11 +133,9 @@ const combatFX=(()=>{
   if(!m.body.visible||m.remote&&!m.canHit)return
   // The flash rewards turning to face the boss at short range.
   if(id==='camera'&&m.boss)damage*=1.5
-  const critical=Math.random()<districtRun.stat('precision')*.06
-  damage*=(1+.12*districtRun.stat('force'))*(critical?2:1)
   const dealt=Math.min(m.hp,damage)
   battle.damageByWeapon[id]=(battle.damageByWeapon[id]||0)+dealt
-  if(!battle.demo)battle.damageAt(q,dealt,critical?new T.Color(0xffcd38):color)
+  if(!battle.demo)battle.damageAt(q,dealt,color)
   m.flash=.25
   const isPaint=color===shot.material.color
   effects.emit(q,color,isPaint)

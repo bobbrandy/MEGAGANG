@@ -31,7 +31,7 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 
 <button id="pickHero">Обрати Яріка　»</button>
 <button id="backHero">‹ Змінити героя</button>
-<div id="services"><button id="marketOpen">Магазин</button><button id="salonOpen">✂ Перукарня</button></div>
+<div id="services"><button id="salonOpen">✂ Перукарня</button></div>
 <button id="start">Почати забіг <span>»</span></button>
 <button id="trainingStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Навчання</button>
 <div class="shortcuts"><span><kbd>M</kbd> Місце старту</span></div>
@@ -734,9 +734,9 @@ function box(w,h,d,col,x,y,z){return mesh(new T.BoxGeometry(w,h,d),col,x,y,z,her
 let yaw,pitch,keys={},last=0,firstPerson=false
 function reset(){cameraReach=Infinity;resetFacing();period=attacks=0;bonus=1;const [x,z,heading]=selecting||tutorial.active||document.getElementById('spawnSite').value==='market'?[794,106,-.06]:avenue.starts[document.getElementById("spawnSite").value]??nextStart(document.getElementById("spawnSite").value==="cityRandom");avenue.update(x,z);hero.position.set(x,footHeight(x,z),z);yaw=heading;hero.rotation.y=-yaw;pitch=firstPerson?0:-.125;resetCombat()}
 </script><script src="assets/faces.js"></script><script src="assets/crowd.js"></script><script src="assets/altFace.js"></script><script src="assets/shepherd.js"></script><script src="crowd.js"></script><script src="shepherd.js"></script><script src="hooligans.js"></script><script src="progression.js"></script><script src="silent.js"></script><script src="arsenal.js"></script><script src="assets/weaponModels.js"></script><script src="equipment.js"></script><script src="brush.js"></script><script src="bogdan.js"></script><script src="trading.js"></script><script src="assets/revo.js"></script><script src="revo.js"></script><script src="actions.js"></script><script src="transport.js"></script><script src="minibus-data.js"></script><script src="minibus.js"></script><script>
-</script><script src="litter.js"></script><script>
+</script><script>
 dress()
-</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="assets/bogdanchikFaces.js"></script><script src="assets/yodaFace.js"></script><script src="assets/evgeniyFace.js"></script><script src="assets/yarikFace.js"></script><script src="assets/maksimFace.js"></script><script src="guitar.js"></script><script src="friends.js"></script><script src="vibecoder.js"></script><script src="assets/yarikHair.js"></script><script src="talents.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="online.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="market.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
+</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="assets/bogdanchikFaces.js"></script><script src="assets/yodaFace.js"></script><script src="assets/evgeniyFace.js"></script><script src="assets/yarikFace.js"></script><script src="assets/maksimFace.js"></script><script src="guitar.js"></script><script src="friends.js"></script><script src="vibecoder.js"></script><script src="assets/yarikHair.js"></script><script src="talents.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="online.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
 onkeydown=e=>{
  if(battle.demo){showroom.key(e);return}
  if(selecting)return
@@ -767,7 +767,7 @@ function simulateRun(t,dt,eyes,finalStep){
  const caffeine=districtRun.motion(dt)
  if(transport.locked)a=b=0
  if(battle.dash&&!a&&!b)b=1
- let p=hero.position,s=Math.sin(yaw),c=Math.cos(yaw),v=dt*(battle.dash?13:(keys.ShiftLeft?6.8:3.8)*(1+.06*districtRun.stat("stride")))/(Math.hypot(a,b)||1)
+ let p=hero.position,s=Math.sin(yaw),c=Math.cos(yaw),v=dt*(battle.dash?13:(keys.ShiftLeft?6.8:3.8))/(Math.hypot(a,b)||1)
  if(revo.active){
   v=revo.chase(dt)
   a=0;b=v>0?1:0
@@ -819,7 +819,6 @@ function loop(t){
  sight.hidden=!eyes||expanded||battle.paused
  const fov=selecting?63:eyes?Math.max(58,Math.min(83,2*Math.atan(1.33/camera.aspect)*180/Math.PI)):Math.min(60,Math.max(44,2*Math.atan(Math.tan(Math.PI*38/180)/camera.aspect)*180/Math.PI))
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
- if(market.active){market.step(t,dt);requestAnimationFrame(loop);return}
  if(battle.demo){showroom.step(t,dt);requestAnimationFrame(loop);return}
  if(selecting){webPreview(t);requestAnimationFrame(loop);return}
  onlineCity.step(dt)

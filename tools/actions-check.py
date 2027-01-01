@@ -161,9 +161,8 @@ renderer.setSize(480,300)
  for(const m of mobs){m.body.visible=false;m.delay=999}
  battle.items=[{id:'revo',rank:1,time:0,bar:document.createElement('i')}]
  yaw=0
- const loss=(damage,armor,shield=0)=>{
-  battle.traits.armor=armor
-  battle.immune=0;battle.hp=100;battle.shield=shield
+ const loss=damage=>{
+  battle.immune=0;battle.hp=100
   battle.contact(damage)
   battle.immune=99
   return 100-battle.hp
@@ -176,13 +175,13 @@ renderer.setSize(480,300)
  }
  setup()
  const original=wardrobe[0].coat.material
- const before=loss(11,2)
+ const before=loss(11)
  const frame=i=>simulateRun(i*50,.05,false,true)
  frame(0)
- if(revo.active||!revo.can.visible||loss(10,0)!==10)throw Error('drink protected')
+ if(revo.active||!revo.can.visible||loss(10)!==10)throw Error('drink protected')
  for(let i=1;i<=17;i++)frame(i)
  if(!revo.active||revo.can.visible||wardrobe[0].coat.material===original)throw Error('rage missing')
- if(loss(10,0)!==5||loss(11,2)!==before/2||loss(11,0,2)!==3.5)throw Error('REVO reduction')
+ if(loss(10)!==5||loss(11)!==before/2)throw Error('REVO reduction')
  const angle=yaw
  onmousemove({buttons:1,movementX:150,movementY:85})
  onkeydown({code:'Space'});onkeydown({code:'KeyQ'})
@@ -194,7 +193,7 @@ renderer.setSize(480,300)
  for(let i=31;i<=70;i++)frame(i)
  if(far.hp>=1000||!revo.active)throw Error('retarget')
  for(let i=71;i<=99;i++)frame(i)
- if(revo.active||wardrobe[0].coat.material!==original||loss(10,0)!==10)throw Error('rage expired')
+ if(revo.active||wardrobe[0].coat.material!==original||loss(10)!==10)throw Error('rage expired')
  onkeydown({code:'Space'})
  if(!battle.jumps)throw Error('controls not restored')
  keys={}

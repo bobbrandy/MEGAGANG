@@ -38,8 +38,7 @@ const battle=(()=>{
  let personal=arsenal.nikita
  const name=id=>arsenal.weapons[id][0]
  function cooldown(id){
-  const shopBonus=tutorial.active||state.demo?0:career.discount(career.data.upgrades[id])
-  return arsenal.weapons[id][3]*(1-.02*state.mastery[id]-shopBonus/100)
+  return arsenal.weapons[id][3]
  }
  function preview(i){
   personal=startingWeapons()
@@ -53,7 +52,7 @@ const battle=(()=>{
  function equip(id){
   const w=state.items.find(x=>x.id===id)
   if(w)w.rank++
-  else state.items.push({id,rank:1,time:0,equippedAt:state.kills})
+  else state.items.push({id,rank:1,time:0})
  }
  function reset(){
   ui('.bossMarker').hidden=true
@@ -172,7 +171,8 @@ const battle=(()=>{
  function kill(m){
   state.kills++
   if(tutorial.active)return
-  districtRun.onKill(m)
+  // The hidden trader still needs a stake for his personal starting weapon.
+  if(state.heroId==='yoda'&&(state.kills-state.previousKills)%8===0)state.trash++
   if(m.boss){
    career.settle(state,true)
    state.previousKills=state.kills;state.settled=false;state.trash=0
@@ -180,18 +180,16 @@ const battle=(()=>{
    state.nextBoss=state.elapsed+runRules.bossInterval
    leader.maxHp=130+150*state.bosses
    state.rerolls++;state.skips++;state.bans++
-   districtRun.say('Ватажка здолано · Сміття +'+state.payout)
+   districtRun.say('Ватажка здолано')
   }else state.pendingXp+=m.xp||2
   ui('.runClock span').textContent=state.kills
  }
  function contact(damage=10){
   if(state.immune>0||state.call>0)return
-  const armored=Math.max(1,Math.round(damage*(1-Math.min(.6,.08*districtRun.stat('armor')))))
-  const reduced=revo.active?armored/2:armored
-  const absorbed=Math.min(state.shield,reduced)
-  sfx.play(absorbed?'shield':'hurt')
-  if(reduced>absorbed)state.lastDamageAt=state.abilityTime
-  state.shield-=absorbed;state.hp=Math.max(0,state.hp-reduced+absorbed);state.immune=1
+  const hit=Math.max(1,Math.round(damage))
+  sfx.play('hurt')
+  state.lastDamageAt=state.abilityTime
+  state.hp=Math.max(0,state.hp-(revo.active?hit/2:hit));state.immune=1
   hud.classList.add('hurt');draw()
  }
  function pause(title,subtitle,automatic=false){
@@ -209,15 +207,12 @@ const battle=(()=>{
  function choices(exclude=[]){
   const D=districtRun
   const automatic=autoChoice.checked&&!state.paused
-  pause('Вибери поліпшення','РІВЕНЬ '+state.level+'　 /　 ЗБРОЯ '+state.items.length+'/3　 /　 НАВИЧКИ '+Object.keys(state.traits).length+'/'+state.slots,automatic)
-  const weaponLimit=12+4*state.stage
-  const available=(state.items.length<3?Object.keys(arsenal.weapons):state.items.map(w=>w.id))
-   .filter(id=>id!=='crypto'&&personalWeaponAllowed(id,state.heroId))
-   .filter(id=>(state.items.find(w=>w.id===id)?.rank||0)<(id==='phone'?9:id==='coffee'?9:weaponLimit))
-  const traits=Object.keys(D.skills).filter(id=>(state.traits[id]||Object.keys(state.traits).length<state.slots)&&
-   D.stat(id)<D.limit(id))
-  const allowed=a=>a.filter(id=>!state.banished.includes(id))
-  const pool=allowed([...available,...traits])
+  const limit=id=>id==='phone'||id==='coffee'?9:12+4*state.stage
+  const rankOf=id=>state.items.find(w=>w.id===id)?.rank||0
+  const pool=(state.items.length<3?Object.keys(arsenal.weapons):state.items.map(w=>w.id))
+   .filter(id=>id!=='crypto'&&personalWeaponAllowed(id,state.heroId)&&!state.banished.includes(id)&&rankOf(id)<limit(id))
+  if(!pool.length){resume();return}
+  pause('Вибери зброю','РІВЕНЬ '+state.level+'　 /　 ЗБРОЯ '+state.items.length+'/3',automatic)
   function pick(list){
    const all=list.filter(id=>pool.includes(id))
    const fresh=all.filter(id=>!exclude.includes(id))
@@ -228,35 +223,33 @@ const battle=(()=>{
   }
   // A short-range start should always have a way to reach distant opponents.
   const short=state.items.length<3&&state.items.every(w=>arsenal.weapons[w.id][4]<10)
-  const ranged=available.filter(id=>arsenal.weapons[id][4]>=16)
-  const ids=[(short&&pick(ranged))||pick(available),pick(traits)].filter(Boolean)
-  while(ids.length<3)ids.push((state.items.length<3&&pick(available))||pick(pool)||'aid')
+  const ids=[]
+  if(short){
+   const ranged=pick(pool.filter(id=>arsenal.weapons[id][4]>=16))
+   if(ranged)ids.push(ranged)
+  }
+  while(pool.length&&ids.length<3)ids.push(pick(pool))
   const row=dialog.querySelector('section div')
   let ban=false
   ids.forEach((id,index)=>{
-   const skill=D.skills[id],aid=id==='aid'
-   const rank=skill?state.traits[id]||0:state.items.find(w=>w.id===id)?.rank||0
-   const tier=aid?0:D.rarity()
-   const gain=Math.min(1+tier,(skill?D.limit(id):id==='phone'?9:id==='coffee'?9:weaponLimit)-(skill?D.stat(id):rank))
-   const [label,desc,damage]=skill||arsenal.weapons[id]||['Перепочинок','+30 здоров’я та 5 секунд захисту']
-   const interval=skill||aid?0:Math.round(cooldown(id)*100)/100
+   const rank=rankOf(id),tier=D.rarity()
+   const gain=Math.min(1+tier,limit(id)-rank)
+   const [label,desc,damage]=arsenal.weapons[id]
+   const interval=Math.round(cooldown(id)*100)/100
    const [quality,color]=D.tiers[tier]
-   const stats=aid?'Лікування':skill?'Ранг '+rank+' → '+(rank+gain):id==='coffee'?'Біг ×2 · '+coffeeDuration(rank+gain)+' с / '+interval+' с':id==='phone'?'Захист '+callDuration(rank+gain)+' с':
+   const stats=id==='coffee'?'Біг ×2 · '+coffeeDuration(rank+gain)+' с / '+interval+' с':id==='phone'?'Захист '+callDuration(rank+gain)+' с':
      (id==='revo'?'Шкода за удар ':id==='iqos'?'Шкода за 1,2 с ':id==='shawarma'?'Шкода за 1,5 с ':'Шкода ')+Math.round((id==='jug'?12:id==='iqos'?6:id==='shawarma'?5:1)*power(damage,rank+gain)*100)/100+' · '+interval+' с'
    const btn=document.createElement('button')
-   btn.dataset.weight=aid?0:gain*10+(short&&ranged.includes(id)?50:0)+(rank?2:1)
+   btn.dataset.weight=gain*10+(short&&arsenal.weapons[id][4]>=16?50:0)+(rank?2:1)
    btn.style.setProperty('--accent',color)
-   btn.innerHTML='<small>'+(index+1)+'　'+(skill?'НАВИЧКА':aid?'ДОПОМОГА':'ЗБРОЯ')+'</small>'+
-    (skill?'<span class="traitGlyph">'+['✹','◷','➤','⬡','◎','✎','✦','♧','✚','♥'][Object.keys(D.skills).indexOf(id)]+'</span>':icon(aid?'heart':id))+
-    '<strong>'+label+'</strong><em>'+quality+(aid?'':' · Рів. '+(rank+gain))+'</em><span>'+(skill?D.describeGain(id,gain):desc)+'</span><span>'+stats+'</span>'
+   btn.dataset.weapon=id
+   btn.innerHTML='<small>'+(index+1)+'　ЗБРОЯ</small>'+icon(id)+
+    '<strong>'+label+'</strong><em>'+quality+' · Рів. '+(rank+gain)+'</em><span>'+desc+'</span><span>'+stats+'</span>'
    btn.onclick=()=>{
     if(ban){
-     if(aid)return
      state.banished.push(id);state.bans--;choices([id]);return
     }
-    if(skill)D.addSkill(id,gain)
-    else if(aid){state.hp=Math.min(state.maxHp,state.hp+30);state.immune=5}
-    else for(let j=0;j<gain;j++)equip(id)
+    for(let j=0;j<gain;j++)equip(id)
     if(automatic)D.say('Автовибір · '+label+' +'+gain)
     resume()
    }
@@ -274,7 +267,7 @@ const battle=(()=>{
   action('Замінити',state.rerolls,()=>{state.rerolls--;choices(ids)})
   const remove=action('Вилучити',state.bans,()=>{
    ban=!ban;remove.textContent=ban?'Скасувати':'Вилучити · '+state.bans
-   dialog.querySelector('h2').textContent=ban?'Вилучити до кінця забігу':'Вибери поліпшення'
+   dialog.querySelector('h2').textContent=ban?'Вилучити до кінця забігу':'Вибери зброю'
   })
   action('Пропустити й відновити до 8 од. здоров’я',state.skips,()=>{state.skips--;state.hp=Math.min(state.maxHp,state.hp+8);resume()})
   draw()
@@ -296,15 +289,9 @@ const battle=(()=>{
   state.elapsed+=dt
   const index=runRules.phase(state.elapsed)
   if(previous.index!==index)state.wave=runRules.waveAt(index)
-  if(previous!==state.wave)state.shield=8*districtRun.stat('shield')
   districtRun.step(dt)
-  const baseXp=state.pendingXp
+  const gained=state.pendingXp
   state.pendingXp=0
-  state.extraXp+=baseXp*12*districtRun.stat('study')
-  const target=Math.min(36,Math.floor(index*.8))
-  if(state.level<target)state.extraXp+=baseXp*Math.min(60,10*(target-state.level))
-  const gained=baseXp+Math.floor(state.extraXp/100)
-  state.extraXp%=100
   ui('.healthTrack i').style.width=100*state.hp/state.maxHp+'%'
   const health=state.hp+' / '+state.maxHp
   if(ui('.healthTrack span').textContent!==health)ui('.healthTrack span').textContent=health
@@ -323,17 +310,12 @@ const battle=(()=>{
   tick()
   state.immune-=dt
   if(state.immune<.7)hud.classList.remove('hurt')
-  if(!state.hp&&state.revives){
-   sfx.play('level',1,.78)
-   state.revives--;state.hp=Math.ceil(state.maxHp/2);state.immune=4
-   districtRun.say('Відродження · захист на 4 с');draw()
-  }
   if(!state.hp){
    if(casting.current?.id==='revo')casting.reset()
    sfx.stop()
    sfx.play('loss',1.25,.84)
    career.settle(state)
-   pause('Забіг завершено',runRules.format(state.elapsed)+'　 /　 РІВЕНЬ '+state.level+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills+'　 /　 СМІТТЯ +'+state.payout)
+   pause('Забіг завершено',runRules.format(state.elapsed)+'　 /　 РІВЕНЬ '+state.level+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills)
    const report=document.createElement('p')
    report.textContent=districtRun.damageReport()
    dialog.querySelector('h2').after(report)
@@ -348,7 +330,7 @@ const battle=(()=>{
   if(e.repeat)return
   if(e.code==='KeyP')!state.hp?menu(true):pauseRun()
   else if(e.code==='KeyR')!state.hp?menu(false):pauseRun('restart')
-  else if(/^[123]$/.test(e.key))dialog.querySelectorAll('button')[Number(e.key)-1]?.click()
+  else if(/^[123]$/.test(e.key))dialog.querySelectorAll('section div button')[Number(e.key)-1]?.click()
  }
  return state
 })()

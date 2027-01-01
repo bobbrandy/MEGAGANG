@@ -25,7 +25,7 @@ for(const [index,weapons] of expected.entries())for(const [slot,weapon] of weapo
   check(runRules.boost()===0)
   battle.abilityTime=2;check(runRules.boost()===5)
   battle.abilityTime=18;check(runRules.boost()===40)
-  battle.immune=0;battle.shield=10;battle.contact(10);check(runRules.boost()===40)
+  battle.immune=1;battle.contact(10);check(runRules.boost()===40)
   battle.immune=0;battle.contact(10);check(runRules.boost()===0)
   battle.hp=battle.maxHp;battle.immune=Infinity
  }

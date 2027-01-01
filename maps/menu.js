@@ -119,7 +119,6 @@ menu(true)
 // Preserve option indices for remote players while only Yarik is playable.
 for(const option of picker.options)option.hidden=option.disabled=!option.selected
 const menuKeys=document.querySelector('#menuKeys')
-lobby.querySelector('.utilities').prepend(document.querySelector('#careerOpen'))
 document.querySelector('#showKeys').onclick=()=>menuKeys.showModal()
 document.querySelector('#fullMenu').onclick=async()=>{
  if(document.fullscreenElement)await document.exitFullscreen()

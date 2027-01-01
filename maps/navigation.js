@@ -68,22 +68,6 @@ function renderNav(){
   ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()
   if(expanded)label(picker.options[peer.hero].text+' #'+peer.id,u,v-17,19,'#9b2518')
  }
- // Gold bin with a dark outline on both street and park backgrounds.
- for(const b of streetBins.pool){
-  if(!b.root.visible||!b.mark.visible)continue
-  const u=X(b.x),v=Y(b.z)
-  ctx.save()
-  ctx.translate(u,v)
-  ctx.fillStyle='#173d3a'
-  ctx.beginPath();ctx.arc(0,0,16,0,Math.PI*2);ctx.fill()
-  ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke()
-  ctx.fillStyle='#ffd24b'
-  ctx.fillRect(-8,-8,16,3);ctx.fillRect(-3,-10,6,2)
-  ctx.fillRect(-6,-3,12,12)
-  ctx.fillStyle='#173d3a'
-  for(const i of [-3,1])ctx.fillRect(i,-1,2,8)
-  ctx.restore()
- }
  if(pin){
   const u=X(pin.x),v=Y(pin.z)
   ctx.strokeStyle='#994258';ctx.lineWidth=4;ctx.setLineDash([9,7]);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke();ctx.setLineDash([])

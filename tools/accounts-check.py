@@ -68,12 +68,12 @@ with sync_playwright() as pw:
           keys={}
           battle.kills=79;battle.kill(leader);battle.update(.05)
           menu(true)
-          document.querySelector('#career button').click()
+          career.save()
         }""")
         page.click('#accountOpen')
         page.wait_for_selector('#signOut:enabled')
         assert not page.locator('#account section').count()
-        assert page.evaluate('career.has(0)&&career.data.silver===12')
+        assert page.evaluate('career.data.heroes.nikita.kills===80')
         page.click('#signOut')
         page.wait_for_selector('#account form')
         assert page.evaluate('career.data.kills===0')
@@ -81,7 +81,7 @@ with sync_playwright() as pw:
         page.reload()
         page.click('#enterGuest')
         page.wait_for_selector('#character')
-        assert page.evaluate('career.data.kills===0&&!career.has(0)')
+        assert page.evaluate('career.data.kills===0')
         page.reload()
         page.click('#enterAccount')
         page.wait_for_selector('#account form')
@@ -89,9 +89,9 @@ with sync_playwright() as pw:
         page.wait_for_function('career.data.kills===80')
         assert page.evaluate("""()=>{
           picker.selectedIndex=heroIds.indexOf('nikita');selectHero();menu(false)
-          if(battle.maxHp!==115||Math.abs(battle.cooldown("voice")-1.034)>.0001||battle.rerolls!==3)return false
+          if(battle.maxHp!==104||battle.cooldown("voice")!==1.1||battle.rerolls!==2)return false
           menu(true);picker.selectedIndex=heroIds.indexOf('bogdan');selectHero();menu(false)
-          return battle.maxHp===100&&battle.mastery.voice===0
+          return battle.maxHp===100&&battle.cooldown("voice")===1.1
         }""")
         page.close()
     check_run(local)
@@ -112,7 +112,7 @@ with sync_playwright() as pw:
     page.click('#accountOpen')
     page.click('#signOut')
     auth(page,'register','Новачок'+token_hex(4))
-    assert page.evaluate('career.data.kills===0&&!career.has(0)')
+    assert page.evaluate('career.data.kills===0')
     browser.close()
     assert not errors,errors
-    print('Guest mode, server accounts, purchases, mastery and isolation passed.')
+    print('Guest mode, server accounts, permanent levels and profile isolation passed.')

@@ -333,7 +333,7 @@ const onlineCity=(()=>{
     if(hp>0)battle.contact(event.damage)
     if(battle.hp<hp){
      districtRun.say('PvP · Атака гравця #'+event.from)
-     if(!battle.hp&&!battle.revives)defeat=event.seq
+     if(!battle.hp)defeat=event.seq
     }
    }else{
     const m=mobs[event.slot]

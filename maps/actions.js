@@ -50,7 +50,7 @@ const casting=(()=>{
     break
    }
   }
-  for(const w of items)if(w.id!=='desk'&&(active?.id!=='jug'||w.id==='jug'))w.time=Math.max(0,w.time-dt*(1+.09*districtRun.stat("tempo")))
+  for(const w of items)if(w.id!=='desk'&&(active?.id!=='jug'||w.id==='jug'))w.time=Math.max(0,w.time-dt)
   battle.call=0
   if(!active)return
   const a=active
