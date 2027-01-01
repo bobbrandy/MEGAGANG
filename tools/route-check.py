@@ -85,6 +85,16 @@ test.stairRoutes=[-1.4,0,1.4].every(t=>{
   heights.slice(1).every((h,i)=>Math.abs(h-heights[i])<.185)
 })
 test.beds=[-5,2].every(t=>Array.from({length:65},(_,i)=>free(...southwest.at(t,43+i*.5))).every(Boolean))
+const gardenFrame=parkFrame(776,56,5*Math.PI/4)
+const gardenPlants=brumGallerySiteLayout.filter(([name])=>marketGardenParts.has(name))
+test.marketGarden={
+ hedge: gardenPlants.filter(([name])=>name.startsWith('brumHedge')).length,
+ trees: gardenPlants.filter(([name])=>name==='brumThuja').length,
+ paths: [-7.3,7.3].map(t=>Array.from({length:161},(_,i)=>{
+  const [x,z]=gardenFrame.at(t,44+i*.2)
+  return free(x,z)&&gardenPlants.every(([,u,,v])=>Math.hypot(x-776-u,z-56-v)>1.2)
+ }).every(Boolean))
+}
 test.pool=!free(776,56)&&Array.from({length:96},(_,i)=>{
  const point=r=>free(776+r*Math.cos(i*Math.PI/48),56+r*Math.sin(i*Math.PI/48))
  return !point(2.1)&&point(3.1)&&point(6)
@@ -715,6 +725,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert up[0]>9 and down[0]>9 and abs(up[1]-4.498)<.01 and abs(down[1])<.1 and max(up[2],down[2])<.35
  assert all(d>32 and abs(h-2.21)<.01 for d,h in results["marketRuns"])
  assert all(results["stairTreads"]) and len(results["stairTreads"])==13
+ assert results["marketGarden"]=={"hedge":70,"trees":3,"paths":[True,True]}
  assert results["stairRoutes"] and results["annex"] and results["beds"]
  assert all(abs(w["rise"]-2.12)<.02 and w["maxSlope"]<.26 for w in results["marketGrade"])
  assert len(results["galleryLoops"])==2 and all(r["reached"]==4 and 258<r["distance"]<259 and r["step"]<.16 for r in results["galleryLoops"])

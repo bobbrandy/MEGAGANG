@@ -332,3 +332,13 @@ bobbrandy · bobbrandy/city-audit. Запуск tools/brum-gallery.py с bpy с�
 На M4 при ширине 1152 пикселя в трёх точках около 60 FPS, p95 до 19,1 мс.
 
 bobbrandy · bobbrandy/city-audit. Запуск tools/brum-gallery.py с bpy собирает models/brum-gallery-95850098.blend и maps/assets/brumGallerySite.js. После изменения контура в maps/center.html или списка магазинов в maps/district.js пересобрать сцену. В maps/arcade.js положение вывесок привязано к основаниям в Blender. Выполнены sh tools/check-js.sh, сборка, tools/route-check.py, tools/sector-progress.py и tools/city-check.py --facades --osm 95850098. В survey обновлены building-review.csv, district-progress.csv и facade-performance.csv.
+
+### БРУМ · сквер у северо-западного входа
+
+Вместо прямоугольных блоков по [линии OSM 1071092612](https://www.openstreetmap.org/way/1071092612) установлены 70 секций живой изгороди из Blender. Две формы кроны и листья из общей текстуры. Три узких хвойных дерева рядом со входом размещены по [фотографии сквера 2025 года](https://commons.wikimedia.org/wiki/File:БРУМ_22.07.25.jpg). Привязка снимка к этой стороне, вид растений, их количество и высота оценочные. В сцене участок задан в плане, в игре посадки следуют рельефу по обе стороны границы сектора.
+
+В Chrome проверены два боковых прохода по 161 точке. На каждом расстояние до центра ближайшей новой посадки больше 1,2 м. Кадры на SSD в review/city/hdg0 и hdg2. Повторный экспорт идентичен. Добавлена контрольная точка (722, 12) на дорожке.
+
+На M4 при ширине 1152 пикселя в четырёх точках около 60 FPS, p95 до 18,5 мс. С новой точки видны 2,15 млн треугольников всей сцены. Производительность на более слабых устройствах не проверена.
+
+bobbrandy · bobbrandy/city-audit. Запуск tools/brum-gallery.py с bpy собирает models/brum-gallery-95850098.blend и maps/assets/brumGallerySite.js с привязкой к districtSurvey.js. В maps/arcade.js исключена повторная отрисовка посадок на высоте здания, в maps/district-models.js их размещение выполняется после загрузки рельефа. Выполнены sh tools/check-js.sh, сборка, tools/route-check.py, tools/sector-progress.py и tools/city-check.py --facades --osm 95850098. В survey обновлены facade-views.csv и facade-performance.csv.

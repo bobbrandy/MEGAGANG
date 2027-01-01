@@ -497,6 +497,60 @@ for item in re.findall(r'\[95850098,[^\]]+\]',directory):
     boards.append((wing,dx,name))
 assert len(boards)==5
 
+# OSM 1071092612 encloses the lawn on the north-west approach. The foliage
+# is generated once per shape, then linked along the actual four surveyed edges.
+from random import Random
+rng=Random(95850098)
+def foliage(rings,n,colors,jitter):
+    previous=None
+    for level,(h,w,d) in enumerate(rings):
+        current=[]
+        for j in range(n):
+            angle=2*pi*j/n
+            scale=rng.uniform(1-jitter,1+jitter)
+            current.append(bm.verts.new((cos(angle)*w*scale,sin(angle)*d*scale,h+rng.uniform(-.041,.041))))
+        if previous:
+            for j in range(n):
+                f=bm.faces.new((previous[j-1],previous[j],current[j],current[j-1]))
+                f.material_index=slot_for(rng.choice(colors[level-1]))
+        previous=current
+    bm.faces.new(current).material_index=slot_for(colors[-1][0])
+
+def spray(x,y,h,a,size,c):
+    # Small folded leaf clusters break up the outline of each clipped section.
+    p=Vector((x,y,h))
+    u=Vector((cos(a),sin(a),rng.uniform(-.25,.25)))*size
+    v=Vector((-sin(a),cos(a),0))*size
+    tip=p+u+Vector((0,0,size*.68))
+    vertices=[bm.verts.new(q) for q in (p-u*.5,p-v*.53,tip,p+v*.53)]
+    bm.faces.new(vertices).material_index=slot_for(c)
+
+for variant in range(2):
+    foliage([(-.14,.47,.36),(.21,.57,.48),(.68,.58,.49),(.87,.51,.42),(.94,.38,.28)],12,
+            [('263a20','2b4320'),('354e21','334920'),('426129','3a5427'),('516c2d','496327')],.075)
+    for i in range(64):
+        a=rng.random()*2*pi
+        h=rng.uniform(.09,.95)
+        t=1 if h<.7 else 1-(h-.7)*.98
+        spray(.55*t*cos(a),.455*t*sin(a),h,a,rng.uniform(.038,.081),
+              rng.choice(('324b1d','3d5924','4d682b') if h<.65 else ('4f702e','628035','536d2a')))
+    for i in range(36):
+        a=rng.random()*2*pi
+        spray(rng.uniform(-.34,.34),rng.uniform(-.22,.22),rng.uniform(.91,.97),a,.088,
+              rng.choice(('638535','52772e','4f6926')))
+    finish('brumHedge'+str(variant),'site')
+
+# Three slender evergreens visible beside the approach in the 2025 view.
+rod((0,0,-.17),(0,0,2.1),.115,'52412e',r2=.07,n=8)
+foliage([(.3,.34,.34),(.65,.65,.61),(2.3,.68,.67),(4.1,.55,.57),(5.15,.33,.32),(5.6,.07,.07)],13,
+        [('233321','243a22'),('294325','243c23'),('314922','2b4222'),('34502a','3e5523'),('495f2b','425b2d')],.14)
+for i in range(310):
+    a=rng.random()*2*pi
+    h=rng.uniform(.46,5.55)
+    radius=min(.62,.095+.42*(5.6-h))*(1-.025*h)*rng.uniform(.86,1.14)
+    spray(radius*cos(a),radius*sin(a),h,a,rng.uniform(.075,.146),rng.choice(('334e27','253b20','44632d','385122')))
+finish('brumThuja','site')
+
 # Bring existing Blender details into the editable scene, but reference their
 # original cityKit buffers in the game to avoid shipping duplicate geometry.
 shared=('arch','pediment','brCafe','brOpen','brLamp','shutter')
@@ -566,10 +620,24 @@ for side in range(4):
         for x in (7.95,12.28):
             for name in ('brumSeatsBlue' if side in (2,3) else 'brumSeatsWood','brumParasol'):
                 place(name,angle,x,d,.076 if deck else 0)
+survey=json.loads((root/'maps/assets/districtSurvey.js').read_text().split('const districtSurvey=')[1])
+line=next(parts[0] for key,kind,_,parts in survey['lines'] if key==1071092612 and kind=='hedge')
+for i in range(2,len(line),2):
+    x,z,u,v=line[i-2:i+2]
+    dx,dz=u-x,v-z
+    count=round(hypot(dx,dz))
+    for j in range(count):
+        a=-atan2(dz,dx)
+        t=(j+.5)/count
+        X,Z=x+t*dx-776,z+t*dz-56
+        place('brumHedge'+str(j%2),a,X*cos(a)-Z*sin(a),X*sin(a)+Z*cos(a))
+for x,d in ((-4.55,49.5),(-3.31,50.09),(-2.31,49.18)):
+    place('brumThuja',5*pi/4,x,d)
+
 export('brum-gallery-95850098.blend','brumGallerySite',layout=True,shared=shared)
 
 # Verify linked objects after reopening, including the orientation of every wing.
-assert len(expected)==213 and len(bpy.context.scene.objects)==216
+assert len(expected)==286 and len(bpy.context.scene.objects)==289
 for key,mesh,position,yaw in expected:
     ob=bpy.context.scene.objects[key]
     assert ob.data==bpy.data.meshes[mesh]

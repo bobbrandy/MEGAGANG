@@ -10,6 +10,8 @@ function marketFloor(x,z){
  if(d<16||d>42.1||Math.abs(t)>(d>37?2.15:2.45))return null
  return marketBase+(d<=36?2.21*Math.min(1,(d-16)/15.12):Math.min(13,1+Math.floor((42.1-d)/.34))*.17)
 }
+// These linked objects are grounded after the surrounding terrain loads.
+const marketGardenParts=new Set(['brumHedge0','brumHedge1','brumThuja'])
 function marketHall(outline){
  // Circular stone basin and turned pedestal visible in BRUM_inside_3.
  marketBase=pad
@@ -18,6 +20,7 @@ function marketHall(outline){
  indexWall(pool,[[776,56]],2.2);marketWalls.push(pool)
  Object.assign(cityKit,brumGallerySite)
  for(const [name,x,y,z,a] of brumGallerySiteLayout){
+  if(marketGardenParts.has(name))continue
   facadePart(name,776+x,y,56+z,a)
   if(name.startsWith('brumBoard')){
    const store=businesses.find(b=>b[0]===95850098&&'brumBoard'+b[4].slice(1)===name)
