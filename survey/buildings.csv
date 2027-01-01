@@ -7703,7 +7703,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 287137749,1445.81,-16.16,49.7976407,30.1251356,1/-1,вулиця Івана Кожедуба,,yes,535.9,,,,game,,base,,
 287358223,938.65,268.52,49.7950811,30.1180921,0/0,вулиця Шолом-Алейхема,4,detached,158.46,,,,game,,base,,
 287358224,969.42,287.23,49.794913,30.1185194,0/0,вулиця Шолом-Алейхема,6,detached,179.3,,,,game,,base,,
-287358226,940.51,306.39,49.7947407,30.118118,0/0,Смоляно-Ракитянська вулиця,1,detached,159.1,,,,game,,base,,
+287358226,940.51,306.39,49.7947407,30.118118,0/0,Смоляно-Ракитянська вулиця,1,detached,159.1,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118048%2C49.794564&panorama%5Bdirection%5D=52%2C3&panorama%5Bfull%5D=true,smoliana1,partial,tested
 287358227,982.34,306.9,49.7947362,30.1186988,0/0,вулиця Шолом-Алейхема,8,detached,256.78,,,,game,,base,,
 287358228,1009.37,334.36,49.7944893,30.1190742,1/0,вулиця Шолом-Алейхема,14,detached,287.57,,,,game,,base,,
 287358229,1023.51,353.74,49.794315,30.1192707,1/0,вулиця Шолом-Алейхема,16,detached,336.61,,,,game,,base,,
@@ -7730,18 +7730,18 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 287358254,979.73,405.8,49.793847,30.1186626,0/0,вулиця Шевченка,15,detached,97.19,,,,game,,base,,
 287358255,957.52,381.22,49.7940679,30.1183542,0/0,вулиця Шевченка,11,detached,124.21,,,,game,,base,,
 287358256,928.98,351.66,49.7943337,30.1179578,0/0,вулиця Шевченка,9,apartments,154.95,5,,,game,,shevchenka9,estimated,tested
-287358257,951.47,328.41,49.7945428,30.1182702,0/0,Смоляно-Ракитянська вулиця,3,detached,111.81,,,,game,,base,,
+287358257,951.47,328.41,49.7945428,30.1182702,0/0,Смоляно-Ракитянська вулиця,3,detached,111.81,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118048%2C49.794564&panorama%5Bdirection%5D=94%2C3&panorama%5Bfull%5D=true,smoliana3,partial,tested
 287358258,1051.75,416.98,49.7937464,30.1196629,1/0,Смоляно-Ракитянська вулиця,13,detached,125.02,,,,game,,base,,
 287358259,1061.82,442.2,49.7935197,30.1198028,1/0,Смоляно-Ракитянська вулиця,15,yes,237.1,,,,game,,base,,
 287358260,1045.51,453.62,49.793417,30.1195762,1/0,Смоляно-Ракитянська вулиця,17,detached,102.28,,,,game,,base,,
 287358261,1018.57,388.77,49.7940001,30.1192021,1/0,Смоляно-Ракитянська вулиця,11,detached,109.51,,,,game,,base,,
-287358262,967.4,341.28,49.794427,30.1184914,0/0,Смоляно-Ракитянська вулиця,5,detached,110.14,,,,game,,base,,
-287358263,983.1,356.93,49.7942863,30.1187094,0/0,Смоляно-Ракитянська вулиця,7,detached,97.56,,,,game,,base,,
-287358264,996.08,370.94,49.7941604,30.1188898,0/0,Смоляно-Ракитянська вулиця,9,detached,116.69,,,,game,,base,,
-287358265,964.82,365.68,49.7942076,30.1184556,0/0,Смоляно-Ракитянська вулиця,2,detached,137.03,,,,game,,base,,
+287358262,967.4,341.28,49.794427,30.1184914,0/0,Смоляно-Ракитянська вулиця,5,detached,110.14,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118566%2C49.794261&panorama%5Bdirection%5D=1%2C3&panorama%5Bfull%5D=true,smoliana5,partial,tested
+287358263,983.1,356.93,49.7942863,30.1187094,0/0,Смоляно-Ракитянська вулиця,7,detached,97.56,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118566%2C49.794261&panorama%5Bdirection%5D=105%2C3&panorama%5Bfull%5D=true,smoliana7,partial,tested
+287358264,996.08,370.94,49.7941604,30.1188898,0/0,Смоляно-Ракитянська вулиця,9,detached,116.69,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118566%2C49.794261&panorama%5Bdirection%5D=136%2C3&panorama%5Bfull%5D=true,smoliana9,partial,tested
+287358265,964.82,365.68,49.7942076,30.1184556,0/0,Смоляно-Ракитянська вулиця,2,detached,137.03,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118566%2C49.794261&panorama%5Bdirection%5D=266%2C3&panorama%5Bfull%5D=true,smoliana2,partial,tested
 287358266,1034.62,438.48,49.7935532,30.1194249,1/0,Смоляно-Ракитянська вулиця,8,detached,66.39,,,,game,,base,,
-287358267,992.42,397.07,49.7939254,30.1188388,0/0,Смоляно-Ракитянська вулиця,6,detached,104.42,,,,game,,base,,
-287358268,982.24,383.57,49.7940468,30.1186975,0/0,Смоляно-Ракитянська вулиця,4,detached,88.99,,,,game,,base,,
+287358267,992.42,397.07,49.7939254,30.1188388,0/0,Смоляно-Ракитянська вулиця,6,detached,104.42,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118566%2C49.794261&panorama%5Bdirection%5D=136%2C3&panorama%5Bfull%5D=true,smoliana6,partial,tested
+287358268,982.24,383.57,49.7940468,30.1186975,0/0,Смоляно-Ракитянська вулиця,4,detached,88.99,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118566%2C49.794261&panorama%5Bdirection%5D=193%2C3&panorama%5Bfull%5D=true,smoliana4,partial,tested
 287358269,977.92,163.13,49.7960287,30.1186375,0/0,вулиця Ярослава Мудрого,24,yes,616.32,,,,game,https://tomato.ua/ua/belaya-tserkov/restaurants/kalipso/photos,calypso,partial,tested
 287572982,1520.52,1195.05,49.786751,30.1261734,1/1,вулиця Людмили Павличенко,70,detached,107.83,,,,game,,base,,
 287572983,1515.39,1178.56,49.7868992,30.1261021,1/1,вулиця Людмили Павличенко,,detached,115.66,,,,game,,base,,

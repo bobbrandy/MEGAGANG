@@ -161,6 +161,10 @@ function design(id,kind,levels,points){
  if(id===284464261)return [2,'#e4a599','#42454f']
  if(id===284275898)return [2,'#c27d56','#77756e']
  if(id===284464253)return [2,'#d6d1c5','#585759']
+ if(typeof smoliana!=='undefined'&&smoliana[id]){
+  const [,,,,count,wall,roof]=smoliana[id]
+  return [count,'#'+wall,'#'+roof]
+ }
  if(typeof eastHomes!=='undefined'&&eastHomes[id])return [1,'#'+eastHomes[id][3],'#'+eastHomes[id][2]]
  if(id>=1058005747&&id<=1058005752)return [1,'#c4bcb0',hotelSheds[id-1058005747][1]]
  if(profiles[id])return profiles[id]

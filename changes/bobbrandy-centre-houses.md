@@ -125,3 +125,13 @@ bobbrandy · `bobbrandy/centre-houses`
 Запустить tools/shevchenko-seven.py с bpy по очереди с аргументами 98662989 и 1058024647. В моделях lepsza и serviceYard сверены вершины и индексы Blender с maps/assets. Изменены maps/center.html, district.js, scale.js и shevchenko.js, реестры survey, tools/city-inventory.py и CITY_PROGRESS.md. При интеграции сохранить привязку ограды и проезда к высоте земли.
 
 В Chrome смотреть на гостиницу из (886, 347), во двор из (936, 326). Пройдены sh tools/check-js.sh и tools/route-check.py с проверкой лестницы, оград и свободного прохода по трём линиям вдоль проезда. После проверки укорочено только покрытие проезда, повторно осмотрено сверху в Chrome. Замеры приведены в survey/facade-performance.csv.
+
+## Смоляно-Ракитянська · восемь домов центра
+
+bobbrandy · `bobbrandy/centre-houses`
+
+Использованы [перекрёсток](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118048%2C49.794564&panorama%5Bdirection%5D=94%2C3&panorama%5Bfull%5D=true), [вид на № 5](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118566%2C49.794261&panorama%5Bdirection%5D=1%2C3&panorama%5Bfull%5D=true) и [противоположная сторона](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118566%2C49.794261&panorama%5Bdirection%5D=193%2C3&panorama%5Bfull%5D=true). Восстановлены парапет № 3, стеклоблоки № 5, красная дверь № 7, ограды и гараж. Дома № 1, 6 и 9 видны лишь фрагментами. Номера на панораме со стороны соседних улиц неоднозначны. Нумерация взята из контуров игры. Дворы, высоты, часть дверей и границы оград оценочные. Для приёмки нужны независимые фото.
+
+Для каждого ключа smoliana из maps/smoliana.js запустить tools/smoliana.py с идентификатором OSM в окружении bpy. Восемь моделей в models сверены по вершинам и индексам с maps/assets. Подключены maps/center.html, district.js и scale.js. При объединении сохранить порядок загрузки комплектов до smoliana.js. Обновлены tools/city-inventory.py, tools/route-check.py, реестры survey и CITY_PROGRESS.md.
+
+Проверены sh tools/check-js.sh, маршруты, подъёмы, ограды и три линии прохода к каждой двери. Для осей 135776078 и 287358225 сверены узлы локальных OSM с путями игры. В секторе 0/0 в Chrome с шагом до 20 см свободны 668 и 313 точек соответственно. Это проверка расположения без приёмки покрытия. Повторно выполнены sector-progress.py и centre-audit.py. В 24 ракурсах на M4 при ширине 1152 получено 59,95–60,04 FPS без кадров дольше 50 мс. Для осмотра идти от (936, 326) через (973, 360) к (994, 384).
