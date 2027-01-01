@@ -162,7 +162,7 @@ sources['96712878']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panora
 sources['96712879']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116938%2C49.794716&panorama%5Bdirection%5D=82%2C4&panorama%5Bfull%5D=true')
 sources['1058024646']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116938%2C49.794716&panorama%5Bdirection%5D=125%2C4&panorama%5Bfull%5D=true')
 sources['288011649']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.117508%2C49.793882&panorama%5Bdirection%5D=337%2C6&panorama%5Bfull%5D=true')
-market_models={'1058021525':'marketLong','1058021527':'marketShort'}
+market_models={'108639469':'yardNine','1058021525':'marketLong','1058021527':'marketShort'}
 coffee_models={}
 coffee_models['223289437']='cup11'
 sources['223289437']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.115712%2C49.794883&panorama%5Bdirection%5D=315%2C4&panorama%5Bfull%5D=true')

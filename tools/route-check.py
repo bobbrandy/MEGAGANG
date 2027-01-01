@@ -1571,7 +1571,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
- assert len(results["coffeeRow"])==3 and all(r[1:]==[0,True,True] for r in results["coffeeRow"]),results["coffeeRow"]
+ assert len(results["coffeeRow"])==4 and all(r[1:]==[0,True,True] for r in results["coffeeRow"]),results["coffeeRow"]
  assert results["squareCorners"]
  assert sorted(results["sholomRow"])==[[i,0,True,True] for i in [4,6,7,8,10]]
  assert results["mlynova"]==[[3,0,True,True]]
