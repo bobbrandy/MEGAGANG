@@ -647,6 +647,13 @@ test.walk18=route18.slice(1).map(([x,z],i)=>{
  const [u,v]=route18[i],n=Math.ceil(10*Math.hypot(x-u,z-v))
  return Array.from({length:n+1},(_,j)=>free(...rear18.at(u+(x-u)*j/n,v+(z-v)*j/n))).every(Boolean)
 })
+test.torhovaFour={
+ span:tradeFlatDoors.length===4&&Math.hypot(tradeFlatDoors[3][0]-tradeFlatDoors[0][0],tradeFlatDoors[3][1]-tradeFlatDoors[0][1])>51,
+ walk:[3.38,7.53].every(d=>Array.from({length:341},(_,i)=>free(...torhovaFourFrame.at(-34+.2*i,-d))).every(Boolean)),
+ doors:[-29.45,-16.5,-3,10.66,17.5,29.95].every(t=>Array.from({length:49},(_,i)=>free(...torhovaFourFrame.at(t,-1.34-i*.1))).every(Boolean)),
+ awning:[8.96,12.36].every(t=>!free(...torhovaFourFrame.at(t,-2.29))),
+ bike:!free(...torhovaFourFrame.at(4.72,-1.92))
+}
 test.flatDoors=tradeFlatDoors.map(([x,z])=>Array.from({length:48},(_,i)=>{
  const d=.8+i*.1
  return free(x-.718*d,z+.696*d)
@@ -804,6 +811,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["theatreFour"])
  assert all(not a["blocked"] and a["jump"]<.19 for a in results["choralSteps"])
  assert len(results["tradeEast"])==6 and all(results["tradeEast"]) and all(results["walk18"])
+ assert all(results["torhovaFour"].values()),results["torhovaFour"]
  assert len(results["flatDoors"])==4 and all(results["flatDoors"])
  assert len(results["cornerSeven"])==4 and all(not a["blocked"] and a["jump"]<.19 for a in results["cornerSeven"])
  assert all(results["northSquareDoors"])

@@ -194,7 +194,7 @@ function cityWall(points,h,id,heights,kind){
    for(let k=0;k<n*(heights.length-1);k++)randomTown()
    continue
   }
-  if(id===107843310||id===108642983||id===96713005){
+  if(id===107843246||id===107843310||id===108642983||id===96713005){
    // Advance the original shop and window sequence, excluding retail glass.
    randomTown()
    const originalFloors=id===96713005?2:heights.length-1
@@ -261,7 +261,6 @@ function cityWall(points,h,id,heights,kind){
      randomTown()
      continue
     }
-    if(id===107843246&&(i===4||i===5)){randomTown();continue}
     if(i===entrance&&!index&&Math.abs(mid-length/2)<w*.36+.97){
      randomTown() // keep all subsequent window variants stable
      continue

@@ -102,7 +102,7 @@ const profiles={
 
  107843310:[3,'#ead2a9','#686660'],108639477:[2,'#d7c6a9','#525f52'],
  108639482:[4,'#d1bea5','#686660'],1058002879:[1,'#b4a07e','#c5c6c1'],
- 107843246:[5,'#c6b598','#686660'],146485666:[2,'#76aada','#56755d'],
+ 107843246:[5,'#90cfbd','#686660'],146485666:[2,'#76aada','#56755d'],
  223250924:[1,'#e1ba76','#aaa99c'],223250925:[2,'#eee5cd','#535958'],
  96713005:[4,'#c69970','#535256'],
  108642983:[4,'#ecdcb8','#686660'],
@@ -578,15 +578,13 @@ function details(id,kind,points,h,roof,heights){
   }
   const bays=facadeSpans.get(id)?.get(i)
   edges.push({x,z,dx,dz,l,A,at,boxAt,bays})
-  if(id!==132224303&&id!==284493416&&(id!==107843246||i<3)&&!mudrohoBlocks.has(id)&&![284909389,95929665,96712817,95928823,146485666,223250924,223250925].includes(id)&&id!==1058017112&&(kind==='apartments'||id===108639471||id===95928821)&&l>14){
+  if(id!==132224303&&id!==284493416&&!mudrohoBlocks.has(id)&&![284909389,95929665,96712817,95928823,146485666,223250924,223250925].includes(id)&&id!==1058017112&&(kind==='apartments'||id===108639471||id===95928821)&&l>14){
    for(let along=5.1;along<l-2;along+=10.5)for(const y of heights.slice(1,-1)){
     const j=bays?(Math.floor(along/bays.step)+.5)*bays.step:along
     if(j<1.84||j>l-1.84)continue
     boxAt(j,.62,y+.12,3.55,.23,1.3,'#afaa9b')
     const style=loggiaStyle(id,i,j,y)
-    // 4/27 has mostly enclosed, pale balconies facing the square.
-    const pale=id===107843246&&style%5!==0
-    apartmentBalcony(edges.at(-1),j,y,pale?[5,164,1038,1608][style%4]:style,y===heights.at(-2))
+    apartmentBalcony(edges.at(-1),j,y,style,y===heights.at(-2))
    }
   }
   if(id===95850098&&l>6){
@@ -610,7 +608,6 @@ function details(id,kind,points,h,roof,heights){
  if(clubRows[id])return clubRow(id,edges,heights,roof)
  if(id>=1058005747&&id<=1058005752)return hotelOutbuilding(id,edges,h)
  if(id===1058002879)return dachaTerrace(edges[0],h)
- if(id===107843246)return tradeFlats(edges,heights)
  if(id===223259307)return theatreShell(edges,heights,roof)
  if(id===132224303)return theatreThree(edges)
  if(id===108643514)return theatreAnnex(edges,h,roof)

@@ -451,38 +451,24 @@ function squareCornerSeven(edges,levels,roof){
 
 // Torhova 4/27. Four stairwells inferred on the courtyard side.
 const tradeFlatDoors=[]
-function tradeFlats(edges,levels){
- const rear=edges[4],h=levels.at(-1),w=(rear.l+edges[3].l)/4
- const b=rear.boxAt,stone='#847e73',white='#e1ddd2',metal='#475354'
- for(const e of edges)e.boxAt(e.l/2,-.08,h+.37,e.l+.13,.45,.32,stone)
+const torhovaFourAngle=-Math.atan2(49.21,47.61)
+const torhovaFourFrame=parkFrame(615.005,49.995,torhovaFourAngle)
+function tradeFlats(){
+ const step=Math.hypot(49.21,47.61)/8
+ Object.assign(cityKit,squareFourKit)
+ for(const name of Object.keys(squareFourKit))facadePart(name,615.005,0,49.995,torhovaFourAngle)
+ for(const t of [-28,-22,-12,-6,0,6,9,16,19,25,31])torhovaFourFrame.solid(t,-5.43,.225,.225)
+ for(const t of [8.96,12.36])torhovaFourFrame.solid(t,-2.29,.105,.105)
+ torhovaFourFrame.solid(4.72,-1.92,1.48,.91)
+ const rear=parkFrame(628.91,84.21,torhovaFourAngle+Math.PI)
  for(let i=0;i<4;i++){
-  const t=(i+.5)*w-edges[3].l
+  const t=(2*i+1)*step
   tradeFlatDoors.push(rear.at(t,0))
-  for(const s of [-1,1]){
-   b(t+s*1.22,.72,.54,.055,.91,.057,metal)
-   b(t+s*1.22,.63,1.02,.067,.067,1.28,metal)
-   b(t+s*1.22,.24,2.49,.14,.28,.18,'#f3d9a1')
-  }
-  b(t,.11,1.31,1.85,2.61,.26,stone)
-  b(t,.28,1.23,1.49,2.32,.19,metal)
-  b(t-.39,.4,1.29,.055,.57,.11,white)
-  b(t+.93,.27,1.52,.17,.28,.13,'#363637')
-  b(t,.87,2.75,3.21,.2,1.94,stone)
-  b(t,.65,.025,2.78,.24,1.41,stone)
-  const [x,z]=rear.at(t,.42)
-  letters(String(i+1),.43,.31,'#334b57',x,2.39,z,rear.A+Math.PI)
-  for(let j=0;j<5;j++){
-   const y=levels[j]+1.62
-   if(j)boulevardPane(b,t,.035,y-.26,1.54,1.86,white,2)
-   for(const s of [-1,1])for(const offset of [3.23,6.81]){
-    boulevardPane(b,t+offset*s,.032,y,offset<4?1.67:2.11,1.52,white,offset<4?2:3)
-   }
-  }
-  b(t,-5,h+.81,2.13,1.13,1.39,stone)
-  b(t,-5,h+1.41,2.47,.15,1.64,metal)
+  const [x,z]=rear.at(t,-.5)
+  letters(String(i+1),.43,.31,'#334b57',x,2.38,z,torhovaFourAngle)
  }
  g.save();g.scale(3,3);g.beginPath()
- for(const [t,d] of [[-7,0],[-7,6],[rear.l,6],[rear.l,0]])g.lineTo(...rear.at(t,d))
+ for(const [t,d] of [[0,0],[0,6],[8*step,6],[8*step,0]])g.lineTo(...rear.at(t,-d))
  g.closePath();g.fillStyle='#ada798';g.fill();g.restore()
 }
 

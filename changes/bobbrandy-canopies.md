@@ -376,3 +376,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 В models/square-one-96713005.blend отдельно собраны дом с арочными витринами, балконами и решётками и участок со скамейкой и оградой. Генератор tools/square-one.py с bpy экспортирует maps/assets/squareOneSite.js. После вынесения общих элементов в tools/square_kit.py проверена побайтовая идентичность повторного экспорта дома 2/1. При слиянии сохранить вызов squareOneFront перед типовыми домами в maps/center.html и прежнее число случайных выборок окон в maps/city.js.
 
 Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 96713005. После смещения скамейки на 59 см к стене на линии 147565159 свободны все 1 639 точек. Повторный обход 284 линий центра дал прежние результаты. На Apple M4 в Chrome при ширине 1152 px на трёх точках около 60 FPS, p95 17,3–17,8 мс.
+
+## Торговая площадь, 4/27 · 107843246
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+[Панорама 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.114041%2C49.797069&panorama%5Bdirection%5D=227%2C4&panorama%5Bfull%5D=true) показывает пять этажей. Отделка и витрины уточнены по [общему виду DIM.RIA](https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-torgovaya-ploschad-35069968.html) и [фото у My Space](https://beauty-sfera.com.ua/company/my-space/). В survey/photo-references.csv исправлена ссылка на комнату, теперь она ведёт к наружному кадру 347337641. Восемь рядов балконов, светлая и бордовая обшивка, козырёк, велопарковка и ограничительные столбики смоделированы в Blender. Четыре дворовых входа, вентиляция, размеры и расположение отдельных рам приблизительны.
+
+Сборка через tools/square-four.py с bpy сохраняет models/square-four-107843246.blend и maps/assets/squareFourKit.js. При объединении веток сохранить вызов tradeFlats до типовой генерации и привязку коллизий в maps/trade-square.js. В tools/check-js.sh добавлена проверка совместных объявлений обычных скриптов. На контрольном повторе fourAngle она находит конфликт. Реальная сборка прошла проверку и загрузилась в Chrome.
+
+Проверки route-check.py охватывают четыре подъезда, витрины, оба тротуара, стойки и велопарковку. В centre-walks.py все 94 806 проб на 284 линиях без изменений относительно предыдущей версии. В city-check.py --facades --osm 107843246 на Apple M4 в Chrome при ширине 1152 px на трёх точках около 60 FPS, p95 17,6–17,8 мс.
