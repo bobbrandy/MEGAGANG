@@ -818,3 +818,9 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Для сборки запустить tools/miniaila.py 284291887 с bpy и модулем tools/miniaila_attic.py. При слиянии сохранить models/min2a-284291887.blend, maps/assets/min2aKit.js, колонну в maps/boulevard.js, высоты в district.js и scale.js и источники в tools/city-inventory.py и survey. Проверять со стороны Миняйла из (46,111) и с дорожки у двери. Экспорт соседнего № 3 при повторной сборке совпал побайтно. Пройдены sh tools/check-js.sh, tools/route-check.py, tools/centre-walks.py (94 806 точек на 284 путях без изменений) и tools/hrodzynsky-verify.py (28 сцен, 136 405 треугольников).
 
 В трёх точках Chrome на M4 при ширине 1152 показал 59,95–60,01 FPS без кадров дольше 50 мс.
+
+## Гальчуса 3, 5 и 7 · публикация центра
+
+bobbrandy · bobbrandy/city-audit
+
+Добавлены три предварительные модели и участки в models и maps/assets, подключение в center.html, boulevard.js, district.js и scale.js, обновлены survey и инструменты проверки. Виды 2011 года под углом, без независимой фотографии. Не засчитывать фасады как подтверждённые. Для проверки запустить tools/halchusa-north.py с bpy по ID 284291882, 284291881 и 284291880, затем tools/hrodzynsky-verify.py и tools/route-check.py. При слиянии сохранить общий мир из main.
