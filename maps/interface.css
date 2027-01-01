@@ -1,0 +1,31 @@
+/* Blender Cycles renders. Keep native controls for keyboard, touch and text scaling. */
+:root{
+ --key:url(assets/ui/key.png);--go:url(assets/ui/go.png);--goldKey:url(assets/ui/gold.png);
+ --lightKey:url(assets/ui/light.png);--pressed:url(assets/ui/pressed.png);
+ --panelArt:url(assets/ui/panel.png);--socket:url(assets/ui/socket.png);
+ --selected:url(assets/ui/selected.png);--pad:url(assets/ui/pad.png)
+}
+#lobby #panel h1{background:url(assets/ui/title.png) center 58%/contain no-repeat;height:42%}
+#lobby .tear:before,#lobby .utilities,#account,#career,#menuKeys,#runMenu,#runStats,#lesson,#showcase,#reward section,#route>div,#touchZoom,#online,#runInventory,#streetPrompt:not(:empty),#busNotice:not(:empty){
+ background-image:var(--panelArt)!important;background-size:100% 100%!important
+}
+body button,body select:not(#character),#account input,#stick{
+ background-image:var(--key)!important;background-size:100% 100%!important;background-repeat:no-repeat!important
+}
+#lobby #start,#lobby #pickHero,#runMenu :is(#resumeRun,#confirmRun),#account button[value=register],#showcase #changeView,#menuKeys button{
+ background-image:var(--go)!important;color:var(--black)
+}
+#lobby #salonOpen,#salon #saveCut{background-image:var(--goldKey)!important}
+#lobby #choices button[aria-pressed=true],body button:enabled:is(:hover,:focus-visible){
+ background-image:var(--lightKey)!important;color:var(--black)!important
+}
+#lobby #backHero{padding:.32em 1em}
+#lobby #trainingStart{padding:.27em .56em}
+#lobby #panel #spawnSite{padding:.25em 1.35em .25em .6em}
+#lobby #panel:after{top:73.3%}
+#salon .branches button{background-image:var(--socket)!important;background-color:transparent;border:none;box-shadow:none}
+#salon .branches button:not([aria-pressed=true]){color:var(--ink)!important}
+#salon .branches button[aria-pressed=true]{background-image:var(--selected)!important;color:#161219!important;box-shadow:0 0 1.2em var(--ink,#ffcb4b)}
+#salon .branches button:last-child{border-radius:50%}
+#touchControls button,#stick,#salon #closeCut{background-image:var(--pad)!important;color:white!important}
+body button:enabled:active{background-image:var(--pressed)!important;color:white!important}

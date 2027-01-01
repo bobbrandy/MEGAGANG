@@ -15,7 +15,11 @@ const roster=[
    'Пензлик. Кожен рівень дає +5% до шкоди, максимум +50%.',
    'Багнюка. Кожен здоланий ворог дає +3% до шкоди, максимум +45%.']},
  {weapons:arsenal.yoda,colors:['#FFD342'],classes:['Криптовалютник'],
-  skills:['Фотоапарат і плювок. Крипта ставить 1 од. сміття з етапу, шанси 50/50. Бонус до шкоди змінюється кожні 5 с між +10% і +40%.']}
+  skills:['Фотоапарат і плювок. Крипта ставить 1 од. сміття з етапу, шанси 50/50. Бонус до шкоди змінюється кожні 5 с між +10% і +40%.']},
+ {weapons:arsenal.yarik,colors:['#FFDE23'],classes:['Стрімер'],
+  skills:['Пляшка «1715». Кожні 2 секунди ефіру без втрати здоров’я дають +5% до шкоди, до +40%. Втрачаєш здоров’я — бонус зникає.']},
+ {weapons:arsenal.maksim,colors:['#57E5FF'],classes:['Музикант'],
+  skills:['Б’є по струнах електрогітари. Звукова хвиля летить у ворога на відстані до 18 м.']}
 ]
 function startingWeapons(){return roster[picker.selectedIndex].weapons}
 function highlightClass(i){
@@ -26,12 +30,15 @@ function highlightClass(i){
 function choose(i){
  highlightClass(i)
  const id=heroIds[picker.selectedIndex]
+ equipmentRoom.wear(career.data.heroes[id])
  subclass=i;outfit(i);bogdanLook(id==='bogdan',i);friendLook(id,i);lightActor(hero);battle.preview(i)
  document.querySelectorAll('#choices button').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.slot)===i))
  document.querySelector('#skill').textContent=skills[i]
  document.querySelector('header small').textContent=classes[i].toUpperCase()+' · ЦЕНТР'
 }
 const classIcons={
+ 'Музикант':'M9 17V5l12-3v12M9 9l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
+ 'Стрімер':'M3 5h12v14H3z M15 10l6-4v12l-6-4Z M7 9l4 3-4 3z',
  'Вайбкодер':'M2 4h20v13H2z M8 21h8m-4-4v4M9 8l-3 3 3 3m6-6 3 3-3 3',
  'Класний хлопець':'M2 8h20M3 8l1 7q4 4 7-1l1-5 1 5q3 5 7 1l1-7',
  'Поешник':'M2 9l5-6h10l5 6-10 12z M2 9h20M8 9l4 12 4-12-4-6z',
@@ -75,6 +82,7 @@ function selectHero(){
 picker.onchange=selectHero
 selectHero()
 function menu(open,training=tutorial.active){
+ if(open&&career.isGuest)career.guest()
  onlineCity.restart()
  tutorial.reset(!open&&training)
  if(open)document.getElementById('spawnSite').value='market' 
@@ -83,6 +91,7 @@ function menu(open,training=tutorial.active){
  if(open){
   menuPortrait.enter()
   document.exitPointerLock?.()
+  for(const raid of cityRaids)raid.sync(null)
   mobs.forEach(m=>m.body.visible=false)
  }else{
   menuPortrait.release()
@@ -98,39 +107,35 @@ lobby.onpointermove=e=>{
  lobby.style.setProperty('--dy',y*6+'px')
 }
 lobby.onpointerleave=()=>menuPortrait.target.set(0,0)
-function preview(t){menuPortrait.draw(t)}
+function preview(t){if(!document.querySelector('#salon[open]'))menuPortrait.draw(t)}
+function prepareRun(ready){
+ lobby.classList.toggle('ready',ready)
+ document.querySelector(ready?'#start':'#pickHero').focus({preventScroll:true})
+}
+document.querySelector('#pickHero').onclick=()=>prepareRun(true)
+document.querySelector('#backHero').onclick=()=>prepareRun(false)
 document.querySelector('#trainingStart').onclick=()=>menu(false,true)
 document.querySelector('#start').onclick=()=>menu(false,false)
 mode.onclick=()=>pauseRun()
 menu(true)
 
-// Keep native select semantics for mouse, touch and keyboard users.
+// Preserve option indices for remote players while only Yarik is playable.
+for(const option of picker.options)option.hidden=option.disabled=!option.selected
 const menuKeys=document.querySelector('#menuKeys')
-lobby.querySelector('.utilities').prepend(document.querySelector('#careerOpen'))
 document.querySelector('#showKeys').onclick=()=>menuKeys.showModal()
 document.querySelector('#fullMenu').onclick=async()=>{
  if(document.fullscreenElement)await document.exitFullscreen()
  else await document.documentElement.requestFullscreen()
 }
-function cycleHero(direction){
- picker.selectedIndex=(picker.selectedIndex+direction+picker.length)%picker.length
- selectHero()
-}
-document.querySelector('#heroPrev').onclick=()=>cycleHero(-1)
-document.querySelector('#heroNext').onclick=()=>cycleHero(1)
 window.addEventListener('keydown',e=>{
  if(lobby.hidden||document.getElementById('entry')||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
  if(e.target.matches('select'))return
- if(e.code==='ArrowLeft'||e.code==='ArrowRight')cycleHero(e.code==='ArrowLeft'?-1:1)
- else if(e.code==='KeyQ'||e.code==='KeyE'){
-  const buttons=[...lobby.querySelectorAll('#choices button')]
-  const active=buttons.findIndex(btn=>Number(btn.dataset.slot)===subclass)
-  choose(Number(buttons[(active+(e.code==='KeyQ'?buttons.length-1:1))%buttons.length].dataset.slot))
- }else if(e.code==='KeyM'){
+ if(e.code==='Escape'&&lobby.classList.contains('ready'))prepareRun(false)
+ else if(e.code==='KeyM'&&lobby.classList.contains('ready')){
   const site=document.querySelector('#spawnSite')
   site.focus()
   site.showPicker?.()
- }else if(e.code==='Enter'&&e.target===document.body)document.querySelector('#start').click()
+ }else if(e.code==='Enter'&&e.target===document.body)document.querySelector(lobby.classList.contains('ready')?'#start':'#pickHero').click()
  else return
  e.preventDefault()
 })

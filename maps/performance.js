@@ -97,7 +97,7 @@ async function warmWebScene(){
  const block=e=>{e.preventDefault();e.stopImmediatePropagation()}
  document.addEventListener('keydown',block,true)
  try{
-  wait.textContent='MEGAGANG · Підготовка міста…'
+  wait.textContent='МІСТО ДОБРА · Підготовка міста…'
   await frame()
   renderer.setSize(320,180,false)
   camera.position.copy(p);camera.position.y+=1.65
@@ -132,7 +132,7 @@ async function warmWebScene(){
    for(const m of actors)m.visible=false
   }
   // The chase camera and the lobby see different material variants.
-  wait.textContent='MEGAGANG · Підготовка персонажів…'
+  wait.textContent='МІСТО ДОБРА · Підготовка персонажів…'
   const originalPicker=picker.selectedIndex,originalClass=subclass
   camera.position.set(p.x+.32,p.y+1.48,p.z+5.3)
   camera.lookAt(p.x,p.y+1.04,p.z)
@@ -150,7 +150,7 @@ async function warmWebScene(){
   }finally{
    picker.selectedIndex=originalPicker;selectHero();choose(originalClass)
   }
-  wait.textContent='MEGAGANG · Підготовка зброї…'
+  wait.textContent='МІСТО ДОБРА · Підготовка зброї…'
   drawHand=createViewHand()
   const items=heldModels
   const visibility=items.map(o=>o.visible)

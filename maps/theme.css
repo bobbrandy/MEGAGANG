@@ -1,0 +1,90 @@
+/* Match the lobby's heavy headings and lighter explanatory copy. */
+:root{
+ --paper:radial-gradient(#fff1 .7px,transparent .9px) 0 0/4px 4px,linear-gradient(115deg,#121119 35%,#251935);
+ --edge:1px solid #fffbed4a;
+ --sticker:4px 4px var(--purple),7px 8px #100c1a99;
+}
+:is(#runMenu,#account,#career,#menuKeys,#reward,#showcase,#lesson,#route,#combatHud) :is(h2,h3,strong,small,summary,button,select),
+#mode,#online,#runInventory,#streetPrompt,#touchControls button{
+ font-family:var(--display);font-weight:700;letter-spacing:.025em
+}
+:is(#account,#runMenu,#career,#showcase,#lesson,#reward,#menuKeys,#route) :is(h2,h3,strong,small,summary,button,select),
+#mode,#online,#streetPrompt,#combatHud :is(.level,.waveStatus,.passive,.loadout){text-transform:uppercase}
+:is(#runMenu,#account,#career,#showcase,#lesson),#lobby #menuKeys{
+ background:var(--paper);color:var(--milk);border:var(--edge);border-top:4px solid var(--lime);
+ border-radius:0;box-shadow:var(--sticker)
+}
+:is(#runMenu,#account,#career,#menuKeys)::backdrop,#reward{
+ background:radial-gradient(#b987ff18 1px,transparent 1.2px) 0 0/5px 5px,linear-gradient(150deg,#100d19ed,#291642dc)
+}
+:is(#runMenu,#account,#career,#reward) h2,#lobby #menuKeys h2{
+ font:700 clamp(26px,4.2vw,46px)/1.14 var(--display);color:var(--milk);
+ transform:skewX(-6deg);text-shadow:2px 3px #7644ad;margin:.24em 0 .45em
+}
+:is(#account,#career,#showcase,#lesson,#runMenu,#reward) :is(p,label,article),#autoChoice,#reward button span{text-transform:none;letter-spacing:normal;
+ font-family:system-ui,sans-serif;font-weight:500;color:#dedbe6
+}
+#runStats{background:#100e18;border-left:3px solid var(--purple);color:var(--milk)}
+#career button strong,#career small,#runMenu small,#account :is(h3,summary),#lesson small,#account [role=status]:not(.warning){color:var(--lime)}
+#career button strong{font-size:17px}
+#career button span{font-weight:500;text-transform:none;letter-spacing:normal;color:#dedbe6}
+#account nav{flex-wrap:wrap}
+#account :is(button,input),#career button,#runMenu button,#showcase :is(button,select),#mode,#route button,#reward nav button{
+ background:#252132f7;color:var(--milk);border:var(--edge);border-radius:0;
+ font-family:var(--display);font-weight:700;letter-spacing:.025em;box-shadow:none
+}
+#account :is(button,input){font-family:var(--display);font-weight:700;border-radius:0}
+#account input{font-family:system-ui;letter-spacing:normal}
+#account [aria-pressed=true],#account button[value=register],#runMenu :is(#resumeRun,#confirmRun),#showcase #changeView,
+#lobby #menuKeys button{
+ background:var(--lime);color:var(--black);border-color:transparent;box-shadow:3px 3px var(--purple);transform:skewX(-4deg)
+}
+#runMenu :is(#resumeRun,#confirmRun){font-size:20px}
+:is(#showcase,#runMenu,#career,#account,#route,#reward nav) button:enabled:is(:hover,:focus-visible),#mode:hover{
+ background:var(--milk);color:var(--black);border-color:var(--lime)
+}
+#career button:enabled:is(:hover,:focus-visible) :is(strong,span){color:var(--black)}
+body :focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+#showcase{width:min(490px,94vw)}
+#showcase select{font-size:clamp(16px,2.4vw,23px);appearance:none;color:var(--lime);min-width:0;background:#13111d}
+#showcase :is(#prevWeapon,#nextWeapon){font:700 24px/1 var(--display);padding:4px 10px}
+#showcase p{padding-left:12px;border-left:3px solid var(--purple)}
+#reward section>div button{background:var(--paper);color:var(--milk);border:var(--edge);border-top:4px solid var(--accent);border-radius:0;box-shadow:4px 5px #0e0b15}
+#reward section>div button:enabled:is(:hover,:focus-visible){background:#302243;border-color:var(--lime);box-shadow:var(--sticker)}
+#reward button strong{line-height:1.2}
+#reward button span:last-child{color:var(--milk)}
+#reward svg,#combatHud svg{filter:none}
+#combatHud{--ink:#13111df2;--rim:1px solid #fffbed4a;--shade:2px 3px #100b1baa;color:var(--milk)}
+#combatHud :is(.level,.runClock,.waveStatus,.loadout,.passive,.hits,.healthTrack,.xpTrack,.bossMarker,.xpGain),#lesson strong{
+ font-family:var(--display);font-weight:700;letter-spacing:.025em
+}
+#combatHud :is(.passive,.healthTrack,.loadout>div,.loadout strong,.runClock div,.waveStatus),#nav,#online,#streetPrompt,#busNotice{border-radius:0}
+#combatHud :is(.runClock div,.waveStatus:not(.boss)),#online,#nav,#streetPrompt:not(:empty),#busNotice:not(:empty){
+ background:var(--ink,#14111ef2);color:var(--milk);border:var(--edge)
+}
+#combatHud .level{background:var(--lime);color:var(--black);border:none;clip-path:polygon(0 0,100% 0,90% 100%,0 100%)}
+#combatHud .xpTrack i{background:linear-gradient(95deg,#7646cc,#ab68ed)}
+#combatHud .healthTrack i{background:#d32c59}
+#combatHud .loadout>div:not(.vacant){border-bottom:3px solid var(--accent)}
+#combatHud .loadout strong{background:var(--accent);color:var(--black);transform:skewX(-6deg)}
+#combatHud .passive strong,#combatHud .waveStatus:not(.boss),#runInventory{color:var(--lime)}
+#combatHud .passive{border-left:3px solid var(--lime)}
+#lesson progress,#autoChoice input{accent-color:var(--lime)}
+#online.live::before{background:var(--lime);box-shadow:0 0 7px #d2ff2a88}
+#waitWeb{font:700 clamp(18px,3vw,34px)/1.4 var(--display)!important;background:var(--paper)!important;color:var(--lime)!important;text-transform:uppercase;text-align:center}
+@media(max-width:560px),(max-height:500px){
+ #showcase :is(button,select){padding:6px;font-size:14px}
+ #account,#career,#runMenu{padding:14px}
+ #account nav{gap:5px}
+ #account nav button{padding:7px}
+ #reward section>div button{padding-right:52px}
+}
+#combatHud .goal,#runInventory{background:var(--ink);border-radius:0;border-left:3px solid var(--lime);color:var(--milk)}
+#runInventory span{color:var(--lime)}
+#combatHud .goal{font-weight:600}
+#career button:disabled{opacity:.76}
+#account .heading button{font-family:system-ui}
+@media(max-width:740px){
+ #lobby .utilities #accountOpen{max-width:12em}
+ #lobby .utilities button:not(#fullMenu){padding-inline:.58em}
+}

@@ -1,0 +1,41 @@
+#equipmentRoom{width:min(96vw,1280px);height:min(92dvh,830px);max-width:100%;max-height:100%;color:#fffbed;background:#161321 var(--panelArt) center/100% 100%;border:1px solid #736882;padding:clamp(12px,2vw,28px);font:clamp(12px,1.05vw,17px) system-ui;overflow:auto}
+#equipmentRoom[open]{display:grid;grid-template-columns:74% 26%;grid-template-rows:auto minmax(0,1fr) auto;gap:12px 0}
+#equipmentRoom::backdrop{background:#0e0c16ee}
+#equipmentRoom .gearTitle,#equipmentRoom output{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+#equipmentRoom :is(h2,h3){margin:0;text-transform:uppercase;font:700 2em var(--display)}
+#equipmentRoom h3{font-size:1.55em;margin-bottom:.6em}
+#equipmentRoom button{position:static;transform:none;border:1px solid #807487;background-color:#211b2c;color:white;text-align:left;cursor:pointer;box-shadow:none;padding:.46em 1em;font-size:inherit;min-width:0}
+#equipmentRoom button[aria-pressed=true]{border-color:var(--lime)}
+#equipmentRoom button:is(:hover,:focus-visible) :is(small,span){color:#432e57}
+#equipmentRoom .kit{display:grid;grid-template-columns:26% 48% 26%;min-height:0}
+#equipmentRoom .kit>div{display:flex;flex-direction:column;justify-content:center;gap:.45em;min-height:0}
+#equipmentRoom .kit button{height:13%;max-height:85px}
+#equipmentRoom small{display:block;color:#ffda8d;letter-spacing:.055em;font:700 .88em var(--display);text-transform:uppercase}
+#equipmentRoom strong{display:block;font:700 1.12em var(--display)}
+#equipmentRoom aside{margin-left:1.4em;padding-left:1.4em;border-left:1px solid #fff3;overflow:auto}
+#equipmentRoom aside p{line-height:1.55;color:#d4cbdd}
+#equipmentRoom .bag{display:grid;gap:.6em}
+#equipmentRoom span,#equipmentRoom output{color:var(--lime);font-weight:bold}
+#equipmentRoom output{padding-top:.85em;border-top:1px solid #fff3}
+#equipmentRoom canvas{width:100%;height:90%;object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 80%,transparent)}
+#equipmentRoom input{width:75%;margin:auto;accent-color:var(--lime)}
+@media(max-width:760px),(max-height:540px){
+ #equipmentRoom[open]{grid-template-columns:1fr;grid-template-rows:auto minmax(365px,55vh) auto auto}
+ #equipmentRoom .kit{grid-template-columns:30% 40% 30%}
+ #equipmentRoom aside{margin:0;padding:0;border:0}
+ #equipmentRoom .bag{grid-template-columns:repeat(2,1fr)}
+ #equipmentRoom button{padding:.25em .6em}
+ #equipmentRoom strong{font-size:1em}
+ #equipmentRoom output{grid-row:3}
+}
+:is(#parkHealth,#marketHealth,#vegaHealth){
+ position:absolute;top:43px;left:50%;transform:translateX(-50%);width:min(44vw,500px);
+ padding:7px 17px 11px 68px;box-sizing:border-box;background:#201c28 var(--panelArt) center/100% 100%;
+ font:700 19px StreetOswald,sans-serif;color:#ffe2ae;text-shadow:0 1px 3px #100a0c
+}
+:is(#parkHealth,#marketHealth,#vegaHealth) img{position:absolute;left:-9px;top:-2px;width:66px;height:66px;border:3px solid #e1b273;border-radius:50%;object-fit:cover;box-shadow:0 2px 6px #000}
+:is(#parkHealth,#marketHealth,#vegaHealth) small{float:right;color:#fff;font-size:14px;margin-top:3px}
+:is(#parkHealth,#marketHealth,#vegaHealth) div{position:relative;background:#2c1119;border:1px solid #c69362;margin-top:4px;height:17px}
+:is(#parkHealth,#marketHealth,#vegaHealth) i{display:block;height:100%;background:linear-gradient(#ff6844,#be2636 55%,#7d0f23);transition:width .14s}
+:is(#parkHealth,#marketHealth,#vegaHealth) b{position:absolute;inset:0;text-align:center;color:#fff;font:700 13px/17px system-ui}
+@media(max-width:850px){:is(#parkHealth,#marketHealth,#vegaHealth){top:85px;width: min(94vw,390px);font-size:15px}:is(#parkHealth,#marketHealth,#vegaHealth) small{font-size:12px}:is(#parkHealth,#marketHealth,#vegaHealth) img{width:55px;height:55px;left:0}}

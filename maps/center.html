@@ -1,8 +1,8 @@
-<!doctype html><html lang="uk"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>MEGAGANG · Центр</title>
+<!doctype html><html lang="uk"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>МІСТО ДОБРА · Центр</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#142426;color:#fff4db;font:15px system-ui}canvas{display:block;width:100vw;height:100dvh;touch-action:none}header,footer,button,a{position:fixed;background:#142426f5;color:inherit;border:1px solid #ffffff36;border-radius:12px;padding:12px 16px}header{left:16px;top:16px;pointer-events:none}b{color:#ffcb54;font:900 italic 22px system-ui}small{display:block;letter-spacing:2px;font-size:10px;margin-top:4px}button{right:16px;top:16px;cursor:pointer;background:#ffca53;color:#192725;font-weight:bold}footer{bottom:14px;left:16px;font-size:13px;pointer-events:none}a{bottom:14px;right:16px;font-size:11px}@media(max-width:650px){footer{display:none}header,button{padding:8px}b{font-size:16px}}
 header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25203aea;box-shadow:0 3px #151128;transform:skew(-4deg);font-weight:800}button{background:#ffbf26}b{color:#ffdc43;text-shadow:2px 3px #a43725;font-size:26px}small{color:#fff}footer,a{padding:7px 10px}
-</style><link rel="stylesheet" href="menu.css"><link rel="stylesheet" href="combat.css"><link rel="stylesheet" href="street.css"><body class="selecting">
+</style><link rel="stylesheet" href="menu.css"><link rel="stylesheet" href="combat.css"><link rel="stylesheet" href="street.css"><link rel="stylesheet" href="salon.css"><link rel="stylesheet" href="interface.css"><link rel="stylesheet" href="equipment.css"><body class="selecting">
 <main id="lobby">
 <div class="tear" aria-hidden="true"></div>
 <svg class="tags" viewBox="0 0 640 360" preserveAspectRatio="none" aria-hidden="true">
@@ -15,31 +15,33 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 </svg>
 <div class="sticker" aria-hidden="true">БІЛА ЦЕРКВА ✳</div>
 <div id="panel">
-<h1 aria-label="MEGAGANG"><span>MEGA</span><span>GANG</span>
-<svg viewBox="0 0 220 160" aria-hidden="true"><path d="M10 39 1 15l19 11L26 5l7 20 17-13-6 19M8 36l38-8M59 146q67-15 142-18l-72 14 46-1"/></svg></h1>
-<div class="heroes"><button id="heroPrev" aria-label="Попередній герой">‹</button><button id="heroNext" aria-label="Наступний герой">›</button></div>
+<h1 aria-label="МІСТО ДОБРА"></h1>
 <link rel="stylesheet" href="account.css">
 <link rel="stylesheet" href="touch.css">
+<link rel="stylesheet" href="theme.css">
 <div id="entry">
 <h2>Як бажаєш увійти?</h2>
 <button id="enterAccount" disabled>Увійти в кабінет</button>
 <button id="enterGuest" disabled>Грати як гість</button>
-<p>У кабінеті можна зареєструватися. Прогрес гостя зберігається окремо в цьому браузері.</p>
+<p>Гість грає лише проти ботів (PvE). Прогрес не зберігається.</p>
 </div>
-<label for="character">Персонаж</label><select id="character" autocomplete="off"><option selected>Євгеній</option><option>Микита</option><option>Богдан Борода</option><option>Богданчик</option><option>ЙОДА</option></select>
+<label for="character">Персонаж</label><select id="character" disabled autocomplete="off"><option>Євгеній</option><option>Микита</option><option>Богдан Борода</option><option>Богданчик</option><option>ЙОДА</option><option selected>Ярік</option><option>Максім</option></select>
 <h2>Підклас</h2><div id="choices"></div><p id="skill"></p>
 <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><label for="spawnSite">Місце старту</label><select id="spawnSite" autocomplete="off"><option value="market" selected>Центр · Біля БРУМу</option><option value="churchBridge">Центр · Біля мосту коло церкви</option><option value="cityRandom">Усе місто · Випадкове місце</option><option value="random">Центр · Випадкова вулиця</option><option value="vokzalna">Вокзальна · Зупинка</option><option value="stationSquare">Вокзальна · Залізничний вокзал</option><option value="dns">ДНС · Критий ринок</option><option value="levan">Леван · БК Росава</option><option value="rotok">Леван · Станція Роток</option><option value="terminal">Леван · Шинний завод</option><option value="alex">Олександрійський</option><option value="selection">Селекція</option><option value="sand">Піщаний</option><option value="river">Заріччя</option><option value="grove">Гайок</option><option value="farm">Хуторок</option><option value="yarm">Ярмоли</option><option value="tar">Таращанський</option><option value="letra">Летра</option><option value="royal">Царське Село</option><option value="train">Залізничний</option><option value="four">4-й мікрорайон</option><option value="fish">Рибгосп</option></select>
 
+<button id="pickHero">Обрати Яріка　»</button>
+<button id="backHero">‹ Змінити героя</button>
+<div id="services"><button id="gearOpen">Екіпірування</button><button id="salonOpen">✂ Перукарня</button></div>
 <button id="start">Почати забіг <span>»</span></button>
 <button id="trainingStart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg> Навчання</button>
-<div class="shortcuts"><span><kbd>←</kbd> <kbd>→</kbd> Герой</span><span><kbd>Q</kbd> <kbd>E</kbd> Підклас</span><span><kbd>M</kbd> Місце старту</span></div>
+<div class="shortcuts"><span><kbd>M</kbd> Місце старту</span></div>
 </div>
 <div class="utilities">
-<button id="marketOpen">Магазин</button>
+
 <button id="arsenalOpen">Арсенал</button>
 <button id="showKeys">⌨　Керування</button><button id="fullMenu" aria-label="Повний екран">⛶</button>
 </div>
-<dialog id="menuKeys"><h2>Керування</h2><p>← →　Герой<br>Q / E　Підклас<br>M　Місце старту<br>Tab　Перехід між кнопками<br>Enter　Вибрати / почати забіг</p>
+<dialog id="menuKeys"><h2>Керування</h2><p>M　Місце старту<br>Tab　Перехід між кнопками<br>Enter　Вибрати / почати забіг</p>
 <p>WASD　Рух　·　Миша　Камера<br>Shift　Біг　·　Пробіл　Стрибок<br>P　Пауза</p><form method="dialog"><button>Назад</button></form></dialog>
 <div id="caption">МИКИТА<small>ПЕНЗЛИК</small></div></main>
 <section id="showcase" aria-label="Арсенал" hidden>
@@ -52,10 +54,10 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 <dialog id="runMenu" aria-labelledby="runTitle">
 <small></small><h2 id="runTitle">Пауза</h2><p></p>
 <button id="resumeRun">Продовжити</button>
-<div><button id="restartRun">Почати заново</button><button id="leaveRun">Вибір персонажа</button></div>
+<div><button id="restartRun">Почати заново</button><button id="leaveRun">Головне меню</button></div>
 <button id="confirmRun" hidden></button></dialog>
 <aside id="lesson" hidden><small></small><strong></strong><p aria-live="polite"></p><progress max="1"></progress></aside>
-<canvas id="scene"></canvas><header><b>MEGAGANG</b><small>ЦЕНТР · 01</small></header><button id="mode">Меню · P</button><footer>Микита　 /　 WASD або стрілки　 ·　 Миша — камера　 ·　 Shift — біг</footer><output id="online">Офлайн</output>
+<canvas id="scene"></canvas><header><b>МІСТО ДОБРА</b><small>ЦЕНТР · 01</small></header><button id="mode">Меню · P</button><footer>Микита　 /　 WASD або стрілки　 ·　 Миша — камера　 ·　 Shift — біг</footer><output id="online">Офлайн</output>
 <div id="sight" hidden></div><div id="nav"><canvas id="radar" width="420" height="420" aria-label="Відкрити мапу"></canvas>МАПА · M<br>ОГЛЯД · V</div>
 <section id="route" hidden><a href="https://www.openstreetmap.org/copyright">© Учасники OpenStreetMap · ODbL</a><strong>Маршрутки <span id="busFilter"></span></strong><canvas id="bigMap" width="1500" height="1500"></canvas>
 <div><span id="busLegend">Наблизьте мапу коліщатком. Клацання — позначка.</span></div>
@@ -774,13 +776,13 @@ Object.assign(districtKit,southMeshes)
 }
 let hero=new T.Group();world.add(hero);hero.scale.setScalar(1)
 function box(w,h,d,col,x,y,z){return mesh(new T.BoxGeometry(w,h,d),col,x,y,z,hero)}
-</script><script src="atmosphere.js"></script><script src="assets/wardrobe.js"></script><script src="rig.js"></script><script src="assets/strands.js"></script><script src="portrait.js"></script><script src="style.js"></script><script>
+</script><script src="atmosphere.js"></script><script src="assets/wardrobe.js"></script><script src="rig.js"></script><script src="assets/strands.js"></script><script src="portrait.js"></script><script src="assets/musician.js"></script><script src="style.js"></script><script>
 let yaw,pitch,keys={},last=0,firstPerson=false
 function reset(){cameraReach=Infinity;resetFacing();period=attacks=0;bonus=1;const [x,z,heading]=selecting||tutorial.active||document.getElementById('spawnSite').value==='market'?[794,106,-.06]:avenue.starts[document.getElementById("spawnSite").value]??nextStart(document.getElementById("spawnSite").value==="cityRandom");avenue.update(x,z);hero.position.set(x,footHeight(x,z),z);yaw=heading;hero.rotation.y=-yaw;pitch=firstPerson?0:-.125;resetCombat()}
 </script><script src="assets/faces.js"></script><script src="assets/crowd.js"></script><script src="assets/altFace.js"></script><script src="assets/shepherd.js"></script><script src="crowd.js"></script><script src="shepherd.js"></script><script src="hooligans.js"></script><script src="progression.js"></script><script src="silent.js"></script><script src="arsenal.js"></script><script src="assets/weaponModels.js"></script><script src="equipment.js"></script><script src="brush.js"></script><script src="bogdan.js"></script><script src="trading.js"></script><script src="assets/revo.js"></script><script src="revo.js"></script><script src="actions.js"></script><script src="transport.js"></script><script src="minibus-data.js"></script><script src="minibus.js"></script><script>
-</script><script src="litter.js"></script><script>
+</script><script>
 dress()
-</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="assets/bogdanchikFaces.js"></script><script src="assets/yodaFace.js"></script><script src="assets/evgeniyFace.js"></script><script src="friends.js"></script><script src="vibecoder.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="online.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="market.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
+</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="assets/bogdanchikFaces.js"></script><script src="assets/yodaFace.js"></script><script src="assets/evgeniyFace.js"></script><script src="assets/yarikFace.js"></script><script src="assets/maksimFace.js"></script><script src="guitar.js"></script><script src="friends.js"></script><script src="vibecoder.js"></script><script src="assets/yarikHair.js"></script><script src="talents.js"></script><script src="homes.js"></script><script src="assets/gear.js"></script><script src="assets/clinic.js"></script><script src="assets/atlant.js"></script><script src="assets/atlantModel.js"></script><script src="assets/clinicModel.js"></script><script src="gear-room.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="assets/panini.js"></script><script src="park-raid.js"></script><script src="online.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
 onkeydown=e=>{
  if(battle.demo){showroom.key(e);return}
  if(selecting)return
@@ -811,7 +813,7 @@ function simulateRun(t,dt,eyes,finalStep){
  const caffeine=districtRun.motion(dt)
  if(transport.locked)a=b=0
  if(battle.dash&&!a&&!b)b=1
- let p=hero.position,s=Math.sin(yaw),c=Math.cos(yaw),v=dt*(battle.dash?13:(keys.ShiftLeft?6.8:3.8)*(1+.06*districtRun.stat("stride")))/(Math.hypot(a,b)||1)
+ let p=hero.position,s=Math.sin(yaw),c=Math.cos(yaw),v=dt*(battle.dash?13:(keys.ShiftLeft?6.8:3.8))/(Math.hypot(a,b)||1)
  if(revo.active){
   v=revo.chase(dt)
   a=0;b=v>0?1:0
@@ -863,7 +865,6 @@ function loop(t){
  sight.hidden=!eyes||expanded||battle.paused
  const fov=selecting?63:eyes?Math.max(58,Math.min(83,2*Math.atan(1.33/camera.aspect)*180/Math.PI)):Math.min(60,Math.max(44,2*Math.atan(Math.tan(Math.PI*38/180)/camera.aspect)*180/Math.PI))
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
- if(market.active){market.step(t,dt);requestAnimationFrame(loop);return}
  if(battle.demo){showroom.step(t,dt);requestAnimationFrame(loop);return}
  if(selecting){webPreview(t);requestAnimationFrame(loop);return}
  onlineCity.step(dt)
@@ -912,4 +913,4 @@ function loop(t){
 loop(0)
 </script>
 
-<script src="account.js"></script>
+<script src="assets/salon.js"></script><script src="barbershop.js"></script><script src="salon.js"></script><script src="account.js"></script>

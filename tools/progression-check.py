@@ -22,7 +22,7 @@ for(let round=0;round<12;round++){
 check(seen.size===streetCrew.length,'all street types')
 for(let i=0;i<6;i++){
  picker.selectedIndex=heroIds.indexOf(i<3?'nikita':'bogdan');selectHero();choose(i%3);menu(false)
- check(battle.hp===100 && battle.level===1 && battle.xp===0 && battle.elapsed===0,'restart')
+ check(battle.hp===battle.maxHp && battle.level===1 && battle.xp===0 && battle.elapsed===0,'restart')
  const m=streetCrew[0]
  m.body.position.copy(hero.position);m.body.position.x+=10;m.body.position.y+=.9
  battle.kill(m);battle.update(.05)
@@ -47,7 +47,7 @@ for(let i=0;i<6;i++){
   combat(.05)
  }
  check(battle.bosses===1&&!battle.paused,'continuous battle '+i)
- reset();battle.contact(100);battle.update(.05)
+ reset();battle.contact(battle.maxHp);battle.update(.05)
  check(battle.paused && !battle.hp,'loss')
 }
 menu(false)

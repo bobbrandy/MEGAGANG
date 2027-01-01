@@ -1,13 +1,17 @@
 // The accounts server also hosts the city. File and static builds remain playable.
 const onlineCity=(()=>{
- const enabled=!!document.querySelector('meta[name="megagang-accounts"],meta[name="megagang-world"]')
+ let enabled=false
+ const available=!!document.querySelector('meta[name="megagang-accounts"],meta[name="megagang-world"]')
  const badge=document.getElementById('online')
  const actors=new Map(),pool=new Map()
  let key=null,ack=0,generation=0,timer,controller,safe=false
  let defeat=0,score=0
  let peers=[],targets=[],outbox=[],inbox=[]
- const active=()=>!selecting&&!battle.demo&&!tutorial.active&&battle.hp>0
+ const active=()=>enabled&&!selecting&&!battle.demo&&!tutorial.active&&battle.hp>0
  const paused=()=>runMenu.open||expanded||battle.paused||transport.locked||document.hidden
+ const hostile=p=>rivals(career.data.home,p.home)
+ const district=p=>homeDistricts[p.home]||'Гість'
+ const tint=p=>p.paused||p.safe?'#aabbd1':hostile(p)?'#ff503b':p.home&&career.data.home?'#48e2af':'#9eacbf'
  const distance=p=>Math.hypot(p.x-hero.position.x,p.z-hero.position.z)
  // Looking straight at another runner used to put their hands and incoming
  // projectiles directly behind the local character. Ease into an over-shoulder view.
@@ -35,7 +39,7 @@ const onlineCity=(()=>{
   if(launches.length>8)launches.shift()
  }
  function props(){
-  return {paint:brush,camera:handCamera,beer:bottle,phone,crypto:trading.tablet,revo:revo.can,
+  return {guitar:guitar.instrument,paint:brush,camera:handCamera,beer:bottle,phone,crypto:trading.tablet,revo:revo.can,
    coffee:coffeeCup,iqos:heatStick,cheburek:pastry,shawarma:wrapMeal,jug,mud:handMud}
  }
  function attack(){
@@ -88,7 +92,11 @@ const onlineCity=(()=>{
      const source=props()[id]
      if(source){
       const copy=source.clone()
-      wrist.add(copy);gear.set(id,copy)
+      if(id==='guitar'){
+       const mount=group(rig.chest,0,0,0)
+       mount.rotation.y=Math.PI;mount.add(copy)
+      }else wrist.add(copy)
+      gear.set(id,copy)
      }
     }
     held=gear.get(id)
@@ -104,11 +112,11 @@ const onlineCity=(()=>{
     const {id,color}=event
     let f=flights.get(id)
     if(!f){
-     const obj=({paint:shot,beer:thrown,voice:combatFX.voice,mud:mudBall,spit:spitBall,cheburek:pastryTrap.pile})[id].clone()
+     const obj=({guitar:guitar.wave,paint:shot,beer:thrown,voice:combatFX.voice,mud:mudBall,spit:spitBall,cheburek:pastryTrap.pile})[id].clone()
      if(id==='paint')obj.material=obj.material.clone()
      if(id==='voice')obj.children[0].material=obj.children[0].material.clone()
      f={obj,from:new V(),to:new V(),tail:new V()}
-     if(id!=='cheburek'&&id!=='voice'){
+     if(id!=='cheburek'&&id!=='voice'&&id!=='guitar'){
       const mat=new T.MeshBasicMaterial({transparent:true,opacity:.7,depthWrite:false})
       f.trail=new T.Mesh(new T.SphereGeometry(1,10,6),mat)
       f.trail.name='trail/'+id
@@ -123,7 +131,7 @@ const onlineCity=(()=>{
      f.trail.material.color.set(id==='paint'?color:arsenal.weapons[id][5])
      f.trail.visible=false;world.add(f.trail)
     }
-    f.duration=id==='cheburek'?2:Math.max(id==='beer'?.32:.27,from.distanceTo(to)/({paint:29,beer:16,voice:16,mud:17,spit:24})[id])
+    f.duration=id==='cheburek'?2:Math.max(id==='beer'?.32:.27,from.distanceTo(to)/({guitar:14,paint:29,beer:16,voice:16,mud:17,spit:24})[id])
     obj.position.copy(from);obj.visible=true;obj.scale.setScalar(1)
     if(id==='paint'){obj.material.color.setHex(color);obj.material.emissive.setHex(color);obj.material.emissiveIntensity=.65;obj.scale.set(.94,.94,2.1)}
     if(id==='voice')obj.children[0].material.map=combatFX.words[color]
@@ -185,6 +193,7 @@ const onlineCity=(()=>{
     const height=id==='beer'?4*Math.min(2,duration*1.6):id==='mud'?4*duration:id==='spit'?.35*duration:0
     obj.position.lerpVectors(from,to,t)
     obj.position.y+=height*t*(1-t)
+    if(id==='guitar')obj.lookAt(to)
     if(id==='voice')obj.quaternion.copy(camera.quaternion)
     if(id==='beer'||id==='mud')obj.rotateX(dt*14)
     if(f.trail){
@@ -208,7 +217,7 @@ const onlineCity=(()=>{
   // Wait for the first snapshot before populating a shared starting point.
   if(!key&&battle.elapsed<3.5)return 0
   let nearest=30
-  for(const p of peers)if(!p.paused)nearest=Math.min(nearest,distance(p))
+  for(const p of peers)if(!p.paused&&hostile(p))nearest=Math.min(nearest,distance(p))
   return Math.max(0,(nearest-6)/24)
  }
  function makeRunner(){
@@ -223,29 +232,29 @@ const onlineCity=(()=>{
   tag.position.y=1.19;tag.scale.set(2.1,.394,1);rig.body.add(tag)
   rig.label=p=>{
    const life=Math.ceil(p.life*100)
-   const label=picker.options[p.hero].text+' #'+p.id+(p.paused?' · Ⅱ':p.safe?' · ◇':'')
+   const label=picker.options[p.hero].text+' #'+p.id+' · '+district(p)+(p.paused?' · Ⅱ':p.safe?' · ◇':'')
    const stamp=label+':'+life
    if(rig.stamp===stamp)return
    rig.stamp=stamp
    const ctx=canvas.getContext('2d')
    ctx.clearRect(0,0,384,72)
    ctx.fillStyle='#160f17df';ctx.fillRect(0,0,384,72)
-   ctx.fillStyle='#fff';ctx.font='bold 30px system-ui';ctx.textAlign='center'
+   ctx.fillStyle='#fff';ctx.font='bold 30px StreetOswald, system-ui';ctx.textAlign='center'
    ctx.fillText(label,192,42,368)
-   ctx.fillStyle=p.paused||p.safe?'#aabbd1':'#ff503b';ctx.fillRect(0,62,3.84*life,10)
+   ctx.fillStyle=tint(p);ctx.fillRect(0,62,3.84*life,10)
    map.needsUpdate=true
   }
   rig.dress=p=>{
    const parts=p.hero===2?runnerFaces.bogdan(p.style):p.hero===1?
     [head.children.find(o=>o.material===portrait),locks,...(p.style===1?[glasses]:[])]:
-    runnerFaces.friend(p.hero===0?4:p.hero===4?3:p.style)
+    runnerFaces.friend(heroIds[p.hero],p.style)
    rig.head.clear()
    for(const source of parts){
     const part=source.clone()
     part.visible=true;part.rotation.y+=Math.PI
     rig.head.add(part)
    }
-   rig.jacket.color.setHex([0xe5ddd4,0x356479,0x793537,0x41465e,0x26282a][p.hero])
+   rig.jacket.color.setHex([0xe5ddd4,0x356479,0x793537,0x41465e,0x26282a,0xffcf08,0xe3d3b9][p.hero])
    lightActor(rig.body)
   }
   return rig
@@ -270,7 +279,7 @@ const onlineCity=(()=>{
  }
  function clear(){
   for(const [id,a] of actors)release(id,a)
-  targets=[];peers=[];offset=0
+  targets=[];peers=[];offset=0;for(const raid of cityRaids)raid.sync(null)
  }
  function sync(list){
   peers=list
@@ -310,15 +319,30 @@ const onlineCity=(()=>{
    a.hp=runner?p.life*100:p.hp
    a.elite=p.elite
    if(runner){a.rig.label(p);a.rig.fx.sync(p)}
-   a.canHit=!runner||!(p.paused||p.safe||safe)
+   a.canHit=!runner||(hostile(p)&&!(p.paused||p.safe||safe))
    if(a.canHit)targets.push(a)
   }
+  for(const raid of cityRaids)if(raid.target.canHit)targets.push(raid.target)
   if(expanded)renderNav()
  }
  function step(dt){
   if(!active()||paused())return
+  for(const raid of cityRaids)raid.step(dt)
   defeat=0
   for(const event of inbox){
+   if(event.raidWin){
+    const item=event.reward
+    const reward=equipmentRoom.reward(item)
+    if(!reward)continue
+    const {name,bonus}=reward
+    if(event.loot){
+     if(!career.data.inventory.includes(item))career.data.inventory.push(item)
+     career.save()
+     districtRun.say('У рюкзаку · '+name+' · '+bonus)
+    }else districtRun.say(event.winner?name+' · Гравець #'+event.winner:'Боса здолано')
+    continue
+   }
+   if(event.stomp){battle.contact(event.stomp);continue}
    if(event.defeated){
     districtRun.say('PvP · '+(++score)+' · Здолано гравця #'+event.defeated)
     continue
@@ -328,7 +352,7 @@ const onlineCity=(()=>{
     if(hp>0)battle.contact(event.damage)
     if(battle.hp<hp){
      districtRun.say('PvP · Атака гравця #'+event.from)
-     if(!battle.hp&&!battle.revives)defeat=event.seq
+     if(!battle.hp)defeat=event.seq
     }
    }else{
     const m=mobs[event.slot]
@@ -370,7 +394,7 @@ const onlineCity=(()=>{
   })
   // An upgrade dialog may open on the same tick as a launch. Let it finish.
   launches=launches.filter(e=>performance.now()-e.at<950)
-  return {key,ack,attack:attack(),launches,runner:{...pose(hero),hero:picker.selectedIndex,style:subclass,
+  return {key,ack,inventory:key?undefined:career.data.inventory,home:key?undefined:career.data.home,session:key?undefined:gameAccount.session,attack:attack(),launches,runner:{...pose(hero),hero:picker.selectedIndex,style:subclass,
    life:Math.min(1,battle.hp/battle.maxHp),paused:paused()},mobs:wave,hits:outbox.splice(0)}
  }
  const url='api/world',headers={'Content-Type':'application/json'}
@@ -379,6 +403,12 @@ const onlineCity=(()=>{
   generation++;clearTimeout(timer);controller?.abort()
   if(key)fetch(url,{method:'POST',headers,body:JSON.stringify({key,leave:true,defeat:battle.hp?0:defeat}),keepalive:true}).catch(()=>{})
   key=null;ack=0;safe=false;defeat=score=0;outbox=[];inbox=[];launches=[];clear()
+ }
+ function setProfile(profile){
+  leave()
+  enabled=available&&!!profile
+  if(!profile)badge.textContent='PvE'
+  else if(enabled)timer=setTimeout(exchange,0)
  }
  function restart(){
   if(!enabled)return
@@ -415,6 +445,9 @@ const onlineCity=(()=>{
      }
     }
     for(const event of data.hits)if(event.seq>ack){inbox.push(event);ack=event.seq}
+    parkRaid.sync(data.raid,!paused())
+    vegaRaid.sync(data.vega,!paused())
+    marketRaid.sync(data.market,!paused())
     sync(data.peers)
    }
   }catch(error){
@@ -426,5 +459,5 @@ const onlineCity=(()=>{
  }
  addEventListener('pagehide',leave)
  addEventListener('pageshow',e=>{if(e.persisted)restart()})
- return {step,hit,launch,restart,shoulder,spawnScale,get targets(){return targets},get peers(){return peers}}
+ return {step,hit,launch,restart,setProfile,tint,district,shoulder,spawnScale,get targets(){return targets},get peers(){return peers}}
 })()
