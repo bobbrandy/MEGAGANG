@@ -51,3 +51,7 @@
 ## Кинотеатр · bobbrandy · bobbrandy/city-audit
 
 Обновлены tools/city-kit.py, models/city-kit.blend, maps/assets/cityKit.js, maps/east-square.js, maps/district.js, maps/center.html. Отмечены источники и частичная проверка в CITY_PROGRESS.md, tools/city-inventory.py и реестрах survey. Сборка и sh tools/check-js.sh прошли. Проверены пять видов кинотеатра. Замеры tools/city-check.py --facades --osm 108643516,96712880,96712957 в Chrome на M4 дали около 60 FPS во всех трёх точках без кадров длиннее 50 мс. Задняя часть кинотеатра требует фото.
+
+## Счётчик по районам · bobbrandy · bobbrandy/city-audit
+
+В AGENTS.md добавлена обязательная работа в Blender над зданием вместе с участком. Общая проверка tools/building_review.py используется в tools/sector-progress.py и tools/centre-audit.py. Источники подсчёта — survey/building-review.csv и survey/district-points.csv. Результат в CITY_PROGRESS.md и survey/district-progress.csv. Центр сохраняет сектор 0/0, остальные районы сгруппированы приблизительно по ближайшим точкам OSM. Проверены повторная генерация без изменений, суммы по 15 460 объектам и отсутствие дублей. До полной приёмки здания остаются в графе «Осталось».

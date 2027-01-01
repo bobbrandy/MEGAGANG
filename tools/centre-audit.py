@@ -1,5 +1,6 @@
 """Reconcile centre progress against the building register and local OSM XML."""
 import csv,sys,re
+from building_review import ready as accepted
 from pathlib import Path
 from collections import Counter
 import xml.etree.ElementTree as ET
@@ -63,7 +64,7 @@ with target.open('w') as stream:
             assert evidence and row['feature']==k
             done+=1
         writer.writerow([i,k,round(x,2),round(z,2),state,evidence])
-ready=sum(r['photo_check']=='complete' and r['performance']=='tested' and r['osm'] in photos for r in buildings)
+ready=sum(map(accepted,buildings))
 counts=Counter(r['photo_check'] for r in buildings)
 text=f"""## Центр · текущий район
 
@@ -71,7 +72,7 @@ text=f"""## Центр · текущий район
 
 **Окружение проверено — {done} из {len(items)}. Осталось {len(items)-done}.** Отдельно проверено размещение {placed} объектов без полной сверки по фото. [Реестр окружения](survey/centre-surroundings.csv) охватывает выбранные типы объектов OSM. Статус pending означает, что соответствие с игрой ещё предстоит проверить. Некоторые из них уже отрисованы. Для итоговой приёмки нужны также обход улиц и поиск пропусков вне карты.
 
-Граница района — квадрат 1 × 1 км с индексом 0/0. Здания отнесены по центроиду, улицы и участки по пересечению. В зачёт здания входят подтверждение всех сторон, фотоматериалы и тест в Chrome. Обновление после пересчёта общего реестра — `python3 tools/centre-audit.py ПАПКА_OSM`. Следующий район начинается после полной проверки центра."""
+Граница района — квадрат 1 × 1 км с индексом 0/0. Здания отнесены по центроиду, улицы и участки по пересечению. В зачёт здания входят проверка здания и окружения в Blender, всех сторон по панораме и фото, экспорта и теста в Chrome. Обновление после пересчёта общего реестра — `python3 tools/centre-audit.py ПАПКА_OSM`. Следующий район начинается после полной проверки центра."""
 p=root/'CITY_PROGRESS.md'
 doc=p.read_text()
 if '## Центр · текущий район' in doc:
