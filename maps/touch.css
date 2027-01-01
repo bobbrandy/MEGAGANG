@@ -24,7 +24,6 @@ body.touch{overscroll-behavior:none;user-select:none;-webkit-user-select:none;-w
 .touch .vitals{top:78px;left:9px;width:114px;bottom:auto}
 .touch .healthTrack{height:19px;font-size:12px}
 .touch .healthTrack svg{width:13px}
-.touch .runClock time{font-size:16px;padding:5px 10px}
 .touch .runClock div{font-size:12px;min-width:48px}
 .touch .runClock svg{width:16px}
 .touch .waveStatus{top:73px;font-size:11px;padding:5px 8px}

@@ -22,7 +22,7 @@ const tutorial=(()=>{
   const [title,hint]=lessons[i]
   card.querySelector('small').textContent='НАВЧАННЯ · '+(i+1)+' / '+lessons.length
   card.querySelector('strong').textContent=title
-  card.querySelector('p').textContent=hint
+  card.querySelector('p').textContent=i===4&&battle.heroId==='evgeniy'?'Зупинись і повернись до суперників. Аура діє лише попереду.':hint
   card.querySelector('progress').value=i/lessons.length
   if(i===4)battle.wave.count=2
  }

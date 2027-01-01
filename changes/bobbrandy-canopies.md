@@ -824,3 +824,5 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 bobbrandy · bobbrandy/city-audit
 
 Добавлены три предварительные модели и участки в models и maps/assets, подключение в center.html, boulevard.js, district.js и scale.js, обновлены survey и инструменты проверки. Виды 2011 года под углом, без независимой фотографии. Не засчитывать фасады как подтверждённые. Для проверки запустить tools/halchusa-north.py с bpy по ID 284291882, 284291881 и 284291880, затем tools/hrodzynsky-verify.py и tools/route-check.py. При слиянии сохранить общий мир из main.
+
+Слияние с main проверено через sh tools/check-js.sh и python3 tools/build-web.py. При публикации сохранить поддержку гитары на действующем сервере.

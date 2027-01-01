@@ -1,14 +1,24 @@
 // Permanent unlocks are awarded once at the end of each district.
-const heroIds=['nikita','bogdan','bogdanchik','yoda']
+const heroIds=['evgeniy','nikita','bogdan','bogdanchik','yoda']
 const career=(()=>{
  const guestKey='megagang.career.1'
  const count=n=>Number.isSafeInteger(n)&&n>=0?n:0
  const tier=x=>Math.min(5,Math.floor(x/25))
+ const prices=[4,8,12,16,20]
+ const discount=level=>3*level
+ function upgrade(id){
+  const level=data.upgrades[id],price=prices[level]
+  if(!Object.hasOwn(data.upgrades,id)||price===undefined||data.silver<price)return
+  data.silver-=price
+  data.upgrades[id]++
+  save()
+ }
  let data,saved,store
  function load(prior,write){
   store=write
   data={silver:count(prior?.silver),kills:count(prior?.kills),bosses:count(prior?.bosses),best:count(prior?.best),
-   bought:Array.isArray(prior?.bought)?prior.bought.filter(Number.isInteger):[],heroes:{}}
+   bought:Array.isArray(prior?.bought)?prior.bought.filter(Number.isInteger):[],heroes:{},upgrades:{}}
+  for(const id of Object.keys(arsenal.weapons))data.upgrades[id]=Math.min(prices.length,count(prior?.upgrades?.[id]))
   for(const id of heroIds){
    const h=prior?.heroes?.[id]
    const hero=data.heroes[id]={kills:count(h?.kills),best:count(h?.best),bosses:count(h?.bosses),weapons:{}}
@@ -33,7 +43,7 @@ const career=(()=>{
  shop.id='career';open.id='careerOpen'
  document.body.append(shop);document.querySelector('#start').before(open)
  function refresh(){
-  open.textContent='Завдання й магазин　·　'+data.silver+' од. сміття'
+  open.textContent='Завдання'
   shop.innerHTML='<small>СМІТТЯ　'+data.silver+'　 /　 РЕКОРД　'+data.best+' РІВ.</small><h2>Завдання району</h2><p>Урни час від часу з’являються на мінімапі. Збирай банки для покупок і додаткової удачі в забігу. За кожні 8 перемог — 1 од. (до 10 за етап), за ватажка — ще 10. Усе зберігається після перемоги або поразки.</p>'
   for(const [i,[name,stat,goal,price,task,effect]] of stock.entries()){
    const btn=document.createElement('button')
@@ -49,11 +59,10 @@ const career=(()=>{
   try{store(data);saved=true}catch{saved=false}
   refresh()
  }
- function settle(s){
+ function settle(s,won=false){
   if(tutorial.active)return 0
   if(s.settled)return s.payout
   s.settled=true
-  const won=s.hp>0&&s.won
   s.payout=s.trash+Math.min(10,Math.floor((s.kills-s.previousKills)/8))+(won?10:0)
   data.silver+=s.payout;data.kills+=s.kills-s.previousKills
   data.best=Math.max(s.level,data.best);if(won)data.bosses++
@@ -65,7 +74,7 @@ const career=(()=>{
   save();return s.payout
  }
  open.onclick=()=>shop.showModal();local()
- return {has,settle,load,local,tier,stock,get data(){return data},get saved(){return saved}}
+ return {prices,discount,upgrade,has,settle,load,local,tier,stock,get data(){return data},get saved(){return saved}}
 })()
 
 const districtRun=(()=>{
@@ -96,25 +105,19 @@ const districtRun=(()=>{
  prompt.id='streetPrompt';document.querySelector('#combatHud').append(prompt)
  const details=document.createElement('section')
  details.id='runStats';document.querySelector('#resumeRun').before(details)
- function setup(s,next){
-  if(!next){
-   s.heroId=heroIds[picker.selectedIndex]
-   const hero=career.data.heroes[s.heroId]
-   const hp=(career.has(2)?115:100)+(tutorial.active?0:5*career.tier(hero.kills))
-   s.mastery=Object.fromEntries(Object.entries(hero.weapons).map(([id,x])=>[id,tutorial.active?0:career.tier(x)]))
-   Object.assign(s,{stage:1,stageStart:0,endless:false,endlessStart:0,damageByWeapon:{},maxHp:hp,hp,revives:career.has(3)?1:0,
-    traits:{},loot:{},bonuses:{},slots:career.has(4)?4:3,banished:[],extraXp:0,regen:0,
-    rerolls:career.has(0)?3:2,skips:career.has(1)?2:1,bans:1,binLuck:0,lastLoot:null,previousKills:0})
-  }else{
-   s.stage++;s.gainTime=0;s.gain=0;s.stageStart=s.elapsed;s.previousKills=s.kills;s.rerolls++;s.skips++;s.bans++
-   s.hp=s.maxHp;s.immune=3;s.won=false;s.paused=false;s.wave=runRules.waves[0];s.call=0
-   for(const w of s.items)w.time=0
-  }
+ function setup(s){
+  s.heroId=heroIds[picker.selectedIndex]
+  const hero=career.data.heroes[s.heroId]
+  const hp=(career.has(2)?115:100)+(tutorial.active?0:5*career.tier(hero.kills))
+  s.mastery=Object.fromEntries(Object.entries(hero.weapons).map(([id,x])=>[id,tutorial.active?0:career.tier(x)]))
+  Object.assign(s,{stage:1,bosses:0,nextBoss:runRules.bossInterval,damageByWeapon:{},maxHp:hp,hp,revives:career.has(3)?1:0,
+   traits:{},loot:{},bonuses:{},slots:career.has(4)?4:3,banished:[],extraXp:0,regen:0,
+   rerolls:career.has(0)?3:2,skips:career.has(1)?2:1,bans:1,binLuck:0,lastLoot:null,previousKills:0})
   Object.assign(s,{running:false,coffee:0,pendingXp:0,blockReady:0,settled:false,payout:0,shield:8*(s.bonuses.shield||0),notice:'',noticeTime:0,dash:0,dashCd:0,air:0,jumps:0,vy:0})
   streetBins.reset()
   s.trash=0
-  s.wave=runRules.schedule[0]
-  leader.maxHp=[150,280,430][s.stage-1]
+  s.wave=runRules.waveAt(0)
+  leader.maxHp=150
   prompt.textContent='';display(s)
  }
  const limits={force:10,tempo:8,stride:8,armor:7,precision:12,study:6,luck:5,recovery:4,vigor:6,shield:4,leech:3,bounce:2}
@@ -158,7 +161,7 @@ const districtRun=(()=>{
  function display(s){
   const names=Object.entries(s.traits).map(([id,n])=>skills[id][0]+' '+n)
   const count=Object.values(s.loot).reduce((a,b)=>a+b,0)
-  const summary='Етап '+s.stage+'/3'+'　·　Речі '+count+'　·　Сміття '+s.trash+(s.shield?'　◈ '+s.shield:'')
+  const summary='Ватажки '+s.bosses+'　·　Речі '+count+'　·　Сміття '+s.trash+(s.shield?'　◈ '+s.shield:'')
   if(hud.firstChild.textContent!==summary)hud.firstChild.textContent=summary
   const line=names.join(' · ')
   if(hud.children[1].textContent!==line)hud.children[1].textContent=line
@@ -179,7 +182,7 @@ const districtRun=(()=>{
   const s=battle
   details.hidden=!!pendingRunAction
   details.textContent=[
-   'Час '+runRules.format(s.elapsed)+' · Етап '+s.stage+'/3 · Відродження '+s.revives,
+   'Час '+runRules.format(s.elapsed)+' · Ватажки '+s.bosses+' · Відродження '+s.revives,
    'Шкода +'+Math.round(100*((1+runRules.boost()/100)*(1+.12*stat('force'))-1))+'% · Крит '+Math.min(100,6*stat('precision'))+'% · Захист '+Math.min(60,8*stat('armor'))+'%',
    'Перезаряджання +'+9*stat('tempo')+'% · Досвід +'+12*stat('study')+'% · Удача +'+Number(luck().toFixed(3))+'%',
    damageReport(),

@@ -26,7 +26,7 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 <button id="enterGuest" disabled>Грати як гість</button>
 <p>У кабінеті можна зареєструватися. Прогрес гостя зберігається окремо в цьому браузері.</p>
 </div>
-<label for="character">Персонаж</label><select id="character"><option>Микита</option><option>Богдан Борода</option><option>Богданчик</option><option>ЙОДА</option></select>
+<label for="character">Персонаж</label><select id="character" autocomplete="off"><option selected>Євгеній</option><option>Микита</option><option>Богдан Борода</option><option>Богданчик</option><option>ЙОДА</option></select>
 <h2>Підклас</h2><div id="choices"></div><p id="skill"></p>
 <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><label for="spawnSite">Місце старту</label><select id="spawnSite" autocomplete="off"><option value="market" selected>Центр · Біля БРУМу</option><option value="churchBridge">Центр · Біля мосту коло церкви</option><option value="cityRandom">Усе місто · Випадкове місце</option><option value="random">Центр · Випадкова вулиця</option><option value="vokzalna">Вокзальна · Зупинка</option><option value="stationSquare">Вокзальна · Залізничний вокзал</option><option value="dns">ДНС · Критий ринок</option><option value="levan">Леван · БК Росава</option><option value="rotok">Леван · Станція Роток</option><option value="terminal">Леван · Шинний завод</option><option value="alex">Олександрійський</option><option value="selection">Селекція</option><option value="sand">Піщаний</option><option value="river">Заріччя</option><option value="grove">Гайок</option><option value="farm">Хуторок</option><option value="yarm">Ярмоли</option><option value="tar">Таращанський</option><option value="letra">Летра</option><option value="royal">Царське Село</option><option value="train">Залізничний</option><option value="four">4-й мікрорайон</option><option value="fish">Рибгосп</option></select>
 
@@ -35,6 +35,7 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 <div class="shortcuts"><span><kbd>←</kbd> <kbd>→</kbd> Герой</span><span><kbd>Q</kbd> <kbd>E</kbd> Підклас</span><span><kbd>M</kbd> Місце старту</span></div>
 </div>
 <div class="utilities">
+<button id="marketOpen">Магазин</button>
 <button id="arsenalOpen">Арсенал</button>
 <button id="showKeys">⌨　Керування</button><button id="fullMenu" aria-label="Повний екран">⛶</button>
 </div>
@@ -54,9 +55,9 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 <div><button id="restartRun">Почати заново</button><button id="leaveRun">Вибір персонажа</button></div>
 <button id="confirmRun" hidden></button></dialog>
 <aside id="lesson" hidden><small></small><strong></strong><p aria-live="polite"></p><progress max="1"></progress></aside>
-<canvas id="scene"></canvas><header><b>MEGAGANG</b><small>ЦЕНТР · 01</small></header><button id="mode">Меню · P</button><footer>Микита　 /　 WASD або стрілки　 ·　 Миша — камера　 ·　 Shift — біг</footer><a href="https://www.openstreetmap.org/copyright">© Учасники OpenStreetMap · ODbL</a>
+<canvas id="scene"></canvas><header><b>MEGAGANG</b><small>ЦЕНТР · 01</small></header><button id="mode">Меню · P</button><footer>Микита　 /　 WASD або стрілки　 ·　 Миша — камера　 ·　 Shift — біг</footer><output id="online">Офлайн</output>
 <div id="sight" hidden></div><div id="nav"><canvas id="radar" width="420" height="420" aria-label="Відкрити мапу"></canvas>МАПА · M<br>ОГЛЯД · V</div>
-<section id="route" hidden><strong>Маршрутки <span id="busFilter"></span></strong><canvas id="bigMap" width="1500" height="1500"></canvas>
+<section id="route" hidden><a href="https://www.openstreetmap.org/copyright">© Учасники OpenStreetMap · ODbL</a><strong>Маршрутки <span id="busFilter"></span></strong><canvas id="bigMap" width="1500" height="1500"></canvas>
 <div><span id="busLegend">Наблизьте мапу коліщатком. Клацання — позначка.</span></div>
 <div><button id="nearestBus">Найближча зупинка</button><button id="clearMarker">Прибрати позначку</button><button id="closeMap">Закрити · M</button></div></section>
 <script src="assets/south.js"></script><script src="touch.js"></script>
@@ -733,7 +734,7 @@ function reset(){cameraReach=Infinity;resetFacing();period=attacks=0;bonus=1;con
 </script><script src="assets/faces.js"></script><script src="assets/crowd.js"></script><script src="assets/altFace.js"></script><script src="assets/shepherd.js"></script><script src="crowd.js"></script><script src="shepherd.js"></script><script src="hooligans.js"></script><script src="progression.js"></script><script src="silent.js"></script><script src="arsenal.js"></script><script src="assets/weaponModels.js"></script><script src="equipment.js"></script><script src="brush.js"></script><script src="bogdan.js"></script><script src="trading.js"></script><script src="assets/revo.js"></script><script src="revo.js"></script><script src="actions.js"></script><script src="transport.js"></script><script src="minibus-data.js"></script><script src="minibus.js"></script><script>
 </script><script src="litter.js"></script><script>
 dress()
-</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="assets/bogdanchikFaces.js"></script><script src="assets/yodaFace.js"></script><script src="friends.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
+</script><script src="assets/bogdanFace.js"></script><script src="assets/bogdanWardrobe.js"></script><script src="bogdanLook.js"></script><script src="assets/bogdanchikFaces.js"></script><script src="assets/yodaFace.js"></script><script src="assets/evgeniyFace.js"></script><script src="friends.js"></script><script src="vibecoder.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="online.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="market.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
 onkeydown=e=>{
  if(battle.demo){showroom.key(e);return}
  if(selecting)return
@@ -816,8 +817,10 @@ function loop(t){
  sight.hidden=!eyes||expanded||battle.paused
  const fov=selecting?63:eyes?Math.max(58,Math.min(83,2*Math.atan(1.33/camera.aspect)*180/Math.PI)):Math.min(60,Math.max(44,2*Math.atan(Math.tan(Math.PI*38/180)/camera.aspect)*180/Math.PI))
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
+ if(market.active){market.step(t,dt);requestAnimationFrame(loop);return}
  if(battle.demo){showroom.step(t,dt);requestAnimationFrame(loop);return}
  if(selecting){webPreview(t);requestAnimationFrame(loop);return}
+ onlineCity.step(dt)
  if(expanded||battle.paused){requestAnimationFrame(loop);return}
  // Keep collision and weapon timing stable below 20 fps.
  const steps=Math.max(1,Math.ceil(dt/.05)),slice=dt/steps
@@ -831,12 +834,12 @@ function loop(t){
  if(eyes&&!transport.locked){
   hero.visible=false
   camera.position.copy(p)
-  camera.position.y+=1.64+.16*(pelvis.position.y-.877)
+  camera.position.y+=1.64+(deskMode.active?1:.16)*(pelvis.position.y-.877)
   camera.rotation.set(-pitch,-yaw,0,'YXZ')
   sky.position.copy(camera.position)
   renderView()
   drawHand??=createViewHand()
-  drawHand(t,dt,speed)
+  if(!deskMode.active)drawHand(t,dt,speed)
   battle.render(dt);requestAnimationFrame(loop)
   return
  }
@@ -846,7 +849,14 @@ function loop(t){
  let distance=minibus.riding?11:5.35
  if(chasePitch<orbit)aim.y+=Math.tan(orbit-chasePitch)*distance
  let dir=new T.Vector3(-s*Math.cos(orbit),Math.sin(orbit),c*Math.cos(orbit))
+ // Check the actual shoulder camera path against walls, including the lateral offset.
+ const shoulder=onlineCity.shoulder(dt)
+ if(shoulder){
+  dir.multiplyScalar(distance).addScaledVector(new V(c,.48,s),shoulder)
+  distance=dir.length();dir.normalize()
+ }
  distance=cameraClearance(p,dir,distance,dt)
+ if(shoulder)aim.addScaledVector(new V(c,.3,s),shoulder*Math.min(.54,distance/10))
  hero.visible=!transport.riding&&distance>.82
  camera.position.copy(p).addScaledVector(dir,distance);camera.position.y+=minibus.riding?5.2:1.48+.18*(pelvis.position.y-.877)
  camera.position.y=Math.max(camera.position.y,elevation(camera.position.x,camera.position.z)+.34)

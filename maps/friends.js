@@ -8,12 +8,13 @@ const friendLook=(()=>{
   [.505,.51,.288,.288,.951,.015],
   [.62,.56,.47,.29,.965,.025],
   [.52,.485,.391,.391,.976,.015],
-  [.508,.38,.32,.32,.908,.01]
+  [.508,.38,.32,.32,.908,.01],
+  [.505,.435,.301,.301,.978,.015]
  ]
- const faces=[...bogdanchikFaces,yodaFace].map((src,i)=>{
+ const faces=[...bogdanchikFaces,yodaFace,evgeniyFace].map((src,i)=>{
   const [x,eye,left,right,chin,top]=landmarks[i]
-  const mat=portraitSurface(photo(src),false,i===3?'friend':'blond')
-  mat.customProgramCacheKey=()=> i===3?'friendFace':'blondFace'
+  const mat=portraitSurface(photo(src),false,i>=3?'friend':'blond')
+  mat.customProgramCacheKey=()=> i>=3?'friendFace':'blondFace'
   if(i===1)mat.color.setRGB(1.65,1.05,.86)
   if(i===2)mat.color.setRGB(1.28,1.55,1.64)
   return sections(model,rings,mat,(y,u,v,j)=>{
@@ -69,7 +70,7 @@ const friendLook=(()=>{
  function shirt(i){
   const c=document.createElement('canvas');c.width=c.height=512
   const ctx=c.getContext('2d')
-  ctx.fillStyle=['#121528','#303943','#101522','#16151b'][i];ctx.fillRect(0,0,512,512)
+  ctx.fillStyle=['#121528','#303943','#101522','#16151b','#e6e2d9'][i];ctx.fillRect(0,0,512,512)
   if(i===0){
    ctx.fillStyle='#459ed6'
    for(let y=0;y<512;y+=24)ctx.fillRect(0,y,512,10)
@@ -81,6 +82,14 @@ const friendLook=(()=>{
     ctx.beginPath();ctx.ellipse(256,153,w,76,0,0,2*Math.PI);ctx.stroke()
    }
    ctx.fillStyle='#c5242f';ctx.fillRect(180,149,152,8)
+  }else if(i===4){
+   ctx.fillStyle='#11151c';ctx.beginPath()
+   ctx.moveTo(145,0);ctx.lineTo(367,0);ctx.lineTo(316,512);ctx.lineTo(196,512);ctx.fill()
+   ctx.font='bold 56px monospace';ctx.textAlign='center';ctx.fillStyle='#69ffd0';ctx.fillText('</>',256,148)
+   ctx.fillStyle='#36323a'
+   for(let y=52;y<490;y+=90){
+    ctx.beginPath();ctx.arc(136+y*.1,y,6,0,Math.PI*2);ctx.fill()
+   }
   }else{
    ctx.fillStyle=i===2?'#b8e889':'#ffb939';ctx.font='bold 80px system-ui'
    ctx.textAlign='center';ctx.fillText(i===2?'GG':'₿',256,153)
@@ -88,21 +97,26 @@ const friendLook=(()=>{
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
   return cloth(0xffffff,map)
  }
- const shirts=[0,1,2,3].map(shirt)
+ const shirts=landmarks.map((_,i)=>shirt(i))
  const torso=sections(hero,garmentRows,shirts[0],(y,u,v)=>[v>0?.5+.49*u*Math.min(1,(1.498-y)*15):.01,1-(1.498-y)/.7])
  torso.position.y=-.889
  const body=drapeTorso(skinTorso(torso,pelvis,spine))
  const collar=group(spine,0,-.889,0)
  sections(collar,[[1.452,.117,.103],[1.493,.089,.08],[1.505,.071,.066]],dark)
- return function(index,i){
-  model.visible=body.visible=collar.visible=index>=2
+ runnerFaces.friend=look=>{
+  const parts=[faces[look]]
+  if(look<3)parts.push(blond,look===1?cap:bandana)
+  return parts
+ }
+ return function(id,i){
+  const look=id==='evgeniy'?4:id==='yoda'?3:id==='bogdanchik'?i:-1
+  model.visible=body.visible=collar.visible=look>=0
   if(!model.visible)return
   original.visible=locks.visible=glasses.visible=kit.bag.visible=kit.belt.visible=false
   wardrobe[i].coat.visible=wardrobe[i].collar.visible=false
-  const look=index===3?3:i
   faces.forEach((face,j)=>face.visible=j===look)
   bandana.visible=look===0||look===2
-  cap.visible=look===1;blond.visible=index===2
+  cap.visible=look===1;blond.visible=id==='bogdanchik'
   body.material=shirts[look]
   for(const sleeve of sleeves){
    sleeve.material=[shirts[look],look===0||look===2?flesh:shirts[look]]

@@ -286,7 +286,7 @@ function makeOpponent(i,boss,kind){
   reach=T.MathUtils.clamp((dist-.59)/.51,0,1)
   windup=0
  }
- return {body,kind,soles:feet.map(f=>f.ankle),skin,i,base,guard,collapse,settle,stain,strike,walk(dt,moving,untilContact=Infinity,distance=1.12,speed=1.35){
+ return {body,head,jacket,arms,elbows,hands,waist,chest,feet,kind,soles:feet.map(f=>f.ankle),skin,i,base,guard,collapse,settle,stain,strike,walk(dt,moving,untilContact=Infinity,distance=1.12,speed=1.35){
   coverage.value=Math.max(0,coverage.value-dt*.24)
   // Advance by distance, in unscaled skeleton metres. Keep breathing on
   // a separate clock so waiting for an opening never advances a planted foot.
@@ -332,6 +332,7 @@ function makeOpponent(i,boss,kind){
    const shoulder=T.MathUtils.lerp(guardX,.08+.31*run+swing,chase)
    arms[j].rotation.set(T.MathUtils.lerp(shoulder+.29*pull,-1.42-.41*reach,extend),
     side*(-.09+.39*extend),side*(.16+.15*pull-.19*extend),'YXZ')
+   elbows[j].rotation.y=0
    elbows[j].rotation.x=T.MathUtils.lerp(T.MathUtils.lerp(-2.03-.13*pull+high*.5,-.69-.61*run+.19*swing,chase),-1.51+1.27*reach,extend)
    elbows[j].rotation.z=-side*(.32-.22*extend-.2*chase)
   }
