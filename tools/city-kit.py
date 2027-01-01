@@ -336,6 +336,37 @@ bar(0,-.28,2.586,.043,.061,.888,'aba693')
 bar(0,-.36,.068,2.19,.74,.136,'958a7a')
 save('mudryiArch')
 
+# Dovzhenko cinema. White aluminium frames and blue kick plates.
+for sign in (-1,1):
+    x=sign*.527
+    bar(x,0,1.255,1.045,.121,2.51,'e6e9e9')
+    bar(x,-.071,1.52,.88,.037,1.741,'354b5a')
+    bar(x,-.072,.355,.88,.041,.48,'324586')
+    bar(x,-.103,1.905,.879,.032,.045,'96aab7')
+    bar(sign*.154,-.148,1.238,.034,.107,.416,'d4cbbc')
+bar(0,0,2.82,2.13,.124,.63,'f7f5eb')
+bar(0,-.077,2.82,1.95,.039,.505,'34404a')
+save('cinemaDoors')
+# Five sunshades project beyond a recessed clerestory.
+bar(0,0,1.17,3.55,.14,2.34,'3e3938')
+for i in (-1,0,1):
+    bar(i*.66,-.095,1.17,.586,.076,2.14,'67777c')
+for j in range(5):
+    bar(0,-.58,.15+.51*j,3.56,1.22,.084,'584941')
+    bar(0,-1.19,.15+.51*j,3.56,.039,.06,'96816c')
+for x in (-1.36,1.36):
+    bar(x,-.36,1.17,.065,.63,2.29,'4a4140')
+save('cinemaLouvers')
+# Ring railing at the pavement edge. Each module spans two uprights.
+for t in (-1.24,1.24):
+    bar(t,0,.427,.054,.062,.854,'60524c')
+for z in (.176,.542,.823):
+    bar(0,0,z,2.48,.044,.042,'786052')
+for x in (-.99,-.495,0,.495,.99):
+    def ring(a):return (x+.238*cos(a),0,.626+.191*sin(a))
+    for j in range(10):
+        rod(ring(j*pi/5),ring((j+1)*pi/5),.016,'928276',n=4)
+save('cinemaRail')
 bm.free()
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'models/city-kit.blend'),compress=True)
 (root/'maps/assets/cityKit.js').write_text('const cityKit='+json.dumps(kit,separators=(',',':'))+'\n')

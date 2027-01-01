@@ -23,30 +23,57 @@ function eastSquare(id,edges){
   return {box,put,title,entry}
  }
  if(id===108643516){
-  const {box,put,title,entry}=frame(972.13,75.78,.7595)
-  box(0,-24,9.52,23,5.86,37,'#d7c7ad')
-  box(0,-24,12.58,23.7,.38,37.48,dark)
-  box(0,-5.7,7.63,55.8,2.22,11.63,'#dad2bf')
-  box(0,-5.6,8.94,56.5,.36,12.24,dark)
-  box(0,-.06,3.34,56.1,6.48,.46,'#30434e')
-  for(let i=-24;i<=24;i+=2){
-   box(i,.23,3.37,.112,6.39,.19,'#bdb8ae')
-   box(i+.95,.185,5.09,1.8,2.5,.044,i%6?'#56717d':'#698493')
+  const a=.7595,c=Math.cos(a),s=Math.sin(a)
+  const {box}=frame(972.13,75.78,a)
+  const point=(t,b)=>[972.13+c*t+s*b,75.78-s*t+c*b]
+  function part(name,t,b,y){
+   const [x,z]=point(t,b)
+   facadePart(name,x,y,z,a)
   }
-  for(const s of [-1,1]){
-   box(25.71*s,.18,3.46,4.27,6.84,.93,stone)
-   for(let j=0;j<5;j++){
-    const t=(10+j*2.7)*s
-    box(t,.32,1.93,2.22,2.83,.24,dark)
-    box(t,.475,1.93,1.96,2.59,.07,['#993d34','#26566b','#b48548','#434060','#277067'][j])
-    put(new T.TorusGeometry(.62,.049,4,36),t,.53,2.13,stone)
-    box(t,.53,1.05,1.35,.055,.05,stone)
-   }
+  // The auditorium runs into the right-hand half of the lobby.
+  box(11,-23.8,10.06,24.2,6.94,37,'#d7c7ad')
+  box(11,-23.8,13.66,24.74,.38,37.48,dark)
+  box(11,-2.61,10.09,24.46,6.90,6.14,'#deccba')
+  box(11,-2.61,13.64,24.9,.26,6.42,'#817872')
+  for(let i=0;i<7;i++)part('cinemaLouvers',.32+i*3.56,.57,9.2)
+  for(let i=0;i<25;i++)box(i-1,.48,12.54,.022,1.92,.025,'#ac9887')
+  for(let i=0;i<4;i++)box(11,.48,11.8+.48*i,24.44,.023,.024,'#b29d89')
+  box(0,.15,3.49,57.22,7.04,.55,'#947664')
+  box(0,.51,.51,57.35,1.02,.37,'#534f4f')
+  box(0,.33,6.78,57.45,1.14,.91,'#efebe4')
+  // Keep the walk to the doors and the tree opening unobstructed.
+  for(let i=0;i<16;i++){
+   const t=-24+2.48*i
+   if(Math.abs(t-5.4)<2.7||Math.abs(t-12)<2.2)continue
+   const [x,z]=point(t,10.85)
+   cityAdditions.push(['cinemaRail',x,0,z,a,1,1,true])
   }
-  box(0,1.35,3.52,47,.36,3.36,stone)
-  for(const t of [-21,-13,-6,6,13,21])put(new T.CylinderGeometry(.13,.16,3.42,12),t,2.66,1.7,dark)
-  entry(10)
-  title('КІНОТЕАТР   ім. О. ДОВЖЕНКА',.22,7.61,23,1.64,'#473531')
+  // Recessed foyer with two pairs of doors.
+  box(11,.55,3.36,25,5.84,.37,'#273543')
+  for(let k=0;k<18;k++){
+   const t=-.9+k*1.4
+   box(t,.79,4.87,1.315,2.2,.079,k%3?'#3b4e56':'#475a65')
+   box(t,.85,4.88,1.38,.076,.087,'#263340')
+   box(t-.69,.85,4.84,.06,2.38,.09,'#263340')
+   if([5.4,16.6].some(x=>Math.abs(x-t)<1.32))continue
+   box(t,.781,1.99,1.37,3.11,.104,'#d1d2cd')
+   box(t,.86,2.03,1.24,2.89,.081,'#394950')
+   for(const y of [1,3.08])box(t,.93,y,1.33,.053,.04,'#d6d5ca')
+  }
+  for(const t of [5.4,16.6])part('cinemaDoors',t,.925,.44)
+  for(let j=0;j<4;j++)box(11,2.65-j*.37,.055+j*.11,26.8-j*.2,.11,4.28-j*.74,'#aea599')
+  box(10.7,2.46,6.16,28.3,.99,5.47,'#ede7e5')
+  for(let i=0;i<15;i++)box(-3+i*1.94,2.46,5.65,.042,.049,5.47,'#6f6963')
+  for(const [t,w,label] of [[-14,12,'КІНОТЕАТР'],[10.7,18,'ім. О. ДОВЖЕНКА']]){
+   const [x,z]=point(t,t<0?.69:5.07)
+   letters(label,w,1.23,'#334978',x,t<0?7.88:7.23,z,a)
+  }
+  for(const [j,t] of [-24,-17,-10,1.2,10.9,21].entries()){
+   const d=t<0?.66:1.04,w=t<0?4.7:1.82,y=t<0?3.58:2.16
+   box(t,d,y,w+.2,2.81,.162,'#393839')
+   box(t,d+.09,y,w,2.61,.045,['#9d573c','#597587','#82524a','#935343','#6d7277','#4c6972'][j])
+   for(let k=0;k<3;k++)box(t,d+.125,y-.88-k*.104,w*(.72-k*.14),.054,.02,'#dfcfb2')
+  }
  }
  if(id===96712957){
   const {box,put,title,entry}=frame(862.8,150.02,.7477)

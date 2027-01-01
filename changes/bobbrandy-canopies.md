@@ -47,3 +47,7 @@
 ## Ярослава Мудрого 18/1 · bobbrandy · bobbrandy/city-audit
 
 Обновлены tools/city-kit.py, models/city-kit.blend, maps/assets/cityKit.js, maps/city.js, maps/mudroho.js и maps/district.js. В tools/city-inventory.py, survey/buildings.csv, survey/photo-references.csv и CITY_PROGRESS.md отражена частичная сверка. Проверены браузерная сборка, sh tools/check-js.sh, tools/centre-audit.py и шесть видов дома в Chrome. Контрольные 100 кадров у рынка дали 60,3 FPS. Замер не характеризует производительность непосредственно у дома. Витрины и двор ещё не приняты.
+
+## Кинотеатр · bobbrandy · bobbrandy/city-audit
+
+Обновлены tools/city-kit.py, models/city-kit.blend, maps/assets/cityKit.js, maps/east-square.js, maps/district.js, maps/center.html. Отмечены источники и частичная проверка в CITY_PROGRESS.md, tools/city-inventory.py и реестрах survey. Сборка и sh tools/check-js.sh прошли. Проверены пять видов кинотеатра. Замеры tools/city-check.py --facades --osm 108643516,96712880,96712957 в Chrome на M4 дали около 60 FPS во всех трёх точках без кадров длиннее 50 мс. Задняя часть кинотеатра требует фото.

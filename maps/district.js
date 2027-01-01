@@ -218,7 +218,8 @@ function letters(title,w,h,bg,x,y,z,angle){
  const c=document.createElement('canvas'),W=c.width=Math.min(2048,Math.round(192*w/h))
  c.height=192
  const g=c.getContext('2d'),cream='#fff9ea',gold='#edce91',green='#74be35'
- const roof=title==='АПЕЛЬСИН',plain=roof||/^(CITY PARK HOTEL|СВІТ СУШІ|KFC)$/.test(title)
+ const cinema=title==='КІНОТЕАТР'||title==='ім. О. ДОВЖЕНКА'
+ const roof=title==='АПЕЛЬСИН',plain=cinema||roof||/^(CITY PARK HOTEL|СВІТ СУШІ|KFC)$/.test(title)
  const cafe=/кава|кав’ярня|філіжанка|моцарт|каштан|жасмін|мар'яна|веранда|паладіум|cafe/i.test(title)
  const medical=/подорожник|здорова родина|клінік/i.test(title)
  const bankPanels={'OTP Bank':'#f1f0e9','ОТП Банк':'#f1f0e9','УкрСиббанк':'#efefe9','Idea Bank':'#f9f6f0','ПУМБ':'#cb182c','sense bank':'#15161b'}
@@ -245,6 +246,8 @@ function letters(title,w,h,bg,x,y,z,angle){
   line(title,C,96,176,W*.49,'bold @ Georgia','#739339',6)
   line('готель',W*.15,117,72,W*.25,'bold @ Georgia','#739339')
   line('ресторан',W*.84,117,67,W*.27,'bold @ Georgia','#739339')
+ }else if(cinema){
+  line(title,C,96,158,W*.98,'bold @ Arial',bg,36)
  }else if(roof){
   disc(99,98,78,'#ed862e')
   g.fillStyle='#779144';g.beginPath();g.ellipse(169,22,32,12,-.42,0,Math.PI*2);g.fill()
