@@ -578,7 +578,7 @@ function details(id,kind,points,h,roof,heights){
   }
   const bays=facadeSpans.get(id)?.get(i)
   edges.push({x,z,dx,dz,l,A,at,boxAt,bays})
-  if(id!==132224303&&id!==284493416&&!mudrohoBlocks.has(id)&&![284909389,95929665,96712817,95928823,223250924,223250925].includes(id)&&id!==1058017112&&(kind==='apartments'||id===108639471||id===95928821)&&l>14){
+  if(id!==132224303&&id!==284493416&&!mudrohoBlocks.has(id)&&![284909389,95929665,96712817,95928823,223250925].includes(id)&&id!==1058017112&&(kind==='apartments'||id===108639471||id===95928821)&&l>14){
    for(let along=5.1;along<l-2;along+=10.5)for(const y of heights.slice(1,-1)){
     const j=bays?(Math.floor(along/bays.step)+.5)*bays.step:along
     if(j<1.84||j>l-1.84)continue
@@ -613,7 +613,6 @@ function details(id,kind,points,h,roof,heights){
  if(id===108643514)return theatreAnnex(edges,h,roof)
  if(id===681590079)return choralCollege(edges,heights,roof)
  if(id===223250925)return squareCornerSeven(edges,heights,roof)
- if(id===223250924)return northSquareSix(id,edges,heights,roof)
  if(id===108639482)return kurbasaThree(edges,heights)
  if(id===108639477)return printFront(edges,heights,roof)
  if(id===132154153)return clinicFront(edges,h)

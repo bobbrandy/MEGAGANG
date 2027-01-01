@@ -668,6 +668,23 @@ test.cornerSeven=cornerSevenSteps.map(({e,t,n})=>{
  }
  return {jump,blocked}
 })
+test.squareSix={
+ steps:[-.64,0,.64].every(t=>[1,-1].every(dir=>{
+  let previous=null
+  for(let i=0;i<=40;i++){
+   const d=.83+(dir===1?i:40-i)*.04,p=squareSixFrame.at(t+1.12,-d)
+   const level=footHeight(...p)
+   const expected=d<=.96?.39:d<=1.30?.26:d<=1.64?.13:0
+   if(!free(...p)||Math.abs(level-squareSixBase-expected)>.025||
+      previous!==null&&Math.abs(level-previous)>.145)return false
+   previous=level
+  }
+  return true
+ })),
+ pavement:Array.from({length:241},(_,j)=>free(...squareSixFrame.at(j*.1-12,-3.12))).every(Boolean),
+ basket:!free(...squareSixFrame.at(-.73,-4.97)),
+ tree:treeSites.some(([x,z])=>Math.hypot(x-squareSixFrame.at(-6.19,-4.87)[0],z-squareSixFrame.at(-6.19,-4.87)[1])<.1)
+}
 test.squareFive={
  gate:[-1,0,1].every(s=>Array.from({length:151},(_,i)=>free(...torhovaFiveFrame.at(-15.55+s,-4+i*.1))).every(Boolean)),
  piers:[-1,1].every(s=>!free(...torhovaFiveFrame.at(-15.55+2.86*s,.34))),
@@ -820,6 +837,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["torhovaFour"].values()),results["torhovaFour"]
  assert len(results["flatDoors"])==4 and all(results["flatDoors"])
  assert len(results["cornerSeven"])==4 and all(not a["blocked"] and a["jump"]<.19 for a in results["cornerSeven"])
+ assert all(results["squareSix"].values()),results["squareSix"]
  assert all(results["squareFive"].values()),results["squareFive"]
  assert all(results["northSquareDoors"])
  assert len(results["hotelDoors"])==6 and all(ok for _,ok in results["hotelDoors"]) and all(results["dacha"])

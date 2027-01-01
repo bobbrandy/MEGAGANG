@@ -242,59 +242,28 @@ function hotelOutbuilding(id,edges,h){
 }
 
 // Street elevations from Commons photographs of Torhova 5 and 6.
-// t increases towards the viewer's left. Rear elevations are inferred.
-function northSquareSix(id,edges,levels,roof){
- const front=edges[6],h=levels.at(-1)
- const white='#f3eee1',dark='#343334',iron='#414347'
- pitchedRoof(id,h,roof,edges)
- for(const e of edges){
-  const {boxAt:b,l}=e
-  b(l/2,.095,.35,l,.71,.24,'#908778')
-  b(l/2,.17,h-.13,l+.15,.23,.39,white)
-  if(e===front||l<4)continue
-  const n=Math.floor(l/3.5)
-  for(let j=0;j<n;j++){
-   const t=l*(j+.5)/n
-   boulevardPane(b,t,.035,2.79,1.52,1.92,dark,2)
-  }
- }
- const {l,boxAt:b,at,A}=front,m=l/2
- function disc(t,y,r,d,color){
-  const [x,z]=at(t,d)
-  batch(new T.CylinderGeometry(r,r,.12,16).rotateX(Math.PI/2),color,x,y,z,A)
- }
- function paving(t,w,depth){
-  g.save();g.scale(3,3);g.beginPath()
-  for(const [s,d] of [[-1,0],[1,0],[1,depth],[-1,depth]])g.lineTo(...at(t+s*w/2,d))
-  g.closePath();g.fillStyle='#b9b1a3';g.fill();g.restore()
- }
- paving(m,l,5.6)
- const door=m+1.12
- for(let j=0;j<57;j++){
-  const t=(j+.5)*l/57
-  b(t,.14,4.85,.19,.57,.28,white)
-  disc(t,4.57,.097,.215,white)
- }
- for(const t of [.22,door-2.03,door+2.03,l-.24])b(t,.13,2.68,.37,4.14,.32,white)
- for(const t of [2.41,5.42,8.43,door+3.46,door+5.57,door+7.68,door+9.79]){
-  const w=t<door?1.44:1.55
-  b(t,.065,1.27,w+.47,.81,.16,'#ba935c')
-  b(t,.17,1.27,w+.18,.61,.12,white)
-  boulevardPane(b,t,.08,2.98,w,2.06,dark,2)
-  for(let j=-3;j<=3;j++)b(t+j*.18,.34,2.84,.023,1.55,.048,iron)
-  b(t,.34,2.78,w,.044,.08,iron)
- }
- b(door,.105,2.06,3.54,3.14,.24,white)
- b(door,.25,1.59,1.55,2.57,.18,'#25272a')
- b(door+.48,.4,1.53,.042,.28,.11,white)
- b(door,.28,3.19,1.25,.44,.12,'#364c78')
- for(let j=0;j<3;j++)b(door,.45+j*.39,.125-j*.062,2.15+j*.17,.32,.49,'#777475')
- for(let j=-6;j<=6;j++){
-  const t=j*.29
-  const [x,z]=at(door+t,1)
-  batch(new T.BoxGeometry(.31,.075,1.8).rotateZ(-.25*t),iron,x,4.04-.125*t*t,z,A)
- }
- for(const s of [-1,1])b(door+s*1.78,.9,3.57,.065,.09,1.69,iron)
+// Torhova 6. The facade has a single visible level. Keep the survey discrepancy.
+const squareSixAngle=-Math.atan2(16.5,-18.1)
+const squareSixFrame=parkFrame(668.46,15.34,squareSixAngle)
+let squareSixBase
+function squareSixFloor(x,z){
+ const c=Math.cos(squareSixAngle),s=Math.sin(squareSixAngle)
+ const t=(x-668.46)*c-(z-15.34)*s-1.12
+ const d=-(x-668.46)*s-(z-15.34)*c
+ if(d<0||d>1.64||Math.abs(t)>1.23)return null
+ for(let j=2;j>=0;j--)if(d<=1.64-j*.34&&Math.abs(t)<=1.23-j*.07)return squareSixBase+.13*(j+1)
+ return null
+}
+function northSquareSix(){
+ squareSixBase=pad
+ Object.assign(cityKit,squareSixKit)
+ for(const name of Object.keys(squareSixKit))facadePart(name,668.46,0,15.34,squareSixAngle)
+ squareSixFrame.solid(-.73,-4.97,.45,.45)
+ const [x,z]=squareSixFrame.at(-6.19,-4.87)
+ plantTree(x,z,0,6.43,2.13)
+ g.save();g.scale(3,3);g.beginPath()
+ for(const [t,d] of [[-12.25,0],[12.25,0],[12.25,5.6],[-12.25,5.6]])g.lineTo(...squareSixFrame.at(t,-d))
+ g.closePath();g.fillStyle='#b9b1a3';g.fill();g.restore()
 }
 
 // Torhova Square 5. The gate is open in the game to preserve courtyard access.
