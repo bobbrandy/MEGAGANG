@@ -26,7 +26,7 @@
  <div class="info" aria-live="polite"></div>
  <div class="controls"><button id="clearCut">Скинути</button><button id="saveCut">Підстригтися</button></div>
  </div>
- <div class="mirror"><canvas></canvas><div><strong></strong><br><input type="range" min="-180" max="180" value="0" aria-label="Повернути крісло"></div></div>
+ <div class="mirror"><canvas></canvas><div><strong></strong><br><input type="range" min="-180" max="180" value="0" aria-label="Кут камери"></div></div>
  <button id="closeCut" aria-label="Закрити">×</button>`
  document.body.append(dialog)
  const get=q=>dialog.querySelector(q)
@@ -86,40 +86,32 @@
  }
  function createStudio(){
   const view=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
-  const scene=new T.Scene(),eye=new T.PerspectiveCamera(29,1,.01,8)
-  const chair=group(scene,0,0,0),face=runnerFaces.friend('yarik',0)[0].clone(false)
+  const scene=new T.Scene(),eye=new T.PerspectiveCamera(31,1,.02,14)
+  const face=runnerFaces.friend('yarik',0)[0].clone(false)
   const hair=group(face,0,0,0)
-  chair.add(face);face.visible=true
-  const light=new T.DirectionalLight(0xffe6ce,3.2),rim=new T.DirectionalLight(0xffbd73,3)
+  face.visible=true
+  const light=new T.DirectionalLight(0xfff0de,2.4),rim=new T.DirectionalLight(0xffbd73,3)
   light.position.set(-2,3,-4);rim.position.set(1,2,2)
   scene.add(light,rim,new T.HemisphereLight(0xfffaff,0x92768a,1.55))
-  function oval(parent,x,y,z,w,h,d,color,metalness=0){
-   const o=make(parent,new T.SphereGeometry(1,36,24),new T.MeshStandardMaterial({color,metalness,roughness:.48}),x,y,z)
-   o.scale.set(w,h,d)
-  }
-  oval(chair,0,-.126,.015,.069,.101,.069,0xb87d5c)
-  for(const sign of [-1,1])oval(face,.096*sign,-.018,.001,.012,.026,.015,0xc38969)
-  oval(chair,0,-.1,.145,.154,.095,.044,0x351e24)
-  oval(chair,0,-.35,.174,.307,.246,.062,0x5e3433)
-  for(const sign of [-1,1]){
-   oval(chair,sign*.285,-.412,-.063,.052,.044,.21,0x512425)
-   oval(chair,sign*.285,-.44,-.063,.051,.035,.206,0xbe9555,.68)
-  }
-  const cape=new T.MeshStandardMaterial({color:0x202235,roughness:.73,side:T.DoubleSide})
-  sections(chair,[[-.63,.32,.4,-.17],[-.4,.267,.23,-.04],[-.26,.25,.158],[-.208,.216,.13],[-.172,.108,.094],[-.148,.074,.075]],cape,null,(y,u,v,z)=>z+.018*(y+.148)*Math.sin(32*u))
-  sections(chair,[[-.16,.082,.08],[-.144,.074,.075]],new T.MeshStandardMaterial({color:0xffe7c2}))
+  const animate=buildBarbershop(scene,face)
+  let started
+  const motion=matchMedia('(prefers-reduced-motion: reduce)')
+  let manualUntil=0,previous=0,orbit=0
+  turn.oninput=()=>{manualUntil=performance.now()+4500}
   let frame
-  dialog.addEventListener('close',()=>cancelAnimationFrame(frame))
+  dialog.addEventListener('close',()=>{cancelAnimationFrame(frame);started=null})
   function draw(){
    if(!dialog.open)return
    const w=canvas.clientWidth,h=canvas.clientHeight
    if(view.getPixelRatio()!==Math.min(2,devicePixelRatio))view.setPixelRatio(Math.min(2,devicePixelRatio))
    if(canvas.width!==Math.floor(w*view.getPixelRatio())||canvas.height!==Math.floor(h*view.getPixelRatio()))view.setSize(w,h,false)
    eye.aspect=w/h;eye.updateProjectionMatrix()
-   eye.position.set(0,.045,-Math.max(1.46,1.03/eye.aspect));eye.lookAt(0,-.085,0)
-   chair.rotation.y=Number(turn.value)*Math.PI/180
-   face.rotation.y=.045*Math.sin(performance.now()*.0012)
-   face.rotation.x=.025*Math.sin(performance.now()*.0019)
+   const now=performance.now()
+   if(started==null){started=previous=now;orbit=manualUntil=0}
+   const t=(now-started)/1000
+   if(!motion.matches&&now>manualUntil)orbit+=(now-previous)*.001
+   previous=now
+   animate(t,orbit,Number(turn.value)*Math.PI/180,eye)
    view.render(scene,eye)
    frame=requestAnimationFrame(draw)
   }

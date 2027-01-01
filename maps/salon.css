@@ -33,7 +33,6 @@
 #salon #saveCut{background:var(--gold);color:#241729;padding-inline:2em}
 #salon #saveCut:disabled{opacity:.42;cursor:default}
 #salon .mirror{position:relative;background:radial-gradient(ellipse at 50% 39%,#ac724b,#47303a 45%,#160f19 74%);border-left:1px solid #976d41}
-#salon .mirror:before{content:"";position:absolute;inset:7% 8% 0;border-radius:50% 50% 0 0 / 32% 32% 0 0;border:4px double #cf995e;box-shadow:inset 0 0 30px #ffc06050}
 #salon canvas{position:absolute;inset:0;width:100%;height:100%}
 #salon .mirror div{position:absolute;inset:auto 0 0;padding:16% 2% 5%;text-align:center;background:linear-gradient(transparent,#100d18 65%)}
 #salon input{width:65%;accent-color:var(--gold);margin-top:1em}
