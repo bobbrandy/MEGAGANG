@@ -241,3 +241,10 @@ bobbrandy · bobbrandy/city-audit. Запуск tools/museum-home.py с bpy со
 
 В Chrome проверены подходы и коллизии всех 22 ворот. На M4 при ширине 1152 в трёх точках 59,99–60 FPS, p95 до 18,2 мс. Сравнение на SSD в review/city/gar0 и review/city/gar1.
 bobbrandy · bobbrandy/city-audit. Запуск tools/museum-garages.py с bpy по одному разу с аргументами 1058023685 и 1058023684. Файлы models/garage-*.blend и maps/assets/*BaysSite.js подключены через maps/center.html и maps/district.js. Проверка tools/city-check.py --facades --osm 1058023684,1058023685 и tools/route-check.py. В tools/sector-progress.py и survey добавлен учёт проверенных экспортов.
+
+### Зимний дворец Браницких · Героев 72-й Бригады, 7 · 132151437
+
+[Панорама с бульвара](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.111153%2C49.793566&panorama%5Bdirection%5D=232%2C4&panorama%5Bfull%5D=true) показывает подход через сквер. Деревья закрывают детали. По [фото главного фасада](https://travels.in.ua/uk-UA/object/21) уточнены переплёты, водостоки и карниз. В Blender перенесены корпус, четырёхколонный портик с лирой и входная площадка с ограждениями. Существующие фонари, деревья и живая изгородь остаются в игровом окружении. Боковые фасады, цоколь со стороны Роси и участок требуют независимой сверки.
+
+Кадры на SSD в review/city/pal0 и review/city/pal2. Chrome на M4, ширина 1152, три точки около 60 FPS, p95 до 18,4 мс. После повторного экспорта закрыт просвет под карнизом.
+bobbrandy · bobbrandy/city-audit. Запуск tools/winter-palace.py с bpy создаёт models/winter-palace-132151437.blend и maps/assets/winterPalaceSite.js. Загрузка через maps/center.html и maps/palace.js. Обновлены tools/city-inventory.py и survey. Проверка на свежей сборке через tools/city-check.py --facades --osm 132151437 и tools/route-check.py.
