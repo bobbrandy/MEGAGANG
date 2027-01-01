@@ -70,6 +70,15 @@ with sync_playwright() as pw:
      menu(false,false)
      renderer.info.autoReset=false
     }""")
+    if views and any(row['osm']=='96712970' for row in views):
+        assert tab.evaluate('''()=>{
+          for(let i=0;i<6;i++){
+            const x=940.32-3.78+(i+.5)*.36
+            if(!free(x,157.46)||Math.abs(footHeight(x,157.46)-hallBase-.15*(i+1))>.002)return false
+          }
+          const garden=parkFrame(960.52,132.82,-Math.atan2(19.4,-20.2))
+          return !free(...garden.at(10,3.72))&&free(...garden.at(10,5))
+        }''')
     if views and any(row['osm']=='98645515' for row in views):
         assert tab.evaluate('''()=>{
           const stair=squareStairs.find(s=>Math.abs(s.e.x-901.72)<.01&&Math.abs(s.e.z-225.54)<.01)

@@ -117,3 +117,9 @@ tools/council.py создаёт models/council-96712957.blend и maps/assets/cou
 tools/culture-hall.py создаёт models/culture-98645515.blend и maps/assets/cultureSite.js. В maps/center.html и maps/shevchenko.js подключены фасады и ступени, добавлен контур выступа и уточнён проезд. Год и ограничения источников в CITY_PROGRESS.md и survey. Инвентаризация обновлена в tools/city-inventory.py.
 
 Проверки — запуск генератора с bpy, sh tools/check-js.sh, tools/city-check.py --facades --osm 98645515 в Chrome, пересчёт центра и районов. Проверяются пять ступеней, проезд и задняя стена.
+
+### bobbrandy · bobbrandy/city-audit · Ярослава Мудрого, 22
+
+Запуск tools/ceremony.py с bpy создаёт models/ceremony-96712970.blend и maps/assets/ceremonySite.js. В maps/center.html и maps/east-square.js подключены кровля, декор, газон, ограда и деревья. Форма крыши и посадки приблизительные, двор и независимое фото требуют сверки. Обновлены survey и CITY_PROGRESS.md.
+
+Проверено через sh tools/check-js.sh и tools/city-check.py --facades --osm 96712970 в Chrome. Для повторения подойти со стороны площади к лестнице, пройти вдоль ограды и проверить оба крыла. Шесть ступеней проходимы, ограда блокирует проход.

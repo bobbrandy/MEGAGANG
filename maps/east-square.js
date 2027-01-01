@@ -68,6 +68,11 @@ function eastSquare(id,edges){
  if(id===287358269)calypso(edges)
  if(id===96712970){
   hallBase=pad
+  const garden=parkFrame(960.52,132.82,-Math.atan2(19.4,-20.2))
+  garden.solid(14,3.72,26,.17)
+  for(const t of [6,14,22])plantTree(...garden.at(t,2.4),1,6,t)
+  Object.assign(cityKit,ceremonySite)
+  for(const name of Object.keys(ceremonySite))facadePart(name,940.32,0,157.46,-Math.PI/2)
   const {box,put:place}=frame(940.32,157.46,-Math.PI/2)
   const put=(geometry,color,t,b,y)=>place(geometry,t,b,y,color)
   const pane=b=>(t,d,y,w,h,depth,tint)=>b(t,d,y,w,h,depth,tint==='#49606b'?'#607880':tint)
