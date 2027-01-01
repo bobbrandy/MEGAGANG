@@ -607,7 +607,6 @@ function details(id,kind,points,h,roof,heights){
  if(zamWorks[id])return zamWorkshop(id,edges,h,roof)
  if(clubRows[id])return clubRow(id,edges,heights,roof)
  if(id>=1058005747&&id<=1058005752)return hotelOutbuilding(id,edges,h)
- if(id===1058002879)return dachaTerrace(edges[0],h)
  if(id===223259307)return theatreShell(edges,heights,roof)
  if(id===132224303)return theatreThree(edges)
  if(id===108643514)return theatreAnnex(edges,h,roof)

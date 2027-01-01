@@ -105,7 +105,7 @@ sources['107843246']=dict(url='https://dom.ria.com/uk/realty-prodaja-kvartira-be
 sources['223292447']=dict(url='https://dom.ria.com/uk/realty-dolgosrochnaya-arenda-ofisnye-pomescheniya-belaya-tserkov-torgovaya-ploschad-35251636.html')
 sources['108642984']=dict(url='https://credit-agricole.ua/offices/druge-viddilennya-v-m-bila-cerkva-48')
 sources['129649728']=dict(url='https://misto.biz.ua/bila-tserkva/company/nadrossya/')
-square={'146485666','223250924','223250925'}
+square={'1058002879','146485666','223250924','223250925'}
 with (out/'photo-references.csv').open() as f:
     for r in csv.DictReader(f):
         if r['osm']=='96712957':

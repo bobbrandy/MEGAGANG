@@ -702,6 +702,18 @@ test.northSquareDoors=[[651.91,30.69,636.91,45.30,[-3.68,12.92,5.22]],[677.51,7.
  })
 })
 test.hotelDoors=hotelYardDoors.map(({id,e})=>[id,[.8,1.1,1.4].every(d=>free(...e.at(e.l/2,d)))])
+test.dachaSite={
+ entrance:[-.55,0,.55].every(t=>Array.from({length:41},(_,i)=>{
+  const d=.85+i*.05,p=dachaFrame.at(t,-d)
+  return free(...p)&&(d>2.445||Math.abs(footHeight(...p)-dachaDeck)<.001)
+ }).every(Boolean)),
+ seating:[-1,1].every(s=>[.75,.8].every(d=>Array.from({length:122},(_,i)=>{
+   const p=dachaFrame.at(s*i*.05,-d)
+   return free(...p)&&Math.abs(footHeight(...p)-dachaDeck)<.001
+ }).every(Boolean))),
+ tables:[-6.05,-3.39,3.39,6.05].every(t=>!free(...dachaFrame.at(t,-1.76))),
+ walk:Array.from({length:151},(_,i)=>free(...dachaFrame.at(-7.5+i*.1,-3.18))).every(Boolean)
+}
 test.dacha=[-.55,0,.55].map(t=>Array.from({length:42},(_,i)=>{
  const d=.8+i*.1
  return free(647.21+.693*t+.721*d,82.705+.721*t-.693*d)
@@ -840,6 +852,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["squareSix"].values()),results["squareSix"]
  assert all(results["squareFive"].values()),results["squareFive"]
  assert all(results["northSquareDoors"])
+ assert all(results["dachaSite"].values()),results["dachaSite"]
  assert len(results["hotelDoors"])==6 and all(ok for _,ok in results["hotelDoors"]) and all(results["dacha"])
  assert all(results["tradePaths"]) and results["tradeRing"]
  assert all(results["kurbasaThree"])

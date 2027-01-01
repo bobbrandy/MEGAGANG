@@ -175,47 +175,37 @@ function tradeCourt(){
 
 // Dacha, OSM 1058002879. Light sheet roof and a recessed centre aisle
 // between two short seating areas. Furniture dimensions are estimates.
-function dachaTerrace(e,h){
- const {boxAt:b,l,A}=e,m=l/2,wood='#654937',green='#364f45',cream='#e1d9bf'
- const f=parkFrame(...e.at(m,0),A)
- b(m,.08,1.66,l,3.32,.19,green)
- for(let i=0;i<15;i++)b((i+.5)*l/15,-10.65,h+.395,.046,.09,21.43,'#969b99')
- b(m,1.35,3.36,l+.18,.18,2.88,cream)
- b(m,2.76,3.27,l+.23,.32,.15,green)
- b(m,.25,.034,l,.16,.63,wood)
+const dachaAngle=-Math.atan2(10.81,10.4)
+const dachaFrame=parkFrame(647.21,82.705,dachaAngle)
+let dachaDeck
+function dachaHeight(x,z){
+ const c=Math.cos(dachaAngle),s=Math.sin(dachaAngle)
+ const t=(x-647.21)*c-(z-82.705)*s
+ const d=-(x-647.21)*s-(z-82.705)*c
+ return Math.abs(t)<7.49&&d>=0&&d<=2.445?dachaDeck:null
+}
+function dachaTerrace(){
+ dachaDeck=pad+.077
+ Object.assign(cityKit,dachaKit)
+ for(const name of Object.keys(dachaKit))facadePart(name,647.21,0,82.705,dachaAngle)
+ const f=dachaFrame
  for(const s of [-1,1]){
-  b(m+s*.54,.24,1.45,.97,2.56,.14,'#364957')
-  b(m+s*.14,.38,1.25,.04,.6,.072,'#c7a263')
-  for(let j=0;j<4;j++){
-   const t=m+s*(1.9+j*1.57)
-   b(t,.21,1.61,1.47,2.32,.13,'#364957')
-   b(t,.31,2.3,1.5,.056,.075,wood)
-   b(t,.3,.43,1.53,.1,.23,cream)
-  }
-  b(m+s*4.43,1.53,-.075,5.97,.29,2.43,wood)
-  f.solid(s*4.43,-1.53,5.97,2.43)
-  for(const u of [1.53,4.43,7.33]){
-   b(m+s*u,2.61,1.66,.135,3.31,.135,wood)
-   b(m+s*u,1.7,3.01,.22,.29,.22,'#f8deb4')
-  }
-  for(const u of [2.98,5.88]){
-   const t=m+s*u
-   b(t,1.44,.85,1.02,.087,.83,'#b5865c')
-   b(t,1.44,.46,.115,.76,.12,green)
-   for(const a of [-1,1]){
-    b(t+a*.79,1.44,.49,.5,.083,.56,wood)
-    b(t+a*1.03,1.44,.76,.061,.55,.56,wood)
-    for(const k of [-1,1])b(t+a*.79,1.44+k*.21,.26,.38,.42,.048,green)
-   }
-   b(t,2.52,.38,2.51,.59,.36,wood)
-   for(let j=-2;j<=2;j++)bush(...e.at(t+j*.45,2.52),.92+.08*Math.sin(j),.61)
+  f.solid(s*4.33,-2.31,6.23,.16)
+  f.solid(s*7.36,-1.15,.135,2.3)
+  for(const t of [3.39,6.05]){
+   f.solid(s*t,-1.76,.92,.61)
+   for(const a of [-1,1])f.solid(s*t+a*.767,-1.76,.5,.49)
   }
  }
- const [x,z]=e.at(m,2.88)
- letters('Дача',3.08,.64,green,x,3.27,z,A+Math.PI)
+ for(const t of [-4.7,3.8]){
+  const [u,v]=f.at(t,-5.08)
+  plantTree(u,v,0,t<0?6.6:6.18,t)
+ }
+ const [x,z]=f.at(0,-2.85)
+ letters('Дача',3.04,.55,'#395336',x,3.21,z,dachaAngle+Math.PI)
  displayedBusinesses.push(['Дача',x,z])
  g.save();g.scale(3,3)
- g.beginPath();g.moveTo(...e.at(m,0));g.lineTo(...e.at(m,5))
+ g.beginPath();g.moveTo(...f.at(0,0));g.lineTo(...f.at(0,-5))
  g.strokeStyle='#b9b1a3';g.lineWidth=2.7;g.stroke();g.restore()
 }
 
