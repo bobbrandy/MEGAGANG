@@ -30,46 +30,25 @@ function kyivFront(){
  displayedBusinesses.push(['Київ',...f.at(0,-2.5)])
 }
 
-// Kurbasa 4. Roof silhouette follows the long street wing. Window and
-// entrance spacing are reconstructed independently of the courtyard block.
-function printFront(edges,levels,roof){
- const h=levels.at(-1),trim='#e7dcc2',iron='#3e514d',stone='#776f63'
- pitchedRoof(108639477,h,roof,edges)
- const street=edges[0]
+// Street wing, independent of the rear factory building.
+const k4Angle=-Math.atan2(51.41,-55.21)
+const k4Frame=parkFrame(663.91,149.72,k4Angle)
+let k4Base
+function kurbasaFourSteps(x,z){
+ const t=(x-663.91)*Math.cos(k4Angle)-(z-149.72)*Math.sin(k4Angle)
+ const d=-(x-663.91)*Math.sin(k4Angle)-(z-149.72)*Math.cos(k4Angle)
+ if(d<0||d>3.44||Math.abs(t-57.3)>1.98)return null
+ for(let j=4;j>=0;j--)if(d<=3.1-.33*j)return k4Base+.15*(j+1)
+ return k4Base
+}
+function printFront(){
+ k4Base=pad
+ Object.assign(cityKit,kurbasaFourKit)
+ for(const name of Object.keys(kurbasaFourKit))facadePart(name,663.91,0,149.72,k4Angle)
+ for(const t of [55.21,59.39])k4Frame.solid(t,-1.46,.22,2.92)
  for(const t of [9,30,42,49,66]){
-  const [x,z]=street.at(t,3.8)
+  const [x,z]=k4Frame.at(Math.hypot(55.21,51.41)-t,t===9?-3: -3.8)
   if(free(x,z))plantTree(x,z,1,5.1+.7*Math.cos(t),t)
- }
- for(const [i,e] of edges.entries()){
-  const {l,boxAt:b}=e,n=i%2?4:19,w=l/n
-  b(l/2,.095,.35,l,.7,.21,stone)
-  b(l/2,.12,levels[1],l,.16,.31,trim)
-  b(l/2,.2,h-.07,l+.24,.28,.48,trim)
-  for(let j=0;j<n;j++){
-   const t=(j+.5)*w,entry=i===0&&(j===4||j===14)
-   if(i===2&&j>=8)continue
-   if(entry){
-    b(t,.13,1.42,2.52,2.84,.29,iron)
-    for(const s of [-1,1]){
-     b(t+s*1.41,.2,1.5,.32,3,.46,trim)
-     b(t+s*.588,.31,1.34,1.12,2.52,.13,'#5d7168')
-     boulevardPane(b,t+s*.588,.34,1.69,.86,1.41,iron,1)
-     b(t+s*.126,.55,1.13,.052,.44,.08,trim)
-    }
-    b(t,.8,2.92,3.54,.14,1.75,iron)
-    b(t,.77,.053,3.27,.13,1.66,stone)
-    if(j===4){
-     const [x,z]=e.at(t+1.68,.37)
-     letters('4',.36,.32,'#264860',x,2.23,z,e.A+Math.PI)
-    }
-   }else boulevardPane(b,t,.035,1.79,w*.57,1.78,trim,3)
-   boulevardPane(b,t,.035,levels[1]+1.54,w*.55,1.69,trim,3)
-   if(j%5===0||entry){
-    b(j*w+.15,.135,h/2,.3,h,.3,trim)
-    const [x,z]=e.at(j*w+.21,.38)
-    batch(new T.CylinderGeometry(.062,.075,h,8),iron,x,h/2,z)
-   }
-  }
  }
 }
 

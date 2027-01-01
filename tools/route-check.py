@@ -724,6 +724,20 @@ test.tradePaths=[.5,12.5/15].map(t=>Array.from({length:64},(_,i)=>{
 }).every(Boolean))
 test.tradeRing=!free(708.6,181.5)&&Array.from({length:72},(_,i)=>
  free(708.6+4.15*Math.cos(i*Math.PI/36),181.5+4.15*Math.sin(i*Math.PI/36))).every(Boolean)
+test.kurbasaFourSite={
+ stairs:[-1.14,0,1.14].every(t=>[1,-1].every(dir=>{
+  let prev=null
+  for(let i=0;i<=72;i++){
+   const d=.94+.05*(dir>0?i:72-i),p=k4Frame.at(57.3+t,-d),y=footHeight(...p)
+   if(!free(...p)||prev!==null&&Math.abs(y-prev)>.17)return false
+   if(d<1.77&&Math.abs(y-k4Base-.75)>.002)return false
+   prev=y
+  }
+  return true
+ })),
+ rails:[-2.09,2.09].every(t=>!free(...k4Frame.at(57.3+t,-2))),
+ walk:Array.from({length:721},(_,i)=>free(...k4Frame.at(1+.1*i,-5.45))).every(Boolean)
+}
 test.kurbasaThreeSite={
  stairs:[-1.37,0,1.37].every(t=>[1,-1].every(dir=>{
   let prev=null
@@ -870,6 +884,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["dachaSite"].values()),results["dachaSite"]
  assert len(results["hotelDoors"])==6 and all(ok for _,ok in results["hotelDoors"]) and all(results["dacha"])
  assert all(results["tradePaths"]) and results["tradeRing"]
+ assert all(results["kurbasaFourSite"].values()),results["kurbasaFourSite"]
  assert all(results["kurbasaThreeSite"].values()),results["kurbasaThreeSite"]
  assert all(results["kurbasaThree"])
  assert all(results["printDoors"])

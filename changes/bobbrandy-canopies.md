@@ -418,3 +418,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 По [виду с улицы](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.114178%2C49.795987&panorama%5Bdirection%5D=137%2C4&panorama%5Bfull%5D=true) и [верхнему ракурсу](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.114178%2C49.795987&panorama%5Bdirection%5D=137%2C25&panorama%5Bfull%5D=true) в Blender собраны восемь оконных осей, витрины, синий козырёк, ступени, перила и озеленение. [Объявление Prozorro.Sale](https://prozorro.sale/auction/LLP001-UA-20220203-57449/) подтверждает четыре этажа и технический уровень. Панорамы 2011 года. Надписи стилизованы по ним, действующие арендаторы не проверены. Отдельная фотосверка не завершена. Высота технического яруса, боковой вход, двор и вазоны оценочные.
 
 Пересборка через tools/kurbasa-three.py с bpy сохраняет models/kurbasa-three-108639482.blend и maps/assets/kurbasaThreeKit.js. При объединении веток сохранить загрузку kurbasaThree в maps/center.html и привязку шести ступеней в maps/castle-hill.js. Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 108639482. Подъём, спуск, границы перил, боковой вход и тротуар прошли тесты. Обход 94 806 точек на 284 линиях центра дал прежние результаты. Chrome на Apple M4 при ширине 1152 px на трёх точках показал около 60 FPS, p95 17,8–18,4 мс.
+
+## Леся Курбаса, 4 · уличный корпус 108639477
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+Сверены [широкие окна](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.114178%2C49.795987&panorama%5Bdirection%5D=315%2C4&panorama%5Bfull%5D=true), [вход](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113970%2C49.795857&panorama%5Bdirection%5D=315%2C4&panorama%5Bfull%5D=true) и [торец](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113577%2C49.795610&panorama%5Bdirection%5D=313%2C4&panorama%5Bfull%5D=true). В модели три этажа, два ритма окон, глухой край, водостоки, кондиционеры, крыльцо и кусты. [Фабрика](https://bc-book.com.ua/index.php/kontakty) подтверждает адрес. Отдельное актуальное фото пока не найдено. Размеры, двор и посадки приблизительные. Корпус 223252124 учитывается отдельно.
+
+Пересборка через tools/kurbasa-four.py с bpy даёт models/kurbasa-four-108639477.blend и maps/assets/kurbasaFourKit.js. При объединении сохранить вызов printFront в maps/center.html и привязку крыльца в maps/castle-hill.js.
+
+Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 108639477. Три линии прохода вверх и вниз, ограждения и 72 м тротуара прошли тесты. Обход 94 806 точек без изменений. Chrome на Apple M4 при ширине 1152 px дал 60 FPS на трёх точках, p95 17,5–18 мс, самый долгий кадр 41,5 мс.

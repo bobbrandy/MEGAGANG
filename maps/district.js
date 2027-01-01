@@ -100,7 +100,7 @@ const profiles={
  223259307:[5,'#b7aaa0','#797c7c'],108643514:[3,'#e5d0ae','#714431'],681590079:[3,'#f1ede0','#747877'],
  108642984:[2,'#ead6a4','#6d7476'],129649728:[2,'#e9d8bd','#774137'],
 
- 107843310:[3,'#ead2a9','#686660'],108639477:[2,'#d7c6a9','#525f52'],
+ 107843310:[3,'#ead2a9','#686660'],108639477:[3,"#b37254","#625b56"],
  108639482:[4,'#d1bea5','#686660'],1058002879:[1,'#b4a07e','#c5c6c1'],
  107843246:[5,'#90cfbd','#686660'],146485666:[2,'#76aada','#56755d'],
  223250924:[1,'#e1ba76','#aaa99c'],223250925:[2,'#eee5cd','#535958'],
@@ -612,7 +612,6 @@ function details(id,kind,points,h,roof,heights){
  if(id===108643514)return theatreAnnex(edges,h,roof)
  if(id===681590079)return choralCollege(edges,heights,roof)
  if(id===223250925)return squareCornerSeven(edges,heights,roof)
- if(id===108639477)return printFront(edges,heights,roof)
  if(id===132154153)return clinicFront(edges,h)
  if(id===676054240)return busOffice(edges,h)
  if(mlynovaSites.has(id))return avenueFront(id,edges,h,roof)
