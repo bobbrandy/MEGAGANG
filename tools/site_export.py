@@ -42,3 +42,12 @@ def export(filename,asset,*,layout=False,shared=()):
             parts.append([ob.data.name,x,z,-y,ob.rotation_euler.z])
         script+='const '+asset+'Layout='+json.dumps(parts,separators=(',',':'))+'\n'
     (root/'maps/assets'/(asset+'.js')).write_text(script)
+
+def check_eaves(plan, verts, local, tolerance=.05):
+    """Match both sets of wall and roof corners before exporting a pitched roof."""
+    from math import dist
+    eaves=[local(x,z) for x,z,h in verts if abs(h)<1e-5]
+    for src,dst in ((plan,eaves),(eaves,plan)):
+        for pt in src:
+            if not any(dist(pt,q)<=tolerance for q in dst):
+                raise ValueError(f"{scene['osm']} roof and wall mismatch at {pt}")

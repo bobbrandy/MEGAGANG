@@ -560,3 +560,15 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 В реестре OSM дом №68. [Панорама главного фасада](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110143%2C49.796515&panorama%5Bdirection%5D=355%2C4&panorama%5Bfull%5D=true) и [объявление](https://www.olx.ua/d/obyavlenie/termnovo-prodatsya-nezhitlova-dvopoverhova-budvlya-v-m-bla-tserkva-IDVsWts.html?reason=hp%7Cpromoted) дают адрес 68/8. Сохранены круглое окно, три оконные оси с каждой стороны и арочный фриз. На [западной стене](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109873%2C49.796664&panorama%5Bdirection%5D=68.414507%2C21.798576&panorama%5Bfull%5D=true) второй фигурный фронтон и парные окна. На [северной стороне](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109851%2C49.797002&panorama%5Bdirection%5D=156.459061%2C4&panorama%5Bfull%5D=true) видны балкон, две колонны, вход и пристройка с четырьмя окнами. Восточный фасад, глубина пристройки и параметры ступеней оценочные. Независимую фотографию проверить не удалось.
 
 Для пересборки models/sotni-68-108637079.blend и maps/assets/sotni68Kit.js запустить tools/sotni-68.py с bpy. При слиянии сохранить подключение в maps/center.html и регистрацию двух лестниц в maps/boulevard.js. Проверки через check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 108637079.
+
+## Героев 72-й Бригады · 288204930 и 287906999
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+[Вид со стороны улицы](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109851%2C49.797002&panorama%5Bdirection%5D=122.951009%2C4&panorama%5Bfull%5D=true) подтверждает три этажа у здания между банком и №68/8. Рабочий номер 8 взят из OSM. У [городского совета](https://bc-rada.gov.ua/uk/5527) в перечне есть 8/68 и 8-А, адрес отдельного здания №8 требует уточнения. [Панорама банка](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109840%2C49.797171&panorama%5Bdirection%5D=105%2C4&panorama%5Bfull%5D=true) и [карточка отделения](https://minfin.com.ua/ua/company/pumb/branches/27551/) подтверждают расположение ПУМБ. Дворы и скрытые фасады оценочные.
+
+[Три арки остановки](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109840%2C49.797171&panorama%5Bdirection%5D=144.338310%2C4&panorama%5Bfull%5D=true) и скамьи помещены в сцену №8-А. Центр навеса смещён от точки остановки OSM примерно на 13 м вдоль улицы по видимому положению между домами. Координаты приблизительные. Проверены подходы к обоим входам, свободный проход вдоль скамей и столкновения с опорами.
+
+Устранено смещение крыши №68/8 из-за повторного использования переменной угла для лепнины. Проверка check_eaves сравнивает углы стен и кровли с допуском 5 см. Семь экспортов улицы Героев Небесной Сотни пересобраны в отдельном каталоге и сверены побайтно.
+
+Запустить tools/brigade-eight.py с bpy по отдельности с аргументами 8 и 8a. При слиянии сохранить подключение в maps/center.html и регистрацию двух лестниц в maps/boulevard.js. Проверки через check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 288204930,287906999,108637079.

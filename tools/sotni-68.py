@@ -2,7 +2,7 @@
 import json
 from math import hypot,atan2,cos,sin,pi
 from mesh_kit import bm,bar,rod,slot_for
-from site_export import root,scene,finish,export
+from site_export import root,scene,finish,export,check_eaves
 from square_kit import face,rotate
 osm=108637079
 scene['osm']=str(osm)
@@ -10,9 +10,9 @@ rows=json.loads((root/'maps/center.html').read_text().split('const data=\n')[1].
 points=next(r[1] for r in rows if len(r)>4 and r[4]==osm)
 points=[tuple(map(float,s.split(','))) for s in points[1:].split()[:-1]]
 X,Z=points[2]
-a=atan2(points[1][1]-Z,points[1][0]-X)
+orientation=atan2(points[1][1]-Z,points[1][0]-X)
 def local(x,z):
-    return ((x-X)*cos(a)+(z-Z)*sin(a),(x-X)*sin(a)-(z-Z)*cos(a))
+    return ((x-X)*cos(orientation)+(z-Z)*sin(orientation),(x-X)*sin(orientation)-(z-Z)*cos(orientation))
 plan=[local(*points[(2-j)%len(points)]) for j in range(len(points))]
 w=plan[1][0]
 h=10.42
@@ -118,7 +118,7 @@ for i,(x,y) in enumerate(plan):
             path([(m+s*2.46,3.94),(m+s*2.04,4.04),(m+s*1.81,4.52),(m+s*1.42,4.63),(m,4.63)],.488,.127,cream)
         for k in range(32):
             a,b=2*pi*k/32,2*pi*(k+1)/32
-            face([(m,.202,7.63),(m+1.36*cos(b),.202,7.63+1.36*sin(b)),(m+1.36*cos(a),.202,7.63+1.36*sin(a))],glass)
+            face([(m,.202,7.63),(m+1.36*cos(b),.202,7.63+1.36*sin(b)),(m+1.36*cos(orientation),.202,7.63+1.36*sin(orientation))],glass)
         for r in (1.36,1.52):arc(m,7.63,r,r,.26,.091 if r<1.4 else .046,cream,True)
         for j in (-1,0,1):bar(m+j*.63,.263,7.63,.068,.071,2.69-.32*abs(j),cream)
     elif i==1:
@@ -155,6 +155,7 @@ for i,(x,y) in enumerate(plan):
             for z in (3.03,7.57):window(2.08+k*3.4,z,1.34,False)
     rotate(prior,atan2(v-y,u-x),x,y)
 verts,faces,pitch,tone=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1])[str(osm)]
+check_eaves(plan,verts,local)
 for indices in faces:
     f=bm.faces.new([bm.verts.new((*local(*verts[k][:2]),h+verts[k][2]*pitch)) for k in indices])
     f.normal_update()

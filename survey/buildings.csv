@@ -7965,7 +7965,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 287904978,1184.53,674.1,49.7914347,30.1215069,1/0,Надрічна вулиця,3,detached,56.76,,,,game,,base,,
 287904979,1179.39,640.5,49.7917367,30.1214356,1/0,вулиця Шевченка,40,detached,154.51,,,,game,,base,,
 287904980,1193.7,655.27,49.791604,30.1216343,1/0,вулиця Шевченка,42,detached,472.26,,,,game,,base,,
-287906999,382.02,36.18,49.7971701,30.1103615,0/0,вулиця Героїв 72-ї Бригади,8-А,yes,330.33,,,,game,,base,,
+287906999,382.02,36.18,49.7971701,30.1103615,0/0,вулиця Героїв 72-ї Бригади,8-А,yes,330.33,,,,game,https://minfin.com.ua/ua/company/pumb/branches/27551/,brigade8a,estimated,tested
 287911255,1408.64,903.9,49.7893687,30.1246194,1/0,вулиця Шевченка,74,yes,85.44,,,,game,,base,,
 287911257,1390.04,889.08,49.7895018,30.1243611,1/0,вулиця Шевченка,72,detached,77.0,,,,game,,base,,
 287911259,1379.96,875.73,49.7896219,30.1242212,1/0,вулиця Шевченка,70,detached,85.19,,,,game,,base,,
@@ -8228,7 +8228,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 288204927,444.34,79.75,49.7967784,30.111227,0/0,вулиця Героїв Небесної Сотні,60,apartments,218.01,2,,,game,,sotni,estimated,tested
 288204928,391.48,83.61,49.7967437,30.1104928,0/0,вулиця Героїв Небесної Сотні,66,detached,110.17,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110391%2C49.796538&panorama%5Bdirection%5D=32.67%2C4&panorama%5Bfull%5D=true,sotni66,estimated,tested
 288204929,407.63,77.56,49.7967981,30.1107171,0/0,вулиця Героїв Небесної Сотні,64,commercial,145.7,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110664%2C49.796562&panorama%5Bdirection%5D=355%2C4&panorama%5Bfull%5D=true,sotni64,estimated,tested
-288204930,387.19,58.41,49.7969702,30.1104332,0/0,вулиця Героїв 72-ї Бригади,8,yes,273.48,,,,game,,base,,
+288204930,387.19,58.41,49.7969702,30.1104332,0/0,вулиця Героїв 72-ї Бригади,8,yes,273.48,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109851%2C49.797002&panorama%5Bdirection%5D=122.951009%2C4&panorama%5Bfull%5D=true,brigade8,estimated,tested
 288204931,423.53,79.41,49.7967814,30.110938,0/0,вулиця Героїв Небесної Сотні,62,detached,127.57,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110914%2C49.796584&panorama%5Bdirection%5D=355%2C4&panorama%5Bfull%5D=true,sotni62,estimated,tested
 288204932,504.55,55.83,49.7969935,30.1120631,0/0,вулиця Героїв Небесної Сотні,56,yes,110.15,,,,game,https://list.in.ua/%D0%9F%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%BE%D0%B2%D1%96-%D0%BC%D0%B0%D0%B3%D0%B0%D0%B7%D0%B8%D0%BD%D0%B8/517520/%D0%9C%27%D1%8F%D1%81%D0%BD%D0%B0-%D0%9A%D1%80%D0%B0%D1%97%D0%BD%D0%B0-%D0%91%D1%96%D0%BB%D0%B0-%D0%A6%D0%B5%D1%80%D0%BA%D0%B2%D0%B0,sotni56,estimated,tested
 288204933,561.21,3.47,49.7974641,30.1128501,0/0,вулиця Героїв Небесної Сотні,50,yes,60.11,,,,game,https://dovidka.city/bila-tserkva/perukarni/,sotni50,estimated,tested

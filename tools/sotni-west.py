@@ -2,7 +2,7 @@
 import json,sys
 from math import hypot,atan2,cos,sin,pi
 from mesh_kit import bm,bar,rod,slot_for
-from site_export import root,scene,finish,export
+from site_export import root,scene,finish,export,check_eaves
 from square_kit import face,rotate
 num=sys.argv[1]
 osm={"62":288204931,"64":288204929,"66":288204928}[num]
@@ -75,6 +75,7 @@ for i,(x,y) in enumerate(plan):
         for k in range(n):window(l*(k+.5)/n,1.01,False)
     rotate(prior,atan2(v-y,u-x),x,y)
 verts,faces,pitch,_=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1])[str(osm)]
+check_eaves(plan,verts,local)
 for indices in faces:
     f=bm.faces.new([bm.verts.new((*local(*verts[i][:2]),h+verts[i][2]*pitch)) for i in indices])
     f.normal_update()

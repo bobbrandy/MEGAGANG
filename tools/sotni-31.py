@@ -2,7 +2,7 @@
 import json
 from math import atan2, cos, sin, pi, hypot
 from mesh_kit import bm,slot_for,bar,rod
-from site_export import root,scene,finish,export
+from site_export import root,scene,finish,export,check_eaves
 
 scene['osm']='288092138'
 a=atan2(-20.11,23)
@@ -79,6 +79,7 @@ for i,(x,y) in enumerate(plan):
     else:
         for j in range(int(l/3.5)):pane(l*(j+.5)/int(l/3.5),3.49,1.28,1.92,'5c4034')
     rotate(prior,atan2(v-y,u-x),x,y)
+check_eaves(plan,verts,local)
 for indices in faces:
     f=bm.faces.new([bm.verts.new((*local(*verts[i][:2]),5.59+verts[i][2]*slope)) for i in indices])
     f.normal_update()

@@ -59,7 +59,7 @@ const profiles={
  284135121:[2,'#edcfab','#674840'],284139288:[2,'#d6c6b7','#67534c'],
  284139289:[1,'#d4ad8e','#635f58'],284139290:[2,'#cfbda5','#68615c'],
  284275895:[2,'#dbd5c9','#8f8d84'],287906999:[2,'#b4b1a3','#8a8782'],
- 288204930:[2,'#e1c59e','#784342'],1057999255:[1,'#c4bcb0','#83857e'],
+ 288204930:[3,'#e1c59e','#784342'],1057999255:[1,'#c4bcb0','#83857e'],
  284135118:[1,'#b4b1a3','#66615d'],284135119:[1,'#cec3b1','#73726b'],
  284135120:[1,'#b8aa96','#817a76'],284255044:[1,'#d4ad8e','#ab5545'],
  284255045:[1,'#c6b29a','#72716b'],1057999252:[1,'#d9c9ae','#acaaa0'],
@@ -618,6 +618,7 @@ function details(id,kind,points,h,roof,heights){
  if(id===132197979||id===132197980)return breadWorks(id,edges,heights)
  if([288074895,288074905,287953616].includes(id))return pekarskaShops(id,edges,h,roof)
  if(id===284909396)return oldMill(edges,h,roof)
+ if(id===288204930||id===287906999)return brigadeEight(id,edges[0])
  if(id===108637079)return ornateCorner(edges)
  if(id===95930361)return exchangeHouse(edges,heights)
  if(id===108637777)return instituteHall(edges,heights)

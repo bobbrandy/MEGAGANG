@@ -2,7 +2,7 @@
 import json,sys
 from math import hypot,atan2,cos,sin,pi
 from mesh_kit import bm,bar,rod,slot_for
-from site_export import root,scene,finish,export
+from site_export import root,scene,finish,export,check_eaves
 from square_kit import face,rotate
 num=sys.argv[1]
 osm={'50':288204933,'52':288154267}[num]
@@ -80,6 +80,7 @@ if salon:
         rod((t,.39,5.84),(w/2,.39,7.61),.106,blue,n=5)
 else:
     verts,faces,pitch,tone=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1])[str(osm)]
+    check_eaves(plan,verts,local)
     for indices in faces:
         f=bm.faces.new([bm.verts.new((*local(*verts[i][:2]),h+verts[i][2]*pitch)) for i in indices])
         f.normal_update()

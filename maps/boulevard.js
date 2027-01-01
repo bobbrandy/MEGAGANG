@@ -238,3 +238,19 @@ function holubynaRoofs(h){
  box(4.35,base+1.4,35.04,5.36,.18,4.61,'#555b5e')
  for(let j=0;j<5;j++)box(4.35,base+.43+j*.14,37.25,2.48,.078,.11,'#484e52')
 }
+
+function brigadeEight(id,e){
+ const bank=id===287906999,kit=bank?brigade8aKit:brigade8Kit
+ Object.assign(cityKit,kit)
+ for(const name of Object.keys(kit))facadePart(name,e.x,0,e.z,e.A)
+ squareStairs.push({e,centre:e.l/2,width:bank?5.1:3.08,d:bank?3.61:2.4,n:4,rise:.14,base:pad})
+ if(!bank)return
+ const [x,z]=e.at(e.l/2,2.184)
+ letters('ПУМБ',2.36,.91,'#af2533',x,4.01,z,e.A+Math.PI)
+ displayedBusinesses.push(['ПУМБ',x,z])
+ const f=parkFrame(e.x,e.z,e.A)
+ for(const s of [-1,1])f.solid(e.l/2+s*2.38,-2.27,.086,2.58)
+ const stop=parkFrame(359.7,49.5,e.A)
+ for(const k of [-1.5,-.5,.5,1.5])stop.solid(k*3.16,0,.77,1.06)
+ for(const k of [-1,0,1])stop.solid(k*3.16,.34,2.57,.66)
+}

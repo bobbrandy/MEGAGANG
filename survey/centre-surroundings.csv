@@ -11,7 +11,7 @@ node/10000446320,highway=bus_stop,898.6,177.15,pending,
 node/1111471607,historic=memorial,742.26,576.69,pending,
 node/1140909431,highway=crossing,680.84,383.89,pending,
 node/1238640075,historic=memorial,394.72,441.47,pending,
-node/1245904956,highway=bus_stop,362.03,36.61,pending,
+node/1245904956,highway=bus_stop,362.03,36.61,offset,brigade8aSite / shelter 359.7 49.5 / https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109840%2C49.797171&panorama%5Bdirection%5D=144.338310%2C4&panorama%5Bfull%5D=true
 node/1250158969,historic=memorial,251.32,694.25,pending,
 node/1455022405,barrier=bollard,633.08,51.43,pending,
 node/1482727345,historic=church,362.37,697.34,pending,
