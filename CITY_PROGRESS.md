@@ -8,8 +8,8 @@
 
 | Район | Готово | Осталось | Всего | Экспорт Blender | Частично сверено | Расхождения | Готовность |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Весь город | 0 | 15460 | 15460 | 34 | 45 | 9 | 0.00% |
-| Центр | 0 | 504 | 504 | 34 | 30 | 5 | 0.00% |
+| Весь город | 0 | 15460 | 15460 | 35 | 45 | 9 | 0.00% |
+| Центр | 0 | 504 | 504 | 35 | 30 | 5 | 0.00% |
 | 3-й мікрорайон | 0 | 523 | 523 | 0 | 0 | 1 | 0.00% |
 | 4-й мікрорайон | 0 | 576 | 576 | 0 | 1 | 0 | 0.00% |
 | Вокзальна | 0 | 1094 | 1094 | 0 | 1 | 0 | 0.00% |
@@ -815,3 +815,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Пересборка через tools/kurbasa-four.py с bpy даёт models/kurbasa-four-108639477.blend и maps/assets/kurbasaFourKit.js. При объединении сохранить вызов printFront в maps/center.html и привязку крыльца в maps/castle-hill.js.
 
 Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 108639477. Три линии прохода вверх и вниз, ограждения и 72 м тротуара прошли тесты. Обход 94 806 точек без изменений. Chrome на Apple M4 при ширине 1152 px дал 60 FPS на трёх точках, p95 17,5–18 мс, самый долгий кадр 41,5 мс.
+
+## Леся Курбаса, 5 · 108639479
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+Сверены [фронтон и балкон](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113577%2C49.795610&panorama%5Bdirection%5D=128%2C25&panorama%5Bfull%5D=true) и [торец у дома № 3](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.113970%2C49.795857&panorama%5Bdirection%5D=146%2C4&panorama%5Bfull%5D=true). В Blender собраны три арочных проёма под навесом, открытые и закрытые балконы, витрины, четыре ступени, поручни и клумбы. [Карточка кафе](https://mesta.com.ua/ua/place/motsart-bila-tserkva-bilotserkivskyi/) подтверждает адрес. Актуального снимка вывески нет. Витрины, размеры, двор и озеленение приблизительные. Пристройка 1058021521 остаётся отдельной.
+
+Запуск tools/kurbasa-five.py с bpy сохраняет models/kurbasa-five-108639479.blend и maps/assets/kurbasaFiveKit.js. При объединении сохранить вызов cityWall перед kurbasaFive в maps/center.html для последовательности окон и привязку крыльца в maps/castle-hill.js.
+
+Проверены check-js.sh, route-check.py, centre-walks.py и city-check.py --facades --osm 108639479. Три линии прохода вверх и вниз, ограждения и 54 м тротуара прошли тесты. После смещения дерева результаты обхода 94 806 точек совпали с предыдущей версией. Chrome на Apple M4 при ширине 1152 px дал около 60 FPS на трёх точках, p95 17,7–18,1 мс.

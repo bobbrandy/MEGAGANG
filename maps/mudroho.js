@@ -1,6 +1,6 @@
 // North of the cathedral. Bay positions in the residential rows are estimates.
 // 5/13 is based on the two street and yard views in the Domik photo album.
-const mudrohoBlocks=new Set([98662985,98663061,1576361009,288204927,98616297,131542629,284909388,284909390,132151667,132151672,147741369,284493400,288092135,288092136,1070812859,97171417,108729261,132151666,284255048,284135121,284139288,284139289,284139290,284275895,287906999,288204930,96712877,288048004,154283268,154283273,96712812,96712815,96712880,287358256,95928821,96712811,96713005,98662830,108639469,108639471,108639479,108639481,223289437])
+const mudrohoBlocks=new Set([98662985,98663061,1576361009,288204927,98616297,131542629,284909388,284909390,132151667,132151672,147741369,284493400,288092135,288092136,1070812859,97171417,108729261,132151666,284255048,284135121,284139288,284139289,284139290,284275895,287906999,288204930,96712877,288048004,154283268,154283273,96712812,96712815,96712880,287358256,95928821,96712811,96713005,98662830,108639469,108639471,108639481,223289437])
 // Number 21. Both the casement pass and the geometry use the same bay indices.
 function brigadeBay(n,j){return [1,3,5,7].some(k=>Math.floor(n*k/8)===j)}
 function brigadeEntry(n,j){return j===Math.floor(n/4)||j===Math.floor(3*n/4)}
@@ -448,21 +448,6 @@ function mudrohoBlock(id,edges,levels){
    for(const t of [.32,e.l-.32]){
     e.boxAt(t,.19,h/2,.13,h,.15,'#747679')
     for(const y of levels.slice(1,-1))e.boxAt(t,.19,y,.19,.093,.21,iron)
-   }
-  }
- }else if(id===96713005||id===108639479){
-  for(const e of edges.filter(q=>q.l>20)){
-   for(let i=0;i<e.l;i+=4.2)e.boxAt(i+.21,.16,h-.54,.35,.36,.33,light)
-   if(e.dx<0)entry(e,e.l*.51)
-   if(id===108639479){
-    const b=e.boxAt
-    b(e.l/2,.21,h-.18,e.l+.33,.26,.56,light)
-    b(e.l/2,.13,h-.88,e.l+.13,.1,.32,stone)
-    for(const side of [-1,1]){
-     const t=e.l/2+side*(e.l/2-.4)
-     for(let k=0;k<Math.floor(h/.54);k++)b(t,.13,k*.54+.26,k%2?.62:.87,.48,.28,light)
-     if(e.dx<0)b(e.l*.51+side*1.26,.42,1.43,.31,2.86,.79,light)
-    }
    }
   }
  }else if(id===223289437){

@@ -456,3 +456,31 @@ function squareOneFront(){
  }
  g.restore()
 }
+
+const k5Angle=-Math.atan2(-37.51,42.01)
+const k5Frame=parkFrame(607.7,237.44,k5Angle)
+const k5Mid=Math.hypot(42.01,37.51)/2
+let k5Base
+function kurbasaFiveSteps(x,z){
+ const t=(x-607.7)*Math.cos(k5Angle)-(z-237.44)*Math.sin(k5Angle)
+ const d=-(x-607.7)*Math.sin(k5Angle)-(z-237.44)*Math.cos(k5Angle)
+ if(d<0||d>3.12||Math.abs(t-k5Mid)>3.3)return null
+ for(let j=3;j>=0;j--)if(d<=3.12-.34*j)return k5Base+.15*(j+1)
+ return null
+}
+function kurbasaFive(){
+ k5Base=pad
+ Object.assign(cityKit,kurbasaFiveKit)
+ for(const name of Object.keys(kurbasaFiveKit))facadePart(name,607.7,0,237.44,k5Angle)
+ for(const s of [-1,1]){
+  k5Frame.solid(k5Mid+s*3.26,-1.8,.11,2.66)
+  for(const off of [7.1,13.9])k5Frame.solid(k5Mid+s*off,-1,4.52,1.35)
+ }
+ for(const t of [9.6,37.9,51.4]){
+  const [x,z]=k5Frame.at(t,t===9.6?-7.04:-7.7)
+  if(free(x,z))plantTree(x,z,1,6.8+.83*Math.sin(t),t)
+ }
+ const [x,z]=k5Frame.at(k5Mid*29/17,-.55)
+ letters('Моцарт',3.31,.53,'#f1dfbf',x,3.87,z,k5Angle+Math.PI)
+ displayedBusinesses.push(['Моцарт',x,z])
+}
