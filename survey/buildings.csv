@@ -11695,7 +11695,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 303233297,1767.25,2535.77,49.7746968,30.1296,1/2,,,garages,830.55,,,,game,,garageRow,estimated,
 303233298,1615.96,2621.29,49.7739279,30.1274987,1/2,,,garages,314.33,,,,game,,garageRow,estimated,
 303381762,13.18,-101.9,49.7984116,30.1052388,0/-1,Гетьманська вулиця,25,school,1775.17,,,,game,,base,,
-303381768,229.05,430.89,49.7936214,30.108237,0/0,вулиця Героїв 72-ї Бригади,,commercial,436.29,,,,game,,base,,
+303381768,229.05,430.89,49.7936214,30.108237,0/0,вулиця Героїв 72-ї Бригади,,commercial,436.29,,,,game,https://zruchno.travel/ObjectEntity/ObjectEntity?idCrm=c1c99162-1ea9-2c84-4bd9-592eb6c05030&lang=ua,riverChalet,partial,tested
 303460054,1302.32,1453.2,49.78443,30.1231429,1/1,провулок Івана Франка,23,detached,205.5,,,,game,,base,,
 303460058,3804.64,2248.47,49.7772798,30.1578958,3/2,,,garages,226.71,,,,game,,garageRow,estimated,
 303460059,3060.19,1790.32,49.781399,30.1475567,3/1,,,garages,407.02,,,,game,,garageRow,estimated,

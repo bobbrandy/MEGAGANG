@@ -700,7 +700,6 @@ function details(id,kind,points,h,roof,heights){
  if(mudrohoBlocks.has(id))mudrohoBlock(id,edges,heights)
  if(precinctRoofs.has(id))precinctFacade(id,edges,heights)
  if(id===95928823)mudrohoTen()
- if(westSheds.has(id)||westVenues.has(id))return westBank(id,edges,h,roof)
  if(courtServices.has(id))return courtService(id,edges,h)
  if(kind==='university'){
   campus(id,edges,heights)

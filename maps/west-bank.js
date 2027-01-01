@@ -1,7 +1,6 @@
 // Riverside park. Small untagged structures have estimated service doors.
 const westSheds=new Set([819827468,819827469,819827470,819827471,819827472,819827478,819827479])
 const westDoorChecks=[]
-const westVenues=new Set([303381768])
 function riverShelter(){
  const a=-.292,c=Math.cos(a),s=Math.sin(a)
  for(const dir of [-1,1]){
@@ -30,9 +29,6 @@ function shoreYardHouse(id,[x,z]){
  openParkKit(key,kit,x,z,0)
  const f=parkFrame(...entry)
  for(const t of id===819827479?[-1.11,1.11]:[0])westDoorChecks.push([id,...f.at(t,-1.04)])
-}
-function westBank(id,edges,h,roof){
- if(id===303381768)return chaletHouse(h)
 }
 // Mapped boundaries from OSM 132151019, 107842680, 297347326, 819827463 and 819827480.
 function paintWestBank(){
@@ -237,62 +233,15 @@ function courtyardTrees(){
 }
 
 // Southeast elevation and balcony from the Chalet hotel and restaurant photos.
-function chaletHouse(h){
- const a=Math.atan2(13.71,19.7),{put,box:b,at}=parkFrame(229.04,430.89,a)
- const oak='#493127',rail='#77513a',trim='#e1d7bc',glass='#434849'
- b(0,5.59,0,24.22,3.98,18.43,oak)
- for(const s of [-1,1]){
-  for(let i=0;i<16;i++){
-   b(0,3.77+i*.24,s*9.235,24.21,.028,.06,'#30241e')
-   b(s*12.13,3.77+i*.24,0,.06,.028,18.41,'#30241e')
-  }
-  put(new T.BoxGeometry(26.56,.19,10.96).rotateX(s*.29),0,h+1.71,s*5.2,'#514744')
-  b(0,h+.16,s*10.43,26.58,.22,.15,oak)
-  for(let i=-10;i<=10;i++)put(new T.BoxGeometry(.115,.17,1.58).rotateX(s*.29),i*1.26,h+.25,s*9.77,rail)
-  const gable=new T.Shape()
-  gable.moveTo(-9.25,0);gable.lineTo(0,2.77);gable.lineTo(9.25,0);gable.closePath()
-  put(new T.ExtrudeGeometry(gable,{depth:.15,bevelEnabled:false}).rotateY(Math.PI/2),s*12-.07,h+.32,0,oak)
- }
- for(const x of [-7,-2,3]){
-  put(new T.BoxGeometry(1.34,.17,1.3).rotateX(.29),x,h+1.66,6,'#79797a')
-  put(new T.BoxGeometry(1.16,.19,1.08).rotateX(.29),x,h+1.68,6,'#4e6775')
- }
- b(5.2,h+2.86,1.65,.53,2.24,.68,'#785745')
- b(5.2,h+4.02,1.65,.68,.13,.8,'#463f39')
- b(0,h+3.26,0,26.64,.15,.3,'#493f39')
- for(let side=0;side<4;side++){
-  const front=side===0,d=side%2?12.18:9.27,n=side%2?5:7
-  const {box,put:beam}=parkFrame(229.04,430.89,a+side*Math.PI/2)
-  for(let i=0;i<n;i++){
-   const j=i-(n-1)/2,t=j*3.39
-   for(let floor=0;floor<2;floor++){
-    const door=front&&!j&&!floor,short=!floor&&Math.abs(j)===(n-1)/2
-    const base=floor?3.77:short?1.09:.14,H=floor?2.54:short?1.46:2.55
-    box(t,base+H/2,d,2.08,H+.27,.22,trim)
-    box(t,base+H/2,d+.13,1.77,H,.12,rail)
-    for(const dir of [-1,1]){
-     box(t+dir*.422,base+H/2,d+.21,.764,H-.19,.06,glass)
-     if(door)box(t+dir*.12,1.21,d+.28,.048,.5,.06,'#ceaf76')
-    }
-    box(t,base+H*.76,d+.25,1.7,.079,.06,rail)
-    box(t,base-.077,d+.09,2.17,.12,.43,trim)
-   }
-  }
-  if(!front)continue
-  box(0,3.61,10.05,18.76,.24,2.02,oak)
-  for(let i=-5;i<=5;i++){
-   const t=i*1.68
-   for(const dir of [-1,1])beam(new T.BoxGeometry(1.86,.075,.079).rotateZ(dir*.49),t,4.23,11,rail)
-   box(t,4.52,11.14,1.04,.24,.31,'#695044')
-   for(let j=-2;j<=2;j++)beam(new T.IcosahedronGeometry(.162,0),t+j*.19,4.7,11.14,j%2?'#537239':i%2?'#a03158':'#d7bc64')
-  }
-  for(let i=0;i<=11;i++)box((i-5.5)*1.68,4.21,11,.12,1.13,.14,oak)
-  for(const y of [3.8,4.72])box(0,y,11,18.76,.096,.16,oak)
-  for(const s of [-1,1])for(const y of [3.8,4.72])box(s*9.24,y,10.1,.13,.1,1.85,oak)
- }
- const [x,z]=at(0,9.71)
- letters('Chalet',6.5,.84,'#efe6cb',x,3.03,z,a)
- b(0,.045,10,3.44,.18,1.7,'#aba396')
+function chaletHouse(){
+ const a=Math.atan2(13.71,19.7)
+ const {at,solid}=openParkKit('riverChalet',riverChaletKit,229.04,430.89,a)
+ const [x,z]=at(0,9.74)
+ letters('Chalet',6.5,.57,'#efe6cb',x,3.33,z,a)
+ solid(-13.13,0,2.1,9.48)
+ solid(-13.13,-5.62,1.66,1.76)
+ for(const t of [-5.35,5.35])solid(t,10.04,1.98,.83)
+
 }
 
 // OSM retaining walls 819827465/6. Gate and booth estimated from the parking view.
