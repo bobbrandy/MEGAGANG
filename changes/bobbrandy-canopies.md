@@ -81,3 +81,9 @@ tools/theatre-three.py формирует models/teatralna-132224303.blend, пр
 Общий модуль tools/site_export.py сохраняет и проверяет сцены из tools/theatre-three.py и tools/trade-eighteen.py. Для дома № 18 добавлены models/trade-129649728.blend и maps/assets/tradeEighteen.js. В maps/center.html, maps/city.js и maps/east-square.js подключены индивидуальный фасад и участок. Исправлена видимая этажность по панорамам 2011 года. В tools/city-inventory.py, survey и CITY_PROGRESS.md сохранено расхождение до независимой проверки.
 
 Проверены оба генератора с bpy, экспорт Театральной, 3 совпал с предыдущим. Запущены sh tools/check-js.sh, tools/city-check.py --facades --osm 129649728 в Chrome и пересчёт инвентаризации, центра и районов. Ограничения — двор и торцы пока оценочные.
+
+## Ярослава Мудрого, 17 · bobbrandy · bobbrandy/city-audit
+
+tools/mudroho-seventeen.py создаёт models/mudroho-108642984.blend и maps/assets/mudrohoSouth.js. maps/center.html и maps/mudroho17.js подключают юго-восточный фасад с арочным входом, двумя крыльцами, оградой и четырьмя посадками. Адрес дополнен по карточке банка. В tools/city-inventory.py, survey и CITY_PROGRESS.md учтена частичная проверка. Внутренний двор и остальные фасады пока не приняты. Механика лестницы на северо-западе не менялась.
+
+Для проверки запустить генератор с bpy, sh tools/check-js.sh и tools/city-check.py --facades --osm 108642984 в Chrome. Позиции для двух замеров добавлены в survey/facade-views.csv.

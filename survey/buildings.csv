@@ -731,7 +731,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 108639481,601.33,274.38,49.7950285,30.1134073,0/0,вулиця Леся Курбаса,7/1,apartments,831.07,5,,,game,,kurbasa,estimated,tested
 108639482,675.53,193.95,49.7957516,30.1144378,0/0,вулиця Леся Курбаса,3,commercial,622.81,,,,game,,base,,
 108642983,718.12,170.78,49.7959599,30.1150293,0/0,Торгова площа,2/1,apartments,850.54,4,,,game,https://misto.biz.ua/bila-tserkva/company/grand-coffee/,tradeSquare,estimated,tested
-108642984,913.45,105.14,49.7965501,30.1177422,0/0,,,unknown,2649.59,,,,game,,base,,
+108642984,913.45,105.14,49.7965501,30.1177422,0/0,вулиця Ярослава Мудрого,17,unknown,2649.59,,,,game,https://credit-agricole.ua/offices/druge-viddilennya-v-m-bila-cerkva-48,mudroho17,partial,tested
 108643514,963.35,-8.88,49.7975753,30.1184352,0/-1,Театральна вулиця,4,college,407.47,,,,game,,base,,
 108643516,962.66,55.58,49.7969957,30.1184256,0/0,Театральна вулиця,1/19,yes,1624.59,,,,game,https://commons.wikimedia.org/wiki/File:Cinema_Bila_Tserkva.jpg,cinema,partial,tested
 108644888,-961.79,-1272.72,49.8089381,30.0916983,-1/-2,Зелена вулиця,30,apartments,577.99,10,,,game,https://setam.net.ua/auction/285697,lowrise,partial,tested

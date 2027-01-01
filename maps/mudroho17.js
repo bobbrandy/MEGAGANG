@@ -40,6 +40,21 @@ function workshopHouse(rings,h){
    if(row===outer&&i===0)continue
    const [x,z]=row[i],[u,v]=row[j],l=Math.hypot(u-x,v-z)
    const g=parkFrame(x,z,-Math.atan2(v-z,u-x))
+   if(row===outer&&i===2){
+    const a=-Math.atan2(z-v,x-u),frame=parkFrame(u,v,a)
+    Object.assign(cityKit,mudrohoSouth)
+    for(const name of Object.keys(mudrohoSouth))facadePart(name,u,0,v,a)
+    for(const [t,height] of [[5,5.3],[17.4,6.1],[34.9,7.6],[42,6.5]]){
+     const [X,Z]=frame.at(t,4.32)
+     if(!treeSites.some(([tx,tz])=>Math.hypot(X-tx,Z-tz)<3))plantTree(X,Z,1,height,t)
+    }
+    for(const [t,w,y,label,color] of [[6.37,9.58,4.47,'ВЗУТТЯ    СУМКИ','#963638'],[28,6.22,4.43,'КОМП’ЮТЕРИ','#ab3833'],[39.74,8.7,4.38,'Crédit Agricole','#12645f']]){
+     const [X,Z]=frame.at(t,1.04)
+     letters(label,w,.79,color,X,y,Z,a)
+     displayedBusinesses.push([label,X,Z])
+    }
+    continue
+   }
    const side=row===inner?1:-1
    const wall=(t,d,y,w,H,D,color)=>g.box(t,y,side*d,w,H,D,color)
    wall(l/2,.08,.51,l,1.08,.22,dark)
@@ -47,16 +62,8 @@ function workshopHouse(rings,h){
    const count=Math.floor(l/3.92)
    for(let k=0;k<count;k++){
     const t=l*(k+.5)/count
-    const store=row===outer&&i===2&&(k===1||k===5||k===9)
-    boulevardPane(wall,t,.02,store?1.52:2.41,store?2.36:1.75,store?2.96:2.18,cream,2)
+    boulevardPane(wall,t,.02,2.41,1.75,2.18,cream,2)
     boulevardPane(wall,t,.02,6.17,1.83,2.38,cream,2)
-    if(store){
-     const [X,Z]=g.at(t,-.51)
-     const [name,tint]=k===1?['Crédit Agricole','#12645f']:k===5?['Комп’ютери','#443535']:['Diamond','#4d4657']
-     wall(t,.3,3.54,4.14,.86,.37,tint)
-     letters(name,4.06,.73,tint,X,3.54,Z,-Math.atan2(v-z,u-x)+Math.PI)
-     displayedBusinesses.push([name,X,Z])
-    }
    }
   }
  }
