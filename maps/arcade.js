@@ -270,6 +270,9 @@ function marketHall(outline){
     if(downhill)for(let k=0;k<2;k++)box(x,2.33+k*.79,33.92,r*2,.04,.04,iron)
     if(downhill)for(let k=-r+.1;k<r;k+=.2)box(x+k,2.72,33.92,.023,.8,.025,iron)
     if(j<5){
+     if(side===0&&sign===1&&j<4){
+      ornament('brOpen',x,2.22,30.99)
+     }else{
      const shutter=stair&&sign<0
      if(!shutter)box(x,3.54,30.9,1.58,2.7,.14,'#32332b')
      box(x,3.49,30.99,1.4,2.53,.08,pine)
@@ -307,6 +310,7 @@ function marketHall(outline){
        }
        box(x+d*.081,3.37,31.18,.042,.26,.092,'#aa8c59')
       }
+     }
      }
      if((stair||downhill&&j>=4)&&j%2===0){
       // Painted timber basement leaves, with the jambs in front of the boards.

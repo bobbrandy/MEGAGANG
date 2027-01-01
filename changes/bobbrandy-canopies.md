@@ -31,3 +31,7 @@
 В maps/center.html, maps/assets/centreGreen.js и maps/environment.js добавлена привязка деревьев и изгородей к OSM и устранено обрезание кустов после 18 тысяч плоскостей. Лишние группы отсекаются по видимости. Генерация через python3 tools/centre-green.py ПАПКА_OSM, затем после сборки python3 tools/centre-green-check.py URL_ИГРЫ и запуск tools/centre-green-blender.py с bpy. Состояние размещения хранится в survey/centre-surroundings.csv и survey/centre-plantings.csv, сводка в CITY_PROGRESS.md обновляется tools/centre-audit.py. В models/centre-green.blend показаны стволы и примерные объёмы крон. Размеры и шаг рядов требуют проверки по фото.
 
 Проверены 12 пар кадров Chrome, сборка, sh tools/check-js.sh, 33 объекта размещения. Два замера в центре на M4 при ширине 1152 пикселя дали 59,7 и 60 кадров/с. Тесты не охватывают слабые устройства.
+
+## БРУМ · галерея кафе · bobbrandy · bobbrandy/city-audit
+
+В tools/city-kit.py добавлены раскрытые ставни brOpen, экспорт в models/city-kit.blend и maps/assets/cityKit.js. В maps/arcade.js они заменяют четыре одинаковые двери. Источники и лицензия в CITY_PROGRESS.md. Проверены sh tools/check-js.sh, сборка, равенство всех прежних модулей, два встречных вида галереи и 100 кадров Chrome у рынка (60 FPS). Стекло в тени пока слишком тёмное.

@@ -239,6 +239,23 @@ for s in (-1,1):
         rod((x+.187*s,y,.902),(x+.268*s,y,.902),.175,navy,n=12)
 save('brCafe')
 
+# BRUM gallery, Visem, Wikimedia Commons, BRUM inside 5 and 6.
+# Local -Y faces the arcade. Open leaves fold back against the plaster.
+bar(0,0,1.26,1.54,.08,2.52,'ede9db')
+bar(0,-.061,1.62,1.27,.05,1.44,'383d39')
+bar(0,-.11,.89,1.54,.29,.066,'ded3bf')
+for t in (-1,1):
+    bar(t*.66,-.099,1.62,.052,.054,1.48,'fff9eb')
+    for k in range(6):
+        h=2.345+.265*(1-((5.5-k)/6)**2)**.5
+        bar(t*(.858+k*.121),-.121,h/2,.119,.084,h,['214735','264c39','244632'][k%3])
+    for h in (.38,2.12):
+        bar(t*1.16,-.173,h,.733,.028,.052,'192d25')
+        for d in (.91,1.37):
+            rod((t*d,-.18,h),(t*d,-.207,h),.018,iron,n=6)
+    rod((t*1.41,-.169,.21),(t*1.41,-.352,.012),.018,iron,n=6)
+save('brOpen')
+
 bm.free()
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'models/city-kit.blend'),compress=True)
 (root/'maps/assets/cityKit.js').write_text('const cityKit='+json.dumps(kit,separators=(',',':'))+'\n')
