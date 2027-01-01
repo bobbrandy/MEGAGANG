@@ -5961,7 +5961,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284275894,165.58,63.24,49.7969268,30.1073555,0/0,Гетьманська вулиця,7,detached,337.08,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107787%2C49.796871&panorama%5Bdirection%5D=277.595814%2C4&panorama%5Bfull%5D=true,hetman7,estimated,tested
 284275895,205.18,110.19,49.7965047,30.1079054,0/0,вулиця Героїв Небесної Сотні,47,residential,652.03,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108089%2C49.796637&panorama%5Bdirection%5D=218%2C4&panorama%5Bfull%5D=true,sotni47,estimated,tested
 284275897,143.59,85.57,49.796726,30.10705,0/0,вулиця Академіків Гродзинських,8,detached,183.81,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107146%2C49.796640&panorama%5Bdirection%5D=322.693645%2C4&panorama%5Bfull%5D=true,gro8,estimated,tested
-284275898,116.46,98.32,49.7966115,30.1066732,0/0,вулиця Академіків Гродзинських,10/2,detached,219.65,,,,game,,base,,
+284275898,116.46,98.32,49.7966115,30.1066732,0/0,вулиця Академіків Гродзинських,10/2,detached,219.65,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=18.97816%2C4&panorama%5Bfull%5D=true,gro10,estimated,tested
 284275899,121.17,50.99,49.7970369,30.1067386,0/0,вулиця Академіків Гродзинських,4,detached,64.31,,,,game,,base,,
 284275901,104.91,66.4,49.7968984,30.1065129,0/0,вулиця Академіків Гродзинських,6,detached,119.46,,,,game,,base,,
 284275902,81.89,48.52,49.7970592,30.1061932,0/0,,,detached,90.54,,,,game,,base,,

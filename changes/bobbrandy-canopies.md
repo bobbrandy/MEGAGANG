@@ -696,3 +696,13 @@ bobbrandy · bobbrandy/city-audit · центр 0/0
 Сцены models/gro16-284303712.blend и models/gro18-284303749.blend собираются через tools/hrodzynsky-west.py с bpy по ID. При слиянии сохранить gro16Kit и gro18Kit в maps/center.html, обработчики в district.js, boulevard.js и scale.js, мощение в west-bank.js, привязки в tools/city-inventory.py и survey.
 
 Пройдены sh tools/check-js.sh, tools/route-check.py и tools/centre-walks.py. Проверены подходы к входам, ограды, проходы перед гаражами и мансардой. После упрощения швов кладки объём двух скриптов сократился с 1 081 818 до 641 484 байт, число треугольников с 37 838 до 18 638. Повторный замер tools/city-check.py --facades --osm 284303712,284303749 в шести точках показал 59,97–60,03 FPS в Chrome на M4 при ширине 1152 пикселей.
+
+## Академиков Гродзинских, 10/2 · угол переулка
+
+bobbrandy · bobbrandy/city-audit · центр 0/0
+
+На [виде от перекрёстка](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106579%2C49.796392&panorama%5Bdirection%5D=18.978160%2C4&panorama%5Bfull%5D=true) виден двухэтажный кирпичный дом с ромбами на фронтоне и низкая светлая постройка. [Со стороны № 8](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107146%2C49.796640&panorama%5Bdirection%5D=263%2C4&panorama%5Bfull%5D=true) просматриваются обшитый выступ второго этажа, зелёная ограда и калитка. Планировка входа за прицепом, назначение и принадлежность пристройки, размеры, дворовые окна и посадки оценочные. Независимую фотографию и год съёмки установить не удалось.
+
+Модель models/gro10-284275898.blend и maps/assets/gro10Kit.js собираются через tools/gro10.py с bpy. Код швов кладки вынесен из tools/hrodzynsky-west.py в tools/brick_courses.py. При слиянии сохранить регистрацию в maps/center.html, этажность в district.js и scale.js, обработчик groTen в boulevard.js, привязки в tools/city-inventory.py и survey.
+
+Проверены sh tools/check-js.sh, tools/route-check.py, проход у пристройки и калитки на итоговой сборке и 94 806 точек на 284 путях через tools/centre-walks.py. Замер tools/city-check.py --facades --osm 284275898 в трёх точках дал 59,99–60,01 FPS в Chrome на M4 при ширине 1152 пикселей.

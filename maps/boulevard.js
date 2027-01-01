@@ -469,3 +469,16 @@ function groWest(id,edges){
   for(const t of [3.92,5.11,9.37])bush(...front.at(t,2.17),1.64,1.81)
  }
 }
+
+function groTen(front){
+ const id=284275898,{x,z,A,l}=front,uDoor=8.25,setback=eastHomes[id][1]
+ Object.assign(cityKit,gro10Kit)
+ for(const name of Object.keys(gro10Kit))facadePart(name,x,0,z,A)
+ yardApproaches.push({id,front,uDoor,setback,walk:setback-3.55})
+ squareStairs.push({e:front,centre:uDoor,width:2.13,d:1.42,n:1,rise:.115,base:pad})
+ const f=parkFrame(x,z,A)
+ for(const [a,b] of [[0,6.76],[9.74,l]])f.solid((a+b)/2,-4.35,b-a+.28,.31)
+ f.solid(l-2.06,18.95,4.28,4.84)
+ f.solid(l+.49,-1.75,.15,5.39)
+ for(const t of [1.32,3.54,5.85,10.94,12.12])bush(...front.at(t,3.46),1.52+.41*Math.sin(t),1.86)
+}

@@ -331,6 +331,17 @@ const dynFront=parkFrame(1001.82,192.13,-Math.atan2(37.51,-41.50))
 test.dynastiaDoors=[9.5,10.5].every(n=>Array.from({length:20},(_,i)=>free(...dynFront.at(n*Math.hypot(41.5,37.51)/16,.8+i*.2))).every(Boolean))
 const bakeryWalk=parkFrame(864.02,223.94,-Math.atan2(26,25.5))
 test.bakeryFront=Array.from({length:136},(_,i)=>free(...bakeryWalk.at(1+i*.25,-2.16))).every(Boolean)
+test.groTen=(()=>{
+ const site=yardApproaches.find(({id})=>id===284275898)
+ if(!site)return false
+ const {front:e,uDoor,walk}=site
+ if(free(...e.at(3,4.35))||free(...e.at(11,4.35))||free(...e.at(e.l+.49,2)))return false
+ if(free(...e.at(e.l-1,-19)))return false
+ for(let d=-22;d<6;d+=.15)if(!free(...e.at(e.l+1.86,d)))return false
+ for(let t=.5;t<e.l;t+=.2)if(!free(...e.at(t,5.63)))return false
+ for(const s of [-.54,0,.54])for(let b=.83;b<=walk;b+=.11)if(!free(...e.at(uDoor+s,b)))return false
+ return true
+})()
 test.groWest=(()=>{
  const sites=yardApproaches.filter(({id})=>id===284303712||id===284303749)
  return sites.length===2&&sites.every(({front:e,id,uDoor,walk})=>{
@@ -1315,6 +1326,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["dynWalks"]) and results["dynPavement"]
  assert results["dynastiaCorner"] and results["dynastiaArcade"] and results["dynastiaDoors"]
  assert results["bakeryFront"]
+ assert results["groTen"]
  assert results["groWest"]
  assert results["groBend"]
  assert results["groRow"]
@@ -1329,7 +1341,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeRow"]
  assert results["brigadeEight"]
  assert results["sotni68"]
- assert results["squareDoors"]==[True]*39
+ assert results["squareDoors"]==[True]*40
  assert all(results["eastStreets"])
  assert results["yardPitch"] and results["yardNets"] and results["garageLane"]
  assert results["terrace"] and results["terraceWalk"]
