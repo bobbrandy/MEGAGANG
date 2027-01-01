@@ -22,9 +22,14 @@ function marketPose(now){
  const a=now/12000
  return {x:-1033+12*Math.sin(a),z:-1574+6*Math.cos(a),angle:Math.atan2(-12*Math.cos(a),6*Math.sin(a))}
 }
+// East apron of Vega, beside the Silpo storefront.
+function vegaPose(now){
+ const a=now/9700
+ return {x:897+4*Math.sin(a),z:-371+8*Math.cos(a),angle:Math.atan2(-4*Math.cos(a),8*Math.sin(a))}
+}
 function accountInventory(profile){
  const found=new Set(Array.isArray(profile?.inventory)?profile.inventory:[])
  if(Object.values(profile?.heroes||{}).some(h=>h?.peak===true))found.add('peak')
  return ['cap','chain','belt',...['peak','shades'].filter(id=>found.has(id))]
 }
-if(typeof module!=='undefined')Object.assign(module.exports,{marketPose,accountInventory})
+if(typeof module!=='undefined')Object.assign(module.exports,{marketPose,vegaPose,accountInventory})

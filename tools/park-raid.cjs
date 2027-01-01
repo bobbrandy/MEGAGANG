@@ -1,4 +1,4 @@
-const {parkPose,marketPose}=require('../maps/homes.js')
+const {parkPose,marketPose,vegaPose}=require('../maps/homes.js')
 const fs=require('node:fs')
 const {randomInt}=require('node:crypto')
 const maxHp=12000,delay=30*60*1000
@@ -32,7 +32,7 @@ function createRaid(pose,slot,reward,filename){
       fs.writeFileSync(file+'.tmp',JSON.stringify({next}))
       fs.renameSync(file+'.tmp',file)
      }
-     const candidates=fighters.filter(q=>!q.inventory.has(reward))
+     const candidates=reward?fighters.filter(q=>!q.inventory.has(reward)):[]
      const winner=candidates.length?candidates[randomInt(candidates.length)]:null
      if(winner)winner.inventory.add(reward)
      for(const q of fighters)q.pending.push({seq:++q.seq,raidWin:true,reward,winner:winner?.id,loot:q===winner})
@@ -51,4 +51,5 @@ function createRaid(pose,slot,reward,filename){
 }
 const park=createRaid(parkPose,-2,'peak','park-respawn.json')
 const market=createRaid(marketPose,-3,'shades','market-respawn.json')
-module.exports={park,market,persist(directory){park.persist(directory);market.persist(directory)}}
+const vega=createRaid(vegaPose,-4,null,'vega-respawn.json')
+module.exports={park,market,vega,persist(directory){park.persist(directory);market.persist(directory);vega.persist(directory)}}

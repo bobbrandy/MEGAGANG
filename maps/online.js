@@ -331,6 +331,7 @@ const onlineCity=(()=>{
   defeat=0
   for(const event of inbox){
    if(event.raidWin){
+    if(event.reward===null){districtRun.say('Атланта Шепеля здолано');continue}
     const item=event.reward==='shades'?'shades':'peak'
     const name=item==='shades'?'Окуляри Наташі':'Фуражка Максимки'
     if(event.loot){
@@ -444,6 +445,7 @@ const onlineCity=(()=>{
     }
     for(const event of data.hits)if(event.seq>ack){inbox.push(event);ack=event.seq}
     parkRaid.sync(data.raid,!paused())
+    vegaRaid.sync(data.vega,!paused())
     marketRaid.sync(data.market,!paused())
     sync(data.peers)
    }

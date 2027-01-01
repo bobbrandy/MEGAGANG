@@ -1,6 +1,6 @@
 // Run in a separate process. Advance server time without waiting half an hour.
 const assert=require('node:assert/strict')
-const {parkPose,marketPose,accountInventory}=require('../maps/homes.js')
+const {parkPose,marketPose,vegaPose,accountInventory}=require('../maps/homes.js')
 let now=100000
 Date.now=()=>now
 const exchange=require('./world.cjs')
@@ -79,3 +79,22 @@ const after=market()
 assert.equal(after.raid.hp,12000)
 assert(after.market.remaining>0)
 console.log('Shared inventory and independent market raid passed')
+
+function vega(hits=[]){
+ now+=200
+ return poll(a,'center',hits,false,vegaPose)
+}
+const titan=vega().vega
+assert.equal(titan.hp,12000)
+assert.equal(vega([{...blow,spawn:titan.spawn}]).vega.hp,12000)
+for(let i=0;i<120;i++){
+ const r=vega([{...blow,slot:-4,spawn:titan.spawn}])
+ if(i===119){
+  assert(r.hits.some(h=>h.raidWin&&h.reward===null&&!h.loot))
+  assert.equal(r.vega.remaining,1800000)
+  assert.equal(r.market.hp,12000)
+ }
+}
+now+=1800000
+assert.notEqual(vega().vega.spawn,titan.spawn)
+console.log('Vega raid passed')
