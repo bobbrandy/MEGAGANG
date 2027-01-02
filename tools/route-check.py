@@ -824,6 +824,8 @@ test.danceBoundary=!free(326.34,404.18)&&!free(311.34,402.18)
 
 
 const roseDoor=parkFrame(235.998,297.339,-Math.atan2(3.4,-10.7))
+const eastLanding=roseEvenAccess.find(row=>row.id===284493410)
+test.nwLink=[3.15,3.5,3.85].every(d=>Array.from({length:51},(_,j)=>free(...eastLanding.front.at(eastLanding.uDoor+j*.1,d))).every(Boolean))
 test.roseEvenAccess=roseEvenAccess.map(({id,front,uDoor,walk})=>{
  const gaps=[-.35,0,.35].map(s=>Array.from({length:41},(_,j)=>front.at(uDoor+s,.8+j*(walk-.8)/40)).filter(p=>!free(...p)).length)
  return [id,...gaps]
@@ -1613,7 +1615,8 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  for r in results['roseYards']:
   assert all(not blocked and step<.05 for blocked,step in r['doors'])
   assert all(all(w) for w in r['wings'])
- assert len(results["roseEvenAccess"])==9 and all(not any(row[1:]) for row in results["roseEvenAccess"])
+ assert results["nwLink"]
+ assert len(results["roseEvenAccess"])==11 and {284493410,284493418}.issubset({row[0] for row in results["roseEvenAccess"]}) and all(not any(row[1:]) for row in results["roseEvenAccess"])
  assert len(results["roseOddAccess"])==4 and all(access and clear for _,access,clear in results["roseOddAccess"])
  assert results["roseRails"] and all(abs(start-.865)<.01 for _,_,start,_ in results["roseva"])
  assert all(results["roseEight"]) and all(ok and step<.05 for ok,step,_,_ in results["roseva"])

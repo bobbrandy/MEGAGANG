@@ -315,6 +315,8 @@ function roseWing(e,t,w,d,y,metal,wall){
  parkFrame(...e.at(t,d/2),e.A).solid(0,0,w,d)
 }
 const roseEvenRows={
+ 284493410:['nwCourt410',nwCourt410Kit,nwCourt410Plot],
+ 284493418:['nwCourt418',nwCourt418Kit,nwCourt418Plot],
  284493420:['roseEven420',roseEven420Kit,roseEven420Plot],
  284493423:['roseEven423',roseEven423Kit,roseEven423Plot],
  284493426:['roseEven426',roseEven426Kit,roseEven426Plot],

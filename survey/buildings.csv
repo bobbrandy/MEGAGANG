@@ -6092,12 +6092,12 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284493402,237.64,289.8,49.7948899,30.1083562,0/0,Росева вулиця,6,yes,150.28,,,,game,,roseBank,partial,tested
 284493404,250.13,271.22,49.7950569,30.1085298,0/0,Росева вулиця,4,detached,368.91,,,,game,,roseFour,partial,tested
 284493409,201.74,262.49,49.7951354,30.1078577,0/0,Росева вулиця,8,detached,217.28,,,,game,,roseEight,estimated,tested
-284493410,177.1,187.01,49.795814,30.1075154,0/0,,,yes,610.33,,,,game,,base,,
+284493410,177.1,187.01,49.795814,30.1075154,0/0,,,yes,610.33,,,,game,,nwCourt410,estimated,tested
 284493411,201.3,228.04,49.7954451,30.1078516,0/0,,,yes,457.71,,,,game,,roseEven411,estimated,tested
 284493412,139.14,181.35,49.7958649,30.1069883,0/0,,,industrial,483.34,,,,game,,roseEven412,estimated,tested
 284493413,185.53,295.86,49.7948354,30.1076326,0/0,Росева вулиця,16,detached,199.83,,,,game,,roseSixteen,partial,tested
 284493416,160.19,270.16,49.7950664,30.1072807,0/0,Росева вулиця,18,apartments,642.64,,,,game,https://nerukhomi.ua/ukr/n-zhk-riviera-m-bila-tserkva/stroitelstvo/,riviera,partial,tested
-284493418,92.62,209.73,49.7956098,30.1063422,0/0,,,yes,836.2,,,,game,,base,,
+284493418,92.62,209.73,49.7956098,30.1063422,0/0,,,yes,836.2,,,,game,,nwCourt418,estimated,tested
 284493420,104.93,273.07,49.7950403,30.1065132,0/0,Росева вулиця,20,detached,265.96,,,,game,,roseEven420,partial,tested
 284493423,74.68,238.71,49.7953492,30.106093,0/0,Росева вулиця,22,detached,170.93,,,,game,,roseEven423,estimated,tested
 284493426,47.81,246.63,49.795278,30.1057199,0/0,Росева вулиця,24,detached,120.1,,,,game,,roseEven426,estimated,tested
