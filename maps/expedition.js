@@ -21,6 +21,7 @@ const career=(()=>{
   if(initial)return
   const index=picker.selectedIndex
   equipmentRoom.wear(data.heroes[heroIds[index]])
+  showHeroStats()
  }
  function guest(){load(null,null)}
  function save(){
