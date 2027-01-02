@@ -1075,6 +1075,9 @@ test.millEightDoors=millEightDoors.map(([e,t,b,d])=>
 test.millBarriers=millBarriers.map(([x,z])=>!free(x,z))
 test.simGarage=sotniCourtAccess.filter(a=>a.id===288048019).map(({e})=>
  [7.6,10.67,13.7].every(t=>!free(...e.at(t,6.45)))&&free(...e.at(5.3,6.45)))
+test.holub19=sotniCourtAccess.filter(a=>a.id===287953616).map(({e,doors})=>
+ [2,e.l-2].every(t=>!free(...e.at(t,8)))&&
+ [-.4,0,.4].every(s=>Array.from({length:54},(_,j)=>yardClear(...e.at(doors[0]+s,4+j*.1))).every(Boolean)))
 test.sotniCourts=sotniCourtAccess.map(({e,doors})=>doors.every(t=>[-.28,0,.28].every(s=>
  Array.from({length:36},(_,j)=>yardClear(...e.at(t+s,.93+j*.1))).every(Boolean))))
 test.central15Doors=central15Front.map(e=>[-.35,0,.35].every(s=>
@@ -1621,7 +1624,8 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["millEightDoors"]==[True]*3
  assert results["millBarriers"]==[True,True]
  assert results["simGarage"]==[True]
- assert results["sotniCourts"]==[True]*86
+ assert results["holub19"]==[True]
+ assert results["sotniCourts"]==[True]*90
  assert results["central15Doors"]==[True,True] and results["central15Trees"]
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])
@@ -1736,7 +1740,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert sorted(results["smoliana"])==[[i,0,True,True] for i in [1,2,3,4,5,6,7,9]]
  assert results["hotelCourt"]
  assert results["squareShopsOpen"]==[True]*3
- assert results["squareDoors"]==[True]*130
+ assert results["squareDoors"]==[True]*134
  assert all(results["eastStreets"])
  assert all(results["clinicAccess"]) and results["crystalFront"],(results["clinicAccess"],results["crystalFront"])
  assert all(not b and abs(h-3.1)<.01 for _,_,b,h in results["marketBays"]),results["marketBays"]

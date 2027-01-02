@@ -5,10 +5,15 @@ from mesh_kit import bar,bm,rod
 from square_kit import rotate,face
 from site_export import root,scene,finish,export
 from flats_joinery import pane,balcony
+from holubyna import meeting_house,balustrade
 from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '287953616':('holub19',0,3.42,'dddfe0','454650',7,3,None),
+ '287953619':('holub25',0,3.28,'ded2bc','585858',3,0,'758979'),
+ '288074893':('holub30',2,3.83,'c8875b','773d33',4,3,'396452'),
+ '288074894':('holub28',2,3.14,'ebe8e3','78463c',3,2,'954e43'),
  '287953615':('holub17',1,3.98,'bb6949','474343',3,1,None),
  '287953614':('holub15',0,3.37,'e2dfd8','625f58',4,3,'38695e'),
  '288068003':('holub26',3,3.82,'908b80','736d60',5,4,None),
@@ -83,9 +88,9 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     m=L/2
     street=i==index
     if street:front=axis;span=L
-    bar(m,-.13,h/2-.65,L,.27,h+1.3,wall)
+    bar(m,-.13,h/2-.65,L,.27,h+1.3,'dedfdc' if key=='holub17' and i==1 else wall)
     bar(m,.04,-.11,L,.13,1.04,'786960')
-    bar(m,.074,h-.12,L+.18,.26,.18,cap)
+    if key!='holub19':bar(m,.074,h-.12,L+.18,.26,.18,cap)
     rod((.19,.18,.23),(.19,.18,h),.059,'74675e',n=6)
     if key=='simFive':
         bar(m,.095,3.52,L+.09,.21,.128,'965d43')
@@ -151,6 +156,12 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
                 bar(t,.19,.55+.085*sin(j*6.7),L/26-.02,.055,.31,'746961' if j%3 else '524f49')
             pane(m,5.13,1.42,'e3dcd1',1.17,2)
             bar(m,.15,3.85,L,.3,.12,'9a523a')
+    if street and key=='holub19':
+        meeting_house(L,hypot(p[2][0]-p[1][0],p[2][1]-p[1][1]),wall,cap)
+    if key=='holub30' and street:
+        for j in range(23):bar(m,.021,.5+j*.14,L,.03,.013,'9f6849')
+        bar(m,.19,h-.38,L+.16,.39,.21,'935d40')
+        for j in range(17):bar(.22+j*.58,.18,h-.6,.21,.33,.31,'c2976d')
     n=count if street else max(1,round(L/(5 if key=='nechWorks' else 3.55)))
     for j in range(n):
         t=L*(j+.5)/n
@@ -159,9 +170,21 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             bar(t,.15,1.42,1.38,.26,2.29,metal)
             bar(t,.3,1.45,1.21,.08,2.14,'624834' if not fence else fence)
             bar(t-.43,.39,1.29,.052,.09,.28,'c4b799')
-            if key!='nechWorks':
+            if key=='holub19':
+                bar(t,.38,1.43,1.22,.06,2.14,'265b9c')
+                bar(t-.43,.45,1.29,.052,.09,.28,'c4b799')
+                bar(t,.22,2.61,1.56,.52,.11,'e6e9ea')
+            elif key!='nechWorks':
                 bar(t,.36,1.93,.84,.05,.79,'445761')
                 if key not in ('simFive','holub26'):canopy(t,2.04,1.29)
+        elif key=='holub19' and street:continue
+        elif key=='holub28':
+            if not street or j==1:
+                pane(t,1.65,.91,'375a85' if street else white,1.47,2)
+                if street:bar(t,.21,.87,1.32,.32,.13,'375a85')
+        elif key=='holub25' and street:
+            pane(t,1.66,1.19,'785c4b',1.45,2)
+            for k in range(6):bar(t-.5+k*.2,.27,1.66,.025,.04,1.44,'454848')
         elif key=='holub17' and i==0:
             if j==1:
                 pane(m,2.1,2.06,'643d32',1.69,3)
@@ -284,7 +307,9 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     rotate(prev,*axis)
 verts,faces,slope,_=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1])[osm]
 pts=[(x-X,Z-z,h+d*(.21 if key=='nechWorks' else slope)) for x,z,d in verts]
-if key=='holub26':
+if key=='holub19':
+    pts=[]
+elif key=='holub26':
     # Roof not visible behind parapet, provisional inset slab.
     face([(x-X,Z-z,h-.16) for x,z in p[:-1]],cap)
     pts=[]
@@ -315,6 +340,8 @@ rails=[]
 if key=='sim14':rails.append([span*2/3,.5,3.55,1])
 areas=[(door,2.34,2.27,4.68)]
 bar(door,2.34,-.03,2.27,4.68,.083,'a09a90')
+if key=='holub19':
+    balustrade(span,door,rails,areas)
 if key=='holub17':
     # Gate continues the building line down the street.
     gate_before=set(bm.verts)
