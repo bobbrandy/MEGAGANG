@@ -133,7 +133,7 @@ const combatFX=(()=>{
   if(!m.body.visible||m.remote&&!m.canHit)return
   // The flash rewards turning to face the boss at short range.
   if(id==='camera'&&m.boss)damage*=1.5
-  const dealt=Math.min(m.hp,damage)
+  const dealt=battle.godMode&&damage>0?m.hp:Math.min(m.hp,damage)
   battle.damageByWeapon[id]=(battle.damageByWeapon[id]||0)+dealt
   if(!battle.demo)battle.damageAt(q,dealt,color)
   m.flash=.25
@@ -146,7 +146,7 @@ const combatFX=(()=>{
    for(let i=0;i<31;i++)drop(splash,color,.005+Math.random()**2*.023,.52,new V(Math.random()*7-3.5,Math.random()*5.4-1.7,Math.random()*7-3.5))
   }
   if(m.remote)onlineCity.hit(m,damage,id)
-  else wound(m,damage)
+  else wound(m,dealt)
  }
  function launch(obj,m,origin,damage,weapon){
   sfx.play(weapon)

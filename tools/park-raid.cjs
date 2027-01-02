@@ -25,7 +25,7 @@ function createRaid(pose,slot,reward,filename){
     if(!reach||distance(p.state,pos)>reach+4||now-(p.raidHit||0)<180)continue
     p.raidHit=now;p.raidSpawn=spawn;p.raidSlot=slot
     const fighters=[...team.values()].filter(q=>q.raidSpawn===spawn&&q.raidSlot===slot)
-    hp=Math.max(0,hp-Math.min(100,h.damage))
+    hp=p.godMode?0:Math.max(0,hp-Math.min(100,h.damage))
     if(!hp){
      next=now+delay
      if(file){

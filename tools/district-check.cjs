@@ -119,3 +119,28 @@ for(let i=0;i<600;i++){
   assert.equal(winners.filter(h=>h.loot).length,1)
  }
 }
+
+// An authenticated account gets lethal hits only while the admin flag is set.
+now+=1800001
+exchange.isGod=id=>id===a
+for(const [route,slot,name] of [[parkPose,-2,'raid'],[marketPose,-3,'market'],[vegaPose,-4,'vega']]){
+ now+=300
+ const boss=poll(a,'center',[],false,route)[name]
+ const strike={...blow,damage:1,slot,spawn:boss.spawn}
+ now+=300
+ const result=poll(a,'center',[strike],false,route)
+ assert.equal(result[name].remaining,1800000)
+ assert(result.hits.some(h=>h.raidWin))
+}
+now+=300
+poll(enemy,'levan')
+poll(a,'center',[hit(enemy)])
+assert(pollAfterDelay(enemy,'levan').hits.some(h=>h.lethal))
+function pollAfterDelay(p,home){
+ now+=300
+ return poll(p,home)
+}
+exchange.isGod=()=>false
+poll(a,'center',[{...hit(enemy),lethal:true}])
+assert(pollAfterDelay(enemy,'levan').hits.some(h=>h.slot===-1&&!h.lethal))
+console.log('God mode raids and PvP passed')

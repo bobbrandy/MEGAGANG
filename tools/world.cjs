@@ -87,6 +87,7 @@ module.exports=function exchange(input,send,account){
  player.attack=runner.paused?undefined:attack(input.attack,runner)
  player.launches=launches(input.launches,runner)
  if(Number.isSafeInteger(ack))player.pending=player.pending.filter(h=>h.seq>ack)
+ player.godMode=!!exchange.isGod?.(player.account)
  const peers=[]
  for(const other of players.values()){
   if(other===player)continue
@@ -106,19 +107,19 @@ module.exports=function exchange(input,send,account){
     if(now-previous<250)continue
     player.attacks.set(other.id,now)
     other.lastHit={seq:other.seq+1,source:player.key}
-    other.pending.push({seq:++other.seq,slot:-1,from:player.id,damage:Math.min(35,hit.damage)})
+    other.pending.push({seq:++other.seq,slot:-1,from:player.id,lethal:player.godMode,damage:Math.min(35,hit.damage)})
     continue
    }
    const target=other.wave.find(m=>m.slot===hit.slot&&m.spawn===hit.spawn)
    if(!target||distance(target,runner)>reach+2)continue
-   other.pending.push({seq:++other.seq,slot:target.slot,spawn:target.spawn,damage:Math.min(100,hit.damage)})
+   other.pending.push({seq:++other.seq,slot:target.slot,spawn:target.spawn,damage:player.godMode?target.hp:Math.min(100,hit.damage)})
   }
  }
  const raids=require('./park-raid.cjs')
  const raid=raids.park.update(players,player,hits,range,now)
  const market=raids.market.update(players,player,hits,range,now)
  const vega=raids.vega.update(players,player,hits,range,now)
- return send(200,{raid,market,vega,godMode:!!exchange.isGod?.(player.account),key:player.key,id:player.id,online:players.size,safe:player.state.safe,peers,hits:player.pending})
+ return send(200,{raid,market,vega,godMode:player.godMode,key:player.key,id:player.id,online:players.size,safe:player.state.safe,peers,hits:player.pending})
 }
 
 // Only expose public run data to the authenticated dashboard.
