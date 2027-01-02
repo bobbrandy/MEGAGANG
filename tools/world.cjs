@@ -61,7 +61,7 @@ module.exports=function exchange(input,send,account){
  for(const m of mobs){
   if(!pose(m)||!index(m.slot,11)||!Number.isSafeInteger(m.spawn)||!bounded(m.hp,100000)||m.hp<=0||distance(runner,m)>65)return send(400)
   const {x,y,z,angle,slot,spawn,hp}=m
-  wave.push({x,y,z,angle,slot,spawn,hp,elite:!!m.elite})
+  wave.push({x,y,z,angle,slot,spawn,hp,type:index(m.type,10)?m.type:undefined,elite:!!m.elite})
  }
  if(!player){
   if(key)return send(410)

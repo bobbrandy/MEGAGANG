@@ -9,22 +9,37 @@ const right=sleeve(arm)
 right.elbow.rotation.x=1.48
 const {brush,tip,handCamera,flash}=equipment(right.hand)
 const kit=fieldBag()
-const streetCrew=['alt','vape','office','dog','rocker','shawarma','grandma','dealer','addict',null].map((kind,slot)=>({
- ...(kind==='dog'?streetDog():hooligan(slot%5,false,kind)),slot
-}))
-const leader={...hooligan(2,true),boss:true,slot:0,maxHp:150}
-// Reuse rigs. Rotate one waiting opponent into each vacated wave slot.
-function rotateEnemy(m){
- if(m.boss||tutorial.active)return
- const waiting=streetCrew.filter(n=>!n.body.visible&&n.slot>=battle.wave.count)
- if(!waiting.length)return
- waiting.sort((a,b)=>a.slot-b.slot)
- const incoming=waiting[0],slot=m.slot
- for(let j=1;j<waiting.length;j++)waiting[j].slot--
- m.slot=streetCrew.length-1
- incoming.slot=slot;incoming.delay=3;incoming.relocating=false
+const waveKinds=['alt','vape','office','dog','rocker','shawarma','grandma','dealer','addict',null]
+const waveNames=['Альтушки','Вейпери','Офісні працівники','Вівчарки','Рокери','Шаурмісти','Бабусі','Дилери','Залежні','Хулігани']
+function streetRig(kind,slot){
+ return kind==='dog'?streetDog():hooligan(slot%5,false,kind)
 }
+const streetCrew=Array.from({length:10},(_,slot)=>({...streetRig(waveKinds[0],slot),slot}))
+const leader={...hooligan(2,true),boss:true,slot:0,maxHp:150}
 const mobs=[...streetCrew,leader]
+function retireStreetBody(body){
+  body.removeFromParent()
+  body.traverse(o=>{
+   o.geometry?.dispose()
+   o.skeleton?.dispose()
+   if(o.material)for(const mat of [o.material].flat())mat.dispose()
+  })
+}
+function changeStreetWave(wave){
+ const kind=waveKinds[wave.index%waveKinds.length]
+ for(const old of streetCrew){
+  old.guard()
+  old.body.visible=false
+  old.delay=0;old.relocating=false
+  const slot=old.slot
+  if(slot>=wave.count||old.kind===kind)continue
+  // Leave old targets hidden so in-flight attacks cannot hit the next wave.
+  retireStreetBody(old.body)
+  const next={...streetRig(kind,slot),slot,delay:0,relocating:false}
+  next.body.visible=false
+  streetCrew[slot]=mobs[slot]=next
+ }
+}
 let spawnNumber=0
 function spawn(m,relocate=false){
  const p=hero.position,wave=battle.wave
@@ -115,7 +130,7 @@ const combatFX=(()=>{
   handCamera.userData.raise=0
   recoil.time=0
   const initial=Math.ceil(battle.wave.count*onlineCity.spawnScale())
-  streetCrew.forEach((m,i)=>m.slot=i)
+  changeStreetWave(battle.wave)
   for(const m of mobs){
    m.guard();m.body.visible=false;m.hp=m.maxHp??0;m.delay=0;m.relocating=false
    if(!m.boss&&m.slot<initial)spawn(m)
@@ -126,7 +141,7 @@ const combatFX=(()=>{
   pending=shot.target=word.target=null;exposure=0;age=1
  }
  function wound(m,damage){
-  if((m.hp-=damage)<=1e-6){m.collapse();m.delay=tutorial.active?Infinity:3;battle.kill(m);rotateEnemy(m)}
+  if((m.hp-=damage)<=1e-6){m.collapse();m.delay=tutorial.active?Infinity:3;battle.kill(m)}
  }
  function hit(m,damage,color,id){
   const q=m.body.position
