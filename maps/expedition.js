@@ -12,7 +12,7 @@ const career=(()=>{
   for(const id of Object.keys(arsenal.weapons))data.upgrades[id]=Math.min(5,count(prior?.upgrades?.[id]))
   for(const id of heroIds){
    const h=prior?.heroes?.[id]
-   const hero=data.heroes[id]={kills:count(h?.kills),best:count(h?.best),bosses:count(h?.bosses),weapons:{}}
+   const hero=data.heroes[id]={kills:count(h?.kills),best:count(h?.best),bestWave:count(h?.bestWave),bosses:count(h?.bosses),weapons:{}}
    hero.worn=equipmentRoom.restore(data.inventory,h?.worn)
    hero.talents=talents.validate(h?.talents,hero.kills)
    for(const weapon of Object.keys(arsenal.weapons))hero.weapons[weapon]=count(h?.weapons?.[weapon])

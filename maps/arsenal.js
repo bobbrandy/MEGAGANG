@@ -288,7 +288,15 @@ const battle=(()=>{
   const previous=state.wave
   state.elapsed+=dt
   const index=runRules.phase(state.elapsed)
-  if(previous.index!==index)state.wave=runRules.waveAt(index)
+  if(previous.index!==index){
+   state.wave=runRules.waveAt(index)
+   // Wave indices start at zero, so the new index counts fully survived waves.
+   const profile=career.data.heroes[state.heroId]
+   if(state.hp>0&&!tutorial.active&&index>profile.bestWave){
+    profile.bestWave=index
+    career.save()
+   }
+  }
   districtRun.step(dt)
   const gained=state.pendingXp
   state.pendingXp=0
