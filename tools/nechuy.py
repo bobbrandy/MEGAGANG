@@ -1,14 +1,51 @@
-"""Нечуя-Левицкого, Петра Лебединцева и Симиренко. Панорамы 2011, дворы и размеры по оценке."""
+"""Нечуя-Левицкого, Петра Лебединцева Симиренко и Голубиная. Панорамы 2011, дворы и размеры по оценке."""
 import json,sys
 from math import hypot,atan2,pi,sin,cos
 from mesh_kit import bar,bm,rod
 from square_kit import rotate,face
 from site_export import root,scene,finish,export
 from flats_joinery import pane,balcony
+from holubyna import meeting_house,balustrade,works_wall,north_wall
+import pekarska,franko_yards
 from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '288074900':('lane1',2,3.39,'e2dacf','754138',3,1,'655242'),
+ '288074901':('lane3',3,3.17,'cdc1ac','675c58',3,0,'81756a'),
+ '284913881':('frank1',3,3.27,'e1d8c6','94918b',3,1,'347456'),
+ '284913882':('frank2',3,3.38,'eae7df','626569',4,0,'463830'),
+ '284913883':('frank4',3,3.57,'e6e1d8','706762',4,1,None),
+ '284913884':('frank6',3,5.51,'dbd9d4','514f4b',3,2,None),
+ '284913885':('frank8',3,3.31,'e6e7e4','747e89',3,2,None),
+ '284913890':('frank19',5,3.77,'bd8968','56514b',5,3,'4c7565'),
+ '287953596':('nadr46',3,6.11,'dbdcd0','53794e',3,0,'3f6b52'),
+ '287953598':('nadr44',2,3.59,'e9e2cd','328365',3,2,'784936'),
+ '287953604':('nadr42',1,3.72,'c5775c','786957',3,1,'326d50'),
+ '287953600':('nadr40',1,3.39,'deddd2','908579',3,0,'969b95'),
+ '288074886':('pek3',1,3.39,'dbc7a8','286563',5,0,None),
+ '288074887':('pek5',1,3.48,'cccac2','797366',4,3,'436d58'),
+ '288074888':('pek9',1,3.37,'e4e1d9','514844',3,0,'385d56'),
+ '288074889':('pek11',0,3.24,'e0dcd2','878276',3,1,'536356'),
+ '288074890':('pek13',0,3.63,'d7d4cb','534438',7,1,'786f5e'),
+ '288074891':('pek7',0,6.53,'e5e2d9','535157',3,1,None),
+ '288074892':('pek15',1,3.71,'d8cbb1','795244',5,3,'54745c'),
+ '288074896':('pek10',2,3.55,'dadbd8','697684',3,2,'334f49'),
+ '288074897':('pek8',3,3.1,'d7d9d4','64645f',3,1,'427871'),
+ '288074898':('pek6',2,3.41,'c9beb0','675950',3,0,'69675a'),
+ '288074899':('pek4',2,3.54,'ab7458','42715e',4,2,'a39989'),
+ '288048007':('holubCorner',2,9.87,'b1684a','6a5a51',3,1,None),
+ '288048011':('holub16',2,3.36,'e5dfce','ac3431',4,1,'294b41'),
+ '288048021':('holub18',2,3.49,'ac5345','654038',3,2,'514f4a'),
+ '288048022':('holub22',2,3.41,'ded2b7','686662',3,0,'357164'),
+ '132197980':('holubWorks',11,12.63,'c1c5c6','666a6e',8,1,None),
+ '287953616':('holub19',0,3.42,'dddfe0','454650',7,3,None),
+ '287953619':('holub25',0,3.28,'ded2bc','585858',3,0,'758979'),
+ '288074893':('holub30',2,3.83,'c8875b','773d33',4,3,'396452'),
+ '288074894':('holub28',2,3.14,'ebe8e3','78463c',3,2,'954e43'),
+ '287953615':('holub17',1,3.98,'bb6949','474343',3,1,None),
+ '287953614':('holub15',0,3.37,'e2dfd8','625f58',4,3,'38695e'),
+ '288068003':('holub26',3,3.82,'908b80','736d60',5,4,None),
  # South of the junction only distant rooflines were visible.
  '287951108':('sim21',1,3.89,'aa8061','635955',5,1,'547361'),
  '287953609':('sim32',3,3.65,'dfc8a9','695549',4,2,'705448'),
@@ -61,7 +98,8 @@ white,metal='ece7db','443f39'
 data=json.loads((root/'maps/center.html').read_text().split('const data=\n')[1].splitlines()[0])
 p=[tuple(map(float,s.split(','))) for s in next(r[1] for r in data if len(r)>4 and r[4]==int(osm))[1:].split()]
 X,Z=p[0]
-assert sum(x*v-z*u for (x,z),(u,v) in zip(p,p[1:]))<0
+positive=sum(x*v-z*u for (x,z),(u,v) in zip(p,p[1:]))>0
+assert positive==(key=='holubWorks')
 
 def canopy(t,w,d):
     for j in range(10):
@@ -74,16 +112,26 @@ def canopy(t,w,d):
         rod((a,.1,2.05),(a,d,2.64),.034,metal,n=5)
 
 for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
+    if positive:u,v,x,z=x,z,u,v
     prev=set(bm.verts)
     L=hypot(u-x,v-z)
     axis=atan2(z-v,u-x),x-X,Z-z
     m=L/2
     street=i==index
     if street:front=axis;span=L
-    bar(m,-.13,h/2-.65,L,.27,h+1.3,wall)
+    bar(m,-.13,h/2-.65,L,.27,h+1.3,'dedfdc' if key=='holub17' and i==1 else wall)
     bar(m,.04,-.11,L,.13,1.04,'786960')
-    bar(m,.074,h-.12,L+.18,.26,.18,cap)
+    if key!='holub19':bar(m,.074,h-.12,L+.18,.26,.18,cap)
     rod((.19,.18,.23),(.19,.18,h),.059,'74675e',n=6)
+    if key=='holubWorks':
+        works_wall(i,L,h)
+        if street:door=7.7
+        rotate(prev,*axis)
+        continue
+    if key.startswith(('lane','frank','nadr')):franko_yards.walls(key,i,L,h,street)
+    if key=='pek15' and i==2:pekarska.dormer(m,h)
+    if key.startswith('pek'):pekarska.walls(key,L,h,street)
+    north_wall(key,i,L,h)
     if key=='simFive':
         bar(m,.095,3.52,L+.09,.21,.128,'965d43')
         bar(m,.15,h-.21,L+.29,.37,.19,'784c37')
@@ -136,6 +184,24 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         for k in range(35):
             t=4.21+(k%7)*.33+(k//7%2)*.14
             bar(t,.05,1.2+(k//7)*.127,.312,.08,.113,('ab7056','bb8366','9d6956')[k%3])
+    if key=='holub17':
+        bar(m,.08,.23,L,.19,1.14,'5e5853')
+        if i==0:
+            # Exposed red brick gable with an attic light above the barred window.
+            for row in range(45):
+                width=L if row<22 else L*(45-row)/23
+                bar(m,.028,.84+row*.146,width,.039,.013,'97593f')
+            for j in range(26):
+                t=(j+.5)*L/26
+                bar(t,.19,.55+.085*sin(j*6.7),L/26-.02,.055,.31,'746961' if j%3 else '524f49')
+            pane(m,5.13,1.42,'e3dcd1',1.17,2)
+            bar(m,.15,3.85,L,.3,.12,'9a523a')
+    if street and key=='holub19':
+        meeting_house(L,hypot(p[2][0]-p[1][0],p[2][1]-p[1][1]),wall,cap)
+    if key=='holub30' and street:
+        for j in range(23):bar(m,.021,.5+j*.14,L,.03,.013,'9f6849')
+        bar(m,.19,h-.38,L+.16,.39,.21,'935d40')
+        for j in range(17):bar(.22+j*.58,.18,h-.6,.21,.33,.31,'c2976d')
     n=count if street else max(1,round(L/(5 if key=='nechWorks' else 3.55)))
     for j in range(n):
         t=L*(j+.5)/n
@@ -144,9 +210,62 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             bar(t,.15,1.42,1.38,.26,2.29,metal)
             bar(t,.3,1.45,1.21,.08,2.14,'624834' if not fence else fence)
             bar(t-.43,.39,1.29,.052,.09,.28,'c4b799')
-            if key!='nechWorks':
+            if key.startswith('pek'):pekarska.porch(key,t)
+            elif key=='holub16':
+                bar(t,.38,1.42,1.19,.07,2.13,'873c27')
+                bar(t,.44,1.93,.79,.07,.87,'536268')
+                bar(t-.43,.45,1.27,.064,.08,.28,'ddbd85')
+            elif key=='holub19':
+                bar(t,.38,1.43,1.22,.06,2.14,'265b9c')
+                bar(t-.43,.45,1.29,.052,.09,.28,'c4b799')
+                bar(t,.22,2.61,1.56,.52,.11,'e6e9ea')
+            elif key!='nechWorks':
                 bar(t,.36,1.93,.84,.05,.79,'445761')
-                if key!='simFive':canopy(t,2.04,1.29)
+                if key not in ('simFive','holub26'):canopy(t,2.04,1.29)
+        elif key.startswith(('lane','frank','nadr')) and street:franko_yards.window(key,t,j)
+        elif key.startswith('pek') and street:pekarska.window(key,t,j)
+        elif key=='holub22' and street:
+            pane(t,1.77,1.51,'853731',1.48,2)
+            for k in range(11):bar(t+(k-5)*.15,.115,2.71,.132,.18,.27,'e6dbbe')
+            for jx in (-.37,.37):
+                for k in range(8):
+                    def arch_pt(q):return (t+jx+.31*cos(q*pi/8),.24,2.36+.082*sin(q*pi/8))
+                    rod(arch_pt(k),arch_pt(k+1),.019,'f1e7d6',n=4)
+        elif key=='holub19' and street:continue
+        elif key=='holub28':
+            if not street or j==1:
+                pane(t,1.65,.91,'375a85' if street else white,1.47,2)
+                if street:bar(t,.21,.87,1.32,.32,.13,'375a85')
+        elif key=='holub25' and street:
+            pane(t,1.66,1.19,'785c4b',1.45,2)
+            for k in range(6):bar(t-.5+k*.2,.27,1.66,.025,.04,1.44,'454848')
+        elif key=='holub17' and i==0:
+            if j==1:
+                pane(m,2.1,2.06,'643d32',1.69,3)
+                for k in range(13):
+                    t=m+(k-6)*.16
+                    rod((t,.37,1.3),(t,.37,2.93),.019,'302d2c',n=5)
+                for z in (1.32,1.65,2.64,2.94):
+                    bar(m,.37,z,2.09,.053,.04,'302d2c')
+        elif key=='holub26':
+            # Recessed infill below the raw lintel.
+            bar(t,.05,1.96,1.31,.13,2.38,'393833')
+            bar(t,.13,1.54,1.16,.06,1.53,'895949' if j%2 else '796e65')
+            for z in range(6):
+                bar(t,.17,.89+.24*z,1.16,.03,.021,'ab9c87')
+            bar(t,.14,3.17,1.68,.22,.21,'756f63')
+        elif key=='holub15':
+            pane(t,1.69,1.09,'47678b',1.64,2)
+            if street or i==1:
+                if j!=1:
+                    a=t+.98
+                    for k in range(13):
+                        def chip(q):
+                            r=.73+.24*sin(19*q+17*j+i)
+                            u=2*pi*q/13
+                            return (a+.46*r*cos(u),.028,1.31+.32*j+.94*r*sin(u))
+                        face([(a,.028,1.31+.32*j),chip(k+1),chip(k)],'b3a793')
+                if j==0:rod((0,.16,2.69),(L,.16,2.69),.035,'726452',n=6)
         elif street and key[3:].isdigit() and key.startswith('sim'):
             pane(t,1.73,1.4,'423c3c' if key=='sim14' else white,1.51,3)
             window_detail(key,t,1.73)
@@ -240,17 +359,36 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         bar(t,.19,h+1,.63,.1,.79,'383633')
     if street:street_details(key,L,h,door,cap,wall)
     rotate(prev,*axis)
-verts,faces,slope,_=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1])[osm]
+verts,faces,slope,_=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1]).get(osm,([],[],0,None))
+assert verts or key=='holubWorks'
 pts=[(x-X,Z-z,h+d*(.21 if key=='nechWorks' else slope)) for x,z,d in verts]
-if key=='nechThirteen':
+if key=='holubWorks':
+    face([(x-X,Z-z,h-.19) for x,z in reversed(p[:-1])],cap)
+elif key=='holub19':
+    pts=[]
+elif key=='holub26':
+    # Roof not visible behind parapet, provisional inset slab.
+    face([(x-X,Z-z,h-.16) for x,z in p[:-1]],cap)
+    pts=[]
+elif key in ('nechThirteen','holub17','holub16','pek5','pek7','pek13'):
     # Ridge between the short gable ends. Preserve all four mapped corners.
     corners=[(x-X,Z-z,h) for x,z in p[:-1]]
     a,b,c,d=corners
+    if key in ('holub17','pek5'):a,b,c,d=d,a,b,c
     def peak(a,b):
-        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+4.41)
+        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+{'holub17':3.37,'pek5':2.2,'pek7':2.46,'pek13':2.33}.get(key,4.41))
     r,q=peak(b,c),peak(d,a)
     face([a,b,r,q],cap)
     face([r,c,d,q],cap)
+    if key=='holub16':
+        # The ridge runs parallel to the street. Raised tile courses on both slopes.
+        def mix(a,b,t):return tuple(x*(1-t)+y*t for x,y in zip(a,b))
+        for left,right in ((a,b),(d,c)):
+            for k in range(1,18):
+                rod(mix(left,q,k/18),mix(right,r,k/18),.038,'902d29',n=5)
+            for k in range(1,33):
+                rod(mix(left,right,k/33),mix(q,r,k/33),.046,'c44338',n=5)
+        rod(q,r,.115,'ad362f',n=7)
     for u,v,w in ((b,c,r),(d,a,q)):
         face([u,v,w],wall)
         for t in (u,v):rod(t,w,.106,'404952',n=6)
@@ -261,13 +399,77 @@ for x,y,z in pts[-1:]:
     bar(x,y,z+.23,.55,.72,1.52,'995c40')
     bar(x,y,z+1,.71,.86,.12,'745447')
 finish(key+'House','building')
-for j,d in enumerate((1.69,1.37)):bar(door,d/2,.14*(j+1)-.5,2.04,d,1,'92877c')
+if key=='holubWorks':
+    for j in range(7):
+        d=3.55-.32*j
+        bar(door,d/2,.16*(j+1)-.74,4.01,d,1.48,'888a90')
+else:
+    for j,d in enumerate((1.69,1.37)):bar(door,d/2,.14*(j+1)-.5,2.04,d,1,'92877c')
 rotate(set(),*front)
 finish(key+'Stairs','site')
 rails=[]
+if key=='holubWorks':
+    for t in (.46,5.1,10.33,13.43):rails.append([t,1,.72,2])
+    rails.append([2.78,.235,4.04,.47])
+if key=='holubCorner':
+    for t in (.35,span-.35):rails.append([t,.71,.29,.29])
 if key=='sim14':rails.append([span*2/3,.5,3.55,1])
 areas=[(door,2.34,2.27,4.68)]
 bar(door,2.34,-.03,2.27,4.68,.083,'a09a90')
+if key.startswith(('lane','frank','nadr')):franko_yards.site(key,span,door,rails,areas)
+if key=='pek11':pekarska.garage(rails,areas)
+if key=='holub19':
+    balustrade(span,door,rails,areas)
+if key=='holub17':
+    # Gate continues the building line down the street.
+    gate_before=set(bm.verts)
+    rails.append([span+.21,2.54,.46,5.12])
+    areas.append([span+1.1,2.54,2.2,5.12])
+    bar(-2.54,1.1,-.03,5.12,2.2,.09,'918982')
+    for t in (-4.94,-3.48,-.22):
+        bar(t,.21,1.13,.42,.49,2.33,wall)
+        for k in range(15):bar(t,.21,.15*k,.43,.5,.015,'97593f')
+        bar(t,.21,2.34,.54,.56,.14,'5d504a')
+    for a,b in ((-4.74,-3.68),(-3.28,-1.86),(-1.84,-.42)):
+        bar((a+b)/2,.23,1.01,b-a,.16,2.08,'403638')
+        for k in range(7):
+            bar(a+(b-a)*(k+.5)/7,.33,1.04,.032,.05,1.96,'554446')
+        for z in (.19,1.96):bar((a+b)/2,.35,z,b-a,.06,.062,'241f22')
+    # Rotate the gate from the street frame into the side entry frame.
+    rotate(gate_before,-pi/2,span,0)
+    bar(span-2.42,3.47,-.032,4.87,1.91,.083,'968e83')
+    areas.append([span-2.42,3.47,4.87,1.91])
+if key=='holub26':
+    # Stone footing and block wall, leave the approach clear.
+    width=door-1.6
+    rails.append([width/2,2.45,width,.34])
+    bar(width/2,2.45,.81,width,.31,1.78,'796d60')
+    for row in range(4):
+        for j in range(16):
+            shade=('64564c','948371','87766b','685f53','a48e74')[(row*7+j*j+j//3)%5]
+            t=(j+.5+.21*sin(row*4+j))*width/16
+            z=.14+.26*row+.032*sin(j*9)
+            stone=[]
+            for k in range(7):
+                u=-2*pi*k/7
+                stone.append((t+(.25+.035*cos(j*3+k))*cos(u),2.62,z+.125*sin(u)))
+            face(stone,shade)
+    for row in range(3):
+        for j in range(12):
+            bar((j+.5)*width/12,2.63,1.19+.23*row,width/12-.024,.09,.21,'afa79b')
+    for t in (.15,width/2,width-.15):
+        bar(t,2.44,.96,.34,.51,2.11,'958979')
+    bar(width/2,2.45,1.8,width,.49,.1,'534d45')
+    for t in (1,4.6):bar(t,2.44,2.4,.08,.08,2.1,metal)
+    bar(2.8,2.44,2.94,4.39,.14,1.69,'442e2b')
+    for z in (2.24,3.62):bar(2.8,2.53,z,4.17,.03,.048,'e5b973')
+    for t in (1.45,2.65,3.85):
+        bar(t,2.55,2.82,.66,.06,.32,'d8a444')
+        bar(t-.17,2.55,3.12,.33,.06,.34,'dbb564')
+        bar(t+.36,2.55,3.05,.05,.06,.76,'c4b8aa')
+        bar(t+.55,2.55,2.7,.42,.06,.05,'c4b8aa')
+        for side in (-1,1):
+            rod((t+side*.21,2.55,2.65),(t+side*.21,2.63,2.65),.14,'272523',n=9)
 if key=='simBarn':
     # Long sheet-metal garage beside the gate, approximate setback.
     rails.append([10.67,6.45,7.06,3.54])
@@ -319,12 +521,25 @@ if key=='lebStreetStore':
         bar(t,2.01,-.036,3.41,4.02,.09,'a19b92')
         areas.append((t,2.01,3.41,4.02))
 if fence:
-    for a,b in [(4.4 if key=='lebLaneFive' else 0,door-1.42),(door+1.42,span)]:
+    fences=[(4.4 if key=='lebLaneFive' else 0,door-1.42),(door+1.42,span)]
+    if key=='pek10':
+        # Leave the garage driveway open beside the pedestrian entrance.
+        fences=[(0,span/2-1.87),(door+1.42,span)]
+        areas.append([span/2,2.38,3.65,4.76])
+        bar(span/2,2.38,-.045,3.65,4.76,.11,'897f75')
+    for a,b in fences:
         w=b-a
         if w<.28:continue
         t=(a+b)/2
         rails.append([t,3.1,w,.17])
-        bar(t,3.1,.77,w,.12,1.67,fence)
+        if key=='holub16':
+            bar(t,3.1,.22,w,.12,.52,fence)
+            for k in range(round(w/.16)):
+                bar(a+.08+.16*k,3.1,.98,.038,.06,1.21,fence)
+            for x in (a,b):
+                bar(x,3.1,.91,.36,.38,1.94,'ae684a')
+                bar(x,3.1,1.93,.44,.47,.12,'784f43')
+        else:bar(t,3.1,.77,w,.12,1.67,fence)
         for z in (.21,1.53):bar(t,3.19,z,w,.071,.074,metal)
         n=max(1,round(w/.31))
         for k in range(n):bar(a+(k+.5)*w/n,3.17,.82,.026,.032,1.54,'5a5951')
