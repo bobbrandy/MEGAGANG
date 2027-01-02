@@ -21,7 +21,7 @@ function showHeroStats(){
  const [role,stats,record]=document.querySelector('#heroStats').children
  role.textContent=roles.list[id][1]+' · Рівень '+level
  stats.textContent='ЗД '+equipmentRoom.maxHealth(level,gear)+'　Шкода +'+gear.power+'%　Захист '+gear.guard+'%'
- record.textContent='Здолано '+profile.kills+'　Ватажки '+profile.bosses+'　Рекорд рівня '+profile.best
+ record.textContent='Здолано '+profile.kills+'　Ватажки '+profile.bosses+'　Рекорд хвиль '+profile.bestWave
 }
 function selectHero(){
  const id=heroIds[picker.selectedIndex],i=heroStyle()
