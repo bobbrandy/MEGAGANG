@@ -53,6 +53,26 @@ for i,(x,y) in enumerate(plan):
     if i<2:
         for t in bays[i]:window(t,i==1 and t>20 or i==0 and t<12)
         for t in doors[i]:door(t,i==1)
+        if i==0:
+            # Solid green door and barred transom beside the shuttered shop windows.
+            bar(6.3,.416,1.81,1.47,.038,1.86,'294b37')
+            for j in range(10):bar(5.68+j*.136,.423,3.01,.021,.036,.51,metal)
+            for t,n in ((8.52,4),(10.64,13),(13.13,8)):
+                bar(t,.33,3.43,1.49,.18,.22,'d0cec2')
+                for j in range(n):
+                    bar(t,.321,3.271-.087*j,1.31,.064,.082,'c0bdb3' if j%2 else 'b5b4ac')
+                bar(t,.342,3.31-.087*n,1.35,.067,.053,metal)
+            for t in (3.15,20.8):
+                bar(t,.17,.46,.24,.084,.2,'36322f')
+                for j in range(4):bar(t,.22,.39+j*.045,.23,.028,.018,metal)
+        else:
+            rod((16.89,.29,.29),(16.89,.29,4.24),.072,'c5c6bf')
+            rod((16.89,.29,.29),(16.89,.57,.14),.073,'c5c6bf')
+            for z in (.48,2.24,3.82):bar(16.89,.232,z,.181,.22,.056,metal)
+            for t in (9.52,14.61):
+                bar(t,.26,3.43,1.46,.18,.24,'ded7ca')
+                for u in (-.43,-.22,.22,.43):
+                    bar(t+u,.256,2.06,.02,.018,1.44,'b5ada1')
         for t in [.36,l-.37]:
             bar(t,.09,2.49,.52,.21,3.22,cream)
             rod((t,.29,.62),(t,.29,4.36),.071,'8e8477',n=7)
@@ -88,6 +108,9 @@ for i in range(2):
         for k in range(4):
             d=2.19-.32*k
             bar(t,d/2,.121*(k+1)-.113,2.12,d,.226,'c7b9a2')
+            for j in range(7):
+                bar(t+(j-3)*.302,d+.006,.121*(k+1)-.058,.297,.018,.112,'e1dbce')
+            bar(t,d-.03,.121*(k+1)+.002,2.12,.06,.008,'9f9686')
         for s in [-1,1]:
             bar(t+1.13*s,.54,.23,.14,1.08,.56,stone)
         for r in range(4):
