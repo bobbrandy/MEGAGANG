@@ -54,6 +54,11 @@ function clubLane(id,edges,h){
 }
 
 const sotniCourts={
+ 1058015870:['komShed',komShedKit,komShedPlot,4],
+ 1058015872:['komDepot',komDepotKit,komDepotPlot,2],
+ 1058015873:['komStore',komStoreKit,komStorePlot,2],
+ 1058015874:['komBooth',komBoothKit,komBoothPlot,3],
+ 1058015878:['komLong',komLongKit,komLongPlot,2],
  288092139:['komFour',komFourKit,komFourPlot,3],
  288092140:['komSix',komSixKit,komSixPlot,6],
  288092141:['komThree',komThreeKit,komThreePlot,3],
@@ -71,9 +76,8 @@ const sotniCourts={
  288204935:['sotniYard35',sotniYard35Kit,sotniYard35Plot]
 }
 const sotniCourtPaths=[],sotniCourtAccess=[]
-function addSotniCourt(id,edges){
+function addSotniCourt(id,edges,[x,z]){
  const [name,kit,[doors,rails,areas],index=1]=sotniCourts[id],e=edges[index]
- const [x,z]=edges[0].at(edges[0].l,0)
  openParkKit(name,kit,x,z,0)
  if(id===288154271){
   const [,,title,ink]=clubFronts.get(id)

@@ -631,7 +631,7 @@ function details(id,kind,points,h,roof,heights){
  if(id===98662985)return mudroho26()
  if(id===98663061){mudrohoBlock(id,edges,heights);pitchedRoof(id,h,roof,edges);return}
  if(zamWorks[id])return zamWorkshop(id,edges,h,roof)
- if(sotniCourts[id])return addSotniCourt(id,edges)
+ if(sotniCourts[id])return addSotniCourt(id,edges,points[0])
  if(clubRows[id])return clubRow(id,edges,heights,roof)
  if(id>=1058005747&&id<=1058005752)return hotelOutbuilding(id,edges,h)
  if(id===223259307)return theatreShell(edges,heights,roof)
