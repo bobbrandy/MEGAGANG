@@ -1,0 +1,13 @@
+# Максима Железняка, центр 0/0
+
+Автор bobbrandy, ветка `bobbrandy/centre-zalizniaka`.
+
+## Улица и переулок, первые 13 из 35
+
+Собраны отдельные Blender-сцены для восьми домов на улице и пяти в переулке. У [№10](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105740%2C49.789795&panorama%5Bdirection%5D=248%2C2&panorama%5Bfull%5D=true) добавлены ломаные скаты, светлая ограда с кирпичными столбами и труба. У [№8](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105135%2C49.789605&panorama%5Bdirection%5D=129%2C2&panorama%5Bfull%5D=true) виден кирпичный торец, у [№13/27](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105740%2C49.789795&panorama%5Bdirection%5D=315%2C2&panorama%5Bfull%5D=true) застеклённая пристройка. [№62](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.104842%2C49.790884&panorama%5Bdirection%5D=47%2C2&panorama%5Bfull%5D=true) частично виден с края квартала за зелёным штакетником.
+
+Год панорам не установлен. Для №9 и 11 в переулке и №64, 66, 79, 81, 83, 85 и 87 на улице фасады оценочные. Вид с перекрёстка не позволяет надёжно различить дальние дома и сопоставить все метки с контурами. Для четырёх частично сверенных домов также нужны независимые фото, задние фасады и уточнение границ участков. В счётчик полностью принятых зданий эти объекты не входят.
+
+Запустить tools/nechuy.py через Blender Python с OSM ID из survey/building-review.csv для моделей zal*. Отделка и участки в tools/zalizniaka.py, сцены models/zal*.blend, игровые комплекты maps/assets/zal*Kit.js, подключение maps/center.html и maps/club-lane.js. Реестры survey, tools/city-inventory.py и CITY_PROGRESS.md. В Chrome из (26,870) смотреть на (33,878), из (52,849) на (48,843). У №81, 83 и 87 укорочены дорожки, чтобы они не выходили на проезжую часть. В tools/route-check.py проверяются три точки внутри веранды и пять точек прохода к входу.
+
+Прошли повторное открытие и сверка геометрии 13 Blender-сцен, 52 ракурса Chrome, check-js, route-check с проверкой веранды, пересборка инвентаря, sector-progress и centre-audit.

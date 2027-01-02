@@ -6,11 +6,24 @@ from square_kit import rotate,face
 from site_export import root,scene,finish,export
 from flats_joinery import pane,balcony
 from holubyna import meeting_house,balustrade,works_wall,north_wall
-import pekarska,franko_yards,kotlia
+import pekarska,franko_yards,kotlia,zalizniaka
 from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '279652454':('zal79',1,3.26,'cfb598','887467',3,2,'516253'),
+ '279652455':('zal81',1,3.08,'e2d9c5','766858',3,0,None),
+ '279652456':('zal83',1,3.54,'b37354','57595d',4,1,None),
+ '279652457':('zal85',2,3.76,'dbd0b8','875347',3,1,'4c7561'),
+ '279652458':('zal87',1,3.25,'dedbd1','815145',3,0,None),
+ '279656086':('zal62',3,3.33,'e4e6df','8c8370',4,1,None),
+ '279656087':('zal64',3,3.51,'d7d9d3','72736f',2,0,'618070'),
+ '279656089':('zal66',3,3.82,'bd8669','5b5149',5,3,'465d75'),
+ '279869207':('zalLane10',3,3.29,'d8d8d1','5c6061',4,1,None),
+ '279869208':('zalLane8',3,5.92,'9b5b40','675552',3,2,None),
+ '279875336':('zalLane13',1,3.45,'e3e3da','73695e',4,3,None),
+ '279875338':('zalLane11',2,3.17,'e6e5dc','818164',4,2,None),
+ '279875340':('zalLane9',1,3.19,'b66a44','46593a',3,0,'687164'),
  '279648708':('kot50',1,4.24,'b95e3b','324353',3,2,'a65739'),
  '279652079':('kot48',2,3.54,'e7dac8','7a6857',3,1,'786157'),
  '279652080':('kot46',0,3.16,'d7d1bb','6d685d',3,0,None),
@@ -176,6 +189,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         rotate(prev,*axis)
         continue
     if key.startswith(('lane','frank','nadr')):franko_yards.walls(key,i,L,h,street)
+    if key.startswith('zal'):zalizniaka.walls(key,L,h,i,street)
     if key.startswith('kot'):kotlia.walls(key,L,street,i)
     if key=='pek15' and i==2:pekarska.dormer(m,h)
     if key.startswith('pek'):pekarska.walls(key,L,h,street)
@@ -271,6 +285,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
                 bar(t,.36,1.93,.84,.05,.79,'445761')
                 if key not in ('simFive','holub26','frank37','kot36','kot32'):canopy(t,2.04,1.29)
         elif street and (key in ('kot32','kot40') or (key=='kot36' and j==1)):continue
+        elif key=='zalLane13' and street and j<2:continue
         elif key=='kot42':
             kotlia.long_window(t,street and j>=7)
         elif key=='kot21' and street:
@@ -430,13 +445,15 @@ elif key=='holub26':
     # Roof not visible behind parapet, provisional inset slab.
     face([(x-X,Z-z,h-.16) for x,z in p[:-1]],cap)
     pts=[]
-elif border or key in ('kot50','kot29','kot33','kot52','kot54','kot56','kot23','kot21','kot30','kot34','nechThirteen','holub17','holub16','pek5','pek7','pek13'):
+elif key=='zalLane10':
+    pts=[zalizniaka.mansard([(x-X,Z-z,h) for x,z in p[:-1]],h,wall,cap)]
+elif border or key in ('zalLane8','zalLane13','zalLane9','zal79','zal83','zal87','kot50','kot29','kot33','kot52','kot54','kot56','kot23','kot21','kot30','kot34','nechThirteen','holub17','holub16','pek5','pek7','pek13'):
     # Ridge between the short gable ends. Preserve all four mapped corners.
     corners=[(x-X,Z-z,h) for x,z in p[:-1]]
     a,b,c,d=corners
     if key in ('holub17','pek5','nadr39','kot17a','kot17'):a,b,c,d=d,a,b,c
     def peak(a,b):
-        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+{'kot50':3.67,'kot29':2.11,'kot33':2.78,'kot52':2.34,'kot54':2.02,'kot56':2.21,'kot17a':3.58,'kot17':2.37,'kot24':1.68,'kot23':3.69,'kot21':2.12,'kot30':3.51,'kot34':3.69,'frank37':2.14,'nadr39':3.11,'nadr41':2.08,'frank10':2.37,'holub17':3.37,'pek5':2.2,'pek7':2.46,'pek13':2.33}.get(key,4.41))
+        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+{'zalLane8':2.54,'zalLane13':2.62,'zalLane9':2.64,'zal79':2.13,'zal83':2.28,'zal87':2.25,'kot50':3.67,'kot29':2.11,'kot33':2.78,'kot52':2.34,'kot54':2.02,'kot56':2.21,'kot17a':3.58,'kot17':2.37,'kot24':1.68,'kot23':3.69,'kot21':2.12,'kot30':3.51,'kot34':3.69,'frank37':2.14,'nadr39':3.11,'nadr41':2.08,'frank10':2.37,'holub17':3.37,'pek5':2.2,'pek7':2.46,'pek13':2.33}.get(key,4.41))
     r,q=peak(b,c),peak(d,a)
     face([a,b,r,q],cap)
     face([r,c,d,q],cap)
@@ -474,9 +491,11 @@ if key=='holubWorks':
 if key=='holubCorner':
     for t in (.35,span-.35):rails.append([t,.71,.29,.29])
 if key=='sim14':rails.append([span*2/3,.5,3.55,1])
-areas=[(door,2.34,2.27,4.68)]
-bar(door,2.34,-.03,2.27,4.68,.083,'a09a90')
+walk_length={'zal81':2.09,'zal83':1.91,'zal87':1.72}.get(key,4.68)
+areas=[(door,walk_length/2,2.27,walk_length)]
+bar(door,walk_length/2,-.03,2.27,walk_length,.083,'a09a90')
 if key.startswith(('lane','frank','nadr')):franko_yards.site(key,span,door,rails,areas)
+if key.startswith('zal'):zalizniaka.site(key,span,door,rails,areas)
 if key.startswith('kot'):kotlia.site(key,span,door,rails,areas)
 if key=='pek11':pekarska.garage(rails,areas)
 if key=='holub19':
