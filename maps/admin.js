@@ -41,7 +41,7 @@ function button(parent,text,click,pressed){
 async function control(action,p,question,run){
  if(!confirm(question+'?'))return
  try{
-  await api({action,target:p?.id,run})
+  await api({action,target:p?.id,run,enabled:action==='godMode'?!p.godMode:undefined})
   await refresh()
  }catch(code){fail(code)}
 }
@@ -64,12 +64,14 @@ function render(){
   const active=p.id===selected
   if(p.id.includes(el('filter').value.trim().toLowerCase())){
    const state=p.banned?'Бан':p.runs.length?'У грі':p.online?'Меню':'Офлайн'
-   button(list,p.name+' · '+state+(p.unread?'　+'+p.unread:''),()=>choose(p),active)
+   button(list,p.name+' · '+state+(p.godMode?' · Безсмертя':'')+(p.unread?'　+'+p.unread:''),()=>choose(p),active)
   }
   if(active){
    const h=document.createElement('h3')
    h.textContent=p.name
    info.append(h)
+   const mode=p.godMode?'Вимкнути безсмертя':'Увімкнути безсмертя'
+   button(info,'Безсмертя · '+(p.godMode?'увімкнено':'вимкнено'),()=>control('godMode',p,mode+' для '+p.name),p.godMode)
    if(!p.self){
     const label=p.banned?'Розбанити':'Забанити'
     button(info,label,()=>control(p.banned?'unban':'ban',p,label+' '+p.name))

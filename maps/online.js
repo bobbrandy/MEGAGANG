@@ -405,6 +405,7 @@ const onlineCity=(()=>{
  }
  const url='api/world',headers={'Content-Type':'application/json'}
  function leave(){
+  battle.godMode=false
   if(!enabled)return
   generation++;clearTimeout(timer);controller?.abort()
   if(key)fetch(url,{method:'POST',headers,body:JSON.stringify({key,leave:true,defeat:battle.hp?0:defeat}),keepalive:true}).catch(()=>{})
@@ -450,6 +451,7 @@ const onlineCity=(()=>{
    if(playing){
     const joining=!key
     key=data.key;safe=data.safe
+    battle.godMode=data.godMode===true
     if(!active()){restart();return}
     if(joining&&battle.elapsed<2&&data.peers.some(p=>distance(p)<1)){
      const pos=hero.position
@@ -467,7 +469,7 @@ const onlineCity=(()=>{
     sync(data.peers)
    }
   }catch(error){
-   if(version===generation){status(null);clear();delay=1200;console.warn('Онлайн',error)}
+   if(version===generation){battle.godMode=false;status(null);clear();delay=1200;console.warn('Онлайн',error)}
   }finally{
    clearTimeout(cancel)
    if(version===generation)timer=setTimeout(exchange,delay)

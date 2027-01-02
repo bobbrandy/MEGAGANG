@@ -100,7 +100,7 @@ module.exports=function exchange(input,send,account){
    const reach=range.get(hit.weapon)
    if(!reach||other.pending.length>=64)continue
    if(hit.slot===-1){
-    if(!rivals(player.home,other.home))continue
+    if(exchange.isGod?.(other.account)||!rivals(player.home,other.home))continue
     if(now<other.ready||now<player.ready||distance(runner,other.state)>reach+2||Math.abs(y-other.state.y)>5)continue
     const previous=player.attacks.get(other.id)||0
     if(now-previous<250)continue
@@ -118,7 +118,7 @@ module.exports=function exchange(input,send,account){
  const raid=raids.park.update(players,player,hits,range,now)
  const market=raids.market.update(players,player,hits,range,now)
  const vega=raids.vega.update(players,player,hits,range,now)
- return send(200,{raid,market,vega,key:player.key,id:player.id,online:players.size,safe:player.state.safe,peers,hits:player.pending})
+ return send(200,{raid,market,vega,godMode:!!exchange.isGod?.(player.account),key:player.key,id:player.id,online:players.size,safe:player.state.safe,peers,hits:player.pending})
 }
 
 // Only expose public run data to the authenticated dashboard.

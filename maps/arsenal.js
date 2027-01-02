@@ -187,7 +187,7 @@ const battle=(()=>{
   ui('.runClock span').textContent=state.kills
  }
  function contact(damage=10){
-  if(state.immune>0||state.call>0)return
+  if(state.godMode||state.immune>0||state.call>0)return
   const hit=Math.max(1,Math.round(damage*(1-state.gear.guard/100)*100)/100)
   sfx.play('hurt')
   state.lastDamageAt=state.abilityTime
