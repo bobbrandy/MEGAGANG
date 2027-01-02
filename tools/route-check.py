@@ -1048,6 +1048,9 @@ test.dormSteps=dormSixEntries.map(e=>{
 test.dormSix=dormSixEntries.map(e=>[-.65,0,.65].every(s=>
  Array.from({length:47},(_,j)=>yardClear(...e.at(e.l/2+s,2+j*.1))).every(Boolean)))
 test.sixGate=[-1.6,0,1.6].every(s=>Array.from({length:46},(_,j)=>yardClear(...sixStoreGate.at(sixStoreGate.l/2+s,.9+j*.1))).every(Boolean))
+test.sotniArches=[-4.44,0,4.44].map(offset=>[-.35,0,.35].every(s=>
+ Array.from({length:81},(_,i)=>yardClear(...sotniArchesFront.at(sotniArchesFront.l/2+s+offset*Math.max(0,1-Math.max(0,i-12)/17),.84+i*.1))).every(Boolean)))
+test.sotniFences=sotniArchesRails.every(([t,d])=>!free(...sotniArchesFront.at(t,d)))
 test.central15Doors=central15Front.map(e=>[-.35,0,.35].every(s=>
  Array.from({length:43},(_,j)=>yardClear(...e.at(e.l/2+s,.86+j*.1))).every(Boolean)))
 test.central15Trees=[1.13,central15Front[1].l-1.13].every(t=>!free(...central15Front[1].at(t,2.28)))
@@ -1572,6 +1575,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(clear and solid and step<.19 for clear,solid,step in results["brigadeBankDoors"])
  assert all(clear and step<.19 for clear,step in results["centralPassage"])
  assert results["dormSteps"]==[True,True] and results["dormSix"]==[True,True] and results["sixGate"]
+ assert results["sotniArches"]==[True,True,True] and results["sotniFences"]
  assert results["central15Doors"]==[True,True] and results["central15Trees"]
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])
@@ -1683,7 +1687,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert sorted(results["smoliana"])==[[i,0,True,True] for i in [1,2,3,4,5,6,7,9]]
  assert results["hotelCourt"]
  assert results["squareShopsOpen"]==[True]*3
- assert results["squareDoors"]==[True]*68
+ assert results["squareDoors"]==[True]*69
  assert all(results["eastStreets"])
  assert all(results["clinicAccess"]) and results["crystalFront"],(results["clinicAccess"],results["crystalFront"])
  assert all(not b and abs(h-3.1)<.01 for _,_,b,h in results["marketBays"]),results["marketBays"]

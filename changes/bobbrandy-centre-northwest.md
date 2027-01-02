@@ -73,3 +73,11 @@ bobbrandy, ветка bobbrandy/centre-northwest. На [панораме 2011 г
 Запустить tools/brigade-six.py через bpy с аргументом 108637777 или 1057999255. Исходники models/dormSix и sixStore с ID в имени, наборы в maps/assets. Подключены в maps/center.html, maps/district.js и maps/boulevard.js. Для травы в maps/environment.js используются границы экспортированных площадок. В tools/route-check.py проверяются высоты ступеней, подходы и въезд, в Blender отдельно проверена поверхность каждой ступени. Из (363,161) проверить лестницу у улицы, из (391,151) дворовую, из (374,215) ворота. Обновлены tools/city-inventory.py, survey и CITY_PROGRESS.md. В партии 19 из 35.
 
 Прошли sh tools/check-js.sh, tools/route-check.py, сравнение реестра, 13 ракурсов Chrome и шесть замеров tools/city-check.py --facades при ширине 1152, от 59,98 до 60,02 FPS.
+
+## Три арки на Героев Небесной Сотни
+
+bobbrandy, ветка bobbrandy/centre-northwest. На [панораме Яндекса 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110914%2C49.796584&panorama%5Bdirection%5D=173%2C0&panorama%5Bfull%5D=true) у дома между общежитием №6 и проездом к Клубному переулку видна метка 35. У контура 108637775 в OSM указан №32. Адрес оставлен спорным. По панораме восстановлены пять окон второго этажа, три арочных входа и историческая вывеска «Комод». Актуальный арендатор не подтверждён, независимое фото фасада не найдено. Двор, скаты и боковые стены оценочные.
+
+Запустить tools/sotni-arches.py через bpy для получения models/sotniArches-108637775.blend и maps/assets/sotniArchesKit.js. Подключение в maps/center.html, maps/district.js и maps/club-lane.js. Перенос деревьев и исключение травы на плитах в maps/environment.js. В tools/route-check.py проверяются три подхода по всей ширине, ограды и новая общая ступень. Обновлены реестр в survey, tools/city-inventory.py и CITY_PROGRESS.md. В Chrome из (422,99) подойти между оградами к каждому входу. В партии 20 из 35.
+
+Прошли sh tools/check-js.sh, tools/route-check.py, сравнение реестра, 7 ракурсов Chrome и три замера tools/city-check.py --facades при ширине 1152, от 60,00 до 60,03 FPS.

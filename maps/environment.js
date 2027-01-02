@@ -261,6 +261,8 @@ function fitCentreGreen(lawn){
 
 // Estimated trees only. Keep the centre footway axes clear without rerolling species.
 const walkTreeMoves=[
+ [417.2735,115.3343,415.07,112.52,true],
+ [430.1846,112.3242,431.98,110.41,true],
  [618.2,197.48,617.87,197.11,true], // existing tree pit in paving
  [364.48,178.45,359.98,178.45],
  [364.08,168.86,359.58,168.86],
@@ -326,8 +328,16 @@ function groundCover(){
   if(lawn(x,z)&&free(x,z)&&!treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<2.5))plantTree(x,z,type,h,turn)
  }
  clearWalkTrees(lawn)
- // Rectangles exported with the residential and warehouse sites, in map metres.
- for(const [x,z,dx,dz,w,b] of [...brigadeFlat21Paths,...brigadeFlat25Paths,...dormSixPaths,...sixStorePaths]){
+ // Keep trees in the two planted strips, away from the three doorways.
+ const archEdge=sotniArchesFront
+ for(const [t,d] of [[2.3,5.75],[8.65,5.75],[20.26,5.75],[25.7,5.75]]){
+  const [x,z]=archEdge.at(t,d)
+  const tree=treeSites.find(([a,b])=>Math.hypot(x-a,z-b)<2.1)
+  if(tree){tree[0]=x;tree[1]=z}
+  else if(free(x,z))plantTree(x,z,0,9+t*.06,t)
+ }
+ // Paving rectangles exported with the Blender sites, in map metres.
+ for(const [x,z,dx,dz,w,b] of [...brigadeFlat21Paths,...brigadeFlat25Paths,...dormSixPaths,...sixStorePaths,...sotniArchesPaths]){
   const X=Math.abs(dx)*w+Math.abs(dz)*b+.5,Z=Math.abs(dz)*w+Math.abs(dx)*b+.5
   for(let i=Math.floor((x-X)*3);i<=(x+X)*3;i++)for(let j=Math.floor((z-Z)*3);j<=(z+Z)*3;j++){
    const u=(i+.5)/3-x,v=(j+.5)/3-z

@@ -5,9 +5,8 @@ const clubFronts=new Map([
 ])
 function clubLane(id,edges,h){
  const institution=clubFronts.get(id)
- if(!institution&&![108637775,1058013869].includes(id))return
+ if(!institution&&id!==1058013869)return
  const targets={
-  108637775:[421,117],
   1058013869:[565,159]
  }
  const [x,z,title,ink]=institution||targets[id]
@@ -52,15 +51,17 @@ function clubLane(id,edges,h){
   box(m,1.1,-.28,3.55,.91,2.32,'#a39c90')
   return
  }
- if(id===108637775){
-  for(const t of [m-8,m+8]){
-   box(t,.27,1.44,6.8,2.82,.38,'#453337')
-   for(let j=-2;j<=2;j++)box(t+j*1.26,.5,1.49,1.15,2.33,.12,'#465057')
-   box(t,1.04,3.09,7.19,.21,2.32,'#583b33')
-   for(let j=-7;j<=7;j++)box(t+j*.47,2.12,2.92,.47,.37,.14,j%2?'#77382e':'#dfc392')
-   for(const s of [-1,1])box(t+s*3.31,1.94,1.5,.1,3,.1,'#37292c')
-  }
- }
+}
+
+let sotniArchesFront
+function addSotniArches(e){
+ sotniArchesFront=e
+ openParkKit('sotniArches',sotniArchesKit,e.x,e.z,0)
+ facadePart('sotniArchesStep',e.x,0,e.z)
+ const frame=parkFrame(e.x,e.z,e.A)
+ for(const [t,d,w,b] of sotniArchesRails)frame.solid(t,-d,w,b)
+ squareStairs.push({e,centre:e.l/2,width:15.2,d:2.28,n:1,rise:.15,base:pad})
+ displayedBusinesses.push(['Комод',...e.at(e.l/2,.27)])
 }
 
 // Front edge index, estimated window spacing and trim.
