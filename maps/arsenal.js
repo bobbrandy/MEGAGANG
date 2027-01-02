@@ -286,7 +286,7 @@ const battle=(()=>{
  }
  state.power=power
  function update(dt){
-  if(tutorial.active||transport.locked){tick();return}
+  if(state.hp&&(tutorial.active||transport.locked)){tick();return}
   const previous=state.wave
   state.elapsed+=dt
   const index=runRules.phase(state.elapsed)

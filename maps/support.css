@@ -1,0 +1,10 @@
+.support,.desk{font:15px/1.45 system-ui;color:#e8f4ee;background:url(assets/admin-panel.png) center/100% 100%;padding:16px;min-width:0}
+.support [role=log]{height:min(32dvh,340px);overflow:auto;overflow-wrap:anywhere;white-space:pre-wrap;user-select:text}
+.support [role=log]>div{margin:10px 0}
+.support strong,.desk h2{color:#f3cb91;font-size:14px}
+.support form,#account .support form{display:flex;align-items:center;gap:6px;margin:10px 0 0}
+.support input,#account .support input{flex:1;min-width:0;margin:0}
+#account .support button{flex:none}
+.desk button,.desk input,#account #writeAdmin,#account .support button{background:url(assets/admin-button.png) center/100% 100%;padding:10px;color:inherit;border:0;font:inherit;cursor:pointer}
+.desk button:is(:hover,[aria-pressed=true]),#account #writeAdmin:hover,#account .support button:hover{background-image:url(assets/admin-active.png)}
+#account #writeAdmin{width:100%;margin-top:12px}

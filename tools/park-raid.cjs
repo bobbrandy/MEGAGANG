@@ -1,7 +1,7 @@
 const {parkPose,marketPose,vegaPose}=require('../maps/homes.js')
 const fs=require('node:fs')
 const {randomInt}=require('node:crypto')
-const maxHp=12000,delay=30*60*1000
+const maxHp=60000,delay=30*60*1000
 function createRaid(pose,slot,reward,filename){
  let hp=maxHp,next=0,file,spawn=Date.now()
  function persist(directory){
