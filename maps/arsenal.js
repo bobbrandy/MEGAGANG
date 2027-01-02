@@ -49,7 +49,7 @@ const battle=(()=>{
   ui('.bossMarker').hidden=true
   ui('.xpGain').hidden=true
   numbers.length=0;ui('.hits').replaceChildren()
-  Object.assign(state,{elapsed:0,gainTime:0,gain:0,totalXp:0,items:[],hp:100,level:1,xp:0,need:3,kills:0,call:0,immune:0,paused:false})
+  Object.assign(state,{elapsed:0,gainTime:0,gain:0,totalXp:0,items:[],hp:100,level:1,xp:0,need:3,kills:0,dropUntil:0,call:0,immune:0,paused:false})
   dialog.hidden=true;hud.classList.remove('hurt')
   runnerFaces.react(state.heroId,false)
   roles.reset()
@@ -136,7 +136,7 @@ const battle=(()=>{
   ui('.xpTrack span').textContent=state.xp+' / '+state.need
   ui('.healthTrack i').style.width=100*state.hp/state.maxHp+'%'
   ui('.healthTrack span').textContent=Math.ceil(state.hp)+' / '+state.maxHp
-  ui('.runClock span').textContent=state.kills
+  showWallet()
   ui('.passive span').textContent=heroName
   ui('.loadout').innerHTML=Array.from({length:state.capacity},(_,i)=>{
    const w=state.items[i]
@@ -146,7 +146,15 @@ const battle=(()=>{
   state.items.forEach((w,i)=>w.bar=ui('.loadout').children[i].querySelector('i'))
   tick()
  }
+ function showWallet(){
+  const bonus=state.dropUntil>state.elapsed?' (+'+state.lastDrop+' коп.)':''
+  ui('.runClock span').textContent=state.kills+' · '+career.balance()+bonus
+ }
  function tick(){
+  if(state.dropUntil&&state.elapsed>=state.dropUntil){
+   state.dropUntil=0
+   showWallet()
+  }
   const t=Math.floor(state.elapsed)
   const boost=runRules.boost()
   const status=ui('.waveStatus')
@@ -168,6 +176,9 @@ const battle=(()=>{
   state.kills++
   roles.summon()
   if(tutorial.active)return
+  state.lastDrop=1+Math.floor(Math.random()*5)
+  state.dropUntil=state.elapsed+1.2
+  career.data.kopecks+=state.lastDrop
   // The hidden trader still needs a stake for his personal starting weapon.
   if(state.heroId==='yoda'&&(state.kills-state.previousKills)%8===0)state.trash++
   if(m.boss){
@@ -179,7 +190,7 @@ const battle=(()=>{
    state.rerolls++;state.skips++;state.bans++
    districtRun.say('Ватажка здолано')
   }else state.pendingXp+=m.xp||2
-  ui('.runClock span').textContent=state.kills
+  showWallet()
  }
  function contact(damage=10){
   if(state.godMode||state.immune>0||state.call>0)return
