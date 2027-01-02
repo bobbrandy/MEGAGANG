@@ -315,6 +315,14 @@ function roseWing(e,t,w,d,y,metal,wall){
  parkFrame(...e.at(t,d/2),e.A).solid(0,0,w,d)
 }
 const roseEvenRows={
+ 1057999252:['nwCourt252',nwCourt252Kit,nwCourt252Plot],
+ 1057999253:['nwCourt253',nwCourt253Kit,nwCourt253Plot],
+ 1057999254:['nwCourt254',nwCourt254Kit,nwCourt254Plot],
+ 284255044:['nwCourt044',nwCourt044Kit,nwCourt044Plot],
+ 284255045:['nwCourt045',nwCourt045Kit,nwCourt045Plot],
+ 284135118:['nwCourt118',nwCourt118Kit,nwCourt118Plot],
+ 284135119:['nwCourt119',nwCourt119Kit,nwCourt119Plot],
+ 284135120:['nwCourt120',nwCourt120Kit,nwCourt120Plot],
  132151445:['nwCourt445',nwCourt445Kit,nwCourt445Plot],
  132151676:['nwCourt676',nwCourt676Kit,nwCourt676Plot],
  284493410:['nwCourt410',nwCourt410Kit,nwCourt410Plot],

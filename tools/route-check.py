@@ -1616,7 +1616,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
   assert all(not blocked and step<.05 for blocked,step in r['doors'])
   assert all(all(w) for w in r['wings'])
  assert results["nwLink"]
- assert len(results["roseEvenAccess"])==13 and {132151445,132151676,284493410,284493418}.issubset({row[0] for row in results["roseEvenAccess"]}) and all(not any(row[1:]) for row in results["roseEvenAccess"])
+ assert len(results["roseEvenAccess"])==21 and {1057999252,1057999253,1057999254,284255044,284255045,284135118,284135119,284135120,132151445,132151676,284493410,284493418}.issubset({row[0] for row in results["roseEvenAccess"]}) and all(not any(row[1:]) for row in results["roseEvenAccess"])
  assert len(results["roseOddAccess"])==4 and all(access and clear for _,access,clear in results["roseOddAccess"])
  assert results["roseRails"] and all(abs(start-.865)<.01 for _,_,start,_ in results["roseva"])
  assert all(results["roseEight"]) and all(ok and step<.05 for ok,step,_,_ in results["roseva"])

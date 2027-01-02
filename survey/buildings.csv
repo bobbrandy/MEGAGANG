@@ -5882,9 +5882,9 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284134166,126.24,-286.51,49.8000713,30.1068091,0/-1,1-й Водопійний провулок,13,house,209.91,,,,game,,base,,
 284135116,285.62,95.2,49.7966394,30.1090226,0/0,вулиця Героїв Небесної Сотні,72,yes,98.02,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109387%2C49.796469&panorama%5Bdirection%5D=300%2C4&panorama%5Bfull%5D=true,sotni72,estimated,tested
 284135117,288.25,-40.01,49.7978551,30.1090592,0/-1,1-й Водопійний провулок,21,yes,235.83,,,,game,,base,,
-284135118,283.48,23.05,49.7972882,30.1089929,0/0,,,yes,146.52,,,,game,,base,,
-284135119,284.8,43.13,49.7971076,30.1090112,0/0,,,yes,83.5,,,,game,,base,,
-284135120,287.11,78.22,49.7967922,30.1090433,0/0,,,yes,94.63,,,,game,,base,,
+284135118,283.48,23.05,49.7972882,30.1089929,0/0,,,yes,146.52,,,,game,,nwCourt118,estimated,tested
+284135119,284.8,43.13,49.7971076,30.1090112,0/0,,,yes,83.5,,,,game,,nwCourt119,estimated,tested
+284135120,287.11,78.22,49.7967922,30.1090433,0/0,,,yes,94.63,,,,game,,nwCourt120,estimated,tested
 284135121,319.72,74.58,49.7968249,30.1094962,0/0,вулиця Героїв Небесної Сотні,70/25,apartments,929.82,2,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109862%2C49.796835&panorama%5Bdirection%5D=270%2C4&panorama%5Bfull%5D=true,row70,estimated,tested
 284139288,321.02,43.38,49.7971054,30.1095142,0/0,вулиця Героїв 72-ї Бригади,27,yes,163.48,2,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109840%2C49.797171&panorama%5Bdirection%5D=270%2C4&panorama%5Bfull%5D=true,row27,estimated,tested
 284139289,311.0,21.85,49.7972989,30.1093752,0/0,вулиця Героїв 72-ї Бригади,27-А,yes,155.99,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109828%2C49.797348&panorama%5Bdirection%5D=270%2C4&panorama%5Bfull%5D=true,row27a,estimated,tested
@@ -5926,8 +5926,8 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284255039,228.56,-128.48,49.7986505,30.1082301,0/-1,,,yes,102.52,,,,game,,base,,
 284255041,240.96,-101.67,49.7984095,30.1084023,0/-1,,,yes,163.49,,,,game,,base,,
 284255043,247.18,-63.06,49.7980624,30.1084887,0/-1,,,yes,208.74,,,,game,,base,,
-284255044,254.99,64.44,49.7969161,30.1085973,0/0,,,yes,208.18,,,,game,,base,,
-284255045,261.09,44.8,49.7970926,30.1086819,0/0,,,yes,96.06,,,,game,,base,,
+284255044,254.99,64.44,49.7969161,30.1085973,0/0,,,yes,208.18,,,,game,,nwCourt044,estimated,tested
+284255045,261.09,44.8,49.7970926,30.1086819,0/0,,,yes,96.06,,,,game,,nwCourt045,estimated,tested
 284255046,250.64,101.65,49.7965815,30.1085369,0/0,вулиця Героїв Небесної Сотні,74,house,133.65,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108320%2C49.796462&panorama%5Bdirection%5D=87.804878%2C4&panorama%5Bfull%5D=true,sotni74,estimated,tested
 284255048,204.4,57.17,49.7969814,30.1078946,0/0,Гетьманська вулиця,10,apartments,339.96,2,,,game,https://zp.asnu.net/objects/83704/,hetman10,estimated,tested
 284255050,225.66,75.17,49.7968195,30.1081899,0/0,Гетьманська вулиця,8,house,127.71,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.108089%2C49.796637&panorama%5Bdirection%5D=44%2C4&panorama%5Bfull%5D=true,hetman8,estimated,tested
@@ -14254,9 +14254,9 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 1057985546,-2536.6,-2194.37,49.8172245,30.0698268,-3/-3,,,yes,6.81,,,,game,,base,,
 1057992134,485.97,-513.19,49.8021094,30.1118051,0/-1,,,industrial,55.73,,,,game,,base,,
 1057992135,332.14,-580.7,49.8027163,30.1096688,0/-1,,,garages,472.84,,,,game,,garageRow,estimated,
-1057999252,250.61,132.03,49.7963083,30.1085363,0/0,,,yes,119.8,,,,game,,base,,
-1057999253,255.99,147.73,49.7961672,30.1086111,0/0,,,yes,61.56,,,,game,,base,,
-1057999254,243.44,148.04,49.7961644,30.1084368,0/0,,,yes,61.55,,,,game,,base,,
+1057999252,250.61,132.03,49.7963083,30.1085363,0/0,,,yes,119.8,,,,game,,nwCourt252,estimated,tested
+1057999253,255.99,147.73,49.7961672,30.1086111,0/0,,,yes,61.56,,,,game,,nwCourt253,estimated,tested
+1057999254,243.44,148.04,49.7961644,30.1084368,0/0,,,yes,61.55,,,,game,,nwCourt254,estimated,tested
 1057999255,387.75,190.46,49.795783,30.110441,0/0,,,warehouse,531.59,,,,game,,base,,
 1058002879,639.46,90.18,49.7966846,30.1139369,0/0,,,yes,321.75,,,,game,https://ru.restaurantguru.com/Dacha-Bila-Tserkva,tradeSquare,partial,tested
 1058005747,637.14,79.13,49.7967839,30.1139047,0/0,,,yes,33.87,,,,game,,base,,
