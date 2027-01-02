@@ -54,15 +54,28 @@ function clubLane(id,edges,h){
 }
 
 const sotniCourts={
+ 288154271:['bankOffice',bankOfficeKit,bankOfficePlot,3],
+ 288154272:['bankThree',bankThreeKit,bankThreePlot,3],
+ 288154273:['bankTwelve',bankTwelveKit,bankTwelvePlot,1],
+ 288156454:['bankEight',bankEightKit,bankEightPlot,1],
+ 288156455:['bankTen',bankTenKit,bankTenPlot,1],
+ 288204936:['bankSix',bankSixKit,bankSixPlot,1],
  288204927:['sotni60',sotni60Kit,sotni60Plot],
  288204934:['sotniYard34',sotniYard34Kit,sotniYard34Plot],
  288204935:['sotniYard35',sotniYard35Kit,sotniYard35Plot]
 }
 const sotniCourtPaths=[],sotniCourtAccess=[]
 function addSotniCourt(id,edges){
- const [name,kit,[doors,rails,areas]]=sotniCourts[id],e=edges[1]
+ const [name,kit,[doors,rails,areas],index=1]=sotniCourts[id],e=edges[index]
  const [x,z]=edges[0].at(edges[0].l,0)
  openParkKit(name,kit,x,z,0)
+ if(id===288154271){
+  const [,,title,ink]=clubFronts.get(id)
+  for(const [t,h,w,b,text] of [[e.l/2,3.21,4.74,.61,title],[e.l/2-1.76,1.87,.71,.41,houseNumbers[id]]]){
+   const [u,v]=e.at(t,.36)
+   letters(text,w,b,ink,u,h,v,e.A+Math.PI)
+  }
+ }
  if(id===288204927){
   facadePart('sotni60Stairs',x,0,z)
   squareStairs.push({e,centre:doors[0],width:2.49,d:3.63,n:5,rise:.16,base:pad})
@@ -71,6 +84,10 @@ function addSotniCourt(id,edges){
  const f=parkFrame(e.x,e.z,e.A)
  for(const [t,d,w,b] of rails)f.solid(t,-d,w,b)
  for(const [t,d,w,b] of areas)sotniCourtPaths.push([...e.at(t,d),e.dx,e.dz,w/2,b/2])
+ if(eastHomes[id]){
+  const setback=eastHomes[id][1]
+  yardApproaches.push({id,front:e,uDoor:doors[0],setback,walk:setback-3.55})
+ }
  sotniCourtAccess.push({id,e,doors})
 }
 
@@ -91,7 +108,7 @@ function addSotniArches(e,side){
 const clubRows={
  98649724:[5,3.54,'#58636b'],
  288092139:[3,3.4,'#52605c'],288092140:[6,4.25,'#63574f'],
- 288154268:[2,3.7,'#515453'],288154272:[3,3.23,'#735e51'],
+ 288154268:[2,3.7,'#515453'],
  288204939:[2,4.1,'#646057']
 }
 function clubRow(id,edges,levels,roof){

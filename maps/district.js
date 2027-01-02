@@ -631,6 +631,7 @@ function details(id,kind,points,h,roof,heights){
  if(id===98662985)return mudroho26()
  if(id===98663061){mudrohoBlock(id,edges,heights);pitchedRoof(id,h,roof,edges);return}
  if(zamWorks[id])return zamWorkshop(id,edges,h,roof)
+ if(sotniCourts[id])return addSotniCourt(id,edges)
  if(clubRows[id])return clubRow(id,edges,heights,roof)
  if(id>=1058005747&&id<=1058005752)return hotelOutbuilding(id,edges,h)
  if(id===223259307)return theatreShell(edges,heights,roof)
@@ -667,7 +668,6 @@ function details(id,kind,points,h,roof,heights){
  if(id===288204930||id===287906999)return brigadeEight(id,edges[0])
  if(id===108637079)return ornateCorner(edges)
  if(id===108637775)return addSotniArches(edges[0],edges[1])
- if(sotniCourts[id])return addSotniCourt(id,edges)
  if(id===95930361)return exchangeHouse(edges)
  if(id===1057999255){sixStoreGate=edges[6];return}
  if(id===108637777)return instituteHall(edges)

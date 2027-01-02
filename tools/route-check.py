@@ -1578,7 +1578,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(clear and step<.19 for clear,step in results["centralPassage"])
  assert results["dormSteps"]==[True,True] and results["dormSix"]==[True,True] and results["sixGate"]
  assert results["sotniArches"]==[True,True,True] and results["sotniFences"]
- assert results["sotniCourts"]==[True]*3
+ assert results["sotniCourts"]==[True]*9
  assert results["central15Doors"]==[True,True] and results["central15Trees"]
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])
