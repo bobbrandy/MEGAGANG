@@ -34,6 +34,10 @@ if key=='railStop':
             for r,t,R,T in [(outer,-1,outer,1),(outer,1,inner,1),
                             (inner,1,inner,-1),(inner,-1,outer,-1)]:
                 face([p(j,r,t),p(j+1,r,t),p(j+1,R,T),p(j,R,T)],c)
+    for s in (-1,1):
+        for j in range(11):
+            bar(j*1.25-6.25,s*1.28,1.14,.047,.054,1.91,edge)
+        for z in (.38,1.99):bar(0,s*1.28,z,12.56,.055,.06,edge)
     arch(0,12.5,1.1,1.26,green)
     for j in range(-5,6):
         arch(j*1.25,.05,1.08,1.284,edge)
@@ -61,6 +65,11 @@ else:
             v=u+pi/40
             face([polar(u,5.41,4.12),polar(v,5.41,4.12),
                   polar(v,.28,5.58),polar(u,.28,5.58)],c)
+        for z in (3.68,3.99):
+            rod(polar(a,5.32,z),polar(a+pi/10,5.32,z),.035,gold,n=5)
+        u=a+pi/20
+        rod(polar(u,5.26,3.84),polar(u,5.36,3.84),.126,c,n=8)
+        rod(polar(u,5.36,3.84),polar(u,5.39,3.84),.073,cream,n=8)
         rod(polar(a,5.41,4.12),polar(a,.28,5.58),.032,gold)
         rod(polar(a,1.14,3.41),polar(a,5.28,3.51),.052,gold)
     rod((0,0,5.56),(0,0,5.77),.33,gold,.12,16)

@@ -45,6 +45,14 @@ if key=='parkArches':
         if outer:
             bar(t,0,6.47,1.65,1.85,.41,brick)
             bar(t,0,6.72,1.84,2,.105,bronze)
+            for side in (-1,1):
+                bar(t,side*.94,6.47,1.42,.045,.27,base)
+                bar(t,side*.97,6.47,1.31,.04,.2,brick)
+                for z in (4.72,5.27):bar(t+side*.82,0,z,.08,1.8,.095,trim)
+        for side in (-1,1):
+            for j in range(23):
+                bar(t+side*(w/2+.006),0,1.42+.142*j,.016,1.58,.013,'aba18f')
+        if outer:
             globe(t,0,7.09,.36,'908572')
     for t in (-5.365,0,5.365):
         r=1.91 if t else 2.2
@@ -73,6 +81,13 @@ elif key=='parkTent':
                 face([pt(k,1.42,5.48+z),pt(k,10.82,3.36+z),pt(k+.25,10.82,3.36+z),pt(k+.25,1.42,5.48+z)][::1 if not z else -1],c)
         rod(pt(i,1.35,5.35),pt(i,10.76,3.25),.082,steel,n=6)
         rod(pt(i-.5,10.75,3.31),pt(i+.5,10.75,3.31),.14,steel,n=6)
+        # Close the exposed edges of the two canvas layers.
+        for j in range(4):
+            k=i-.5+j*.25
+            face([pt(k,10.82,3.36),pt(k+.25,10.82,3.36),
+                  pt(k+.25,10.82,3.315),pt(k,10.82,3.315)],steel)
+        if i%2==0 and i!=6:
+            for z in (.27,2.61):rod(pt(i,9.81,z),pt(i,9.81,z+.105),.155,bronze,n=8)
         if i%2:
             rod(pt(i,7,3.42),pt(i,7,4.14),.024,steel,n=5)
             globe(*pt(i,7,3.39),.16,lamp)
@@ -93,6 +108,11 @@ else:
             for z,c in [(0,red if j%2 else 'a8554c'),(-.14,iron)]:
                 face([(x,0,5.63+z),(x+w,0,5.63+z),(x+w,side*6.92,4.05+z),(x,side*6.92,4.05+z)][::side if not z else -side],c)
             rod((x,0,5.67),(x,side*6.92,4.09),.055,iron,n=5)
+        for x in (-13.19,13.19):
+            face([(x,0,5.63),(x,side*6.92,4.05),(x,side*6.92,3.91),(x,0,5.49)],iron)
+            rod((x,0,5.63),(x,side*6.92,4.05),.063,iron,n=5)
+        for x in (-12.15,-8.1,-4.05,4.05,8.1,12.15):
+            rod((x,side*6.17,3.05),(x,side*5.31,3.84),.065,iron,n=5)
         bar(0,side*6.66,4.04,26.34,.32,.4,iron)
         for i in range(-12,13):
             bar(i,side*6.84,4.07,.965,.05,.29,'b74436' if i%2 else 'eec576')
