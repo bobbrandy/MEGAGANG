@@ -288,7 +288,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 98644757,1918.26,-258.05,49.7998155,30.1316972,1/-1,бульвар Михайла Грушевського,,industrial,7266.52,,,,game,,base,,
 98644908,1593.34,-492.28,49.8019214,30.1271846,1/-1,бульвар Михайла Грушевського,13,commercial,6664.01,,,,game,,base,,
 98645515,928.39,220.88,49.7955095,30.1179496,0/0,вулиця Ярослава Мудрого,20,yes,1328.34,3,,,game,https://rieltor.ua/belaja-tserkov/commercials-sale/view/13098751/,cultureHall,partial,tested
-98649661,346.58,697.43,49.7912249,30.1098693,0/0,вулиця Ярослава Мудрого,2/2,church,897.3,3,,,game,,base,,
+98649661,346.58,697.43,49.7912249,30.1098693,0/0,вулиця Ярослава Мудрого,2/2,church,897.3,3,,,game,,hillOrgan,partial,tested
 98649724,92.97,824.6,49.7900816,30.1063471,0/0,вулиця Котляревського,42,yes,869.47,,,,game,,kot42,estimated,tested
 98649867,340.61,619.87,49.7919222,30.1097863,0/0,Соборна площа,4,yes,1284.69,,,,game,https://ua.igotoworld.com/ua/poi_object/1863_belocerkovskiy-kraevedcheskiy-muzey.htm,hillMuseum,partial,tested
 98649872,382.74,586.96,49.7922181,30.1103714,0/0,,,yes,421.7,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110682%2C49.791967&panorama%5Bdirection%5D=324%2C4&panorama%5Bfull%5D=true,museumHome,partial,tested
@@ -1314,7 +1314,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 135643525,2234.63,-1115.8,49.8075273,30.1360911,2/-2,,,yes,4278.72,,,,game,,base,,
 135647271,-1657.71,-3391.44,49.8279871,30.082033,-2/-4,,,yes,108.91,,,,game,,base,,
 135671342,-753.84,2634.57,49.7738085,30.0945863,-1/2,,,yes,749.76,,,,outside,,,,
-135739158,258.31,622.44,49.7918992,30.1086434,0/0,,,yes,833.39,,,,game,,base,,
+135739158,258.31,622.44,49.7918992,30.1086434,0/0,,,yes,833.39,,,,game,,hillSport,partial,tested
 135911190,1425.83,2821.98,49.7721236,30.1248582,1/2,Таращанська вулиця,155в,office,943.14,,,,game,,base,,
 135911193,1462.86,2524.0,49.7748026,30.1253725,1/2,вулиця Миколи Амосова,6,hospital,4511.04,,,,game,,base,,
 135911195,1682.12,2704.74,49.7731776,30.1284176,1/2,вулиця Вернадського,6,apartments,2079.54,9,,,game,,prospect,,
@@ -6096,7 +6096,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284493411,201.3,228.04,49.7954451,30.1078516,0/0,,,yes,457.71,,,,game,,roseEven411,estimated,tested
 284493412,139.14,181.35,49.7958649,30.1069883,0/0,,,industrial,483.34,,,,game,,roseEven412,estimated,tested
 284493413,185.53,295.86,49.7948354,30.1076326,0/0,Росева вулиця,16,detached,199.83,,,,game,,roseSixteen,partial,tested
-284493416,160.19,270.16,49.7950664,30.1072807,0/0,Росева вулиця,18,apartments,642.64,,,,game,https://nerukhomi.ua/ukr/n-zhk-riviera-m-bila-tserkva/stroitelstvo/,riviera,partial,tested
+284493416,160.19,270.16,49.7950664,30.1072807,0/0,Росева вулиця,18,apartments,642.64,,,,game,https://nerukhomi.ua/ukr/n-zhk-riviera-m-bila-tserkva/stroitelstvo/,hillRiviera,partial,tested
 284493418,92.62,209.73,49.7956098,30.1063422,0/0,,,yes,836.2,,,,game,,nwCourt418,estimated,tested
 284493420,104.93,273.07,49.7950403,30.1065132,0/0,Росева вулиця,20,detached,265.96,,,,game,,roseEven420,partial,tested
 284493423,74.68,238.71,49.7953492,30.106093,0/0,Росева вулиця,22,detached,170.93,,,,game,,roseEven423,estimated,tested
@@ -11931,7 +11931,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 316923634,-2802.16,-6026.28,49.8516764,30.0661386,-3/-7,,,yes,1149.11,,,,game,,base,,
 353803446,-2766.68,-2649.9,49.8213201,30.0666314,-3/-3,,,industrial,264.96,,,,game,,base,,
 353803447,-2738.25,-2657.47,49.8213881,30.0670261,-3/-3,,,yes,54.88,,,,game,,base,,
-371484184,279.68,687.38,49.7913153,30.1089402,0/0,,,church,309.5,,,,game,,base,,
+371484184,279.68,687.38,49.7913153,30.1089402,0/0,,,church,309.5,,,,game,,hillGeorge,estimated,tested
 374259196,1787.33,-2785.88,49.8225426,30.1298788,1/-3,Сухоярська вулиця,16,yes,325.55,,,,game,,base,,
 374259197,1761.91,-2808.05,49.822742,30.1295259,1/-3,,,yes,36.66,,,,game,,base,,
 374259198,1755.3,-2792.45,49.8226017,30.129434,1/-3,Сухоярська вулиця,12,yes,97.02,,,,game,,base,,
@@ -16178,7 +16178,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 1576360008,8993.6,-1983.75,49.8153308,30.2299618,8/-2,,,garage,95.05,,,,outside,,,,
 1576360010,8993.13,-2050.11,49.8159275,30.2299552,8/-3,,,house,109.19,,,,outside,,,,
 1576361009,501.08,8.84,49.7974159,30.112015,0/0,,,apartments,408.65,9,,,game,,ctNorth,estimated,tested
-1576361010,986.08,220.11,49.7955164,30.1187508,0/0,вулиця Шолом-Алейхема,1,apartments,1095.49,10,,,game,https://dom.ria.com/uk/novostroyka-zhk-dynastia-bc-6918/hod-stroitelstva/,dynastia,partial,tested
+1576361010,986.08,220.11,49.7955164,30.1187508,0/0,вулиця Шолом-Алейхема,1,apartments,1095.49,10,,,game,https://dom.ria.com/uk/novostroyka-zhk-dynastia-bc-6918/hod-stroitelstva/,hillDynastia,partial,tested
 1596148783,1684.14,2612.6,49.7740061,30.1284457,1/2,,,yes,404.07,,,,game,,base,,
 1596194712,2828.04,933.57,49.7891019,30.1443325,2/0,бульвар Княгині Ольги,13-А,yes,485.92,14,,,game,,base,,
 1596267257,3132.26,1186.24,49.7868302,30.1485576,3/1,,,yes,195.86,,,,game,,base,,

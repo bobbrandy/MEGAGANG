@@ -84,78 +84,11 @@ function laneRoof(id,edges,h,roof,wall,gable=laneGables.get(id)){
 
 // Roseva 18. Six regular levels and a mansard, based on the February 2022
 // construction photo. The rear wing and dormer spacing are estimates.
-function rivieraFront(points,edges,levels){
- const top=levels.at(-1),stone='#e1ddd2',white='#eee5cd',frame='#373630'
- const roof='#474548',panel='#486568',base='#747679'
- const ring=points.slice(0,-1).map(([x,z])=>new T.Vector2(x,-z))
- const cap=new T.ExtrudeGeometry(new T.Shape(ring),{depth:3.15,bevelEnabled:false})
- cap.rotateX(-Math.PI/2)
- const p=cap.attributes.position
- for(let i=0;i<p.count;i++){
-  if(p.getY(i)<1)continue
-  p.setX(i,160+(p.getX(i)-160)*.85)
-  p.setZ(i,270+(p.getZ(i)-270)*.85)
- }
- cap.computeVertexNormals()
- batch(cap,roof,0,top+.32,0)
- for(const [side,e] of edges.entries()){
-  const {boxAt:b,l}=e,n=Math.max(3,Math.round(l/3.45)),w=l/n
-  b(l/2,.12,.32,l+.05,.64,.34,base)
-  b(l/2,.16,top+.24,l+.35,.28,.58,frame)
-  for(let j=0;j<n;j++){
-   const t=(j+.5)*w
-   const tower=l>14&&(j===1||j===n-2)
-   const balcony=(side===4||side===5)&&j>=n/2-1&&j<n/2+1
-   const wide=tower||balcony
-   for(let floor=0;floor<levels.length-1;floor++){
-    const y=levels[floor],dy=levels[floor+1]-y
-    const d=wide?.41:.1,glass='#607880'
-    const width=w*(wide?.83:.61),height=dy-(wide?.53:1.04)
-    b(t,d,y+dy/2,w-.012,dy-.05,2*d+.04,floor===0?base:tower?panel:stone)
-    b(t,2*d+.055,y+dy/2,width+.15,height+.14,.12,frame)
-    const panes=wide?3:2
-    for(let i=0;i<panes;i++)
-     b(t+width*((i+.5)/panes-.5),2*d+.136,y+dy/2,width/panes-.072,height,.06,glass)
-    b(t,2*d+.18,y+dy*.69,width,.059,.054,frame)
-    b(t,2*d+.11,y+(dy-height)/2-.08,width+.22,.083,.32,white)
-    if(balcony&&floor){
-     b(t,1.05,y+.065,w,.15,2.1,white)
-     b(t,1.99,y+1.12,w,.064,.088,frame)
-     const end=j===Math.ceil(n/2-1)?-1:1
-     const edge=t+end*(w/2-.045)
-     b(edge,1.43,y+1.12,.074,.064,1.16,frame)
-     for(let i=0;i<5;i++)b(edge,.99+.24*i,y+.62,.036,.98,.036,frame)
-     for(let i=0;i<10;i++)b(t+w*((i+.5)/10-.5),1.99,y+.62,.034,.98,.036,frame)
-    }
-   }
-   if(j===0||j===n-1||j%2===0)continue
-   b(t,-.85,top+1.43,1.92,2.21,2.33,roof)
-   b(t,.36,top+1.4,1.69,1.79,.16,white)
-   for(const s of [-1,1])b(t+s*.39,.47,top+1.4,.72,1.58,.08,'#607880')
-   b(t,-.74,top+2.58,2.12,.15,2.73,frame)
-  }
-  for(const y of levels.slice(1))b(l/2,.45,y,l+.15,.18,1.04,white)
-  for(const t of [.22,l-.22])b(t,.22,top/2,.42,top,.57,white)
-  if(side===5){
-   const t=l/2
-   b(t,.98,1.45,3.8,2.9,.27,frame)
-   for(const s of [-1,1]){
-    b(t+s*.64,1.16,1.4,1.18,2.56,.14,'#607880')
-    b(t+s*.12,1.3,1.29,.048,.73,.081,stone)
-   }
-   b(t,1.58,3.02,4.59,.18,3.27,frame)
-   for(const s of [-1,1]){
-    b(t+s*1.72,1.15,1.45,.32,2.9,.52,stone)
-    b(t+s*1.72,1.44,2.22,.13,.51,.1,'#f3d9a1')
-   }
-   b(t,1.48,.06,4.32,.16,3.02,base)
-   // Connect the entrance to the mapped end of the drive without crossing the lawn.
-   const [x,z]=e.at(t,2.1)
+function rivieraWalk(){
+ const x=173.99,z=268.245
    g.save();g.scale(3,3)
    const walk=new Path2D('M'+x+','+z+' L175.79,268.25 175.79,278.85')
    paint(walk,null,'#92877c',3.18)
    paint(walk,null,'#b9b1a3',2.92)
    g.restore()
-  }
- }
 }

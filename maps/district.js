@@ -627,7 +627,6 @@ function details(id,kind,points,h,roof,heights){
   }
  }
  if(!edges.length)return
- if(id===284493416)return rivieraFront(points,edges,heights)
  const main=id===141244579?edges[2]:id===141244581?edges[3]:edges.reduce((a,b)=>a.l>b.l?a:b)
  if(weirLots[id])return weirLot(id,edges,points[0])
  if(id===98662985)return mudroho26()

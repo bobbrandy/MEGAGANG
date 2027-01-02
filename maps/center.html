@@ -772,6 +772,11 @@ function batch(geo,color,x,y,z,angle=0){
 <script src="assets/uniNorthKit.js"></script>
 <script src="assets/uniSouthKit.js"></script>
 <script src="assets/uniLaneKit.js"></script>
+<script src="assets/hillOrganKit.js"></script>
+<script src="assets/hillGeorgeKit.js"></script>
+<script src="assets/hillSportKit.js"></script>
+<script src="assets/hillRivieraKit.js"></script>
+<script src="assets/hillDynastiaKit.js"></script>
 <script src="assets/pressYardKit.js"></script>
 <script src="assets/komShedKit.js"></script>
 <script src="assets/komDepotKit.js"></script>
@@ -827,7 +832,16 @@ for(let [k,d,levels,bridge,id,kind] of data){
   }
   continue
  }
- if(id===135739158){riversideHall();continue}
+ if(hillLots[id]){
+  const [name,kit]=hillLots[id],[x,z]=points[0]
+  Object.assign(cityKit,kit)
+  facadePart(name+'House',x,0,z)
+  facadePart(name+'Site',x,0,z)
+  if(id===371484184||id===98649661)hillChurch(id)
+  if(id===1576361010)dynastia(points)
+  if(id===284493416)rivieraWalk()
+  continue
+ }
  if(id===108637777||id===1057999255){
   const [x,z]=points[0]
   if(id===108637777){
@@ -945,7 +959,6 @@ for(let [k,d,levels,bridge,id,kind] of data){
   batch(cap.rotateX(-Math.PI/2),roof,0,h,0)
   details(id,kind,points,h,roof,heights);continue
  }
- if(id===1576361010){dynastia(points,block,heights);continue}
  if(id===95929666){
   openParkKit('nicholas',nicholasKit,...points[0],0)
   const [[u,v],[x,z]]=points,L=Math.hypot(u-x,v-z)
@@ -991,7 +1004,6 @@ for(let [k,d,levels,bridge,id,kind] of data){
  if(id===132151437){winterPalace();continue}
  if(id===1058021519){carousel();continue}
  if(id===98649867){hillMuseum(block);continue}
- if(id===371484184||id===98649661){hillChurch(id,block,points);continue}
  if(id===108637774){theatre();continue}
  if(id===95850098){marketHall(points);continue}
  if(id===108639473){crystalPassage(h);continue}
