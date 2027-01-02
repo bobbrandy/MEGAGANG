@@ -1,4 +1,4 @@
-"""Check the real menu, barber and shared raid rewards in an isolated Chrome profile."""
+"""Check the real menu, saved haircuts and shared raid rewards in an isolated Chrome profile."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -33,16 +33,14 @@ with sync_playwright() as pw:
       }
       check(profiles.size===8,'identical hairstyles')
       let saved
-      career.load({inventory:['peak','shades']},data=>saved=structuredClone(data))
+      const heroes=Object.fromEntries(heroIds.map((id,j)=>[id,{talents:[5*(j%3)]}]))
+      career.load({heroes,inventory:['peak','shades']},data=>saved=structuredClone(data))
       for(let j=0;j<8;j++){
        picker.selectedIndex=j;selectHero()
        const id=heroIds[picker.selectedIndex],h=career.data.heroes[id]
-       check(!h.talents.length&&!h.worn.some(Boolean),'shared choices')
-       click('#pickHero');click('#salonOpen')
-       check(document.querySelector('#salon small').textContent.startsWith(heroName.toUpperCase()),'mirror')
-       document.querySelectorAll('.branches button')[5*(j%3)].click()
-       click('#saveCut')
-       check(h.talents[0]===5*(j%3),'save')
+       check(h.talents[0]===5*(j%3)&&!h.worn.some(Boolean),'saved haircut')
+       click('#pickHero')
+       check(!document.querySelector('#salonOpen,#salon'),'salon closed')
        click('#gearOpen')
        click('[data-item="peak"]');click('[data-item="shades"]')
        check(h.worn[0]==='peak'&&h.worn[11]==='shades','gear slots')
@@ -61,4 +59,4 @@ with sync_playwright() as pw:
     page.wait_for_function('guitar.instrument.visible')
     assert not errors,errors
     browser.close()
-    print('Eight heroes, salon, equipment and save/load passed')
+    print('Eight heroes, salon closure, equipment and save/load passed')
