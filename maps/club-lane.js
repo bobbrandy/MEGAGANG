@@ -5,6 +5,21 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 284906125:['zcY125',zcY125Kit,zcY125Plot,2],
+ 284906127:['zcY127',zcY127Kit,zcY127Plot,3],
+ 284906128:['zcY128',zcY128Kit,zcY128Plot,3],
+ 284906129:['zcY129',zcY129Kit,zcY129Plot,5],
+ 284906130:['zcY130',zcY130Kit,zcY130Plot,1],
+ 284906131:['zcY131',zcY131Kit,zcY131Plot,2],
+ 284906133:['zcY133',zcY133Kit,zcY133Plot,3],
+ 284906134:['zcY134',zcY134Kit,zcY134Plot,0],
+ 284906136:['zcY136',zcY136Kit,zcY136Plot,2],
+ 284906143:['zcY143',zcY143Kit,zcY143Plot,4],
+ 284906146:['zcY146',zcY146Kit,zcY146Plot,2],
+ 284906148:['zcY148',zcY148Kit,zcY148Plot,2],
+ 284906149:['zcY149',zcY149Kit,zcY149Plot,3],
+ 284906150:['zcY150',zcY150Kit,zcY150Plot,5],
+ 284906151:['zcY151',zcY151Kit,zcY151Plot,0],
  131542633:['zcHall',zcHallKit,zcHallPlot,2],
  131542632:['zcWing',zcWingKit,zcWingPlot,2],
  284906147:['zcGarage',zcGarageKit,zcGaragePlot,1],

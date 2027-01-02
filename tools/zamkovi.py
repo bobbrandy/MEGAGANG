@@ -136,3 +136,30 @@ def workshop_bay(key,t,j,w,street):
                 a=max(-.68,(-.84-c)/.99)
                 b=min(.68,(.84-c)/.99)
                 rod((t+side*a,.26,1.74+c+a*.99),(t+side*b,.26,1.74+c+b*.99),.019,'b5b4aa',n=5)
+
+def court_bay(key,t,j,w,i,street):
+    from flats_joinery import pane
+    if key in ('zcY130','zcY133','zcY134','zcY136','zcY143','zcY146','zcY148','zcY151'):
+        if not street:return
+        if key=='zcY136':
+            bar(t,.08,2.21,.82,.16,.56,'443e37')
+            for n in range(5):bar(t,.185,2.01+n*.096,.83,.08,.048,'868178')
+        elif key in ('zcY133','zcY143','zcY146','zcY148') and w>3:
+            bar(t,.12,1.24,w-.36,.23,2.57,'4c4540')
+            for s in (-1,1):
+                bar(t+s*(w-.61)/4,.26,1.23,(w-.66)/2,.12,2.41,'775343' if key=='zcY143' else '5d6963')
+                bar(t+s*.145,.37,1.22,.06,.12,.26,'c1bbb0')
+        elif key=='zcY134':
+            pane(t,1.52,1.05,'dedad2',1.22,2)
+        else:
+            pane(t,2.11,min(w-.38,1.27),'675f54',.55,2)
+        return
+    if key=='zcY131' and i==0:
+        for n in range(16):bar(t,.016,.54+n*.146,w,.029,.016,'784b39')
+        return
+    frame={'zcY127':'567eae','zcY128':'e3e1d7','zcY150':'784a30','zcY149':'654338'}.get(key,'ddd6c9')
+    pane(t,1.66,min(1.46,w-.32),frame,1.56,3 if key=='zcY127' else 2)
+    if street:
+        bar(t,.15,.82,1.64,.35,.095,'d0c8b7')
+        if key in ('zcY127','zcY150'):
+            bar(t,.12,2.57,1.72,.23,.145,'ebe1ca')
