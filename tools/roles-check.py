@@ -51,6 +51,9 @@ with sync_playwright() as pw:
       try{Math.random=()=>.01;battle.kill({xp:1})}finally{Math.random=random}
       combat(.05);check(battle.damageByWeapon.bro===5,'brother hit')
       start('Малий');check(battle.capacity===2&&battle.cooldown('voice')===1.1/1.3,'attack speed')
+      const parts=talents.base('bogdanchik',0,[],false,false)
+      check(parts[0].material.map.image.src===malyiModel.face&&parts[1].visible,'second photo')
+      check(!talents.base('bogdanchik',0,[],true,false).includes(parts[1]),'hair under cap')
       career.data.home='center'
       onlineCity.peers.push({hero:0,home:'center',life:1,x:p.x,z:p.z})
       battle.hp-=5;roles.leech(20);check(roles.supported()&&battle.hp===battle.maxHp-3,'support')

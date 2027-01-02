@@ -5,7 +5,7 @@ const friendLook=(()=>{
  const blond=group(model,0,0,0),cap=group(model,0,0,0)
  // Eye centre, horizontal radius on either side, chin and crown in texture space.
  const landmarks=[
-  [.505,.51,.288,.288,.951,.015],
+  [.5,.5,.5,.5,1,0],
   [.62,.56,.47,.29,.965,.025],
   [.52,.485,.391,.391,.976,.015],
   [.508,.38,.32,.32,.908,.01],
@@ -14,10 +14,11 @@ const friendLook=(()=>{
   [.509,.47,.304,.304,.965,.018],
   [.5,.5,.34,.34,.94,.045]
  ]
- const faces=[...bogdanchikFaces,yodaFace,mamkaFace,yarikFace,maksimFace,guitaristModel.face].map((src,i)=>{
+ const faces=[malyiModel.face,...bogdanchikFaces.slice(1),yodaFace,mamkaFace,yarikFace,maksimFace,guitaristModel.face].map((src,i)=>{
   const [x,eye,left,right,chin,top]=landmarks[i]
-  const mat=portraitSurface(photo(src),i===5,i===5?'yarik':i===4?'blond':i>=3?'friend':'blond')
-  mat.customProgramCacheKey=()=> i===5?'yarikFace':i===4?'blondFace':i>=3?'friendFace':'blondFace'
+  const actor=i===5?'yarik':[1,2,4].includes(i)?'blond':'friend'
+  const mat=portraitSurface(photo(src),i===5,actor)
+  mat.customProgramCacheKey=()=>actor+'Face'
   if(i===1)mat.color.setRGB(1.65,1.05,.86)
   if(i===2)mat.color.setRGB(1.28,1.55,1.64)
   return sections(model,rings,mat,(y,u,v,j)=>{
@@ -171,9 +172,10 @@ const friendLook=(()=>{
  }
  const curls=guitar.mesh(model,musicianModel.curls)
  make(curls,new T.TorusGeometry(.014,.003,6,20),dark,.1,-.047,-.019)
+ const parted=guitar.mesh(model,malyiModel.hair)
  const shortCurls=guitar.mesh(model,guitaristModel.locks)
  runnerFaces.hats.push(cap,bandana)
- runnerFaces.hair=new Set([locks,cap,bandana,blond,curls,shortCurls,...runnerFaces.hats])
+ runnerFaces.hair=new Set([parted,locks,cap,bandana,blond,curls,shortCurls,...runnerFaces.hats])
  const portraits={yoda:3,evgeniy:4,yarik:5,maksim:6,guitarist:7}
  const lookFor=(id,i)=>id==='bogdanchik'?i:portraits[id]??-1
  runnerFaces.friend=(id,i)=>{
@@ -181,7 +183,8 @@ const friendLook=(()=>{
   const parts=[faces[look]]
   if(look===7)parts.push(shortCurls)
   if(look===6)parts.push(curls)
-  if(look<3)parts.push(blond,look===1?cap:bandana)
+  if(look===0)parts.push(parted)
+  else if(look<3)parts.push(blond,look===1?cap:bandana)
   return parts
  }
  return function(id,i){
@@ -205,8 +208,9 @@ const friendLook=(()=>{
   original.visible=locks.visible=glasses.visible=kit.bag.visible=kit.belt.visible=false
   wardrobe[i].coat.visible=wardrobe[i].collar.visible=false
   faces.forEach((face,j)=>face.visible=j===look)
-  bandana.visible=look===0||look===2
-  cap.visible=look===1;blond.visible=id==='bogdanchik'
+  parted.visible=look===0
+  bandana.visible=look===2
+  cap.visible=look===1;blond.visible=look===1||look===2
   if(suit)return
   body.material=shirts[look]
   for(const sleeve of sleeves){
