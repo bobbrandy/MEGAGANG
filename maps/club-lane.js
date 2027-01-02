@@ -5,6 +5,10 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 287953603:['nadr38',nadr38Kit,nadr38Plot,1],
+ 287953594:['nadr48',nadr48Kit,nadr48Plot,2],
+ 287953591:['nadr50',nadr50Kit,nadr50Plot,2],
+ 287953588:['nadr52',nadr52Kit,nadr52Plot,2],
  288074900:['lane1',lane1Kit,lane1Plot,2],
  288074901:['lane3',lane3Kit,lane3Plot,3],
  284913881:['frank1',frank1Kit,frank1Plot,3],

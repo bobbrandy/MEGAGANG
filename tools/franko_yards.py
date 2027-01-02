@@ -6,6 +6,24 @@ from flats_joinery import pane
 
 def walls(key,i,L,h,street):
     m=L/2
+    if key in ('nadr50','nadr52'):
+        for t in (.23,L-.23):
+            for row in range(10):
+                bar(t,.08,.19+row*.31,.58 if row%2 else .46,.17,.29,'f6eee1')
+        bar(m,.11,h-.23,L,.22,.16,'ede4d9')
+        for j in range(int(L/.29)):
+            bar(.15+j*.29,.12,h-.39,.14,.18,.17,'f0d7c0')
+        if not street and key=='nadr52' and i==0:
+            rod((L*.63,.24,2.4),(L*.63,.24,h+1.16),.097,'9e9a93')
+            bar(L*.63,.24,h+1.18,.32,.32,.08,'555354')
+    if key=='nadr38':
+        for t in (.26,L-.26):
+            for j in range(8):
+                bar(t,.07,.39+j*.34,.53,.15,.29,'d3dfeb' if j%2 else 'f1f0eb')
+        bar(m,.09,h-.14,L,.19,.12,'4a7fa2')
+    if key=='nadr48':
+        for row in range(16):
+            bar(m,.06,.37+row*.185,L,.065,.016,'c3c4b8')
     if key=='frank6':
         bar(m,.04,4.33,L,.09,2.38,'dedbd4')
         if not street or i==3:
@@ -49,7 +67,7 @@ def walls(key,i,L,h,street):
         for x in (.26,L-.26):bar(x,.11,h/2,.3,.22,h,'c8b9ac')
 
 def window(key,t,j):
-    colors={'frank8':'8baacf','frank4':'4680ab' if j==3 else '655745',
+    colors={'nadr38':'5083a6','frank8':'8baacf','frank4':'4680ab' if j==3 else '655745',
             'frank19':'6291a4','nadr42':'e0d9ce','frank2':'55473b','lane3':'7d695b'}
     color=colors.get(key,'e9e9df')
     if key=='frank8' and j==0:
@@ -57,7 +75,7 @@ def window(key,t,j):
         bar(t,.28,1.12,.038,.06,2.26,'252f2c')
         for z in (.3,2):bar(t,.28,z,2.28,.05,.058,'293a33')
         return
-    w=2.06 if key=='nadr44' and j==0 else 1.08 if key in ('frank8','frank2','nadr42') else 1.37
+    w=2.06 if key in ('nadr44','nadr48') and j==0 else 1.08 if key in ('frank8','frank2','nadr42') else 1.37
     pane(t,1.69,w,color,1.55,3 if w>1.5 else 2)
     if key in ('frank8','frank19','nadr42'):
         bar(t,.2,2.56,w+.41,.16,.18,color)
@@ -80,7 +98,7 @@ def site(key,L,door,rails,areas):
         bar(t+1.01,.21,1.49,.62,.18,.61,'43515a')
         bar(t,.85,-.06,1.44,1.52,.13,'afa797')
         areas.append([t,.85,1.44,1.52])
-    if key=='nadr44':
+    if key in ('nadr44','nadr48'):
         for a,b in ((L/3+.16 if key=='frank8' else 0,door-1.42),(door+1.42,L)):
             if b-a<.4:continue
             for x in (a,b):
@@ -95,7 +113,7 @@ def site(key,L,door,rails,areas):
     if key=='frank8':
         areas.append([L/6,2.1,L/3,4.2])
         bar(L/6,2.1,-.051,L/3,4.2,.119,'938d85')
-    if key in ('frank8','frank4'):
+    if key in ('frank8','frank4','nadr38'):
         for a,b in ((L/3+.16 if key=='frank8' else 0,door-1.42),(door+1.42,L)):
             if b-a<.36:continue
             width=b-a

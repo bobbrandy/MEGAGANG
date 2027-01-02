@@ -11,6 +11,10 @@ from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '287953603':('nadr38',1,3.21,'eeeae2','9a9181',4,3,None),
+ '287953594':('nadr48',2,3.46,'edeadf','257153',3,2,'514138'),
+ '287953591':('nadr50',2,3.26,'d98269','817565',3,1,'397352'),
+ '287953588':('nadr52',2,3.67,'c9755c','766f62',4,0,'24644a'),
  '288074900':('lane1',2,3.39,'e2dacf','754138',3,1,'655242'),
  '288074901':('lane3',3,3.17,'cdc1ac','675c58',3,0,'81756a'),
  '284913881':('frank1',3,3.27,'e1d8c6','94918b',3,1,'347456'),
