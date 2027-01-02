@@ -5,6 +5,20 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 279648708:['kot50',kot50Kit,kot50Plot,1],
+ 279652079:['kot48',kot48Kit,kot48Plot,2],
+ 279652080:['kot46',kot46Kit,kot46Plot,0],
+ 279652083:['kot44',kot44Kit,kot44Plot,0],
+ 279652084:['kot52',kot52Kit,kot52Plot,1],
+ 279652085:['kot54',kot54Kit,kot54Plot,1],
+ 279652086:['kot52a',kot52aKit,kot52aPlot,3],
+ 279652087:['kot56',kot56Kit,kot56Plot,1],
+ 279652088:['kot58',kot58Kit,kot58Plot,1],
+ 279875367:['kot29',kot29Kit,kot29Plot,3],
+ 279875368:['kot31',kot31Kit,kot31Plot,3],
+ 279875369:['kot33',kot33Kit,kot33Plot,3],
+ 279648705:['kotFriend',kotFriendKit,kotFriendPlot,0],
+ 98649724:['kot42',kot42Kit,kot42Plot,2],
  279437488:['kot25lane',kot25laneKit,kot25lanePlot,2],
  279437489:['kot23',kot23Kit,kot23Plot,3],
  279437490:['kot23a',kot23aKit,kot23aPlot,3],

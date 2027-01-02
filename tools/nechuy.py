@@ -11,6 +11,20 @@ from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '279648708':('kot50',1,4.24,'b95e3b','324353',3,2,'a65739'),
+ '279652079':('kot48',2,3.54,'e7dac8','7a6857',3,1,'786157'),
+ '279652080':('kot46',0,3.16,'d7d1bb','6d685d',3,0,None),
+ '279652083':('kot44',0,3.35,'c2ab92','605453',3,2,None),
+ '279652084':('kot52',1,3.48,'d9d4c3','786860',3,2,'525755'),
+ '279652085':('kot54',1,6.17,'bc6842','50494a',3,0,'654e48'),
+ '279652086':('kot52a',3,3.72,'d8d1c5','8b705a',3,1,'724e3f'),
+ '279652087':('kot56',1,3.37,'bb845f','7b7869',3,0,'355d42'),
+ '279652088':('kot58',1,3.23,'ddded4','696763',2,1,'665d54'),
+ '279875367':('kot29',3,3.46,'aa785c','5d5857',2,0,'675244'),
+ '279875368':('kot31',3,6.83,'d9d9cf','535158',3,1,'635b54'),
+ '279875369':('kot33',3,3.66,'eae7df','46484e',3,2,'315949'),
+ '279648705':('kotFriend',0,3.29,'b0b4b1','96433e',4,0,None),
+ '98649724':('kot42',2,3.78,'c0d8bc','616362',11,6,None),
  '279437488':('kot25lane',2,2.95,'b2cdcc','686661',2,0,'677c7a'),
  '279437489':('kot23',3,4.14,'b46547','463c39',3,1,'824936'),
  '279437490':('kot23a',3,3.54,'bf775a','544846',3,0,'6f5146'),
@@ -127,7 +141,7 @@ else:
     p=[tuple(map(float,s.split(','))) for s in next(r[1] for r in data if len(r)>4 and r[4]==int(osm))[1:].split()]
 X,Z=p[0]
 positive=sum(x*v-z*u for (x,z),(u,v) in zip(p,p[1:]))>0
-assert positive==(key=='holubWorks')
+assert positive==(key in ('holubWorks','kot42'))
 
 def canopy(t,w,d):
     for j in range(10):
@@ -162,7 +176,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         rotate(prev,*axis)
         continue
     if key.startswith(('lane','frank','nadr')):franko_yards.walls(key,i,L,h,street)
-    if key.startswith('kot'):kotlia.walls(key,L,street)
+    if key.startswith('kot'):kotlia.walls(key,L,street,i)
     if key=='pek15' and i==2:pekarska.dormer(m,h)
     if key.startswith('pek'):pekarska.walls(key,L,h,street)
     north_wall(key,i,L,h)
@@ -257,6 +271,8 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
                 bar(t,.36,1.93,.84,.05,.79,'445761')
                 if key not in ('simFive','holub26','frank37','kot36','kot32'):canopy(t,2.04,1.29)
         elif street and (key in ('kot32','kot40') or (key=='kot36' and j==1)):continue
+        elif key=='kot42':
+            kotlia.long_window(t,street and j>=7)
         elif key=='kot21' and street:
             if j==0:kotlia.double_gate(L)
         elif key=='kot24' and street:
@@ -414,13 +430,13 @@ elif key=='holub26':
     # Roof not visible behind parapet, provisional inset slab.
     face([(x-X,Z-z,h-.16) for x,z in p[:-1]],cap)
     pts=[]
-elif border or key in ('kot23','kot21','kot30','kot34','nechThirteen','holub17','holub16','pek5','pek7','pek13'):
+elif border or key in ('kot50','kot29','kot33','kot52','kot54','kot56','kot23','kot21','kot30','kot34','nechThirteen','holub17','holub16','pek5','pek7','pek13'):
     # Ridge between the short gable ends. Preserve all four mapped corners.
     corners=[(x-X,Z-z,h) for x,z in p[:-1]]
     a,b,c,d=corners
     if key in ('holub17','pek5','nadr39','kot17a','kot17'):a,b,c,d=d,a,b,c
     def peak(a,b):
-        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+{'kot17a':3.58,'kot17':2.37,'kot24':1.68,'kot23':3.69,'kot21':2.12,'kot30':3.51,'kot34':3.69,'frank37':2.14,'nadr39':3.11,'nadr41':2.08,'frank10':2.37,'holub17':3.37,'pek5':2.2,'pek7':2.46,'pek13':2.33}.get(key,4.41))
+        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+{'kot50':3.67,'kot29':2.11,'kot33':2.78,'kot52':2.34,'kot54':2.02,'kot56':2.21,'kot17a':3.58,'kot17':2.37,'kot24':1.68,'kot23':3.69,'kot21':2.12,'kot30':3.51,'kot34':3.69,'frank37':2.14,'nadr39':3.11,'nadr41':2.08,'frank10':2.37,'holub17':3.37,'pek5':2.2,'pek7':2.46,'pek13':2.33}.get(key,4.41))
     r,q=peak(b,c),peak(d,a)
     face([a,b,r,q],cap)
     face([r,c,d,q],cap)
