@@ -314,11 +314,29 @@ function roseWing(e,t,w,d,y,metal,wall){
  g.strokeStyle='#b8ad9e';g.lineWidth=1.67;g.lineCap='butt';g.stroke();g.restore()
  parkFrame(...e.at(t,d/2),e.A).solid(0,0,w,d)
 }
+const roseOddRows={
+ 284493451:['roseOdd9',roseOdd9Kit,7/8,4.5,8.7],
+ 284493447:['roseOdd11',roseOdd11Kit,1/6,4.5,6.8],
+ 284493445:['roseOdd13',roseOdd13Kit,9/10,4.5,6.6],
+ 284493442:['roseOdd15',roseOdd15Kit,11/12,.84,1.56]
+}
 function eastHouse(id,edges,h){
  const wings=roseWings[id]
  if(wings)for(const [i,...args] of wings)roseWing(edges[i],...args,'#'+eastHomes[id][3])
  const [face,setback,tone,wall,trim,style]=eastHomes[id],front=edges[face]
  const paint='#'+trim,roof='#'+tone,base='#80796e',iron='#434846'
+ if(roseOddRows[id]){
+  const [name,kit,fraction,depth,walk]=roseOddRows[id]
+  const [x,z]=edges[0].at(id===284493447?0:edges[0].l,0)
+  openParkKit(name,kit,x,z,0)
+  const uDoor=front.l*fraction
+  yardApproaches.push({id,front,uDoor,setback,walk})
+  const frame=parkFrame(front.x,front.z,front.A)
+  for(const [lo,hi] of [[0,uDoor-1.42],[uDoor+1.42,front.l]]){
+   if(hi-lo>=.65)frame.solid((lo+hi)/2,-depth,hi-lo,.18)
+  }
+  return
+ }
  if(id===284493409||id===284493413){
   const two=id===284493413
   const [x,z]=edges[0].at(edges[0].l,0)

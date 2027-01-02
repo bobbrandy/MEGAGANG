@@ -87,3 +87,13 @@
 Для экспорта запустить tools/rose-pair.py с bpy по очереди для 284493409 и 284493413. Сцены в models, наборы в maps/assets. Подключение и привязка ограждений в maps/center.html, maps/district.js и maps/east-houses.js. Реестр и точки замеров в survey, генерация через tools/city-inventory.py. В Chrome смотреть из (168,298) на (183,300), из (186,260) на (196,263), пройти через оба разрыва ограждений.
 
 Прошли sh tools/check-js.sh, tools/route-check.py, повторная генерация записей и шесть видов Chrome через tools/city-check.py --facades. На M4 при ширине 1152 замеры дали 59,98–60,03 FPS. В партии 22 из 35.
+
+## Росевая, 9, 11, 13 и 15
+
+Автор bobbrandy, ветка `bobbrandy/brigade-west`. В tools/rose-odd.py собраны четыре отдельных сцены с группами корпусов и участков. Вызвать через bpy с аргументом 284493451, 284493447, 284493445 или 284493442. Сцены в models, экспорты в maps/assets, подключение в maps/center.html и maps/east-houses.js. Привязка к контурам, точки обзора и данные проверки в survey и tools/city-inventory.py.
+
+Панорамы Яндекса 2011 года. У [№ 9](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107757%2C49.794692&panorama%5Bdirection%5D=202%2C3&panorama%5Bfull%5D=true) видна светлая стена, высокие проёмы и синяя решётка, часть закрыта деревьями. У [№ 11](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107335%2C49.794819&panorama%5Bdirection%5D=210%2C3&panorama%5Bfull%5D=true) кирпичный фасад и зелёный штакетник. У [№ 13](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106644%2C49.794825&panorama%5Bdirection%5D=155%2C3&panorama%5Bfull%5D=true) отличаются цвет кладки и обрамление окон. У [№ 15](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106233%2C49.794724&panorama%5Bdirection%5D=164%2C3&panorama%5Bfull%5D=true) тёмные секции между столбами с колпаками. Независимые фотографии с подтверждёнными номерами не найдены. Задние стены, входы, положение ограждений и высоты предварительные.
+
+Для проверки пройти от (194,312) к (66,314) вдоль улицы. В tools/route-check.py добавлены проверки трёх траекторий у каждого входа и прохода вдоль № 15.
+
+Прошли sh tools/check-js.sh, tools/route-check.py, сравнение реестра и 12 ракурсов Chrome в tools/city-check.py --facades. Партия 26 из 35.

@@ -824,6 +824,12 @@ test.danceBoundary=!free(326.34,404.18)&&!free(311.34,402.18)
 
 
 const roseDoor=parkFrame(235.998,297.339,-Math.atan2(3.4,-10.7))
+test.roseOddAccess=yardApproaches.filter(a=>roseOddRows[a.id]).map(({id,front,uDoor,walk})=>{
+ const at=(u,d)=>free(...front.at(u,d))
+ const access=[-.35,0,.35].every(s=>Array.from({length:41},(_,j)=>at(uDoor+s,.8+j*(walk-.8)/40)).every(Boolean))
+ const clear=id!==284493442||Array.from({length:61},(_,j)=>at(front.l*j/60,1.86)).every(Boolean)
+ return [id,access,clear]
+})
 test.roseRails=[-1.59,1.59].every(t=>!free(...roseDoor.at(t,-1)))
 test.roseva=[-.79,0,.79].map(t=>{
  const walk=Array.from({length:78},(_,i)=>roseDoor.at(t,-.8-i*.1))
@@ -1603,6 +1609,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  for r in results['roseYards']:
   assert all(not blocked and step<.05 for blocked,step in r['doors'])
   assert all(all(w) for w in r['wings'])
+ assert len(results["roseOddAccess"])==4 and all(access and clear for _,access,clear in results["roseOddAccess"])
  assert results["roseRails"] and all(abs(start-.865)<.01 for _,_,start,_ in results["roseva"])
  assert all(results["roseEight"]) and all(ok and step<.05 for ok,step,_,_ in results["roseva"])
  assert results["stageEntries"]
