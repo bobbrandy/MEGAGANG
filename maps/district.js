@@ -149,7 +149,8 @@ function design(id,kind,levels,points){
  // Unknown uses are estimates. Small courtyard buildings usually have one storey.
  const footprint=Math.abs(points.slice(1).reduce((a,[x,z],i)=>a+points[i][0]*z-points[i][1]*x,0))/2
  const estimate=footprint<210?1:footprint>=950&&houseNumbers[id]?3:2
- if(id===284493402)return [2,'#d7cbb4','#979993']
+ if(id===284493413)return [2,'#d7cdb5','#55473f']
+ if(id===284493402)return [3,'#d7cbb4','#979993']
  if(id===284291887)return [2,'#e2c9a7','#41454c']
  if(halOdd[id])return [1,'#'+halOdd[id][3],'#'+halOdd[id][4]]
  if(id===284291879)return [2,'#e2ded1','#54535a']
@@ -692,15 +693,14 @@ function details(id,kind,points,h,roof,heights){
  if(id===98645515)return cultureHall(edges,h)
  if(id===284493400)return centralHotel(edges,heights,roof,hotelPodium(points))
  if(id===132151667)return brigadeBank(edges,h,roof)
+ if(roseEvenRows[id])return roseEvenHouse(id,edges)
  if(westBlocks.has(id))return westBlock(id,edges,heights,roof)
- if(id===1070812859)return parkTwinRoof(edges,h,roof)
- if(id===284496272)return parkServiceCourt(edges,h,roof)
- if(id===284493402)return rosevaOffice(edges,h,heights[1],roof)
+ if(id===1070812859)return parkTwinAccess(edges)
+ if(id===284493402)return rosevaOffice(edges)
  if(eastHomes[id])return eastHouse(id,edges,h)
  if(mudrohoBlocks.has(id))mudrohoBlock(id,edges,heights)
  if(precinctRoofs.has(id))precinctFacade(id,edges,heights)
  if(id===95928823)mudrohoTen()
- if(westSheds.has(id)||westVenues.has(id))return westBank(id,edges,h,roof)
  if(courtServices.has(id))return courtService(id,edges,h)
  if(kind==='university'){
   campus(id,edges,heights)

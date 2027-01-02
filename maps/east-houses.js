@@ -213,7 +213,7 @@ const eastHomes={
  431573713:[1,6.4,'b94a3f','d6c6b7','6d4f42',1],
 
  284493409:[0,7,'77736e','c69879','ebe5d7'],
- 284496634:[0,9.8,'848279','d6c6b7','516364'],
+ 284496634:[3,9.8,'703830','ad664e','eee4d6'],
  284496632:[0,8.9,'666760','d9c9ae','694f45'],
  284493404:[1,12.4,'706f68','d4ad8e','eff0ea'],
  284493402:[1,8.4,'8b847b','c4bcb0','d9d4c8'],
@@ -314,24 +314,93 @@ function roseWing(e,t,w,d,y,metal,wall){
  g.strokeStyle='#b8ad9e';g.lineWidth=1.67;g.lineCap='butt';g.stroke();g.restore()
  parkFrame(...e.at(t,d/2),e.A).solid(0,0,w,d)
 }
+const roseEvenRows={
+ 284493420:['roseEven420',roseEven420Kit,roseEven420Plot],
+ 284493423:['roseEven423',roseEven423Kit,roseEven423Plot],
+ 284493426:['roseEven426',roseEven426Kit,roseEven426Plot],
+ 284493428:['roseEven428',roseEven428Kit,roseEven428Plot],
+ 284493430:['roseEven430',roseEven430Kit,roseEven430Plot],
+ 284493436:['roseEven436',roseEven436Kit,roseEven436Plot],
+ 284493438:['roseEven438',roseEven438Kit,roseEven438Plot],
+ 284493411:['roseEven411',roseEven411Kit,roseEven411Plot],
+ 284493412:['roseEven412',roseEven412Kit,roseEven412Plot],
+}
+const roseEvenAccess=[]
+function roseEvenHouse(id,edges){
+ const [name,kit,[index,uDoor,depth,walk,reverse]]=roseEvenRows[id]
+ const front=edges[index]
+ const [x,z]=edges[0].at(reverse?edges[0].l:0,0)
+ openParkKit(name,kit,x,z,0)
+ if(eastHomes[id])yardApproaches.push({id,front,uDoor,setback:eastHomes[id][1],walk})
+ roseEvenAccess.push({id,front,uDoor,walk})
+ if(!depth)return
+ const frame=parkFrame(front.x,front.z,front.A)
+ for(const [lo,hi] of [[0,uDoor-1.42],[uDoor+1.42,front.l]]){
+  if(hi-lo>=.65)frame.solid((lo+hi)/2,-depth,hi-lo,.18)
+ }
+}
+const roseOddRows={
+ 284493451:['roseOdd9',roseOdd9Kit,7/8,4.5,8.7],
+ 284493447:['roseOdd11',roseOdd11Kit,1/6,4.5,6.8],
+ 284493445:['roseOdd13',roseOdd13Kit,9/10,4.5,6.6],
+ 284493442:['roseOdd15',roseOdd15Kit,11/12,.84,1.56]
+}
 function eastHouse(id,edges,h){
  const wings=roseWings[id]
  if(wings)for(const [i,...args] of wings)roseWing(edges[i],...args,'#'+eastHomes[id][3])
  const [face,setback,tone,wall,trim,style]=eastHomes[id],front=edges[face]
  const paint='#'+trim,roof='#'+tone,base='#80796e',iron='#434846'
- if(id===284493409)laneRoof(id,edges,h,roof,"#"+wall,[1,.32])
+ if(roseOddRows[id]){
+  const [name,kit,fraction,depth,walk]=roseOddRows[id]
+  const [x,z]=edges[0].at(id===284493447?0:edges[0].l,0)
+  openParkKit(name,kit,x,z,0)
+  const uDoor=front.l*fraction
+  yardApproaches.push({id,front,uDoor,setback,walk})
+  const frame=parkFrame(front.x,front.z,front.A)
+  for(const [lo,hi] of [[0,uDoor-1.42],[uDoor+1.42,front.l]]){
+   if(hi-lo>=.65)frame.solid((lo+hi)/2,-depth,hi-lo,.18)
+  }
+  return
+ }
+ if(id===284493409||id===284493413){
+  const two=id===284493413
+  const [x,z]=edges[0].at(edges[0].l,0)
+  openParkKit(two?'roseSixteen':'roseEight',two?roseSixteenKit:roseEightKit,x,z,0)
+  const uDoor=front.l*(two ? .5 : 11/12)
+  if(two)yardApproaches.push({id,front,uDoor,setback,walk:1.83})
+  const frame=parkFrame(front.x,front.z,front.A)
+  if(two){
+   const w=uDoor-1.42
+   for(const t of [w/2,front.l-w/2])frame.solid(t,-1.84,w,.13)
+  }else frame.solid(7.92,-3.1,15.84,.11)
+  return
+ }
+ const four=id===284493404
+ const street=four||id===284496634||id===284496632
+ if(street){
+  const five=id===284496634
+  const [x,z]=four?edges[0].at(edges[0].l,0):five?edges[3].at(0,0):front.at(0,0)
+  Object.assign(cityKit,four?roseFourKit:five?roseFiveKit:roseThreeKit)
+  for(const [name,u,y,v,a] of four?roseFourKitLayout:five?roseFiveKitLayout:roseThreeKitLayout){
+   if(name.endsWith('Site'))cityAdditions.push([name,x+u,y,z+v,a,1,1,true])
+   else facadePart(name,x+u,y,z+v,a)
+  }
+ }
  else if(laneGables.has(id))laneRoof(id,edges,h,roof,"#"+wall)
  else pitchedRoof(id,h,roof,edges)
  const spacing=style===2?3.95:style===3?3.04:id%2?3.14:3.58
- const bays=Math.max(2,Math.round(front.l/spacing))
+ const bays=four?4:street?5:Math.max(2,Math.round(front.l/spacing))
  let bay=id===287953606||id===287953608?0:id%3===0?0:id%3===1?bays-1:Math.floor(bays/2)
  const clearance=j=>{
   const [x,z]=front.at((j+.5)*front.l/bays,.8)
   return Math.min(x,z,1000-x,1000-z)
  }
+ if(street)bay=id===284496634?1:2
  if(clearance(bay)<3){
   for(let j=0;j<bays;j++)if(clearance(j)>clearance(bay))bay=j
  }
+ if(!street)buildWalls()
+ function buildWalls(){
  for(const e of edges){
   const {boxAt:b,l}=e
   const n=Math.max(2,Math.round(l/spacing)),span=l/n
@@ -394,6 +463,7 @@ function eastHouse(id,edges,h){
  front.boxAt(t,-1.69,h+2.55,.79,.14,.87,iron)
  const [x,z]=front.at(id===1058013868?front.l-2.85:.56,.34)
  if(houseNumbers[id])letters(houseNumbers[id],.68,.36,'#29486b',x,2.16,z,front.A+Math.PI)
+ }
  const uDoor=front.l*(bay+.5)/bays
  if(wings)roseEntrances.push({id,front,uDoor,setback,edges})
  if(id===284906123||id===284906124){
@@ -439,6 +509,7 @@ function eastHouse(id,edges,h){
     return a>=997||!free(a,b)
    }))continue
    segments.push([mid,w])
+   if(four)continue
    f.box(mid,.15,0,w,.48,.21,base)
    for(const s of [-1,1])f.box(mid+s*(w/2-.05),.66,0,.112,1.56,.16,iron)
    for(const y of [.46,1.18])f.box(mid,y,0,w,.071,.085,iron)
@@ -512,49 +583,21 @@ function zamGardens(){
  }
 }
 
-// Roseva 6. Commercial use from the address listing. Two levels inferred
-// from advertised area / footprint. The entrance faces the south apron.
-function rosevaOffice(edges,h,first,roof){
- const dark='#444748',trim='#e7e2d7',base='#766b60'
- laneRoof(284493402,edges,h,roof,'#d7cbb4',[0,.255])
- for(const [i,e] of edges.entries()){
-  const {boxAt:b,l}=e,m=l/2
-  b(m,.08,.23,l,.47,.18,base)
-  b(m,.1,first,l,.18,.26,trim)
-  b(m,.11,h-.09,l+.18,.26,.32,trim)
-  for(const t of [.22,l-.22]){
-   b(t,.075,h/2,.43,h,.2,trim)
-   b(t,.22,h/2,.095,h,.13,dark)
-  }
-  const n=i%2?3:4,span=l/n
-  for(let k=0;k<n;k++){
-   const t=span*(k+.5)
-   if(i===2&&k<2)continue
-   boulevardPane(b,t,0,first+1.53,1.81,1.7,trim,3,'#607880')
-   if(i===1&&k===1)continue
-   boulevardPane(b,t,0,1.71,i===1?2.73:1.75,i===1?2.34:1.81,dark,3,'#607880')
-  }
-  if(i===1){
-   b(m,.14,1.37,2.52,2.74,.32,dark)
-   for(const s of [-1,1]){
-    b(m+s*.58,.316,1.43,1.06,2.27,.055,'#607880')
-    b(m+s*.12,.4,1.18,.047,.61,.09,trim)
-    b(m+s*1.41,.2,1.47,.16,2.91,.37,base)
-    b(m+s*1.17,.77,2.83,.08,.14,1.69,dark)
-    batch(new T.BoxGeometry(.046,.055,1.45).rotateX(-.38),dark,...roseBrace(e,m+s*1.17))
-   }
-   b(m,.76,2.94,3.13,.09,1.85,dark)
-   b(m,.82,.025,3.11,.1,1.68,base)
-   const [x,z]=e.at(m+1.76,.18)
-   letters('6',.4,.31,'#334360',x,2.26,z,e.A+Math.PI)
-   g.save();g.scale(3,3);g.beginPath();g.moveTo(...e.at(m,0));g.lineTo(...e.at(m,8.5))
-   g.strokeStyle='#b8b0a2';g.lineWidth=3.12;g.stroke();g.restore()
-  }
+// Historical three-storey elevation on Roseva, with a left-hand porch.
+var roseLanding
+function rosevaOffice(edges){
+ Object.assign(cityKit,roseBankKit)
+ const [x,z]=edges[0].at(edges[0].l,0)
+ facadePart('roseBankHouse',x,0,z)
+ cityAdditions.push(['roseBankSite',x,0,z,0,1,1,true])
+ const e=edges[1]
+ for(const [text,t,d,y,w,h,bg] of [['АВТО КРАЗ БАНК',4.91,.46,3.54,6.4,.95,'#1e7954'],['6',3.14,.15,2.45,.31,.36,'#494744']]){
+  const [u,v]=e.at(t,d)
+  letters(text,w,h,bg,u,y,v,e.A+Math.PI)
  }
- function roseBrace(e,t){
-  const [x,z]=e.at(t,.78)
-  return [x,3.23,z,e.A]
- }
+ roseLanding={e,level:pad}
+ const frame=parkFrame(...e.at(9.54,0),e.A)
+ for(const side of [-1,1])frame.solid(side*1.59,-1,.27,2)
 }
 
 // Roseva yard alignment estimated from the gaps between roof and canopy groups.

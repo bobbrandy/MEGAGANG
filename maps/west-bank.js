@@ -1,7 +1,6 @@
 // Riverside park. Small untagged structures have estimated service doors.
 const westSheds=new Set([819827468,819827469,819827470,819827471,819827472,819827478,819827479])
 const westDoorChecks=[]
-const westVenues=new Set([284503435,284503439,303381768])
 function riverShelter(){
  const a=-.292,c=Math.cos(a),s=Math.sin(a)
  for(const dir of [-1,1]){
@@ -17,81 +16,20 @@ function riverShelter(){
   }
  }
 }
-function westBank(id,edges,h,roof){
- if(id===303381768)return chaletHouse(h)
- const cottage=id===284503439,club=id===284503435,small=westSheds.has(id),wood='#5d4434'
- const score=e=>small&&id!==819827478?e.dz+(id>=819827470?1:-1)*e.dx:e.l*(1+.44*e.dz+.38*e.dx)
- const face=edges.reduce((a,b)=>score(a)>score(b)?a:b)
- for(const e of edges){
-  const {l,boxAt:box}=e,m=l/2
-  box(m,.025,.18,l,.39,.2,'#766e62')
-  box(m,.06,h-.12,l+.3,.23,.53,small?wood:'#554945')
-  if(small){
-   if(l<1.6)continue
-   const timber=id===819827468||id===819827469
-   for(let j=0;j<13;j++)box(m,.068,.36+j*.18,l,.171,.112,timber?'#986644':'#77553d')
-   for(const s of [.085,l-.085])box(s,.116,1.34,.16,2.52,.17,wood)
-   if(e===face){
-    westDoorChecks.push([id,...e.at(m,1.04)])
-    for(const dir of [-1,1])box(m+dir*.68,.21,1.17,.102,2.34,.17,'#483426')
-    box(m,.28,2.36,1.7,.11,.58,'#503c30')
-    box(m,.1,1.14,1.31,2.28,.25,wood)
-    for(let i=-3;i<=3;i++)box(m+i*.17,.26,1.13,.15,2.14,.095,'#896849')
-    box(m+.44,.34,1.1,.07,.17,.08,'#2c2828')
-    for(const y of [.37,1.83])box(m,.32,y,1.14,.097,.045,'#583b29')
-    if(l>5)for(const dir of [-1,1]){
-     box(m+dir*1.72,.17,1.48,1.06,1.14,.18,wood)
-     box(m+dir*1.72,.28,1.48,.89,.98,.08,'#425156')
-     box(m+dir*1.72,.34,1.48,.055,.98,.04,wood)
-    }
-   }
-   continue
-  }
-  if(l<3.6)continue
-  if(club){
-   box(m,.09,h-.65,l+.24,.86,.27,'#644739')
-   box(m,.16,3.69,l,.32,.35,'#d7cdbb')
-   if(e!==face)continue
-   for(const side of [-1,1]){
-    box(m+side*(m-3.1),.29,h/2,5.67,h,.47,wood)
-    for(let j=0;j<20;j++)box(m+side*(m-3.1),.58,.3+j*.36,5.6,.062,.1,'#a2795d')
-   }
-  }
-  const n=club?7:Math.max(1,Math.floor(l/3.41)),step=club?(l-12)/n:l/n
-  for(let i=0;i<n;i++){
-   const t=m+(i-(n-1)/2)*step
-   const entry=e===face&&i===Math.floor(n/2)
-   for(let j=0;j<(club||cottage?1:2);j++){
-    const door=entry&&!j,w=door?2.12:cottage?1.44:step*.8
-    const base=door?.1:j*3.45+(cottage?.84:.48),height=door?2.74:cottage?1.86:2.39
-    box(t,.16,base+height/2,w+.21,height+.21,.35,wood)
-    for(const dir of [-1,1]){
-     box(t+dir*w*.25,.36,base+height/2,w*.46,height,.09,door?'#303b42':'#546674')
-     if(door)box(t+dir*.14,.47,1.37,.056,.61,.082,'#c7ac82')
-    }
-    box(t,.43,base+height*.73,w,.072,.054,wood)
-    if(!door)box(t,.3,base-.12,w+.31,.13,.61,wood)
-   }
-   if(entry){
-    box(t,1.33,3.12,club?8:3.74,.23,2.77,wood)
-    for(const dir of [-1,1])box(t+dir*1.52,2.31,1.55,.14,3.11,.14,wood)
-    box(t,1.36,-.28,3.56,.86,2.87,'#a89c87')
-   }
-  }
-  if(!club&&!cottage&&l>17){
-   box(m,.93,3.52,l,.27,2.12,wood)
-   box(m,1.87,4.53,l,.14,.12,wood)
-   for(let i=.14;i<l;i+=.28)box(i,1.87,4.04,.076,.96,.08,wood)
-   for(let i=.47;i<l;i+=3.8){
-    box(i,1.86,5.23,.17,3.39,.17,wood)
-    box(i+1,2.05,4.05,1.45,.29,.41,'#81442b')
-    for(let j=-2;j<=2;j++)box(i+1+j*.26,2.05,4.31,.24,.25,.32,j%2?'#657d41':'#b63555')
-   }
-  }
- }
- pitchedRoof(id,h,roof,edges)
+function shoreYardHouse(id,[x,z]){
+ const [key,kit,entry]={
+  819827468:['shoreYard68',shoreYard68Kit,shoreYard68Entry],
+  819827469:['shoreYard69',shoreYard69Kit,shoreYard69Entry],
+  819827470:['shoreYard70',shoreYard70Kit,shoreYard70Entry],
+  819827471:['shoreYard71',shoreYard71Kit,shoreYard71Entry],
+  819827472:['shoreYard72',shoreYard72Kit,shoreYard72Entry],
+  819827478:['shoreYard78',shoreYard78Kit,shoreYard78Entry],
+  819827479:['shoreYard79',shoreYard79Kit,shoreYard79Entry],
+ }[id]
+ openParkKit(key,kit,x,z,0)
+ const f=parkFrame(...entry)
+ for(const t of id===819827479?[-1.11,1.11]:[0])westDoorChecks.push([id,...f.at(t,-1.04)])
 }
-
 // Mapped boundaries from OSM 132151019, 107842680, 297347326, 819827463 and 819827480.
 function paintWestBank(){
  // Connect both courtyard entrances to the paved turning head.
@@ -295,62 +233,15 @@ function courtyardTrees(){
 }
 
 // Southeast elevation and balcony from the Chalet hotel and restaurant photos.
-function chaletHouse(h){
- const a=Math.atan2(13.71,19.7),{put,box:b,at}=parkFrame(229.04,430.89,a)
- const oak='#493127',rail='#77513a',trim='#e1d7bc',glass='#434849'
- b(0,5.59,0,24.22,3.98,18.43,oak)
- for(const s of [-1,1]){
-  for(let i=0;i<16;i++){
-   b(0,3.77+i*.24,s*9.235,24.21,.028,.06,'#30241e')
-   b(s*12.13,3.77+i*.24,0,.06,.028,18.41,'#30241e')
-  }
-  put(new T.BoxGeometry(26.56,.19,10.96).rotateX(s*.29),0,h+1.71,s*5.2,'#514744')
-  b(0,h+.16,s*10.43,26.58,.22,.15,oak)
-  for(let i=-10;i<=10;i++)put(new T.BoxGeometry(.115,.17,1.58).rotateX(s*.29),i*1.26,h+.25,s*9.77,rail)
-  const gable=new T.Shape()
-  gable.moveTo(-9.25,0);gable.lineTo(0,2.77);gable.lineTo(9.25,0);gable.closePath()
-  put(new T.ExtrudeGeometry(gable,{depth:.15,bevelEnabled:false}).rotateY(Math.PI/2),s*12-.07,h+.32,0,oak)
- }
- for(const x of [-7,-2,3]){
-  put(new T.BoxGeometry(1.34,.17,1.3).rotateX(.29),x,h+1.66,6,'#79797a')
-  put(new T.BoxGeometry(1.16,.19,1.08).rotateX(.29),x,h+1.68,6,'#4e6775')
- }
- b(5.2,h+2.86,1.65,.53,2.24,.68,'#785745')
- b(5.2,h+4.02,1.65,.68,.13,.8,'#463f39')
- b(0,h+3.26,0,26.64,.15,.3,'#493f39')
- for(let side=0;side<4;side++){
-  const front=side===0,d=side%2?12.18:9.27,n=side%2?5:7
-  const {box,put:beam}=parkFrame(229.04,430.89,a+side*Math.PI/2)
-  for(let i=0;i<n;i++){
-   const j=i-(n-1)/2,t=j*3.39
-   for(let floor=0;floor<2;floor++){
-    const door=front&&!j&&!floor,short=!floor&&Math.abs(j)===(n-1)/2
-    const base=floor?3.77:short?1.09:.14,H=floor?2.54:short?1.46:2.55
-    box(t,base+H/2,d,2.08,H+.27,.22,trim)
-    box(t,base+H/2,d+.13,1.77,H,.12,rail)
-    for(const dir of [-1,1]){
-     box(t+dir*.422,base+H/2,d+.21,.764,H-.19,.06,glass)
-     if(door)box(t+dir*.12,1.21,d+.28,.048,.5,.06,'#ceaf76')
-    }
-    box(t,base+H*.76,d+.25,1.7,.079,.06,rail)
-    box(t,base-.077,d+.09,2.17,.12,.43,trim)
-   }
-  }
-  if(!front)continue
-  box(0,3.61,10.05,18.76,.24,2.02,oak)
-  for(let i=-5;i<=5;i++){
-   const t=i*1.68
-   for(const dir of [-1,1])beam(new T.BoxGeometry(1.86,.075,.079).rotateZ(dir*.49),t,4.23,11,rail)
-   box(t,4.52,11.14,1.04,.24,.31,'#695044')
-   for(let j=-2;j<=2;j++)beam(new T.IcosahedronGeometry(.162,0),t+j*.19,4.7,11.14,j%2?'#537239':i%2?'#a03158':'#d7bc64')
-  }
-  for(let i=0;i<=11;i++)box((i-5.5)*1.68,4.21,11,.12,1.13,.14,oak)
-  for(const y of [3.8,4.72])box(0,y,11,18.76,.096,.16,oak)
-  for(const s of [-1,1])for(const y of [3.8,4.72])box(s*9.24,y,10.1,.13,.1,1.85,oak)
- }
- const [x,z]=at(0,9.71)
- letters('Chalet',6.5,.84,'#efe6cb',x,3.03,z,a)
- b(0,.045,10,3.44,.18,1.7,'#aba396')
+function chaletHouse(){
+ const a=Math.atan2(13.71,19.7)
+ const {at,solid}=openParkKit('riverChalet',riverChaletKit,229.04,430.89,a)
+ const [x,z]=at(0,9.74)
+ letters('Chalet',6.5,.57,'#efe6cb',x,3.33,z,a)
+ solid(-13.13,0,2.1,9.48)
+ solid(-13.13,-5.62,1.66,1.76)
+ for(const t of [-5.35,5.35])solid(t,10.04,1.98,.83)
+
 }
 
 // OSM retaining walls 819827465/6. Gate and booth estimated from the parking view.
@@ -388,7 +279,7 @@ function chaletBoundary(){
   }
  }
  for(const path of [
-  [[195.29,458.25],[201.76,465.8],[207.48,461.52]],
+  [[196.52,456.58],[199.62,460.12],[201.76,465.8],[207.48,461.52]],
   [[210.43,464.71],[204.46,469.06],[208.16,473.08],[223.03,461.77],[223.45,458.67],[236.32,449.87]]
  ])for(let i=1;i<path.length;i++)wall(...path[i-1],...path[i])
  const {at,box,put,solid}=parkFrame(248.12,458.34,.65)
