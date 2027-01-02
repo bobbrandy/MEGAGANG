@@ -73,6 +73,8 @@ for i,(x,y) in enumerate(plan):
             for t in [1.86,4.29,mid,mid+3.06,mid+5.43]:
                 if t==mid:entrance(mid,0,dark)
                 else:pane(t,2.27,1.87,2.2,2,dark)
+                bar(t,.336,3.54,.21,.103,.38,cream)
+                if t!=mid:bar(t,.07,.86,1.52,.16,.38,cream)
                 pane(t,6.1,1.61,2.19,2,dark)
                 for k in range(3):bar(t+(k-1)*.52,.194,4.609,.39,.255,.605,cream)
                 for j in range(9):bar(t+(j-4)*.23,.196,3.56-.012*(j-4)**2,.221,.24,.285,cream,.024*(j-4))
@@ -92,6 +94,8 @@ for i,(x,y) in enumerate(plan):
                 for z in [2.24,6.12,9.54]:pane(t,z,1.16 if z<8 else .76,2 if z<8 else 1.33,2,dark)
     rotate(prior,atan2(v-y,u-x),x,y)
 if bank:
+    bar(mid,.08,h+.07,w,.29,.15,'b2b7ba')
+    for j in range(1,12):bar(w*j/12,.23,h+.07,.034,.045,.16,'797f82')
     bar(mid,-11.06,h,w,22.12,.16,'787a7a')
     bar(5,-16,h+.51,.85,.67,.95,'999996')
 else:

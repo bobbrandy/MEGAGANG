@@ -70,6 +70,9 @@ for j in range(4):
     if j==3:break
     for level in [.28,1.13]:bar(t-1.225,.16,z+level,2.45,.06,.053,iron)
     for k in range(1,12):
+        def rim(m):return (t-m*2.45/12,.16,z+1.16+.15*sin(pi*m/12))
+        rod(rim(k-1),rim(k),.022,iron)
+        if k==11:rod(rim(11),rim(12),.022,iron)
         top=1.16+.15*sin(pi*k/12)
         bar(t-k*2.45/12,.16,z+top/2+.065,.034,.035,top-.13,iron)
 finish('sotni72Site','site')
