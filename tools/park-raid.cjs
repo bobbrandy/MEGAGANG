@@ -25,8 +25,13 @@ function createRaid(pose,slot,reward,filename){
     if(!reach||distance(p.state,pos)>reach+4||now-(p.raidHit||0)<180)continue
     p.raidHit=now;p.raidSpawn=spawn;p.raidSlot=slot
     const fighters=[...team.values()].filter(q=>q.raidSpawn===spawn&&q.raidSlot===slot)
-    hp=Math.max(0,hp-Math.min(100,h.damage))
+    const boost=update.boost
+    if(slot===-2&&boost&&boost.account===p.account&&boost.left>0){
+     hp-=hp/boost.left
+     boost.left--
+    }else hp=Math.max(0,hp-Math.min(100,h.damage))
     if(!hp){
+     delete update.boost
      next=now+delay
      if(file){
       fs.writeFileSync(file+'.tmp',JSON.stringify({next}))
