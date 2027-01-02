@@ -15,7 +15,8 @@ def visit(name=None):
     page.goto(url,wait_until='commit',timeout=120000)
     page.wait_for_selector('#waitWeb',state='detached',timeout=90000)
     page.click('#enterAccount')
-    page.fill('[name=nick]','Test'+token_hex(5))
+    page.nick='Тест'+token_hex(5)
+    page.fill('[name=nick]',page.nick)
     page.fill('[name=password]',token_hex(12))
     page.click('#account button[value=register]')
     page.select_option('#account form select','center' if name else 'levan')
@@ -36,8 +37,8 @@ with sync_playwright() as pw:
     a.wait_for_function('onlineCity.peers.length===0 && document.querySelector("#online").textContent==="Онлайн · 1"')
     b=visit()
     a.wait_for_function("onlineCity.peers[0]?.hero===5 && onlineCity.targets.some(t=>t.slot===-1 && t.rig.skin.material.customProgramCacheKey().startsWith('bydloPanels'))")
-    for page in [a,b]:
-        page.wait_for_function('onlineCity.targets.some(t=>t.slot===-1)')
+    for page,other in [(a,b),(b,a)]:
+        page.wait_for_function("nick=>onlineCity.targets.some(t=>t.slot===-1 && t.rig.stamp?.startsWith(nick+' · '))",arg=other.nick)
         assert page.text_content('#online')=='Онлайн · 2'
     def separate(distance,expected):
         b.evaluate("d=>hero.position.set(794,footHeight(794,106-d),106-d)",distance)
@@ -171,6 +172,7 @@ with sync_playwright() as pw:
     a.evaluate("onlineCity.hit(onlineCity.targets.find(t=>t.slot===-1),5,'desk')")
     b.wait_for_function('()=>{onlineCity.step(.05);return battle.hp===0&&battle.paused}')
     a.wait_for_function('()=>{onlineCity.step(.05);return battle.notice?.includes("Здолано гравця")}')
+    assert b.nick in a.evaluate("battle.notice")
     assert a.evaluate('onlineCity.peers.length===0')
     b.evaluate('menu(false,false)')
     a.wait_for_function('onlineCity.peers.length===1 && onlineCity.peers[0].safe')

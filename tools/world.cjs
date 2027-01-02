@@ -41,7 +41,7 @@ function expire(){
 }
 setInterval(expire,2000).unref()
 
-module.exports=function exchange(input,send,account){
+module.exports=function exchange(input,send,account,nick){
  const {key,runner,mobs,hits,ack}=input
  let player=players.get(key)
  if(removed.has(key))return send(403,{reason:removed.get(key)})
@@ -49,7 +49,7 @@ module.exports=function exchange(input,send,account){
   if(player&&input.defeat&&input.defeat===player.lastHit?.seq){
    const killer=players.get(player.lastHit.source)
    if(killer&&killer.pending.length<64)
-    killer.pending.push({seq:++killer.seq,defeated:player.id})
+    killer.pending.push({seq:++killer.seq,defeated:player.id,nick:player.nick})
   }
   players.delete(key)
   return send(200,{online:players.size})
@@ -66,7 +66,7 @@ module.exports=function exchange(input,send,account){
  if(!player){
   if(key)return send(410)
   if(players.size>=256)return send(503)
-  player={home:validHome(input.home)?input.home:null,id:++serial,key:randomBytes(24).toString('hex'),pending:[],seq:0,ready:Date.now()+3000,attacks:new Map()}
+  player={nick,home:validHome(input.home)?input.home:null,id:++serial,key:randomBytes(24).toString('hex'),pending:[],seq:0,ready:Date.now()+3000,attacks:new Map()}
   player.account=account??player.key
   player.inventory=new Set(accountInventory(input))
   if(input.hasPeak)player.inventory.add('peak')
@@ -83,7 +83,7 @@ module.exports=function exchange(input,send,account){
  if(worn.includes('atlantChain')&&worn.includes('chain'))worn.splice(worn.indexOf('chain'),1)
  if(worn.includes('peak')&&worn.includes('cap'))worn.splice(worn.indexOf('cap'),1)
  const cut=Array.isArray(runner.cut)?[...new Set(runner.cut.slice(0,15).filter(n=>index(n,15)))]:[]
- player.state={atb,worn,cut,home:player.home,id:player.id,x,y,z,angle,hero,life,style,paused:!!runner.paused,safe:now<player.ready}
+ player.state={nick:player.nick,atb,worn,cut,home:player.home,id:player.id,x,y,z,angle,hero,life,style,paused:!!runner.paused,safe:now<player.ready}
  player.last=Date.now()
  player.wave=runner.paused?[]:wave
  player.attack=runner.paused?undefined:attack(input.attack,runner)
@@ -120,7 +120,7 @@ module.exports=function exchange(input,send,account){
      for(const [id,r] of other.reflections)if(r.until<now)other.reflections.delete(id)
      other.reflections.set(player.id,{until:now+2000,limit:Math.max(1,damage)*.3})
     }
-    other.pending.push({seq:++other.seq,slot:-1,from:player.id,damage,reflected})
+    other.pending.push({seq:++other.seq,slot:-1,from:player.id,nick:player.nick,damage,reflected})
     continue
    }
    const target=other.wave.find(m=>m.slot===hit.slot&&m.spawn===hit.spawn)

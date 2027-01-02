@@ -41,7 +41,7 @@ function createRaid(pose,slot,reward,filename){
      const candidates=fighters.filter(q=>!q.inventory.has(reward))
      const winner=candidates.length?candidates[randomInt(candidates.length)]:null
      if(winner)winner.inventory.add(reward)
-     for(const q of fighters)q.pending.push({seq:++q.seq,raidWin:true,reward,winner:winner?.id,loot:q===winner})
+     for(const q of fighters)q.pending.push({seq:++q.seq,raidWin:true,reward,winner:winner?.id,nick:winner?.nick,loot:q===winner})
      return {remaining:delay}
     }
     break

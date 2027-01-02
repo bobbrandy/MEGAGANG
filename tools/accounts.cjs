@@ -76,17 +76,18 @@ async function handle(req,res){
  if(!input||typeof input!=='object')return send(400)
  if(path==='/api/world'){
   // Resolve the district from the authenticated account once per run.
-  let account
+  let account,nick
   if(input.runner&&!input.key){
-   const player=typeof input.session==='string'&&db.prepare('SELECT id,progress FROM players JOIN sessions ON player=id WHERE token=? AND expires>?').get(digest(input.session),Date.now())
+   const player=typeof input.session==='string'&&db.prepare('SELECT id,name,progress FROM players JOIN sessions ON player=id WHERE token=? AND expires>?').get(digest(input.session),Date.now())
    if(!player)return send(401)
-   account=player?.id
+   account=player.id
+   nick=player.name
    const progress=player?JSON.parse(player.progress):{}
    input.home=progress.home??null
    input.inventory=accountInventory(progress)
    delete input.hasPeak
   }
-  return exchange(input,send,account)
+  return exchange(input,send,account,nick)
  }
  const profile=p=>({name:p.name,version:p.version,progress:JSON.parse(p.progress)})
  const remembered=req.headers.cookie?.match(/(?:^|; *)mgPlayer=([a-f0-9]{64})(?:;|$)/)?.[1]
