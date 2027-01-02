@@ -1,7 +1,8 @@
 """Two entrances facing the street beside the museum. Local X runs left to right."""
 import json
 from math import hypot,atan2
-from mesh_kit import bar,rod,bm,slot_for
+from mesh_kit import bar,rod,bm,slot_for,paint
+import bmesh
 from site_export import root,scene,finish,export
 from mathutils import Matrix
 scene['osm']='98649872'
@@ -45,9 +46,17 @@ for i in range(4):
     box(l/2,-.12,3.23,l,.24,6.54,cream)
     box(l/2,.02,.32,l,.13,.69,'756864')
     box(l/2,0,6.46,l+.45,.49,.19,'544d48')
+    for t in (.19,l-.19):
+        rod((t,-.17,.23),(t,-.17,6.43),.055,'686562',n=6)
+        rod((t,-.17,.23),(t,-.39,.12),.056,'686562',n=6)
     if i==1:
+        for j in range(1,43):
+            box(l/2,.006,.68+.13*j,l,.009,.011,'a55b43')
         for t in (6.4,13.7,17.3,23.9):
             pane(t,1.81,1.83,1.62)
+            if 10<t<20:
+                for k in range(-4,5):box(t+k*.185,.407,1.81,.023,.023,1.54,'453e38')
+                for level in (1.39,2.1):box(t,.409,level,1.79,.029,.026,'453e38')
             if 10<t<20:pane(t,4.93,1.91,1.62)
         balcony(6.4,4.77,trim)
         balcony(23.9,4.77,'81958b')
@@ -69,10 +78,10 @@ for i in range(4):
         for k in range(6):
             box(15.3,-1.86,7.97+.08*k,1.63-.25*k,2.32,.09,stone)
         for side in (-1,1):
-            prior=set(bm.verts)
+            plane_start=set(bm.verts)
             box(0,0,0,1.25,2.71,.12,'68554b')
             roof_plane=Matrix.Translation((15.3+side*.51,1.8,8.15)) @ Matrix.Rotation(side*.55,4,'Y')
-            for vert in set(bm.verts)-prior:vert.co=roof_plane @ vert.co
+            for vert in set(bm.verts)-plane_start:vert.co=roof_plane @ vert.co
     elif i==3:
         for t in (5,8,12,16,20,24):
             for h in (1.81,4.93):pane(t,h,1.54,1.58)
@@ -94,5 +103,10 @@ for start in (1,18):
         if k<6:
             for h in (.18,.54,.91):box(t+1,8.5,h,2,.037,.04,'57493b')
             for j in range(1,6):box(t+j/3,8.5,.54,.026,.03,.77,'554c40')
+# Keep a gap beside both paths and at the central gate.
+for j,t in enumerate((2.3,3.8,5.2,6.6,8.2,22.7,24.3,25.9,27.5,28.9)):
+    for k in (-1,0,1):
+        m=Matrix.Translation((t+k*.41,-7.61+.15*k,.37)) @ Matrix.Diagonal((.65,.53,.46+.09*((j+k)%4),1))
+        paint(bmesh.ops.create_icosphere(bm,subdivisions=1,radius=1,matrix=m),('526338','6b7846','78864a')[(j+k)%3])
 finish('museumHomeYard','site')
 export('museum-home-98649872.blend','museumHomeSite')

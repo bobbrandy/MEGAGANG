@@ -58,12 +58,20 @@ for j in range(n):
         rod((u,-.21,.19),(u,-.21,2.87),.067,zinc,n=7)
         rod((u,-.21,.2),(u,-.48,.085),.067,zinc,n=7)
         for y in (.34,2.25):box(u,.21,y,.16,.17,.064,iron)
+    # Rear vents under the eave and a drip edge on each roof section.
+    box(t,-depth-.13,2.87,pitch-.012,.085,.12,zinc)
+    pos=t+(.8 if dx>0 else -.72)
+    box(pos,-depth-.035,2.12,.53,.09,.38,iron)
+    for k in range(4):box(pos,-depth-.097,2.01+.075*k,.46,.075,.035,zinc)
+    if hood:
+        box(t,.25,2.38,.49,.19,.09,iron)
+        box(t,.29,2.33,.4,.14,.06,'d4c8aa')
 finish(name,'building')
 # Ground-conforming aprons with expansion joints and short grated drains.
 for j in range(n):
     t=(j+.5)*pitch
     box(t,1.04,-.026,pitch-.023,2.08,.106,['99958c','a49f91','a49f97'][j%3])
-    box(t,.34,.037,3.18,.72,.066,'838078')
+    box(t,.34,.037,min(pitch-.24,3.18),.72,.066,'838078')
     if (n-1-j)%4==0 and j<n-1:
         u=t+pitch/2
         box(u,1.24,.032,.32,1.33,.034,'484948')
