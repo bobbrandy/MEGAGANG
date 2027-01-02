@@ -18,8 +18,10 @@ def walls(key,L,street,i):
     if key in ('kot31','kot54'):
         for j in range(38):
             bar(m,.014,.39+.154*j,L,.019,.011,'b9b9b4' if key=='kot31' else 'cd855d')
-        for t in (L*.24,L*.75):
-            pane(t,4.83,1.37 if key=='kot54' else .96,'504f4c',1.51)
+        # No upper windows in the brick gable facing the road at No. 54.
+        if key=='kot31' or not street:
+            for t in (L*.24,L*.75):
+                pane(t,4.83,1.37 if key=='kot54' else .96,'504f4c',1.51)
         if key=='kot31':
             bar(m,.082,.39,L,.17,.48,'99928c')
             for t in (L*.16,L*.46,L*.8):bar(t,.21,.38,.72,.07,.29,'393b3e')
@@ -88,7 +90,21 @@ def walls(key,L,street,i):
             for j in range(14):
                 def pt(k):return t+.98*cos(pi*k/14),.38,2.23+.98*sin(pi*k/14)
                 rod(pt(j),pt(j+1),.115,'cabfac',n=6)
-            for x in (t-.98,t+.98):bar(x,.31,1.18,.21,.32,2.27,'a69988')
+            for x in (t-.98,t+.98):
+                bar(x,.31,1.18,.21,.32,2.27,'a69988')
+                for k in range(11):
+                    bar(x,.49,.2+.193*k,.21,.062,.166,'958575' if k%3 else '796e66')
+            for k in range(12):
+                def fan(j):return (t+.84*cos(pi*j/12),.394,2.23+.84*sin(pi*j/12))
+                face([(t,.394,2.23),fan(k+1),fan(k)],'384147')
+            for x in (t-.71,t,t+.71):
+                bar(x,.416,1.31,.073,.075,1.93,'4e382b')
+            for z in (.47,1.32,2.23):bar(t,.42,z,1.51,.094,.079,'4e382b')
+            rod((t,.42,2.23),(t,.42,3.06),.034,'4e382b',n=6)
+            for x in (m-.38,m+.38):
+                bar(x,.252,3.64,.027,.039,3.21,'efede8')
+            for z in (2.76,3.54,4.87):
+                bar(m,.25,z,1.55,.032,.034,'efede8')
             bar(t,.49,3.46,2.16,1.18,.19,'9f9689')
             pane(t,4.69,1.32,'554133',2.24)
             for j in range(12):bar(t-.94+j*.17,1.02,3.97,.047,.052,.84,'523d32')
@@ -200,3 +216,191 @@ def arch(m):
     for dx in (-1.08,0,1.08):
         bar(m+dx,.23,5.23+(.51 if dx==0 else 0),.086,.092,2.77 if dx==0 else 1.77,'f6eee6')
     bar(m,.24,4.42,2.35,.17,.13,'4d4843')
+
+
+def street_detail(key,L,h,door):
+    """Фасады со стороны улицы. Координаты отсчитываются от плоскости стены."""
+    m=L/2
+    cream='e8e5d9'
+    iron='424446'
+    if key=='kot42':
+        # Ventilation grilles and split units on the pale section of the frontage.
+        for t in (L*8.5/11,L*9.5/11):
+            bar(t-.97,.34,2.52,.79,.48,.54,'cfcdc4')
+            rod((t-.97,.58,2.52),(t-.97,.63,2.52),.205,'6b7072',n=12)
+            for k in range(-2,3):
+                bar(t-.97,.64,2.52+k*.067,.37,.025,.018,cream)
+        for t in (door-1.44,door+1.44):
+            bar(t,1.44,1.47,.085,.085,2.96,'657079')
+    if key in ('kot36','kot24','kot50','kot32','kot17a','edgeKot26'):
+        # Narrow metal rainwater downpipe with an elbow below the overhang.
+        t=.23 if key in ('kot36','kot32','kot50') else L-.24
+        c={'kot36':'554b42','kot32':'3b4146','kot24':'858990','kot17a':'858476'}.get(key,cream)
+        path=[(t,.4,h-.06),(t,.16,h-.34),(t,.16,.37),(t,.34,.21)]
+        for a,b in zip(path,path[1:]):rod(a,b,.058,c)
+        for z in (.64,h-.62):bar(t,.13,z,.154,.215,.06,c)
+    if key=='kot36':
+        for z in (1.7,4.56):
+            for dz in (-.34,.34):bar(L/6,.27,z+dz,1.39,.034,.027,cream)
+            bar(L/6,.19,z-.87,1.68,.37,.065,'524d49')
+        for k in range(13):
+            bar(L/6+(k-6)*.122,.05,2.68,.107,.105,.23,'c8c8be')
+    if key=='kot34':
+        for x in (.22,m,L-.22):
+            for j in range(36):bar(x,.115,.34+j*.155,.43,.031,.013,'875543')
+        for x in (m-.85,m+.85):bar(x,.15,7.36,.1,.17,1.67,'ad8863')
+        bar(m,.17,6.57,1.83,.21,.115,'ba956d')
+    if key in ('kot44','kot46','kot48','kot52a','kot23a','kot17','kot25lane','kotFriend'):
+        # Estimate only the unseen return of each roof. Keep the ends inside the footprint.
+        c={'kot44':'9b7762','kot46':'72685e','kot48':'7c817e','kot52a':'894735',
+           'kot23a':'764438','kot17':'666970','kot25lane':'517579','kotFriend':'804444'}[key]
+        bar(m,.145,h-.12,L,.32,.115,c)
+        for j in range(max(1,int(L/.55))):
+            bar(.24+.55*j,.14,h-.215,.071,.29,.108,c)
+        if key in ('kot25lane','kotFriend'):
+            for t in (.15,L-.15):bar(t,.28,h/2,.095,.13,h,'85888a')
+    if key in ('kot29','kot56','kot58','kot30','edgeKot28'):
+        c='8e6544' if key in ('kot29','kot56') else '858381'
+        z=h-.69 if key!='edgeKot28' else h-.99
+        rod((.07,.26,z),(L-.07,.26,z),.032,c)
+        for j in range(int(L/2)):
+            bar(.35+2*j,.14,z,.044,.27,.11,c)
+        if key=='kot56':
+            bar(L*.75,.1,2.13,.37,.16,.25,cream)
+            for j in range(4):bar(L*.75,.19,2.055+j*.048,.29,.026,.018,'666864')
+    if key=='kot31':
+        for t in (L*.16,L*.46,L*.8):
+            for j in range(5):bar(t+(j-2)*.128,.26,.38,.021,.036,.33,'797d79')
+        for t in (L*.24,L*.75):
+            for j in range(-2,3):bar(t+j*.16,.23,4.83,.021,.04,1.49,iron)
+    if key=='kot33':
+        for j in range(int(L/.38)):
+            bar(.18+j*.38,.12,2.92,.23,.17,.106,cream)
+        bar(m,.18,4.68,1.03,.22,.11,cream)
+    if key=='kot54':
+        for x in (.31,L-.31):
+            rod((x,.13,.29),(x,.13,h-.12),.061,'6d5e51')
+        for j in range(10):
+            x=.32+(L-.64)*j/9
+            bar(x,.026,4.16+.154*((j*7)%9),.29,.016,.121,'c87950')
+    if key=='kot52':
+        for x in (m-.44,m+.44):bar(x,.14,4.09,.1,.15,1.17,'e6dccd')
+        bar(m,.16,3.54,1.14,.28,.09,'ded3bf')
+    if key=='kot50':
+        for j in range(6):
+            bar(m,.295,3.49+j*.155,2.08,.04,.016,'645647')
+        bar(m,.37,4.47,1.69,.41,.13,'575353')
+        bar(.78,.15,1.45,.49,.25,.49,'aaaeb1')
+        rod((.78,.16,1.71),(.78,.16,2.05),.036,'c7a25b')
+    if key in ('kot19','kot21','kot23','kot40'):
+        t=L-.47 if key!='kot40' else .48
+        bar(t,.13,1.8,.26,.23,.37,'93918a')
+        bar(t,.26,1.85,.17,.04,.096,'424846')
+        rod((t,.15,1.97),(t,.15,h-.15),.023,iron,n=5)
+        if key=='kot21':
+            for j in (-1,1):
+                for z in (.37,2.19):bar(L/3+j*(L*.266-.18),.31,z,.35,.08,.08,iron)
+    if key=='kot17a':
+        for j in range(7):
+            x=m-1.47+j*.42
+            for sign in (-1,1):rod((x,1.59,4.37),(x+.21,1.59,4.1+sign*.25),.015,'405b47',n=4)
+
+
+def verge(key,L,door):
+    """Detail existing boundaries and drainage without introducing new barriers."""
+    if key in ('kot50','kot36','kot23','kot23a','kot31','kot30','kot54','kot33','kot29'):
+        brick={'kot50':'b76743','kot36':'d9d4c6','kot23':'a75637','kot23a':'a25c43',
+               'kot31':'d7d4cb','kot30':'b48e75','kot54':'674343','kot33':'476557','kot29':'76634b'}[key]
+        for a,b in ((0,door-1.42),(door+1.42,L)):
+            if b-a<.6:continue
+            w=b-a
+            bar((a+b)/2,3.11,.115,w,.29,.32,'77716b')
+            if key=='kot50':
+                bar((a+b)/2,3.16,.94,w,.21,1.36,brick)
+                for k in range(8):bar((a+b)/2,3.27,.39+k*.16,w,.03,.013,'905038')
+            if key=='kot54':
+                for j in range(12):
+                    def crest(k):return (a+w*k/12,3.1,1.64+.35*sin(k*pi/12))
+                    rod(crest(j),crest(j+1),.033,brick,n=5)
+                    bar(a+w*j/12,3.1,1.63+.175*sin(j*pi/12),.025,.035,.075+.35*sin(j*pi/12),brick)
+            for j in range(1,round(w/2.5)):
+                x=a+w*j/round(w/2.5)
+                bar(x,3.1,.94,.33,.36,1.96,brick)
+                bar(x,3.1,1.96,.45,.46,.12,'696763')
+                if key=='kot50':
+                    rod((x,3.1,2),(x,3.1,2.23),.28,'374844',.075)
+                    rod((x,3.1,2.21),(x,3.1,2.39),.105,'f3eee1',.18)
+                    rod((x,3.1,2.39),(x,3.1,2.55),.18,'f3eee1',.065)
+    elif key=='kot42':
+        for x in (door-2.37,door+2.37):
+            rod((x,1.52,.05),(x,1.52,.37),.29,'46628a',.23)
+            rod((x,1.52,.37),(x,1.52,.59),.22,'9c5945',.5,n=12)
+            rod((x,1.52,.59),(x,1.52,.62),.44,'574035',n=12)
+    elif key=='kot34':
+        for t in (door-1.61,door+1.61):
+            bar(t,2.08,.79,.25,4.17,.095,'b2aba0')
+    else:
+        # Flush channels at the foot of the approach. Placement is provisional.
+        width={'kot32':1.94,'kot21':1.86,'kot40':.64,'kot17a':.88}.get(key,1.04)
+        y=2.27 if key in ('kot21','kot32') else 1.94
+        bar(door,y,.026,width,.22,.025,'47494a')
+        for j in range(int(width/.095)):
+            bar(door-width/2+.055+j*.095,y,.043,.039,.21,.015,'888987')
+
+
+# Width, height, casements, frame colour, sill elevation. Side and yard windows
+# continue the character of the visible side pending independent photographs.
+WINDOWS={
+    'kot17':(1.38,1.66,2,'5e5a56',.87),
+    'kot17a':(1.27,1.64,2,'e6e3d8',.92),
+    'kot19':(.93,1.62,2,'deded7',.88),
+    'kot21':(.88,1.21,1,'655e55',1.14),
+    'kot23':(1.03,1.74,2,'f1efea',.83),
+    'kot23a':(1.14,1.46,2,'ded8cb',.94),
+    'kot24':(1.02,1.57,2,'6a5343',.88),
+    'kot25lane':(.84,1.22,2,'668a9e',.97),
+    'edgeKot26':(1.07,1.64,2,'ece6d8',.84),
+    'edgeKot28':(1.71,1.56,3,'eae9de',.87),
+    'kot29':(.98,1.57,2,'bdb8ab',.89),
+    'kot30':(1.35,1.51,2,'eee8de',.96),
+    'kot31':(1.02,1.54,2,'4c4946',.99),
+    'kot32':(1.23,1.54,1,'534b49',.89),
+    'kot33':(1.11,1.34,2,'f0ede6',1.02),
+    'kot36':(1.45,1.65,2,'ededeb',.87),
+    'kot40':(1.05,1.57,2,'407b65',.92),
+    'kot44':(1.17,1.49,2,'e7ddca',.85),
+    'kot46':(1.07,1.43,2,'ccc2b3',.87),
+    'kot48':(1.28,1.46,3,'daddd2',.92),
+    'kot50':(1.65,1.83,3,'efede6',.72),
+    'kot52':(1.15,1.53,2,'ddd3c4',.96),
+    'kot52a':(1.21,1.56,2,'e4d8c6',.91),
+    'kot54':(1.12,1.56,2,'eae4dc',.98),
+    'kot56':(.97,1.29,2,'bcbbb2',1.03),
+    'kot58':(1.24,1.49,2,'e0dfd6',.97),
+    'kotFriend':(1.22,1.02,1,'8d9598',1.12),
+}
+
+
+def glazing(key,t,bay,street):
+    w,h,n,c,sill=WINDOWS[key]
+    if bay<1.01:return
+    w=min(w,bay-.38)
+    if not street and key in ('kot25lane','kotFriend','kot21'):
+        # Small utility openings below the eaves.
+        h,sill,n=.68,1.72,1
+    pane(t,sill+h/2,w,c,h,n)
+    if key in ('kot29','edgeKot26','kot19','kot23','kot23a'):
+        lintel='a76a50' if key in ('kot29','kot23','kot23a') else 'e9e3d9'
+        count=max(3,round(w/.14))
+        for j in range(count):
+            bar(t+w*((j+.5)/count-.5),.09,sill+h+.19,w/count-.012,.15,.23,lintel)
+    elif key in ('kot17a','kot40','kot24'):
+        bar(t,.25,sill+h*.44,w,.04,.046,c)
+        if key=='kot40':
+            for dx in (-.34,0,.34):bar(t+w*dx,.24,sill+h*.86,.029,.03,h*.24,c)
+    elif key in ('kot32','kot30','kot50','kot54'):
+        bar(t,.135,sill+h+.096,w+.26,.25,.13,'554d48' if key=='kot32' else c)
+    if key=='kot31' and street:
+        for j in range(5):bar(t+(j-2)*w*.19,.28,sill+h/2,.021,.031,h, '555352')
+        for s in (-1,1):
+            rod((t+s*w*.42,.29,sill+.04),(t,.29,sill+h*.6),.017,'555352',n=5)

@@ -275,6 +275,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     if key=='kot34' and street:
         door=L/4
         kotlia.shell(L)
+        kotlia.street_detail(key,L,h,door)
         rotate(prev,*axis)
         continue
     bar(m,-.13,h/2-.65,L,.27,h+1.3,'dedfdc' if key=='holub17' and i==1 else wall)
@@ -324,6 +325,8 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     if key.startswith('ml'):mlynova_east.wall(key,i,L,h,street)
     if key.startswith('zc'):zamkovi.walls(key,L,h,i,street)
     if key.startswith('zal'):zalizniaka.walls(key,L,h,i,street)
+    if street and key.startswith(('kot','edgeKot')):
+        kotlia.street_detail(key,L,h,L*(entrance+.5)/count)
     if key.startswith('kot'):kotlia.walls(key,L,street,i)
     if key=='pek15' and i==2:pekarska.dormer(m,h)
     if key.startswith('pek'):pekarska.walls(key,L,h,street)
@@ -463,6 +466,8 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         elif key=='kot24' and street:
             pane(t,1.66,1.02,'6a5343',1.57)
             bar(t,.24,2.56,1.35,.17,.22,'3d65bd')
+        elif key in kotlia.WINDOWS:
+            kotlia.glazing(key,t,L/n,street)
         elif key=='kot34':
             for z in (1.66,4.73):
                 bar(t,.025,z,1.34,.08,1.72,'45332c')
@@ -689,6 +694,7 @@ elif key.startswith('cy'):court_yards.site(key,span,door,areas)
 elif key=='edgeDiamond':south_detail.screen(span,rails)
 elif key.startswith(('zc','ml','edge')):zamkovi.site(key,span,door,areas)
 if key.startswith('zal'):zalizniaka.site(key,span,door,rails,areas)
+if key.startswith(('kot','edgeKot')):kotlia.verge(key,span,door)
 if key.startswith('kot'):kotlia.site(key,span,door,rails,areas)
 if key=='druShop':
     bar(span/2,1.79,-.025,span+.65,3.56,.087,'999790')
