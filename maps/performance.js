@@ -26,7 +26,10 @@ function webShadowUpdate(){
  }
 }
 let webScale=1, webTime=0, webFrames=0, webNav=-100, webFast=0
+let viewWidth=0,viewHeight=0
 function webResize(){
+ if(!innerWidth||!innerHeight)return
+ viewWidth=innerWidth;viewHeight=innerHeight
  renderer.shadowMap.enabled=!(touchMode&&webLight.checked)
  camera.aspect=innerWidth/innerHeight
  camera.updateProjectionMatrix()
@@ -34,6 +37,8 @@ function webResize(){
  renderer.setSize(Math.round(innerWidth*ratio*webScale),Math.round(innerHeight*ratio*webScale),false)
 }
 function webFrame(ms){
+ // WebKit can finish rotating after the last resize event.
+ if(touchMode&&(viewWidth!==innerWidth||viewHeight!==innerHeight))webResize()
  if(ms<=0||ms>1000||runMenu.open||(selecting&&!battle.demo)||expanded||battle.paused){
   webTime=webFrames=webFast=0
   return

@@ -14,11 +14,19 @@ with sync_playwright() as pw:
     for selector in ['#enterGuest', '#pickHero', '#start',
                      '#weaponPicker [data-weapon]:first-child', '#touchJump']:
         page.tap(selector)
-    page.wait_for_function('!selecting && battle.air > 0')
+    # WebKit's wait_for_function uses eval, blocked by the live site's CSP.
+    def wait_until(expression):
+        for _ in range(100):
+            if page.evaluate(expression):
+                return
+            page.wait_for_timeout(50)
+        raise AssertionError((expression, errors))
+
+    wait_until('!selecting && battle.air > 0')
     assert page.evaluate('touchMode && webLight.checked && !renderer.shadowMap.enabled')
     for width, height in [(390, 844), (844, 390)]:
         page.set_viewport_size(dict(width=width, height=height))
-        page.wait_for_function('Math.abs(camera.aspect-innerWidth/innerHeight)<.001')
+        wait_until('Math.abs(camera.aspect-innerWidth/innerHeight)<.001')
         # Read before the compositor clears the default framebuffer.
         assert page.evaluate("""() => {
           renderView()
