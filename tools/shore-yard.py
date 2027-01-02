@@ -10,9 +10,9 @@ scene['osm']=osm
 n=int(osm)-819827400
 key='shoreYard'+str(n)
 wall,roof,h={
- 68:('956440','594940',2.92),69:('8b5a40','66564b',2.86),
- 70:('947555','58584c',2.56),71:('906d49','685449',2.59),
- 72:('876343','59594e',2.57),78:('866344','4b504f',3.04),
+ 68:('c2824c','474548',2.92),69:('bc7944','514f50',2.86),
+ 70:('b47748','524e49',2.56),71:('c38753','4c4845',2.59),
+ 72:('b77b4a','54524e',2.57),78:('866344','4b504f',3.04),
  79:('e3e1d7','898780',2.84)}[n]
 rows=json.loads((root/'maps/center.html').read_text().split('const data=\n')[1].splitlines()[0])
 path=next(r[1] for r in rows if len(r)>4 and r[4]==int(osm))
@@ -28,6 +28,39 @@ for (x,z),(u,v) in zip(p,p[1:]):
     edges.append((score,x-X,Z-z,atan2(-dz,dx),L))
 front=edges[2] if n==79 else max(edges)
 wood='50372a'
+cabin=n in (68,69,70,71,72)
+
+
+def casement(t,w,level):
+    bar(t,.08,level,w+.16,.135,1.29,'734832')
+    for s in (-1,1):
+        bar(t+s*w/4,.168,level,w/2-.063,.046,1.16,'59696b' if s>0 else '445356')
+        bar(t+s*w/4,.208,level+.42,w/2-.06,.031,.026,'946040')
+    bar(t,.19,level,.052,.075,1.18,'815335')
+    bar(t,.16,level-.686,w+.24,.32,.067,'554139')
+
+
+def cladding(L,edge):
+    # The 3 m cabins stand almost against each other. Short eaves and
+    # inset trim keep the two roof edges separate in the shared gaps.
+    exposed=n in (68,69) or edge in (front,edges[(edges.index(front)+2)%4])
+    overhang=.24 if n in (68,69) else .089
+    bar(L/2,overhang/2,h-.055,L+.1,overhang,.136,roof)
+    bar(L/2,.037,.164,L,.092,.146,'88816f')
+    rows=round((h-.28)/.165)
+    step=(h-.28)/rows
+    for j in range(rows):
+        z=.245+step*j
+        bar(L/2,.019,z,L,.048,.014,'865232')
+        if exposed and (j+n)%4==0:
+            t=L*(.13+.73*((j*13+n*5)%17)/17)
+            bar(t,.03,z+.07,.076,.023,.023,'95572f')
+    if edge!=front and exposed:
+        if n in (68,69) and L>5:
+            for t in (L*.26,L*.74):casement(t,1.24,1.54)
+        else:casement(L/2,1.23 if n in (68,69) else 1.07,1.46)
+
+
 for edge in edges:
     _,x,y,a,L=edge
     prior=set(bm.verts)
@@ -35,7 +68,12 @@ for edge in edges:
     bar(m,-.07,h/2-.6,L,.14,h+1.2,wall)
     bar(m,0,-.11,L+.07,.18,.62 if n!=79 else 1.21,'433f39')
     bar(m,.04,h-.07,L+.16,.17,.15,roof)
-    if n!=79:
+    if cabin:
+        cladding(L,edge)
+    elif n!=79:
+        if L>3.5:
+            rod((.27,.13,.18),(.27,.13,h-.06),.068,'65564a')
+            bar(L/2,.13,h-.12,L,.23,.13,'55483e')
         for j in range(1,13):
             bar(m,.018,.2+j*(h-.32)/13,L,.038,.019,'60452f')
         for t in (.066,L-.066):bar(t,.046,h/2,.132,.11,h,wood)
@@ -54,12 +92,19 @@ for edge in edges:
             bar(t,.08,1.15,1.24,.21,2.33,c)
             for k in range(7):
                 bar(t+(k-3)*.153,.214,1.13,.148,.065,2.15,c if n==79 else wall)
-            if n!=79:
+            if cabin:
+                bar(t,.259,1.59,.84,.042,1.01,wood)
+                for u in (-.18,.18):bar(t+u,.291,1.59,.32,.034,.89,'45535a')
+                bar(t,.31,2.39,1.59,.66,.095,roof)
+            elif n!=79:
                 for z in (.35,1.91):bar(t,.26,z,1.13,.05,.098,wood)
                 bar(t,.31,2.39,1.59,.66,.095,roof)
             bar(t+.42,.29,1.12,.06,.08,.19,'292b28')
         if n!=79 and L>4.1:
             for t in (m-L*.31,m+L*.31):
+                if cabin:
+                    casement(t,1.07,1.53)
+                    continue
                 bar(t,.087,1.53,1.02,.16,1.24,wood)
                 bar(t,.191,1.53,.85,.063,1.06,'50616a')
                 bar(t,.24,1.53,.06,.047,1.06,wood)
@@ -87,7 +132,17 @@ else:
         face([verts[j] for j in reversed(indices)],roof)
     for j in range(len(edges)):
         ridge=min(verts[len(edges):],key=lambda v:hypot(v[0]-verts[j][0],v[1]-verts[j][1]))
-        rod(verts[j],ridge,.036,'736454')
+        rod(verts[j],ridge,.046 if cabin else .036,'39373b' if cabin else '736454')
+    if cabin:
+        rod(verts[4],verts[5],.066,'403d3e')
+        # Tile courses follow each hip, terminating against its diagonal caps.
+        for indices in plan[1]:
+            a,b=verts[indices[0]],verts[indices[1]]
+            c,d=verts[indices[-1]],verts[indices[2]]
+            for j in range(1,7):
+                def lerp(p,q):
+                    return tuple(x+(y-x)*j/7 for x,y in zip(p,q))
+                rod(lerp(a,c),lerp(b,d),.018,'3e3a39',n=4)
 finish(key+'House','building')
 _,x,y,a,L=front
 m=L/2
@@ -101,6 +156,18 @@ for j in range(3):
     for k in range(4):
         bar(m+(k-1.5)*width/4,.31+j*.53,.008,width/4-.014,.514,.064,
             ['a59885','b5ab9a','a59d91'][(k+j+n)%3])
+if cabin or n==78:
+    # Fit the step between the jambs without narrowing the shared walk.
+    bar(m,.39,.073,1.37,.41,.091,'756658')
+    for j in range(7):
+        bar(m+(j-3)*.178,.39,.124,.168,.396,.028,'976641' if cabin else '857f75')
+    if n in (68,69,78):
+        for s in (-1,1):
+            t=m+s*1.194
+            bar(t,.34,.165,.49,.45,.36,'815c42')
+            bar(t,.34,.349,.53,.49,.047,'503f34')
+            for k in (-1,0,1):
+                rod((t+k*.127,.34,.36),(t+k*.15,.34,.62-.09*abs(k)),.102,'547044',.046,n=7)
 rotate(prior,a,x,y)
 finish(key+'Site','site')
 export(f'{key}-{osm}.blend',key+'Kit')
