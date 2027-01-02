@@ -97,16 +97,28 @@ module.exports=function exchange(input,send,account){
   if(!near||other.pending.length>=64||runner.paused||other.state.paused)continue
   for(const hit of hits){
    if(hit?.id!==other.id||!bounded(hit.damage,1000)||hit.damage<=0)continue
-   const reach=range.get(hit.weapon)
+   const reflected=hit.weapon==='thorns'&&hit.slot===-1&&hero===0
+   if(reflected){
+    const credit=player.reflections?.get(other.id)
+    if(!credit||credit.until<now||hit.damage>credit.limit+1e-6)continue
+    player.reflections.delete(other.id)
+   }
+   const reach=reflected?30:range.get(hit.weapon)
    if(!reach||other.pending.length>=64)continue
    if(hit.slot===-1){
     if(exchange.isGod?.(other.account)||!rivals(player.home,other.home))continue
     if(now<other.ready||now<player.ready||distance(runner,other.state)>reach+2||Math.abs(y-other.state.y)>5)continue
     const previous=player.attacks.get(other.id)||0
-    if(now-previous<250)continue
+    if(!reflected&&now-previous<250)continue
     player.attacks.set(other.id,now)
     other.lastHit={seq:other.seq+1,source:player.key}
-    other.pending.push({seq:++other.seq,slot:-1,from:player.id,damage:Math.min(35,hit.damage)})
+    const damage=Math.min(35,hit.damage)
+    if(other.state.hero===0&&!reflected){
+     other.reflections??=new Map()
+     for(const [id,r] of other.reflections)if(r.until<now)other.reflections.delete(id)
+     other.reflections.set(player.id,{until:now+2000,limit:Math.max(1,damage)*.3})
+    }
+    other.pending.push({seq:++other.seq,slot:-1,from:player.id,damage,reflected})
     continue
    }
    const target=other.wave.find(m=>m.slot===hit.slot&&m.spawn===hit.spawn)

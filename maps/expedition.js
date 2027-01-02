@@ -86,7 +86,7 @@ const districtRun=(()=>{
  }
  function damageReport(){
   const rows=Object.entries(battle.damageByWeapon).sort((a,b)=>b[1]-a[1])
-  return 'Шкода за забіг · '+(rows.map(([id,n])=>arsenal.weapons[id][0]+' '+Math.round(n)).join('  /  ')||'поки немає')
+  return 'Шкода за забіг · '+(rows.map(([id,n])=>({bro:'Братки',thorns:'Шипи'}[id]||arsenal.weapons[id][0])+' '+Math.round(n)).join('  /  ')||'поки немає')
  }
  function describe(){
   const s=battle

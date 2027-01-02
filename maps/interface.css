@@ -6,7 +6,7 @@
  --selected:url(assets/ui/selected.png);--pad:url(assets/ui/pad.png)
 }
 #lobby #panel h1{background:url(assets/ui/title.png) center 58%/contain no-repeat;height:42%}
-#lobby .tear:before,#lobby .utilities,#account,#career,#menuKeys,#runMenu,#runStats,#lesson,#showcase,#reward section,#route>div,#touchZoom,#online,#runInventory,#streetPrompt:not(:empty),#busNotice:not(:empty){
+#lobby .tear:before,#lobby .utilities,#account,#career,#menuKeys,#weaponPicker,#runMenu,#runStats,#lesson,#showcase,#reward section,#route>div,#touchZoom,#online,#runInventory,#streetPrompt:not(:empty),#busNotice:not(:empty){
  background-image:var(--panelArt)!important;background-size:100% 100%!important
 }
 body button,body select:not(#character),#account input,#stick{
@@ -16,7 +16,7 @@ body button,body select:not(#character),#account input,#stick{
  background-image:var(--go)!important;color:var(--black)
 }
 #lobby #salonOpen,#salon #saveCut{background-image:var(--goldKey)!important}
-#lobby #choices button[aria-pressed=true],body button:enabled:is(:hover,:focus-visible){
+body button:enabled:is(:hover,:focus-visible){
  background-image:var(--lightKey)!important;color:var(--black)!important
 }
 #lobby #backHero{padding:.32em 1em}

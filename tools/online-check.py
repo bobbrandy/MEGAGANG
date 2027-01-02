@@ -26,13 +26,13 @@ def visit(name=None):
       window.frozen=true
       await new Promise(resolve=>requestAnimationFrame(resolve))
       scene.requestPointerLock=()=>{}
-      document.querySelector('#start').click()
+      document.querySelector('#start').click();document.querySelector('#weaponPicker [data-weapon]').click()
     }""")
     return page
 
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel='chrome',args=['--disable-background-timer-throttling','--disable-renderer-backgrounding'])
-    a=visit('Євгеній')
+    a=visit('Мамка')
     a.wait_for_function('onlineCity.peers.length===0 && document.querySelector("#online").textContent==="Онлайн · 1"')
     b=visit()
     a.wait_for_function("onlineCity.peers[0]?.hero===5 && onlineCity.targets.some(t=>t.slot===-1 && t.rig.skin.material.customProgramCacheKey().startsWith('bydloPanels'))")

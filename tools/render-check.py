@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parents[1]
 chrome=os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 code="""
 scene.requestPointerLock=()=>{}
-document.querySelector('#start').click()
+document.querySelector('#start').click();document.querySelector('#weaponPicker [data-weapon]').click()
 window.requestAnimationFrame=()=>0
 renderer.info.autoReset=false
 renderer.setSize(800,500)

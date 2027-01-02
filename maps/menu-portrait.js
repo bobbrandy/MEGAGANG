@@ -108,6 +108,7 @@ const menuPortrait=(()=>{
   eye.aspect=w/h;eye.updateProjectionMatrix()
   eye.position.set(p.x,p.y+1.625,p.z+(narrow?3.7:(id==='maksim'||id==='guitarist')?3.81:hat?2.45:id==='nikita'?1.46:id==='yarik'?2.17:1.64))
   eye.lookAt(p.x,p.y+(narrow?1.407:(id==='maksim'||id==='guitarist')?(hat?1.41:1.35):hat?1.59:id==='bogdan'?1.637:id==='yarik'?1.56:1.632),p.z)
+  eye.position.y+=1.62*(hero.scale.y-1)
   if(narrow)eye.setViewOffset(w,h,0,h*.217,w,h)
   else eye.clearViewOffset()
   stage.add(hero)

@@ -23,8 +23,8 @@ test = """async()=>{
  let seed=123456
  Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  for(const [x,z,n,photo] of [[794,106,305,true],[794,106,300],[529,402,180],[420,691,180],[535,820,180]]){
-  choose(photo?1:0)
   menu(false)
+  if(photo)battle.items[0].id='camera'
   hero.position.set(x,footHeight(x,z),z)
   resetCombat()
   battle.elapsed=580

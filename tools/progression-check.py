@@ -20,8 +20,8 @@ for(let round=0;round<12;round++){
  check(new Set(streetCrew.map(n=>n.slot)).size===streetCrew.length,'unique slots')
 }
 check(seen.size===streetCrew.length,'all street types')
-for(let i=0;i<6;i++){
- picker.selectedIndex=heroIds.indexOf(i<3?'nikita':'bogdan');selectHero();choose(i%3);menu(false)
+for(let i=0;i<heroIds.length;i++){
+ picker.selectedIndex=i;selectHero();menu(false)
  check(battle.hp===battle.maxHp && battle.level===1 && battle.xp===0 && battle.elapsed===0,'restart')
  const m=streetCrew[0]
  m.body.position.copy(hero.position);m.body.position.x+=10;m.body.position.y+=.9
@@ -82,4 +82,4 @@ with tempfile.TemporaryDirectory() as profile, tempfile.NamedTemporaryFile(mode=
     dom = subprocess.check_output([chrome, '--headless', '--enable-unsafe-swiftshader',
         '--user-data-dir='+profile, '--dump-dom', Path(f.name).as_uri()], timeout=90)
     assert b'data-progression="passed"' in dom, dom.split(b'<title>')[1].split(b'</title>')[0][:400]
-print('Progression checks passed for all six subclasses.')
+print('Progression checks passed for all heroes.')

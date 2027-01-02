@@ -51,12 +51,15 @@ const talents=(()=>{
  }
  const haircut=ids=>ids.some(n=>n>=10)
  function base(id,i,ids,hat,shades){
-  return sources(id,i).filter(o=>!(runnerFaces.hair.has(o)&&(hat||haircut(ids)||(ids.some(n=>n>=5)&&runnerFaces.hats.includes(o))))&&!(o===glasses&&shades))
+  const parts=sources(id,i).filter(o=>!(runnerFaces.hair.has(o)&&(hat||haircut(ids)||(ids.some(n=>n>=5)&&runnerFaces.hats.includes(o))))&&!(o===glasses&&shades))
+  if(id==='evgeniy'&&!hat)parts.push(roles.bow)
+  return parts
  }
  function equip(h){
   const id=heroIds[picker.selectedIndex]
-  const slot=subclass
+  const slot=heroStyle()
   const visible=base(id,slot,h.talents,h.worn[0],h.worn.includes('shades'))
+  roles.bow.visible=visible.includes(roles.bow)
   for(const part of sources(id,slot))if(runnerFaces.hair.has(part)||part===glasses)part.visible=visible.includes(part)
   style(hair,h.talents,id)
  }

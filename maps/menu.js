@@ -1,92 +1,54 @@
 const lobby=document.getElementById('lobby')
-let subclass=0,selecting=true,period=0,attacks=0,bonus=1
+let selecting=true,heroName
 const picker=document.querySelector('#character')
-let classes,skills,heroName
-const photographer='Що рідше ти атакуєш протягом 3 секунд, то більше шкоди завдаєш у наступні 3 секунди.'
-const roster=[
- {weapons:arsenal.evgeniy,colors:['#55FFD1'],classes:['Вайбкодер'],
-  skills:['Зупинись. Поки гортаєш телефон за столом, аура щосекунди лікує на 3 ЗД і завдає 4 шкоди у секторі 126° до 5 м.']},
- {weapons:arsenal.nikita,colors:['#23E6CE','#FFBC42','#FF568D'],classes:['Аналітик','Фотограф','Художник'],
-  skills:['Що більше мобів на мапі, то сильніший кожен удар. Максимум +60%.',photographer,'Усі атаки завдають на 25% більше шкоди.']},
- {weapons:arsenal.bogdan,colors:['#499BFF','#B174FF','#FF734B'],classes:['Синій','Фотограф','Батя'],order:[1,0,2],
-  skills:['Богдан то прискорюється, то сповільнюється. Його хитає, а у ворогів летять пляшки «1715».',photographer,'Коли ворог поруч, дзвінок на 3 секунди захищає від ударів. Перезаряджання триває 12 секунд. У бою допомагає фотоапарат.']},
- {weapons:arsenal.bogdanchik,colors:['#39CFFF','#FF5C69','#92E467'],classes:['Класний хлопець','Поешник','Дотер'],
-  skills:['Крик. Поки здоров’я не нижче 75%, усі атаки завдають на 30% більше шкоди.',
-   'Пензлик. Кожен рівень дає +5% до шкоди, максимум +50%.',
-   'Багнюка. Кожен здоланий ворог дає +3% до шкоди, максимум +45%.']},
- {weapons:arsenal.yoda,colors:['#FFD342'],classes:['Криптовалютник'],
-  skills:['Фотоапарат і плювок. Крипта ставить 1 од. сміття з етапу, шанси 50/50. Бонус до шкоди змінюється кожні 5 с між +10% і +40%.']},
- {weapons:arsenal.yarik,colors:['#FFDE23'],classes:['Стрімер'],
-  skills:['Пляшка «1715». Кожні 2 секунди ефіру без втрати здоров’я дають +5% до шкоди, до +40%. Втрачаєш здоров’я — бонус зникає.']},
- {weapons:arsenal.maksim,colors:['#57E5FF'],classes:['Музикант'],
-  skills:['Б’є по струнах електрогітари. Звукова хвиля летить у ворога на відстані до 18 м.']},
- {weapons:arsenal.guitarist,colors:['#E0A569'],classes:['Музикант'],
-  skills:['Грає акорд на гітарі. Звукова хвиля вражає ворога на відстані до 18 м.']}
-]
-function startingWeapons(){return roster[picker.selectedIndex].weapons}
-function highlightClass(i){
- const color=roster[picker.selectedIndex].colors[i]
+const heroDefaults={
+ evgeniy:['desk','#55FFD1'],
+ nikita:['voice','#23E6CE'],
+ bogdan:['camera','#B174FF',1],
+ bogdanchik:['voice','#39CFFF'],
+ yoda:['crypto','#FFD342'],
+ yarik:['beer','#FFDE23'],
+ maksim:['guitar','#57E5FF'],
+ guitarist:['guitar','#E0A569']
+}
+let runWeapon=null
+function startingWeapon(){return runWeapon??heroDefaults[heroIds[picker.selectedIndex]][0]}
+function heroStyle(){return heroDefaults[heroIds[picker.selectedIndex]][2]??0}
+function selectHero(){
+ const id=heroIds[picker.selectedIndex],i=heroStyle()
+ const [weapon,color]=heroDefaults[id]
+ menuPortrait.enter()
  lobby.style.setProperty('--tone',color)
  menuPortrait.tint(color)
-}
-function choose(i){
- highlightClass(i)
- const id=heroIds[picker.selectedIndex]
- subclass=i;outfit(i);bogdanLook(id==='bogdan',i);friendLook(id,i)
- equipmentRoom.wear(career.data.heroes[id])
- lightActor(hero);battle.preview(i)
- document.querySelectorAll('#choices button').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.slot)===i))
- document.querySelector('#skill').textContent=skills[i]
- document.querySelector('header small').textContent=classes[i].toUpperCase()+' · ЦЕНТР'
-}
-const classIcons={
- 'Музикант':'M9 17V5l12-3v12M9 9l12-3M9 17a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0M21 14a3.5 3 0 1 1-7 0 3.5 3 0 1 1 7 0',
- 'Стрімер':'M3 5h12v14H3z M15 10l6-4v12l-6-4Z M7 9l4 3-4 3z',
- 'Вайбкодер':'M2 4h20v13H2z M8 21h8m-4-4v4M9 8l-3 3 3 3m6-6 3 3-3 3',
- 'Класний хлопець':'M2 8h20M3 8l1 7q4 4 7-1l1-5 1 5q3 5 7 1l1-7',
- 'Поешник':'M2 9l5-6h10l5 6-10 12z M2 9h20M8 9l4 12 4-12-4-6z',
- 'Дотер':'M3 3l18 18M21 3L3 21M3 8V3h5m8 0h5v5M3 16v5h5m8 0h5v-5',
- 'Криптовалютник':'M2 17l7-7 4 4 9-10m-7 0h7v7',
- 'Аналітик':'M4 20v-6m5 6V9m5 11V5m5 15V2',
- 'Фотограф':'M2 7h5l2-3h6l2 3h5v13H2z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
- 'Художник':'M8 14 20 2l2 2-11 13M8 14q-4 0-5 7 8 0 8-4Z',
- 'Синій':'M3 16l8-8 4-1 5-5 2 2-5 5-1 4-8 8z M7 12l5 5',
- 'Батя':'M12 2l9 4q0 12-9 16Q3 18 3 6Z M8 12l3 3 5-6'
-}
-function selectHero(){
- const character=roster[picker.selectedIndex]
- menuPortrait.enter()
+ roles.shape(hero,id)
  heroName=picker.value
- classes=character.classes
- skills=character.skills
  document.querySelector('#caption').firstChild.data=heroName.toUpperCase()
  const footer=document.querySelector('footer')
  footer.textContent=heroName+footer.textContent.slice(footer.textContent.indexOf('　'))
- const choices=document.querySelector('#choices')
- choices.replaceChildren()
- const slots=character.order||classes.map((_,i)=>i)
- for(const i of slots){
-  const btn=document.createElement('button')
-  btn.dataset.slot=i;btn.textContent=classes[i];btn.onclick=()=>choose(i)
-  btn.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+classIcons[classes[i]]+'"/></svg>')
-  btn.style.setProperty('--color',roster[picker.selectedIndex].colors[i])
-  btn.onpointerenter=()=>highlightClass(i)
-  btn.onpointerleave=()=>highlightClass(subclass)
-  btn.onkeydown=e=>{
-   if(!['ArrowLeft','ArrowRight'].includes(e.key))return
-   e.preventDefault()
-   const next=choices.children[(slots.indexOf(i)+(e.key==='ArrowLeft'?slots.length-1:1))%slots.length]
-   next.focus();next.click()
-  }
-  choices.append(btn)
- }
- choose(slots[0])
+ outfit(i);bogdanLook(id==='bogdan',i);friendLook(id,i)
+ equipmentRoom.wear(career.data.heroes[id])
+ lightActor(hero);battle.preview()
+ document.querySelector('#starter').textContent=id==='evgeniy'?'':roles.list[id]?.[1]||''
+ document.querySelector('#weaponInfo').textContent=roles.list[id]?.[2]||arsenal.weapons[weapon][1]
+ document.querySelector('header small').textContent=heroName.toUpperCase()+' · ЦЕНТР'
 }
-// Keep save and network indices stable while the roster is temporarily closed.
-for(const option of picker.options)option.hidden=option.disabled=!option.defaultSelected
+const playable=Object.keys(roles.list)
+for(const [i,option] of [...picker.options].entries()){
+ const role=roles.list[heroIds[i]]
+ option.hidden=option.disabled=!role
+ if(role)option.text=role[0]
+}
+function cycleHero(delta){
+ if(lobby.classList.contains('ready'))return
+ const index=playable.indexOf(heroIds[picker.selectedIndex])
+ picker.selectedIndex=heroIds.indexOf(playable[(index+delta+playable.length)%playable.length])
+ selectHero()
+}
+document.querySelectorAll('.heroes button').forEach((btn,i)=>btn.onclick=()=>cycleHero(i?1:-1))
 picker.onchange=selectHero
 selectHero()
 function menu(open,training=tutorial.active){
+ if(open||training)runWeapon=null
  if(open&&career.isGuest)career.guest()
  onlineCity.restart()
  tutorial.reset(!open&&training)
@@ -114,13 +76,43 @@ lobby.onpointermove=e=>{
 lobby.onpointerleave=()=>menuPortrait.target.set(0,0)
 function preview(t){if(!document.querySelector('#salon[open]'))menuPortrait.draw(t)}
 function prepareRun(ready){
+ picker.disabled=ready
  lobby.classList.toggle('ready',ready)
  document.querySelector(ready?'#start':'#pickHero').focus({preventScroll:true})
 }
 document.querySelector('#pickHero').onclick=()=>prepareRun(true)
 document.querySelector('#backHero').onclick=()=>prepareRun(false)
 document.querySelector('#trainingStart').onclick=()=>menu(false,true)
-document.querySelector('#start').onclick=()=>menu(false,false)
+const weaponPicker=document.createElement('dialog')
+weaponPicker.id='weaponPicker'
+weaponPicker.setAttribute('aria-labelledby','weaponHeading')
+weaponPicker.innerHTML='<small></small><h2 id="weaponHeading">Вибери стартову зброю</h2><div></div><button type="button">‹ Назад</button>'
+document.body.append(weaponPicker)
+weaponPicker.querySelector('button').onclick=()=>weaponPicker.close()
+document.querySelector('#start').onclick=()=>{
+ const id=heroIds[picker.selectedIndex]
+ const grid=weaponPicker.querySelector('div')
+ grid.replaceChildren()
+ weaponPicker.querySelector('small').textContent=heroName+' · Вибери одну зброю, щоб почати забіг'
+ const first=heroDefaults[id][0]
+ // A solo starter must be able to earn the first level without another weapon.
+ for(const key of new Set([first,...Object.keys(arsenal.weapons)])){
+  const [name,desc,damage]=arsenal.weapons[key]
+  if(!damage||!personalWeaponAllowed(key,id))continue
+  const button=document.createElement('button')
+  button.dataset.weapon=key
+  button.innerHTML=battle.icon(key)+'<strong>'+name+'</strong><span>'+desc+'</span>'
+  button.onclick=()=>{
+   if(!weaponPicker.open)return
+   runWeapon=key
+   weaponPicker.close()
+   menu(false,false)
+  }
+  grid.append(button)
+ }
+ weaponPicker.showModal()
+ weaponPicker.scrollTop=0
+}
 mode.onclick=()=>pauseRun()
 menu(true)
 
@@ -133,7 +125,8 @@ document.querySelector('#fullMenu').onclick=async()=>{
 window.addEventListener('keydown',e=>{
  if(lobby.hidden||document.getElementById('entry')||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
  if(e.target.matches('select'))return
- if(e.code==='Escape'&&lobby.classList.contains('ready'))prepareRun(false)
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight')cycleHero(e.code==='ArrowLeft'?-1:1)
+ else if(e.code==='Escape'&&lobby.classList.contains('ready'))prepareRun(false)
  else if(e.code==='KeyM'&&lobby.classList.contains('ready')){
   const site=document.querySelector('#spawnSite')
   site.focus()

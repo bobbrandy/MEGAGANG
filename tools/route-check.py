@@ -51,7 +51,7 @@ test.approaches=[-4.25,0,4.25].flatMap(r=>[0,rosBridge.length].map(end=>{
 test.channel=rosBridge.springings[0]<26&&rosBridge.springings[1]>95&&
  [28,42,60,79,92].every(t=>water.some(p=>g.isPointInPath(p,...rosBridge.point(t,0))))
 scene.requestPointerLock=()=>{}
-document.querySelector('#start').click()
+document.querySelector('#start').click();document.querySelector('#weaponPicker [data-weapon]').click()
 const waveReady=()=>mobs.filter(m=>m.body.visible).length===battle.wave.count&&mobs.every(m=>{
  const expected=!m.boss&&m.slot<battle.wave.count
  return expected===m.body.visible&&(!expected||free(m.body.position.x,m.body.position.z))

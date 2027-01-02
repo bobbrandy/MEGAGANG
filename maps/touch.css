@@ -48,7 +48,7 @@ body.touch{overscroll-behavior:none;user-select:none;-webkit-user-select:none;-w
  .touch #busNotice:not(:empty){top:151px;width:85vw}
  #busActions:not([hidden]){top:212px}
  .touch #lesson{width:calc(100vw - 102px)}
- .touch #panel select,.touch #choices button{min-width:0}
+ .touch #panel select{min-width:0}
  .touch #panel{padding-bottom:62px}
 }
 @media(orientation:landscape) and (max-height:550px){

@@ -12,10 +12,10 @@ with sync_playwright() as pw:
     page.evaluate("""()=>{
       const check=(v,msg)=>{if(!v)throw Error(heroName+' '+msg)}
       const click=q=>document.querySelector(q).click()
-      check(heroIds.length===8 && picker.length===8 && picker.disabled && heroName==='Бидло','picker')
-      check([...picker.options].filter(o=>!o.disabled&&!o.hidden).length===1,'visible roster')
+      check(heroIds.length===8 && picker.length===8 && !picker.disabled && heroName==='Бидло','picker')
+      check([...picker.options].filter(o=>!o.disabled&&!o.hidden).length===6,'visible roster')
       for(const code of ['ArrowLeft','ArrowRight'])document.body.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true}))
-      check(heroIds[picker.selectedIndex]==='yarik','locked hero')
+      check(heroIds[picker.selectedIndex]==='yarik','hero cycle')
       // Exercise the archived profiles directly to protect existing saves.
       const profiles=new Set()
       for(const id of heroIds){
@@ -52,7 +52,7 @@ with sync_playwright() as pw:
       career.load(saved,()=>{})
       check(Object.values(career.data.heroes).every(h=>h.talents.length===1&&h.worn[0]==='peak'&&h.worn[11]==='shades'),'reload')
       picker.selectedIndex=7;selectHero()
-      check(classes[0]==='Музикант'&&startingWeapons()[0]==='guitar','starting weapon')
+      check(startingWeapon()==='guitar','starting weapon')
       click('#pickHero');click('#gearOpen')
     }""")
     page.wait_for_timeout(600)

@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     for i,page in enumerate(pages):
         page.evaluate("""i=>{
           scene.requestPointerLock=()=>{}
-          picker.selectedIndex=1;selectHero();choose(i?1:2);menu(false)
+          picker.selectedIndex=1;selectHero();menu(false);battle.items[0].id=i?'camera':'paint'
           hero.position.set(794,footHeight(794,106-i*6),106-i*6)
           yaw=i?Math.PI:0;pitch=.12
           for(const m of mobs){m.body.visible=false;m.delay=999}
