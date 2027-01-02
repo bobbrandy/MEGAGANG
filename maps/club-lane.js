@@ -5,6 +5,8 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 287953614:['holub15',holub15Kit,holub15Plot,0],
+ 288068003:['holub26',holub26Kit,holub26Plot,3],
  287951108:['sim21',sim21Kit,sim21Plot,1],
  287953609:['sim32',sim32Kit,sim32Plot,3],
  287953611:['sim30',sim30Kit,sim30Plot,3],
@@ -110,8 +112,8 @@ function addSotniCourt(id,edges,[x,z]){
    if(free(u,v))plantTree(u,v,1,8.4,t)
   }
  }
- if(name.startsWith('nech')||name.startsWith('lebLane')||name.startsWith('lebStreet')||name.startsWith('sim')){
-  for(const t of ({simFive:[1.37],simSeven:[3.8,18.1],simNine:[2.17],simEight:[10.23],lebStreetFive:[1.9],lebStreetSeven:[9.5],lebStreetFour:[1.6],lebLaneSeven:[2.15,6.8],lebLaneEleven:[8.4],nechFour:[1.24,9.89],nechSix:[1.42],nechThree:[1.65],nechFive:[10.7]})[name]||[]){
+ if(name.startsWith('nech')||name.startsWith('lebLane')||name.startsWith('lebStreet')||name.startsWith('holub')||name.startsWith('sim')){
+  for(const t of ({holub15:[4.2],simFive:[1.37],simSeven:[3.8,18.1],simNine:[2.17],simEight:[10.23],lebStreetFive:[1.9],lebStreetSeven:[9.5],lebStreetFour:[1.6],lebLaneSeven:[2.15,6.8],lebLaneEleven:[8.4],nechFour:[1.24,9.89],nechSix:[1.42],nechThree:[1.65],nechFive:[10.7]})[name]||[]){
    const [u,v]=e.at(t,2.24)
    if(free(u,v))plantTree(u,v,1,6.11+t*.22,t)
   }

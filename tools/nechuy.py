@@ -1,4 +1,4 @@
-"""Нечуя-Левицкого, Петра Лебединцева и Симиренко. Панорамы 2011, дворы и размеры по оценке."""
+"""Нечуя-Левицкого, Петра Лебединцева Симиренко и Голубиная. Панорамы 2011, дворы и размеры по оценке."""
 import json,sys
 from math import hypot,atan2,pi,sin,cos
 from mesh_kit import bar,bm,rod
@@ -9,6 +9,8 @@ from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '287953614':('holub15',0,3.37,'e2dfd8','625f58',4,3,'38695e'),
+ '288068003':('holub26',3,3.82,'908b80','736d60',5,4,None),
  # South of the junction only distant rooflines were visible.
  '287951108':('sim21',1,3.89,'aa8061','635955',5,1,'547361'),
  '287953609':('sim32',3,3.65,'dfc8a9','695549',4,2,'705448'),
@@ -146,7 +148,26 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             bar(t-.43,.39,1.29,.052,.09,.28,'c4b799')
             if key!='nechWorks':
                 bar(t,.36,1.93,.84,.05,.79,'445761')
-                if key!='simFive':canopy(t,2.04,1.29)
+                if key not in ('simFive','holub26'):canopy(t,2.04,1.29)
+        elif key=='holub26':
+            # Recessed infill below the raw lintel.
+            bar(t,.05,1.96,1.31,.13,2.38,'393833')
+            bar(t,.13,1.54,1.16,.06,1.53,'895949' if j%2 else '796e65')
+            for z in range(6):
+                bar(t,.17,.89+.24*z,1.16,.03,.021,'ab9c87')
+            bar(t,.14,3.17,1.68,.22,.21,'756f63')
+        elif key=='holub15':
+            pane(t,1.69,1.09,'47678b',1.64,2)
+            if street or i==1:
+                if j!=1:
+                    a=t+.98
+                    for k in range(13):
+                        def chip(q):
+                            r=.73+.24*sin(19*q+17*j+i)
+                            u=2*pi*q/13
+                            return (a+.46*r*cos(u),.028,1.31+.32*j+.94*r*sin(u))
+                        face([(a,.028,1.31+.32*j),chip(k+1),chip(k)],'b3a793')
+                if j==0:rod((0,.16,2.69),(L,.16,2.69),.035,'726452',n=6)
         elif street and key[3:].isdigit() and key.startswith('sim'):
             pane(t,1.73,1.4,'423c3c' if key=='sim14' else white,1.51,3)
             window_detail(key,t,1.73)
@@ -242,7 +263,11 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     rotate(prev,*axis)
 verts,faces,slope,_=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1])[osm]
 pts=[(x-X,Z-z,h+d*(.21 if key=='nechWorks' else slope)) for x,z,d in verts]
-if key=='nechThirteen':
+if key=='holub26':
+    # Roof not visible behind parapet, provisional inset slab.
+    face([(x-X,Z-z,h-.16) for x,z in p[:-1]],cap)
+    pts=[]
+elif key=='nechThirteen':
     # Ridge between the short gable ends. Preserve all four mapped corners.
     corners=[(x-X,Z-z,h) for x,z in p[:-1]]
     a,b,c,d=corners
@@ -268,6 +293,37 @@ rails=[]
 if key=='sim14':rails.append([span*2/3,.5,3.55,1])
 areas=[(door,2.34,2.27,4.68)]
 bar(door,2.34,-.03,2.27,4.68,.083,'a09a90')
+if key=='holub26':
+    # Stone footing and block wall, leave the approach clear.
+    width=door-1.6
+    rails.append([width/2,2.45,width,.34])
+    bar(width/2,2.45,.81,width,.31,1.78,'796d60')
+    for row in range(4):
+        for j in range(16):
+            shade=('64564c','948371','87766b','685f53','a48e74')[(row*7+j*j+j//3)%5]
+            t=(j+.5+.21*sin(row*4+j))*width/16
+            z=.14+.26*row+.032*sin(j*9)
+            stone=[]
+            for k in range(7):
+                u=-2*pi*k/7
+                stone.append((t+(.25+.035*cos(j*3+k))*cos(u),2.62,z+.125*sin(u)))
+            face(stone,shade)
+    for row in range(3):
+        for j in range(12):
+            bar((j+.5)*width/12,2.63,1.19+.23*row,width/12-.024,.09,.21,'afa79b')
+    for t in (.15,width/2,width-.15):
+        bar(t,2.44,.96,.34,.51,2.11,'958979')
+    bar(width/2,2.45,1.8,width,.49,.1,'534d45')
+    for t in (1,4.6):bar(t,2.44,2.4,.08,.08,2.1,metal)
+    bar(2.8,2.44,2.94,4.39,.14,1.69,'442e2b')
+    for z in (2.24,3.62):bar(2.8,2.53,z,4.17,.03,.048,'e5b973')
+    for t in (1.45,2.65,3.85):
+        bar(t,2.55,2.82,.66,.06,.32,'d8a444')
+        bar(t-.17,2.55,3.12,.33,.06,.34,'dbb564')
+        bar(t+.36,2.55,3.05,.05,.06,.76,'c4b8aa')
+        bar(t+.55,2.55,2.7,.42,.06,.05,'c4b8aa')
+        for side in (-1,1):
+            rod((t+side*.21,2.55,2.65),(t+side*.21,2.63,2.65),.14,'272523',n=9)
 if key=='simBarn':
     # Long sheet-metal garage beside the gate, approximate setback.
     rails.append([10.67,6.45,7.06,3.54])
