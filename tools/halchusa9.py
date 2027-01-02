@@ -46,9 +46,12 @@ for i,(x,y) in enumerate(plan):
     for z in [3.14,h-.06]:bar(l/2,.077,z,l,.21,.12,'8f897e')
     if i==2:
         # Tall frosted pane and narrow low lights seen from Miniaila.
-        for t,z,b,d in [(l*.53,4.7,1.02,2.52),(l*.53,2.46,1.1,.62),(l*.68,2.37,.56,.4)]:
+        for t,z,b,d in [(l*.53,4.59,1.02,2.31),(l*.53,2.46,1.1,.62),(l*.68,2.37,.56,.4)]:
             bar(t,.08,z,b+.16,.17,d+.17,'8d887f')
             bar(t,.183,z,b,.061,d,'a6b8bf' if b>1 else '505150')
+            for side in (-1,1):
+                bar(t+side*(b/2+.028),.213,z,.055,.063,d+.09,white)
+            bar(t,.214,z+d/2+.024,b+.11,.065,.046,white)
             bar(t,.142,z-d/2-.078,b+.26,.33,.109,white)
         bar(l*.62,.081,2.78,.17,.16,.17,iron)
     elif not i:
@@ -68,6 +71,7 @@ for s in (1,3):
 rod(apex(plan[0],plan[1]),apex(plan[2],plan[3]),.107,roof)
 bar(1.65,-4.55,6.99,.39,.39,2.89,white)
 bar(1.65,-4.55,8.48,.5,.5,.16,iron)
+rod((1.65,-4.55,8.56),(1.65,-4.55,8.79),.32,iron,.041,n=4)
 for t in [.14,w-.14]:rod((t,.16,.24),(t,.16,h),.078,'888581')
 bar(door,.09,1.34,1.54,.19,2.67,'887c6f')
 bar(door,.22,1.34,1.31,.1,2.42,'563d36')
@@ -80,6 +84,14 @@ bar(door,.71,-.18,2.13,1.42,.59,stone)
 def fence(a,b,d,n):
     bar((a+b)/2,d,.61,b-a,.14,1.95,'96918b')
     bar((a+b)/2,d,1.84,b-a,.12,.58,'8f4335')
+    # Narrow folds in the upper sheet, visible from the Miniaila junction.
+    for j in range(n):
+        mid=a+(b-a)*(j+.5)/n
+        span=(b-a)/n-.46
+        bar(mid,d,1.555,span,.17,.047,'6b4c42')
+        bar(mid,d,2.13,span,.175,.057,'69362d')
+        for k in range(1,12):
+            bar(mid+span*(k/12-.5),d,1.84,.025,.146,.52,'81352b')
     for j in range(n+1):
         t=a+(b-a)*j/n
         bar(t,d,.86,.46,.43,2.77,wall)
