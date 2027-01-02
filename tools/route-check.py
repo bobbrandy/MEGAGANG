@@ -1051,6 +1051,9 @@ test.sixGate=[-1.6,0,1.6].every(s=>Array.from({length:46},(_,j)=>yardClear(...si
 test.sotniArches=[-4.44,0,4.44].map(offset=>[-.35,0,.35].every(s=>
  Array.from({length:81},(_,i)=>yardClear(...sotniArchesFront.at(sotniArchesFront.l/2+s+offset*Math.max(0,1-Math.max(0,i-12)/17),.84+i*.1))).every(Boolean)))
 test.sotniFences=sotniArchesRails.every(([t,d])=>!free(...sotniArchesFront.at(t,d)))
+test.preobWalk=preobFronts.map(({id,front,west})=>
+ (id!==96712813||[1,4,8].every(t=>!free(...west.at(t,.68))))&&
+ [1.73,2.38].every(d=>Array.from({length:75},(_,j)=>yardClear(...front.at(.84+(front.l-1.68)*j/74,d))).every(Boolean)))
 test.sotniCourts=sotniCourtAccess.map(({e,doors})=>doors.every(t=>[-.28,0,.28].every(s=>
  Array.from({length:36},(_,j)=>yardClear(...e.at(t+s,.93+j*.1))).every(Boolean))))
 test.central15Doors=central15Front.map(e=>[-.35,0,.35].every(s=>
@@ -1590,7 +1593,8 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(clear and step<.19 for clear,step in results["centralPassage"])
  assert results["dormSteps"]==[True,True] and results["dormSix"]==[True,True] and results["sixGate"]
  assert results["sotniArches"]==[True,True,True] and results["sotniFences"]
- assert results["sotniCourts"]==[True]*30
+ assert results["preobWalk"]==[True,True]
+ assert results["sotniCourts"]==[True]*32
  assert results["central15Doors"]==[True,True] and results["central15Trees"]
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])

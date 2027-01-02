@@ -244,3 +244,5 @@ osm,blend,building_collection,site_collection,panorama,all_sides,surroundings,ex
 1058005750,models/kyivUtility-1058005750.blend,1058005750 building,1058005750 site,,estimated,estimated,verified
 1058005751,models/kyivService-1058005751.blend,1058005751 building,1058005751 site,,estimated,estimated,verified
 1058005752,models/kyivCorner-1058005752.blend,1058005752 building,1058005752 site,,estimated,estimated,verified
+96712813,models/preNine-96712813.blend,96712813 building,96712813 site,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.115253%2C49.793684&panorama%5Bdirection%5D=17%2C5&panorama%5Bfull%5D=true,partial,partial,verified
+96712810,models/preEleven-96712810.blend,96712810 building,96712810 site,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.115697%2C49.793606&panorama%5Bdirection%5D=17%2C5&panorama%5Bfull%5D=true,partial,partial,verified

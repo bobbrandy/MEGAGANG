@@ -3,6 +3,8 @@ const clubFronts=new Map([
  [288154271,[439,31,'ДЕРЖАВНА НОТАРІАЛЬНА КОНТОРА','#193757']],
 ])
 const sotniCourts={
+ 96712813:['preNine',preNineKit,preNinePlot,3],
+ 96712810:['preEleven',preElevenKit,preElevenPlot,3],
  1058013869:['pressGarages',pressGaragesKit,pressGaragesPlot,2],
  1058015868:['pressShed',pressShedKit,pressShedPlot,5],
  1058015881:['komNorth',komNorthKit,komNorthPlot,4],
@@ -34,10 +36,21 @@ const sotniCourts={
  288204934:['sotniYard34',sotniYard34Kit,sotniYard34Plot],
  288204935:['sotniYard35',sotniYard35Kit,sotniYard35Plot]
 }
+const preobFronts=[]
 const sotniCourtPaths=[],sotniCourtAccess=[]
 function addSotniCourt(id,edges,[x,z]){
  const [name,kit,[doors,rails,areas],index=1]=sotniCourts[id],e=edges[index]
  openParkKit(name,kit,x,z,0)
+ if(id===96712813||id===96712810){
+  const front=edges[1],west=edges[0]
+  if(id===96712813)parkFrame(west.x,west.z,west.A).solid(4.945,-.68,9.8,.26)
+  for(const [t,d,type,h] of id===96712813?preNineGarden:preElevenGarden){
+   const [u,v]=front.at(t,d)
+   if(free(u,v))plantTree(u,v,type,h,t)
+  }
+  sotniCourtPaths.push([...front.at(front.l/2,1.53),front.dx,front.dz,front.l/2,1.42])
+  preobFronts.push({id,front,west})
+ }
  if(id===288154271){
   const [,,title,ink]=clubFronts.get(id)
   for(const [t,h,w,b,text] of [[e.l/2,3.21,4.74,.61,title],[e.l/2-1.76,1.87,.71,.41,houseNumbers[id]]]){

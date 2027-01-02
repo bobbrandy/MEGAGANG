@@ -137,10 +137,10 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 96712044,1797.09,1512.56,49.7838963,30.1300143,1/1,вулиця Шевченка,146,apartments,1386.36,9,,,game,,prospect,,
 96712045,1728.15,1510.81,49.783912,30.1290569,1/1,вулиця Шевченка,146,apartments,1022.01,9,,,game,,prospect,,
 96712046,1671.52,1504.09,49.7839724,30.1282704,1/1,,,yes,484.28,,,,game,,base,,
-96712810,769.85,419.64,49.7937225,30.1157477,0/0,Преображенська вулиця,11,yes,303.56,,,,game,,base,,
+96712810,769.85,419.64,49.7937225,30.1157477,0/0,Преображенська вулиця,11,yes,303.56,,,,game,,preEleven,partial,tested
 96712811,786.6,382.11,49.7940599,30.1159804,0/0,Млинова вулиця,4-А,apartments,306.09,3,,,game,,mlynova,estimated,tested
 96712812,820.11,358.42,49.7942729,30.1164458,0/0,Млинова вулиця,4,apartments,499.19,4,,,game,,mlynova,estimated,tested
-96712813,734.36,410.39,49.7938057,30.1152549,0/0,Преображенська вулиця,9,yes,282.66,,,,game,,base,,
+96712813,734.36,410.39,49.7938057,30.1152549,0/0,Преображенська вулиця,9,yes,282.66,,,,game,,preNine,partial,tested
 96712814,770.79,322.19,49.7945987,30.1157608,0/0,вулиця Ярослава Мудрого,14,yes,405.23,,,,game,https://www.cityparkhotelkiev.com.ua/city-park-hotel-bila-tserkva,cityPark14,partial,tested
 96712815,813.37,310.14,49.794707,30.1163522,0/0,вулиця Ярослава Мудрого,16/2,apartments,1050.96,4,,,game,https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-tsentr-yaroslava-mudrogo-ulitsa-35165909.html,square16,partial,tested
 96712817,800.58,417.76,49.7937394,30.1161746,0/0,Млинова вулиця,6,apartments,500.57,2,,,game,,mlynova,estimated,tested
