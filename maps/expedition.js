@@ -7,7 +7,7 @@ const career=(()=>{
  function load(prior,write,initial=false){
   store=write
   // Retain legacy purchase fields so loading a profile does not erase its history.
-  data={inventory:accountInventory(prior),home:validHome(prior?.home)?prior.home:null,silver:count(prior?.silver),kills:count(prior?.kills),bosses:count(prior?.bosses),best:count(prior?.best),
+  data={inventory:accountInventory(prior),home:validHome(prior?.home)?prior.home:null,silver:count(prior?.silver),kopecks:count(prior?.kopecks),kills:count(prior?.kills),bosses:count(prior?.bosses),best:count(prior?.best),
    bought:Array.isArray(prior?.bought)?prior.bought.filter(Number.isInteger):[],heroes:{},upgrades:{}}
   for(const id of Object.keys(arsenal.weapons))data.upgrades[id]=Math.min(5,count(prior?.upgrades?.[id]))
   for(const id of heroIds){
@@ -39,7 +39,10 @@ const career=(()=>{
   save()
  }
  load(null,null,true)
- return {save,settle,load,guest,get isGuest(){return !store},get data(){return data},get saved(){return saved}}
+ function balance(){
+  return Math.floor(data.kopecks/100)+','+String(data.kopecks%100).padStart(2,'0')+' ₴'
+ }
+ return {balance,save,settle,load,guest,get isGuest(){return !store},get data(){return data},get saved(){return saved}}
 })()
 
 const districtRun=(()=>{
