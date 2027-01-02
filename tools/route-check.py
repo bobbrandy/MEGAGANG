@@ -253,7 +253,7 @@ test.museumStreet=[11.86,12.3,12.91].map(d=>{
  const y=p.map(q=>footHeight(...q))
  return {clear:p.every(q=>free(...q)),step:Math.max(...y.slice(1).map((v,i)=>Math.abs(v-y[i])))}
 })
-test.museumWalls=[[12.28,10.5],[33.65,12.85],[35.19,1.48]].every(q=>!free(...museumFrame.at(...q)))
+test.museumWalls=[[12.28,10.5],[33.65,11.912],[35.19,1.48]].every(q=>!free(...museumFrame.at(...q)))
 test.organApproach=[-1,1].map(side=>{
  const way=[[.34+side*4.8,22],[.34+side*4.8,12.2],[0,6],[0,-7],[-.65,-11.8]]
  let step=0,last=null,clear=true

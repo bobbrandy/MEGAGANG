@@ -101,6 +101,13 @@ with sync_playwright() as pw:
             const t=(i+.5)/14,x=389.22-32.92*t,z=636.05+26.62*t
             if(free(x,z)||treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<1.1))return false
           }
+          for(let t=14.77;t<=47;t+=.1){
+            if(!free(...museumFrame.at(t,12.44+(t-14.77)*.06867)))return false
+          }
+          for(let i=0;i<5;i++){
+            const t=33.65+i*2.9
+            if(free(...museumFrame.at(t,11.86+(t-33)*.08)))return false
+          }
           return free(355.1,663.65)&&!free(...museumFrame.at(24.5,5.1))
         }'''), 'Museum gate, lighting or street railings'
     if views and any(row['osm']=='132151376' for row in views):

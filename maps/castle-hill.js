@@ -137,7 +137,7 @@ function hillMuseum(block){
  solid(24.1,11,.47,.47)
  for(let i=0;i<5;i++){
   const t=33.65+i*2.9
-  solid(t,12.8+(t-33)*.08,2.9,.54)
+  solid(t,11.86+(t-33)*.08,2.94,.69)
  }
  for(const t of [24.5,32.4])solid(t,5.1,.16,.16)
  // OSM 498237785 across the road. Stop at the existing stair opening.
