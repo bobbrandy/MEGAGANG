@@ -1,4 +1,4 @@
-"""Нечуя-Левицкого. Панорамы 2011, дворы и размеры по оценке."""
+"""Нечуя-Левицкого и переулок Петра Лебединцева. Панорамы 2011, дворы и размеры по оценке."""
 import json,sys
 from math import hypot,atan2,pi,sin,cos
 from mesh_kit import bar,bm,rod
@@ -8,6 +8,10 @@ from flats_joinery import pane,balcony
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '288015049':('lebLaneFive',3,3.55,'c1c2bb','64696c',4,2,'955754'),
+ '288015050':('lebLaneSeven',3,3.78,'b79472','664f49',4,3,'76675e'),
+ '288015051':('lebLaneNine',3,3.39,'91b7ac','4e5353',3,1,'345247'),
+ '288015052':('lebLaneEleven',3,3.62,'b99576','676461',5,1,'75393e'),
  '288015060':('nechNine',1,3.54,'e1dcd1','847863',4,0,'426452'),
  '288048006':('nechTen',3,5.87,'dedbd1','524f48',4,2,'a39e96'),
  '288015059':('nechEleven',1,3.73,'ede9de','858780',4,0,'8d806e'),
@@ -52,6 +56,22 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     bar(m,.04,-.11,L,.13,1.04,'786960')
     bar(m,.074,h-.12,L+.18,.26,.18,cap)
     rod((.19,.18,.23),(.19,.18,h),.059,'74675e',n=6)
+    if street and key=='lebLaneSeven':
+        for t in (L*.125,L*.375):
+            for side in (-1,1):
+                bar(t+side*.79,.19,1.71,.15,.13,1.84,'6c84a1')
+            bar(t,.18,2.61,1.93,.19,.16,'536e8b')
+    if street and key=='lebLaneNine':
+        # Transverse gable above the mint street wing.
+        a,b,c=(m-3.34,.23,h-.14),(m,.23,h+2.86),(m+3.34,.23,h-.14)
+        face([a,b,c],wall)
+        for k,q in enumerate((a,c)):
+            r=(q[0],-5.15,q[2])
+            v=(m,-5.15,b[2])
+            face([r,v,b,q] if not k else [q,b,v,r],cap)
+            rod(q,b,.16,white,n=5)
+        bar(m,.27,h+2.09,.24,.14,.24,'484946')
+        rod((.4,.24,2.87),(L-.4,.24,2.87),.044,'aa8844',n=6)
     if street and key=='nechFive':bar(L*.73,.024,h/2+.18,L*.54,.054,h-.36,white)
     if street and key in ('nechSeven','nechTwo','nechEight'):
         rod((.1,.29,3.08),(L-.1,.29,3.08),.047,'ad853d',n=6)
@@ -142,8 +162,36 @@ finish(key+'Stairs','site')
 rails=[]
 areas=[(door,2.34,2.27,4.68)]
 bar(door,2.34,-.03,2.27,4.68,.083,'a09a90')
+if key=='lebLaneFive':
+    # Attic garage under a broken pitched roof, set beside the gate.
+    cx=2.29
+    rails.append([cx,4.35,4.21,5.6])
+    bar(cx,4.35,1.04,4.21,5.6,2.83,'925d49')
+    ridge=[(-2.16,2.42),(-1.51,4.16),(0,5.01),(1.51,4.16),(2.16,2.42)]
+    def corner(i,y):
+        dx,z=ridge[i]
+        return cx+dx,y,z
+    for i in range(4):
+        face([corner(i,7.32),corner(i,1.36),corner(i+1,1.36),corner(i+1,7.32)],cap)
+        rod(corner(i,7.32),corner(i+1,7.32),.077,metal,n=5)
+        for j in range(1,21):
+            y=1.36+j*.28
+            rod(corner(i,y),corner(i+1,y),.025,'57514b',n=4)
+    for y,order in [(7.15,range(5)),(1.55,reversed(range(5)))]:
+        face([corner(i,y) for i in order],'9b6b56')
+    for s in (-1,1):
+        bar(cx+s*.81,7.19,1.09,1.59,.12,2.27,'633e34')
+        bar(cx+s*.21,7.28,1.11,.064,.11,.31,metal)
+    bar(cx,7.21,3.55,.94,.13,1.38,white)
+    for s in (-1,1):bar(cx+s*.215,7.29,3.52,.38,.06,1.24,'445261')
+    bar(cx,7.34,3.79,.93,.06,.061,white)
+    for j in range(5):
+        for side in (-1,1):
+            bar(cx+side*(.81+.28*(j%2)),7.18,2.83+j*.26,.35,.08,.113,'cdc3ad')
+    bar(cx,8.32,-.044,4.31,2.44,.11,'a09c91')
+    areas.append((cx,8.32,4.31,2.44))
 if fence:
-    for a,b in [(0,door-1.42),(door+1.42,span)]:
+    for a,b in [(4.4 if key=='lebLaneFive' else 0,door-1.42),(door+1.42,span)]:
         w=b-a
         if w<.28:continue
         t=(a+b)/2
@@ -155,6 +203,11 @@ if fence:
         for k in range(1+round(w/2.5)):
             bar(a+k*w/max(1,round(w/2.5)),3.1,.85,.14,.19,1.94,'827664')
     for s in (-1,1):bar(door+s*1.41,3.1,.9,.18,.21,2.04,metal)
+    if key=='lebLaneEleven':
+        for t in (.26,door-1.54,door+1.54,span-.26,span-3.5):
+            bar(t,3.1,.94,.42,.42,2.06,'d6d2c7')
+            bar(t,3.1,2.01,.54,.54,.12,'83817f')
+            for j in range(9):bar(t,3.325,.19+j*.19,.42,.024,.021,'aba79e')
     if key=='nechTen':
         for side in (-1,1):
             bar(door+side*1.52,3.1,1.04,.39,.39,2.33,'a5a29b')

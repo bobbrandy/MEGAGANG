@@ -5,6 +5,10 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 288015049:['lebLaneFive',lebLaneFiveKit,lebLaneFivePlot,3],
+ 288015050:['lebLaneSeven',lebLaneSevenKit,lebLaneSevenPlot,3],
+ 288015051:['lebLaneNine',lebLaneNineKit,lebLaneNinePlot,3],
+ 288015052:['lebLaneEleven',lebLaneElevenKit,lebLaneElevenPlot,3],
  288015060:['nechNine',nechNineKit,nechNinePlot,1],
  288048006:['nechTen',nechTenKit,nechTenPlot,3],
  288015059:['nechEleven',nechElevenKit,nechElevenPlot,1],
@@ -81,8 +85,8 @@ function addSotniCourt(id,edges,[x,z]){
    if(free(u,v))plantTree(u,v,1,8.4,t)
   }
  }
- if(name.startsWith('nech')){
-  for(const t of ({nechFour:[1.24,9.89],nechSix:[1.42],nechThree:[1.65],nechFive:[10.7]})[name]||[]){
+ if(name.startsWith('nech')||name.startsWith('lebLane')){
+  for(const t of ({lebLaneSeven:[2.15,6.8],lebLaneEleven:[8.4],nechFour:[1.24,9.89],nechSix:[1.42],nechThree:[1.65],nechFive:[10.7]})[name]||[]){
    const [u,v]=e.at(t,2.24)
    if(free(u,v))plantTree(u,v,1,6.11+t*.22,t)
   }
