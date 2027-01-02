@@ -5,6 +5,7 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 154283268:['millFifteen',millFifteenKit,millFifteenPlot,2],
  288048004:['millEleven',millElevenKit,millElevenPlot,0],
  95929665:['millEight',millEightKit,millEightPlot,0],
  96712817:['millSix',millSixKit,millSixPlot,4],
@@ -55,6 +56,16 @@ function addSotniCourt(id,edges,[x,z]){
   squareStairs.push({e,centre:1.49,width:2.52,d:2.64,n:6,rise:.16,base:pad})
   squareStairs.push({e:edges[10],centre:1.1,width:2.22,d:2.64,n:6,rise:.16,base:pad})
   sotniCourtPaths.push([...edges[10].at(1.1,1.93),edges[10].dx,edges[10].dz,1.705,1.93])
+ }
+ if(id===154283268){
+  facadePart(name+'Stairs',x,0,z)
+  squareStairs.push({e,centre:doors[0],width:2.44,d:1.8,n:2,rise:.15,base:pad})
+  const side=edges[0]
+  sotniCourtPaths.push([...side.at(side.l/2,1.04),side.dx,side.dz,side.l/2,1.04])
+  for(const t of [5.67,14.4]){
+   const [u,v]=side.at(t,3.54)
+   if(free(u,v))plantTree(u,v,1,8.4,t)
+  }
  }
  if(id===95929665){
   facadePart('millEightStairs',x,0,z)

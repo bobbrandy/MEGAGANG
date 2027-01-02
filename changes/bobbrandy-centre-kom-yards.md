@@ -100,3 +100,9 @@
 bobbrandy, ветка `bobbrandy/centre-kom-yards`. По [панораме 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116146%2C49.793011&panorama%5Bdirection%5D=77%2C5&panorama%5Bfull%5D=true) добавлены три пролёта, белая башня, мансарда и две лестницы с подходами. Двор, угловая галерея, высоты и актуальные вывески требуют независимой фотографии. Приёмка открыта.
 
 Повторить через Blender Python с tools/mill-eleven.py. Сцена models/millEleven-288048004.blend, ресурс maps/assets/millElevenKit.js, подключение maps/center.html и maps/club-lane.js. Изменены tools/city-inventory.py, tools/route-check.py, реестры survey и CITY_PROGRESS.md. В Chrome смотреть из (799,499) на (820,493). После исправления ориентации прошли повторное открытие сцены, check-js, route-check, сверка реестра, sector-progress, centre-audit и четыре замера Chrome 59,99–60,04 FPS.
+
+## Млинова 15
+
+bobbrandy, ветка `bobbrandy/centre-kom-yards`. По двум ракурсам [панорамы 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116064%2C49.792836&panorama%5Bdirection%5D=90%2C4&panorama%5Bfull%5D=true) заменён типовой фасад. Добавлены два разных балкона, поперечный фронтон, палисадник и подход. Двор, ограда, высота и положение входа требуют проверки. Независимую фотографию подтвердить не удалось.
+
+Blender Python запускает tools/mill-fifteen.py и сохраняет models/millFifteen-154283268.blend и maps/assets/millFifteenKit.js. Изменены maps/center.html, maps/club-lane.js, tools/city-inventory.py, tools/route-check.py, реестры survey и CITY_PROGRESS.md. Проверены открытие сцены, экспорт, check-js, route-check, повторная сборка реестра, sector-progress, centre-audit и четыре вида Chrome 59,99–60,01 FPS. Смотреть с (799,499) на (821,521).
