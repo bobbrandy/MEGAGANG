@@ -6,11 +6,21 @@ from square_kit import rotate,face
 from site_export import root,scene,finish,export
 from flats_joinery import pane,balcony
 from holubyna import meeting_house,balustrade,works_wall,north_wall
-import pekarska,franko_yards,kotlia,zalizniaka,druzhby,zamkovi
+import pekarska,franko_yards,kotlia,zalizniaka,druzhby,zamkovi,mlynova_east
 from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '95929873':('mlChapel',3,4.1,'eeefe7','357965',5,2,None),
+ '154283269':('mlSalon',0,6.65,'dfb887','85463a',5,0,None),
+ '288074903':('mlAuto',0,3.98,'e5e3db','424953',5,3,None),
+ '200224272':('mlTea',1,3.94,'e5e3df','844644',3,1,None),
+ '284909392':('mlSixteen',3,4.03,'c99779','8a4739',3,1,None),
+ '284909393':('mlSide',2,3.48,'ddd5c1','716458',3,1,'695e50'),
+ '1075662280':('mlRetail',3,3.68,'d9d4c3','964339',7,3,None),
+ '1075662281':('mlPawn',1,3.81,'cdced1','77777d',7,3,None),
+ '1075662279':('mlYard',2,3.07,'b9b3a5','695f54',6,2,None),
+ '1075662282':('mlBooth',0,3.19,'bdb8ae','74777a',2,1,None),
  '287953621':('zcBack',3,3.54,'ded4b9','5f6365',2,1,'807764'),
  '288074904':('zcHip',1,3.25,'dbccb0','6b635b',3,1,'636959'),
  '288074905':('zcShop',2,3.87,'c48e73','90483e',3,1,None),
@@ -211,7 +221,7 @@ else:
     p=[tuple(map(float,s.split(','))) for s in next(r[1] for r in data if len(r)>4 and r[4]==int(osm))[1:].split()]
 X,Z=p[0]
 positive=sum(x*v-z*u for (x,z),(u,v) in zip(p,p[1:]))>0
-assert positive==(key in ('holubWorks','kot42','dru3','zcFirst10','zcBlue','zcThird10','zcHall','zcWing','zcY150','zcShop'))
+assert positive==(key in ('holubWorks','kot42','dru3','zcFirst10','zcBlue','zcThird10','zcHall','zcWing','zcY150','zcShop','mlAuto','mlTea','mlYard','mlBooth'))
 
 def canopy(t,w,d):
     for j in range(10):
@@ -237,6 +247,11 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         rotate(prev,*axis)
         continue
     bar(m,-.13,h/2-.65,L,.27,h+1.3,'dedfdc' if key=='holub17' and i==1 else wall)
+    if key.startswith('ml') and (L<1.37 or (key,i) in {
+        ('mlSalon',3),('mlSalon',4),('mlSalon',5),('mlAuto',3),('mlAuto',4),
+        ('mlYard',1),('mlBooth',2),('mlRetail',1),('mlPawn',11)}):
+        rotate(prev,*axis)
+        continue
     if (key,i) in (('zcHall',3),('zcWing',1)):
         rotate(prev,*axis)
         continue
@@ -269,6 +284,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     if key.startswith(('lane','frank','nadr')):franko_yards.walls(key,i,L,h,street)
     if key in ('zcCurve','zcCorner','zcWall','zcBack','zcShop'):
         zamkovi.boulevard(key,L,h,i)
+    if key.startswith('ml'):mlynova_east.wall(key,i,L,h,street)
     if key.startswith('zc'):zamkovi.walls(key,L,h,i,street)
     if key.startswith('zal'):zalizniaka.walls(key,L,h,i,street)
     if key.startswith('kot'):kotlia.walls(key,L,street,i)
@@ -372,6 +388,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
                 if key not in ('zcM24','zcFirst2','zcRed','zcBlue','simFive','holub26','frank37','kot36','kot32'):canopy(t,2.04,1.29)
         elif street and (key in ('kot32','kot40') or (key=='kot36' and j==1)):continue
         elif key=='zalLane13' and street and j<2:continue
+        elif key.startswith('ml'):mlynova_east.bay(key,t,L/n,street,i,j)
         elif key=='zcWall':continue
         elif key=='zcCurve':
             if i in (0,1,2,3,4,5):pane(t,1.66,L/n-.37,'696f73',2.45,3)
@@ -485,6 +502,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         elif not (key=='nechSix' and street and j==0):
             pane(t,1.72,1.02 if key=='nechFive' else 1.38,
                  '7195aa' if key=='nechSix' else white,1.43,3 if key=='nechSeven' else 2)
+        if key=='mlSalon' and (not street or j==0):pane(t,4.73,1.44,white,1.79)
         if key=='zcCorner':
             if street and j==1:
                 balcony(t,3.21,2.38,'827262','4e4740',closed=False,cap=cap,nine=False)
@@ -551,11 +569,15 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     if street:street_details(key,L,h,door,cap,wall)
     rotate(prev,*axis)
 verts,faces,slope,_=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1]).get(osm,([],[],0,None))
-assert verts or border or key in ('holubWorks','zcWall')
+assert verts or border or key in ('holubWorks','zcWall','mlTea','mlPawn','mlYard','mlBooth')
 pts=[(x-X,Z-z,h+d*(.21 if key=='nechWorks' else slope)) for x,z,d in verts]
 if key=='holubWorks':
     face([(x-X,Z-z,h-.19) for x,z in reversed(p[:-1])],cap)
 elif key in ('holub19','druShop'):
+    pts=[]
+elif key in ('mlTea','mlPawn','mlYard','mlBooth'):
+    ring=[(x-X,Z-z,h-.08) for x,z in p[:-1]]
+    face(ring[::-1] if positive else ring,cap)
     pts=[]
 elif key in ('holub26','zcWall','zcCurve'):
     # Roof not visible behind parapet, provisional inset slab.
@@ -589,7 +611,7 @@ elif border or key in ('zcY125','zcY127','zcY130','zcY134','zcY146','zcY149','zc
     pts=[peak(q,r)]
 else:
     for ids in faces:face([pts[j] for j in reversed(ids)],cap)
-for x,y,z in pts[-1:]:
+for x,y,z in ([] if key=='mlChapel' else pts[-1:]):
     bar(x,y,z+.23,.55,.72,1.52,'995c40')
     bar(x,y,z+1,.71,.86,.12,'745447')
 finish(key+'House','building')
@@ -616,7 +638,7 @@ if key in ('zcGarage','zcStore'):
     depth=4.32 if key=='zcGarage' else 6.18
     bar(span/2,depth/2,-.024,span,depth,.08,'958e84')
     areas.append((span/2,depth/2,span,depth))
-elif key.startswith('zc'):zamkovi.site(key,span,door,areas)
+elif key.startswith(('zc','ml')):zamkovi.site(key,span,door,areas)
 if key.startswith('zal'):zalizniaka.site(key,span,door,rails,areas)
 if key.startswith('kot'):kotlia.site(key,span,door,rails,areas)
 if key=='druShop':

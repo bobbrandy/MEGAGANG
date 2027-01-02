@@ -5,6 +5,17 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 95929873:['mlChapel',mlChapelKit,mlChapelPlot,3],
+ 154283269:['mlSalon',mlSalonKit,mlSalonPlot,0],
+ 288074903:['mlAuto',mlAutoKit,mlAutoPlot,0],
+ 200224272:['mlTea',mlTeaKit,mlTeaPlot,1],
+ 284909392:['mlSixteen',mlSixteenKit,mlSixteenPlot,3],
+ 284909393:['mlSide',mlSideKit,mlSidePlot,2],
+ // details() skips the initial 0.95 m bevel when indexing edges.
+ 1075662280:['mlRetail',mlRetailKit,mlRetailPlot,2],
+ 1075662281:['mlPawn',mlPawnKit,mlPawnPlot,1],
+ 1075662279:['mlYard',mlYardKit,mlYardPlot,2],
+ 1075662282:['mlBooth',mlBoothKit,mlBoothPlot,0],
  287953621:['zcBack',zcBackKit,zcBackPlot,3],
  288074904:['zcHip',zcHipKit,zcHipPlot,1],
  288074905:['zcShop',zcShopKit,zcShopPlot,2],
@@ -257,7 +268,7 @@ function addSotniCourt(id,edges,[x,z]){
  if(name==='holubWorks'){
   facadePart(name+'Stairs',x,0,z)
   squareStairs.push({e,centre:doors[0],width:4.01,d:3.55,n:7,rise:.16,base:pad})
- }else if(name.startsWith('nech')||name.startsWith('lebLane')||name.startsWith('lebStreet')||/^(lane|frank|nadr|kot|zal|dru|zc)/.test(name)||name.startsWith('pek')||name.startsWith('holub')||name.startsWith('sim')){
+ }else if(name.startsWith('nech')||name.startsWith('lebLane')||name.startsWith('lebStreet')||/^(lane|frank|nadr|kot|zal|dru|zc|ml)/.test(name)||name.startsWith('pek')||name.startsWith('holub')||name.startsWith('sim')){
   for(const t of ({frank4:[2.2,11.8],lane3:[5.6],nadr40:[6.5],pek7:[1.07],pek9:[8.95],pek13:[12.3,18.3],pek6:[4.8],pek15:[2.5],holub15:[4.2],simFive:[1.37],simSeven:[3.8,18.1],simNine:[2.17],simEight:[10.23],lebStreetFive:[1.9],lebStreetSeven:[9.5],lebStreetFour:[1.6],lebLaneSeven:[2.15,6.8],lebLaneEleven:[8.4],nechFour:[1.24,9.89],nechSix:[1.42],nechThree:[1.65],nechFive:[10.7]})[name]||[]){
    const [u,v]=e.at(t,2.24)
    if(free(u,v))plantTree(u,v,1,6.11+t*.22,t)
@@ -342,6 +353,10 @@ function addSotniCourt(id,edges,[x,z]){
  const f=parkFrame(e.x,e.z,e.A)
  for(const [t,d,w,b] of rails)f.solid(t,-d,w,b)
  for(const [t,d,w,b] of areas)sotniCourtPaths.push([...e.at(t,d),e.dx,e.dz,w/2,b/2])
+ if(name.startsWith('ml')){
+  const label={mlSalon:'Салон',mlTea:'Велико-Британія',mlSixteen:'Твої улюблені',mlAuto:'Автомагазин',mlPawn:'Ломбард'}[name]
+  if(label)displayedBusinesses.push([label,...e.at(e.l/2,.61)])
+ }
  if(eastHomes[id]){
   const setback=eastHomes[id][1]
   yardApproaches.push({id,front:e,uDoor:doors[0],setback,walk:setback-3.55})
