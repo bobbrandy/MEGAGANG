@@ -1038,7 +1038,7 @@ test.brigadeBankDoors=[4.04,18.08].map(t=>{
  const {e}=brigadeLanding
  const path=Array.from({length:61},(_,i)=>e.at(t,.8+i*.07))
  const y=path.map(p=>footHeight(...p))
- return [path.every(p=>free(...p)),[-1,1].every(s=>!free(...e.at(t+s*1.49,1.46))),Math.max(...y.slice(1).map((v,i)=>Math.abs(v-y[i])))]
+ return [path.every(p=>free(...p)),[-1,1].every(s=>!free(...e.at(t+s*1.49,1.46))&&!free(...e.at(t+s*2.35,1.61))),Math.max(...y.slice(1).map((v,i)=>Math.abs(v-y[i])))]
 })
 // From the street through the entire link into the courtyard, both directions.
 test.centralPassage=[-1,1].map(dir=>{

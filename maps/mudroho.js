@@ -382,102 +382,16 @@ function brigadeGarden(){
 // No.19, adjoining the 2/17 wing. South and east faces from P1920927/8.
 // The courtyard window rhythm is inferred.
 let brigadeLanding=null
-function brigadeBank(edges,h,roof){
- const brick='#aa634a',cream='#ebe5d7',iron='#463e39',glass='#607880'
- pitchedRoof(132151667,h,roof,edges.slice(0,7))
- function opening(b,t,y,width,door=false,frame=cream){
-  const height=door?2.54:2.08,cy=y+height/2
-  b(t,.053,cy,width+.22,height+.21,.13,'#553e33')
-  b(t,.14,cy,width,height,.085,frame)
-  for(const s of [-1,1])b(t+s*width*.234,.2,cy,width*.417,height-.17,.048,glass)
-  b(t,.236,y+height-.51,width,.078,.057,frame)
-  b(t,.195,y-.066,width+.25,.12,.38,'#b4a694')
-  b(t,.141,y+height+.18,width+.34,.23,.17,'#b4997b')
-  for(let j=-4;j<=4;j++)b(t+j*width/9,.24,y+height+.18,.063,.118,.041,'#745543')
- }
- for(const [i,e] of edges.entries()){
-  const {boxAt:b,l}=e
-  const lo=i===7?3.46:0,hi=i===8?l-3.52:l,m=(lo+hi)/2
-  b(m,.1,.36,hi-lo,.72,.24,'#84786d')
-  for(const y of [h-.32,h+.12])b(m,.1,y,hi-lo,.16,.35,brick)
-  if(i===7||i===8){
-   // Posterrr P1920927/8: projecting brick courses and recessed panels.
-   for(const [y,height,depth] of [[.82,.13,.26],[3.93,.11,.34],[4.12,.17,.46],[4.34,.08,.28],[7.56,.14,.42],[7.83,.11,.57]])
-    b(m,depth*.45,y,hi-lo,height,depth,brick)
-   const count=Math.floor((hi-lo)/.43)
-   for(let j=0;j<count;j++)b(lo+(j+.5)*(hi-lo)/count,.19,7.36,.18,.28,.24,brick)
-  }
-  if(i===8)continue
-  const n=Math.max(1,Math.floor((hi-lo)/2.99))
-  for(let j=0;j<n;j++){
-   const t=lo+(hi-lo)*(j+.5)/n
-   for(const y of [1.01,4.98])opening(b,t,y,1.43,false,i===7&&j%3===0?iron:cream)
-   if(i===7){
-    b(t,.13,4.61,1.64,.32,.2,'#8e5e47')
-    for(let k=-3;k<=3;k++)b(t+k*.205,.29,2.03,.026,2.09,.033,iron)
-    for(const y of [1.43,2.52])b(t,.3,y,1.49,.032,.045,iron)
-   }
-  }
- }
- const e=edges[8],b=e.boxAt
- for(const t of [1.62,4.04,7.44,10,12.58,15.46,18.05]){
-  opening(b,t,4.98,1.48)
-  if(t<11)opening(b,t,t===4.04?.38:1.03,1.42,t===4.04)
-  if(t<11&&t!==4.04)for(let k=-3;k<=3;k++)b(t+k*.2,.295,2.07,.028,2.07,.034,iron)
- }
- for(const t of [.29,5.75,8.85]){
-  b(t,.16,4.21,.56,8.39,.42,brick)
-  b(t,.21,8.44,.75,.19,.56,brick)
- }
- for(const t of [5.75,8.74]){
-  b(t,.49,2.38,.84,.64,.56,iron)
-  b(t,.81,2.38,.82,.59,.1,'#d8d0bc')
-  for(let k=0;k<6;k++)b(t-.29+k*.11,.875,2.38,.04,.47,.03,'#92877c')
- }
- b(7.32,.19,8.1,3.54,1.54,.48,brick)
- b(7.32,.45,8.18,1.3,.57,.055,'#503a2d')
- b(7.32,.21,8.94,3.92,.17,.63,brick)
- b(14.86,.061,1.86,8.32,3.23,.12,cream)
- for(const t of [10.84,12.93,15.1,17.14,18.99]){
-  b(t,.18,1.86,.135,3.23,.18,cream)
-  b(t,.19,3.29,.29,.26,.23,cream)
- }
- for(const t of [11.84,14.01,16.18])opening(b,t,.93,1.67)
- opening(b,18.08,.38,1.52,true,iron)
- b(18.08,.98,3.16,2.1,.135,1.8,iron)
- b(14.96,.4,3.68,8.64,.97,.45,'#739b42')
- const [x,z]=e.at(14.96,.65)
- letters('А-Банк',8.55,.91,'#73b82d',x,3.68,z,e.A+Math.PI)
- displayedBusinesses.push(['А-Банк',x,z])
+function brigadeBank(edges){
+ const [x,z]=edges[0].at(edges[0].l,0)
+ Object.assign(cityKit,round19Kit)
+ for(const name of ['round19House','round19Site'])facadePart(name,x,0,z)
+ const e=edges[8]
+ displayedBusinesses.push(['А-Банк',...e.at(14.96,.65)])
  brigadeLanding={e,level:pad}
- for(const t of [4.04,18.08]){
-  for(let i=0;i<3;i++)b(t,1.56-i*.27,.058+i*.105,3.16,.116,3.18-i*.54,'#a49183')
-  for(const s of [-1,1]){
-   parkFrame(...e.at(t+s*1.49,1.46),e.A).solid(0,0,.07,2.2)
-   for(let j=0;j<7;j++)b(t+s*1.49,.42+j*.34,.77,.037,.89,.037,iron)
-   b(t+s*1.49,1.46,1.22,.065,.069,2.2,iron)
-  }
- }
- // Curved masonry, external balcony and vertical balusters.
- const cx=322.12,cz=253.96
- for(let j=0;j<20;j++){
-  const a=-.3+(j+.5)*1.87/20,f=parkFrame(cx,cz,a)
-  f.box(0,4.16,4.61,.474,8.75,.22,brick)
-  f.box(0,8.56,4.69,.485,.19,.31,'#8e5e47')
-  f.box(0,4.12,5.19,.584,.22,1.45,'#b8aa95')
-  f.box(0,5.19,5.84,.566,.069,.083,iron)
-  for(const y of [4.34,5.02])f.box(0,y,5.84,.56,.042,.054,iron)
-  for(const t of [-.18,0,.18])f.box(t,4.69,5.84,.032,.97,.031,iron)
-  for(const s of [-1,1])f.put(new T.BoxGeometry(.033,.74,.035).rotateZ(s*.6),0,4.68,5.87,iron)
-  for(const y of [.83,3.98,7.65,7.91])f.box(0,y,4.79,.49,.13,.29,brick)
-  f.box(0,7.42,4.79,.21,.31,.23,brick)
-  f.box(0,.37,4.77,.48,.74,.14,'#84786d')
- }
- for(const a of [-.058,.63,1.31]){
-  const f=parkFrame(cx,cz,a)
-  const windowAt=(t,d,y,w,H,D,c)=>f.box(t,y,4.72+d,w,H,D,c)
-  opening(windowAt,0,1.02,1.39)
-  opening(windowAt,0,4.31,1.42,true,'#4e493e')
+ for(const t of [4.04,18.08])for(const s of [-1,1]){
+  parkFrame(...e.at(t+s*1.49,1.46),e.A).solid(0,0,.07,2.2)
+  parkFrame(...e.at(t+s*2.35,1.61),e.A).solid(0,0,1.22,1.77)
  }
 }
 

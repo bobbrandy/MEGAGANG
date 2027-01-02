@@ -47,3 +47,13 @@ bobbrandy, ветка bobbrandy/centre-northwest. tools/brigade-flats.py при�
 Прошли sh tools/check-js.sh, tools/route-check.py с проверкой проходов у четырёх подъездов, сверка реестра, 11 ракурсов Chrome. В партии 15 из 35.
 
 Шесть замеров tools/city-check.py --facades при ширине 1152 дали 59,97–60,01 FPS.
+
+## Угловой дом с банком, Росевая 2/17
+
+Автор bobbrandy, ветка bobbrandy/centre-northwest. На [панораме 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109961%2C49.795024&panorama%5Bdirection%5D=289%2C5&panorama%5Bfull%5D=true) отмечен №19. Фотографии Posterrr P1920927 и P1920928 за 2021 год из survey/photo-references.csv показывают изменённые вывески. За основу уличной части взяты поздние снимки. В OSM общий контур с крылом Росевой 2/17. Оставлен статус disputed до уточнения адреса, дворовых окон, кровли и озеленения. Названия компаний относятся к моменту съёмки.
+
+Запустить tools/brigade-corner.py через bpy для генерации models/round19-132151667.blend и maps/assets/round19Kit.js. Фасады, угловой балкон, таблички, лестницы, ограждения и цветники перенесены в Blender. В maps/center.html, maps/district.js и maps/mudroho.js убрана прежняя генерация, сохранены привязка высоты ступеней и данные магазина. В tools/route-check.py добавлена проверка коллизий четырёх цветников. Реестр обновлён в tools/city-inventory.py, survey и CITY_PROGRESS.md.
+
+Проверить балкон от (333,269), двери от (334,251) и (331,235), пройти от (329,233) на запад между домом и гостиницей. Прошли проверка экспорта после открытия сцены, сверка реестра, sh tools/check-js.sh, tools/route-check.py и просмотр в Chrome с обеих сторон прохода. В партии 16 из 35.
+
+Три замера tools/city-check.py --facades при ширине 1152 дали 59,99–60,00 FPS.
