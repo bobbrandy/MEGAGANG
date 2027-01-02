@@ -235,6 +235,7 @@ function chaletHouse(){
  const {at,solid}=openParkKit('riverChalet',riverChaletKit,229.04,430.89,a)
  const [x,z]=at(0,9.74)
  letters('Chalet',6.5,.57,'#efe6cb',x,3.33,z,a)
+ solid(-18.7,1.5,.64,1.8)
  solid(-13.13,0,2.1,9.48)
  solid(-13.13,-5.62,1.66,1.76)
  for(const t of [-5.35,5.35])solid(t,10.04,1.98,.83)

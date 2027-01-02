@@ -78,6 +78,18 @@ for side in range(4):
             for j in (-1,1):
                 bar(j*3.72,-9.51,1.8,.34,.45,3.68,trim)
             bar(0,-9.44,3.31,7.78,.44,.68,oak)
+    if side==3:
+        # Pale balcony jambs and exposed edge of the upper slabs.
+        for z in (4.08,7.23):
+            bar(0,-14.17,z,9.21,.07,.17,'90735d')
+            for x in (-3.04,3.04):
+                bar(x,-12.49,z+1.31,.064,.071,2.18,rail)
+        for t in (-3.8,0,3.8):
+            bar(t,-12.32,3.52,.17,.13,.28,'f3e7c7')
+        for s in (-1,1):
+            t=s*8.88
+            rod((t,-12.25,.27),(t,-12.25,7.72),.074,'392a27')
+            rod((t,-12.25,.27),(t,-12.51,.15),.074,'392a27')
     rotate(prev,side*pi/2,0,0)
 finish('riverChaletHouse','building')
 for j in range(6):
@@ -89,5 +101,30 @@ for x in (-5.35,5.35):
     bar(x,-10.04,.52,1.83,.72,.12,'483827')
     for j in range(7):
         rod((x+(j-3)*.23,-10.04,.55),(x+(j-3)*.23,-10.04,.72+.06*(j%3)),.19,'587341',.12,n=6)
+# Green tubular bench facing the front terrace. Its position along the path
+# is estimated, and the seat has a matching solid in west-bank.js.
+x,y=-18.7,-1.5
+metal='365344'
+for k in range(5):
+    bar(x-.22+k*.11,y,.465,.101,1.79,.059,'74503c')
+for k in range(4):
+    bar(x-.27-.025*k,y,.59+k*.106,.054,1.79,.093,'71513c')
+for s in (-1,1):
+    v=y+.79*s
+    for t in (-.19,.19):
+        rod((x+t,v,-.035),(x+t*.86,v,.47),.034,metal)
+    rod((x-.365,v,.99),(x-.19,v,.39),.035,metal)
+    rod((x-.23,v,.41),(x+.25,v,.41),.035,metal)
+    rod((x+.22,v,.41),(x+.22,v,.67),.023,metal)
+    rod((x+.22,v,.67),(x-.29,v,.67),.023,metal)
+# Keep the edging inside the grass triangle between the cabin and the terrace.
+bed_x,bed_y=-19.73,.54
+for sign in (-1,1):
+    bar(bed_x,bed_y+sign*.435,.037,2.25,.075,.098,'985b47')
+    bar(bed_x+sign*1.09,bed_y,.037,.075,.82,.098,'985b47')
+bar(bed_x,bed_y,.012,2.12,.8,.062,'6d5943')
+for i in range(5):
+    t=bed_x-.84+i*.42
+    rod((t,bed_y,.046),(t,bed_y,.22+.06*(i%2)),.17,'587448',.106,n=7)
 finish('riverChaletSite','site')
 export('riverChalet-303381768.blend','riverChaletKit')

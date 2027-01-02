@@ -968,6 +968,8 @@ test.shoreEntries=[[201.39,493.7,30.8,24.31],[251.09,518.2,19.1,13.7]].every(([x
   Array.from({length:34},(_,i)=>free(...f.at(m+t,-.86-i*.1))).every(Boolean))
 })
 const chaletFrame=parkFrame(229.04,430.89,Math.atan2(13.71,19.7))
+test.chaletBench=!free(...chaletFrame.at(-18.7,1.5))&&
+ [-1,0,1].every(d=>free(...chaletFrame.at(-17.23,1.5+d)))
 test.chaletTerrace=[-3,0,3].every(d=>!free(...chaletFrame.at(-13,d))&&free(...chaletFrame.at(-15.2,d)))&&
  !free(...chaletFrame.at(-13.13,-5.62))&&[-5.35,5.35].every(t=>!free(...chaletFrame.at(t,10.04)))&&
  [-1,0,1].every(t=>Array.from({length:51},(_,j)=>free(...chaletFrame.at(t,10.14+j*.15))).every(Boolean))
@@ -1673,7 +1675,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["riverGates"]=={"clear":42,"blocked":[]}
  assert results["clubGates"]=={"clear":26,"blocked":[]}
  assert results["shoreEntries"]
- assert results["chaletTerrace"]
+ assert results['chaletBench'] and results["chaletTerrace"]
  assert all(results["chaletBoundary"]) and all(results["chaletWalks"])
  assert results["chaletPath"] and results["boothWalk"] and len(results["chaletDoors"])==8 and all(ok for _,ok in results["chaletDoors"])
  assert results["zamAccess"]==[True,True]

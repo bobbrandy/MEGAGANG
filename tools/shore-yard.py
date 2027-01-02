@@ -45,6 +45,11 @@ for edge in edges:
             for j in range(4):bar(t,.15,1.91+.15*j,.71,.09,.087,'173e34')
     if edge==front:
         for t in ([m-1.11,m+1.11] if n==79 else [m]):
+            if n==79:
+                for s in (-1,1):
+                    bar(t+s*.646,.126,1.16,.058,.22,2.34,'e2e1d8')
+                for z in (.28,1.98):bar(t-.47,.275,z,.27,.044,.08,'294739')
+                bar(t,.28,2.39,1.47,.36,.069,'deded2')
             c='307b61' if n==79 else wood
             bar(t,.08,1.15,1.24,.21,2.33,c)
             for k in range(7):
@@ -88,6 +93,10 @@ _,x,y,a,L=front
 m=L/2
 prior=set(bm.verts)
 width=L-.17 if n==79 else min(L-.24,2.22)
+if n==79:
+    for t in (m-1.11,m+1.11):
+        bar(t,.39,.064,1.31,.44,.101,'6b706a')
+        for j in range(6):bar(t+(j-2.5)*.19,.39,.118,.165,.39,.016,'83847c')
 for j in range(3):
     for k in range(4):
         bar(m+(k-1.5)*width/4,.31+j*.53,.008,width/4-.014,.514,.064,
