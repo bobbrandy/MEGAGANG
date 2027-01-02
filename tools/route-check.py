@@ -111,6 +111,12 @@ test.cafeDeck=[0,1].every(axis=>{
   Math.abs(footHeight(...point(50))-marketBase-.076)<.001&&
   [7.95,12.28].every(x=>!free(...f.at(x,7.64)))
 })
+const marketCafeFrame=parkFrame(776,56,7*Math.PI/4)
+const marketCafeTables=brumGallerySiteLayout.filter(([name])=>name==='brCafe')
+test.galleryCafe=marketCafeTables.length===4&&marketCafeTables.every(([,x,y,z])=>
+ !free(776+x,56+z)&&Math.abs(y-2.222)<.001)&&
+ Array.from({length:4},(_,j)=>-7.18-j*5.36).every(t=>
+  !free(...marketCafeFrame.at(t,33.44))&&free(...marketCafeFrame.at(t,32.25)))
 test.gallery=[]
 for(const [side,sign] of [[0,1],[1,-1],[1,1],[2,-1]]){
  const f=parkFrame(776,56,Math.PI/4+side*Math.PI/2)
@@ -1632,6 +1638,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(abs(w["rise"]-2.12)<.02 and w["maxSlope"]<.26 for w in results["marketGrade"])
  assert len(results["galleryLoops"])==2 and all(r["reached"]==4 and 258<r["distance"]<259 and r["step"]<.16 for r in results["galleryLoops"])
  assert len(results["galleryTurns"])==4 and all(all(w.values()) for w in results["galleryTurns"])
+ assert results["galleryCafe"]
  assert all(w["clear"] and all(w["bays"]) for w in results["gallery"])
  assert results["randomStart"] and results["returnMarket"]
  assert results["basinWalk"] and results["diningSteps"] and results["diningRoute"]

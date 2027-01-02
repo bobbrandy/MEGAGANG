@@ -23,6 +23,11 @@ for side in range(4):
                     tile(x,y,2.234,1.17,.23,'74695d')
                     tile(x,y,2.24,1.17,.154,'b9aa94')
                     tile(x,y,2.246,.088,.088,'6b6053')
+            if side==3 and sign<0 and j<18:
+                for offset in (-.77,0,.77):
+                    tile(x,-32.32+offset,2.235,1.145,.014,'74695d')
+                for edge in (-1,1):
+                    tile(x,-32.32+edge*1.03,2.247,.142,.023,'6b6053')
             if j<22:tile(x-sign*.58,-32.32,2.231,.016,2.67,'766b60')
         # Low iron panels across the drop, leaving the gallery itself open.
         if side==3 or (side==0 and sign<0) or (side==2 and sign>0):
@@ -41,10 +46,17 @@ for side in range(4):
                         t=x+offset
                         bar(t,-34.01,3.08,.56,.27,.22,'72513d')
                         bar(t,-34.01,3.17,.6,.31,.06,'94654b')
+                        # Hangers and staggered leaves on the gallery side of the rail.
+                        for u in (t-.19,t+.19):
+                            bar(u,-33.92,3.197,.038,.29,.03,'343f38')
+                            bar(u,-33.815,3.064,.037,.036,.28,'343f38')
                         for k in range(5):
                             u=t+.103*(k-2)
                             rod((u,-34,3.2),(u+.06,-34.06,3.34+.05*(k%2)),.11,'526338',.074,5)
-                            if k%2:bar(u,-34.07,3.405,.074,.073,.06,'d66052')
+                            rod((u,-34,3.24),(u-.045,-33.805,3.31-.04*(k%2)),.061,'647943',.025,5)
+                            if k%2:
+                                for dx,dy in ((-.037,0),(.03,.012),(0,-.041)):
+                                    rod((u+dx,-34.07+dy,3.37),(u+dx,-34.07+dy,3.432),.039,'d66052' if k==1 else 'eee1c6',.022,5)
     # One square turning landing per wing. The next wing owns the other end.
     tile(32.0,-32.0,2.228,3.52,3.52,'968c80')
     for offset in (-1.36,-.68,0,.68,1.36):
@@ -608,10 +620,14 @@ for side in range(4):
                 if kind=='Jambs':place('brumSconce',angle,x+sign*1.17)
             if side==0 and sign>0 and j<4:
                 place('brOpen',angle,x,30.99,2.22)
-                place('brCafe',angle,x,33.21,2.222)
+                # Keep the street-level arches accessible from the pavement.
                 continue
             if (side==3 and j%2==0) or (j==4 and (side,sign) in ((0,-1),(2,1))):
                 place('brumCellar',angle,x)
+            if side==3 and sign<0 and j<4:
+                place('brCafe',angle,x,33.44,2.222)
+                place('brOpen',angle,x,30.99,2.22)
+                continue
             glazed=(side==3 and sign>0) or (j>=1 and (side,sign) in ((0,-1),(2,1)))
             place('brumGlazed' if glazed else 'brumShutters',angle,x)
     deck=side==3

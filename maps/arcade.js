@@ -61,6 +61,8 @@ function marketHall(outline){
    for(const [j,w] of widths.entries()){
     const x=sign*(start+w/2),r=(w-.88)/2
     const downhill=side===3||side===0&&sign<0&&j>=1||side===2&&sign>0&&j>=1
+    // Chair backs and tables on the railed side, clear of the gallery axis.
+    if(side===3&&sign<0&&j<4)barrier(x-1.13,x+1.13,32.98,33.9)
     if(downhill)barrier(x-w/2,x+w/2,33.34,34.2)
     else{
      for(const dir of [-1,1]){
