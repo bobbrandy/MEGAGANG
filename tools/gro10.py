@@ -76,6 +76,8 @@ for s in (0,2):
         rod((A[0]*(1-t)+B[0]*t,A[1]*(1-t)+B[1]*t,h),tuple(m*(1-t)+n*t for m,n in zip(ridge(A,D),ridge(B,C))),.033,'898880',n=5)
 for t in [.18,w-.18]:
     rod((t,.24,.31),(t,.24,h-.1),.072,steel)
+    rod((t,.24,h-.1),(t,.13,h),.072,steel)
+    for z in (.58,2.82):bar(t,.19,z,.19,.3,.065,'657675')
     rod((t,.24,.31),(t,.47,.21),.074,steel)
 door=8.25
 bar(door,.11,1.34,1.57,.25,2.68,'624331')

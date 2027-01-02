@@ -52,6 +52,11 @@ for i,(x,y) in enumerate(plan):
         bar(t,.187,1.75,.066,.059,1.61,white)
         bar(t,.19,2.14,1.3,.05,.058,white)
     rotate(prior,atan2(v-y,u-x),x,y)
+if corner:
+    rod((0,.16,h),(w,.16,h),.083,'989892')
+    for j in range(int(w)):bar(j+.5,.12,h-.08,.058,.24,.14,iron)
+else:
+    for t in (4.23,8.35):bar(t,.17,.87,1.83,.34,.085,'b8c5ce')
 bar(door,.12,1.27,1.4,.28,2.55,'553c33')
 bar(door,.28,1.64,1.09,.064,1.25,'405566')
 bar(door+.48,.35,1.14,.051,.07,.29,white)

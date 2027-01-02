@@ -18,8 +18,9 @@ def window(x,d,z,w,h,frame=white):
     b(x,d,z,w+.14,h+.14,.12,frame)
     b(x,d-.088,z,w,h,.08,glass)
     b(x,d-.144,z,.072,h,.058,frame)
-    for k in range(1,math.ceil(h/1.53)):
-        b(x,d-.14,z-h/2+k*h/math.ceil(h/1.53),w,.072,.054,frame)
+    rows=4 if h==4.52 else math.ceil(h/1.53)
+    for k in range(1,rows):
+        b(x,d-.14,z-h/2+k*h/rows,w,.072,.054,frame)
     b(x,d-.15,z-h/2-.12,w+.35,.1,.29,'a5927c')
 def arch(x,z,w):
     window(x,-.18,z,1.96,4.52)
@@ -126,10 +127,15 @@ for i in range(7):
     b(0,-.17,.43,w+.1,.87,.24,'60453d')
     b(0,-.17,14.31,w+.22,.31,.42,'52403c')
     b(-w/2,-.13,7.27,.2,13.89,.18,'954c36')
+    # Three stepped brick courses follow the curved parapet.
+    for z,projection in ((12.68,.22),(12.85,.29),(13.04,.24)):
+        b(0,-projection/2,z,w+.095,.098,projection,'a8563b')
     if 0<i<6:arch(0,8.09,.98)
     if i in (2,3,4):
         for t in (-.79,.79):b(t,-.19,2.37,.14,3.27,.18,trim)
         b(0,-.19,4.04,1.72,.14,.18,trim)
+        b(0,-.13,2.4,1.44,3.11,.04,'a25b42')
+        b(0,-.18,.88,1.73,.11,.21,'907264')
     place('cultureArc'+str(i),m+r*math.sin(a),-D-r*math.cos(a),a)
 for j in range(7):
     a,u=[math.pi*(j+k)/7 for k in (0,1)]
@@ -146,5 +152,7 @@ for s in (-1,1):
     rod((x,4.03,1.09),(x,2.72,1.81),.043,iron)
     for j in range(5):rod((x,4.03-j*.32,.16+j*.175),(x,4.03-j*.32,1.09+j*.175),.033,iron)
     for j in range(3):b(m+s*8.01,-D-1.44+j*.18,.069+j*.138,2.36,.138,1.84-j*.36,'8d766c')
+    for j in range(3):
+        b(m+s*8.01,-D-2.36+j*.36,.124+j*.138,2.36,.035,.038,'ae977e')
 finish('cultureSteps','site')
 export('culture-98645515.blend','cultureSite')

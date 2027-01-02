@@ -1,6 +1,6 @@
 """Street wing facing Yaroslava Mudroho. Local X from the market corner."""
 import math
-from mesh_kit import bar,rod
+from mesh_kit import bar,rod,bm,slot_for
 from site_export import scene,finish,export
 scene['osm']='108642984'
 L=math.hypot(39.6,37.11)
@@ -51,11 +51,35 @@ for t in (-.48,.48):
         b(28+t,.94,h,.78,.97,.046,'a16a45')
         b(28+t,.97,h,.61,.81,.04,'874f32')
     b(28+t*.29,1.04,1.2,.045,.36,.1,'caa55c')
+# Paired radii share vertices so the stone arch and street rails stay light.
+def band(x,d,z,rx,rz,width,count,color,span=math.tau):
+    pairs=[]
+    for i in range(count+(abs(span)!=math.tau)):
+        a=span*i/count
+        pairs.append([bm.verts.new((x+(rx+r)*math.cos(a),-d,z+(rz+r)*math.sin(a))) for r in (0,width)])
+    for i in range(count):
+        u,v=pairs[i]
+        w,t=pairs[(i+1)%len(pairs)]
+        bm.faces.new([u,v,t,w]).material_index=slot_for(color)
+band(28,.84,2.46,1.08,1.08,.44,24,'c1b6a4',math.pi)
+for sign in (-1,1):
+    b(28+sign*1.31,.69,2.08,.42,.78,.31,'c1b6a4')
+    b(28+sign*1.31,.72,2.47,.5,.095,.34,'dacfbf')
+    b(28+sign*2.52,.79,2.65,.53,.49,.11,'50575a')
+b(28,.89,3.8,.29,.43,.115,'d1c2a8')
 for j in range(20):
     a=math.pi*j/20
     u=math.pi*(j+1)/20
     rail(28+1.1*math.cos(a),.92,2.46+1.1*math.sin(a),28+1.1*math.cos(u),.92,2.46+1.1*math.sin(u),.084,'75624c')
     b(28+1.08*math.cos(a+.0785),.72,2.45+.53*math.sin(a+.0785),.18,1.08*math.sin(a+.0785),.21,'584c42')
+# Low street display with a grille beside the central doorway.
+pane(23.3,.51,.91,3.26,1.23,'384658')
+for i in range(13):
+    b(21.86+i*.24,.78,.91,.022,1.19,.04,white)
+for z in (.52,1.26):b(23.3,.78,z,3.14,.026,.043,white)
+for x in (23.3,28,32.7):
+    b(x,.78,7.58,2.03,.095,.42,'ddd7cc')
+    b(x,.8,7.68,2.14,.11,.47,white)
 for x in (12.7,46.8):
     pane(x,.54,2.59,2.27,2.69,'45505a')
     for t in (-.16,.16):b(x+t,.87,2.36,.06,.45,.17,'ddd3b7')
@@ -83,9 +107,9 @@ for start in (2,17,32,48):
         rail(x,5.48,0,x,5.48,.79,.041,'893d33')
         if j==3:break
         for z in (.17,.73):rail(x,5.48,z,x+1.66,5.48,z,.028,'933e32')
-        for s in (-1,1):
-            rail(x,5.48,.45+s*.27,x+.83,5.48,.45-s*.27,.019,white)
-            rail(x+.83,5.48,.45-s*.27,x+1.66,5.48,.45+s*.27,.019,white)
+        for offset in (.415,1.245):
+            for d,span in ((5.48,math.tau),(5.47,-math.tau)):
+                band(x+offset,d,.45,.393,.255,.027,16,white,span)
 # Recessed soil beds along the paved pavement.
 for t in (5,17.4,34.9,42):
     b(t,4.32,.024,1.12,.08,1.16,'655444')
@@ -94,7 +118,6 @@ for t in (5,17.4,34.9,42):
         b(t,4.32+s*.6,.055,1.12,.13,.09,'a59b8c')
 finish('mudroho17Steps','site')
 # West wing. Build in its own street frame before rotating into the south scene.
-from mesh_kit import bm
 from mathutils import Matrix
 def west_frame():
     angle=math.atan2(37.11,39.6)-math.atan2(-35.41,33.5)
@@ -252,7 +275,6 @@ for t in (31.03,33.02,36.8):
 north_frame()
 finish('mudroho17Stairs','site')
 # OSM 108642984 courtyard, profiles inferred where the passage has no sightline.
-from mesh_kit import slot_for
 from mathutils import Vector
 outer=[(876.92,106.01),(916.42,68.80),(950.02,104.31),(910.42,141.42)]
 inner=[(894.02,113.11),(916.92,91.61),(928.82,104.11),(905.82,125.62)]

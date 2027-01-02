@@ -45,6 +45,8 @@ for i,(x,y) in enumerate(plan):
             for t in [2,5.3,9,13.3]:
                 for z in [1.73,5.12]:pane(t,z,1.42,1.69,white)
                 bar(t,.053,3.96,1.58,.12,.58,'bfaa94')
+                for z in (3.66,4.26):bar(t,.116,z,1.65,.08,.08,'dfd6bf')
+                for s in (-1,1):bar(t+s*.75,.119,3.96,.076,.08,.55,'dfd6bf')
             for j in range(3):
                 ht=1.22+.51*j
                 t=22.94-j*.98
@@ -95,6 +97,9 @@ if not high:
     for j in range(99):
         t=(j+.5)/99
         rod((w*t,0,h),(4.62+14.67*t,-4.59,h+2.49),.028,'797775',n=5)
+    for f in (.33,.66,1):
+        a,b=4.62*f,w*(1-f)+19.29*f
+        rod((a,-4.59*f,h+2.49*f),(b,-4.59*f,h+2.49*f),.078 if f==1 else .036,'777573')
     rod((13.23,-4,4.96),(13.23,-4,6.75),.101,iron)
     rod((13.23,-4,6.75),(13.23,-4,6.93),.21,iron,.01)
 finish(name+'House','building')

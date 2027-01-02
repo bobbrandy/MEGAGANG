@@ -34,6 +34,9 @@ def balcony(t,y,c):
     for s in (-1,1):
         box(t+s*1.63,.69,y,.1,1.43,2.1,c)
     box(t,1.36,y-.58,3.35,.17,1.06,c)
+    for k in range(-7,8):
+        box(t+k*.218,1.455,y-.58,.018,.03,.96,'807e76')
+    box(t,1.48,y-.055,3.41,.13,.065,trim)
     for k in (-1,0,1):
         pane(t+k*1.08,y+.54,1.08,1.26,1.38,c)
     box(t,.72,y+1.23,3.54,1.64,.13,'666262')
@@ -70,7 +73,10 @@ for i in range(4):
                 if not k and (i==3 and j in (5,6,7,10,11) or i==1 and j in (5,6,7)):continue
                 h=2.06+k*3.19
                 if k and j in (1,4,7,10):
-                    balcony(t,h,['b8b2a1','64807a','e5e4d9','8d7869'][(j+k+i)%4])
+                    c=['b8b2a1','64807a','e5e4d9','8d7869'][(j+k+i)%4]
+                    if i==3 and j==10:c='e5e4d9' if k==1 else 'a2acab'
+                    if i==3 and j==7:c='668578' if k==1 else '788ea1'
+                    balcony(t,h,c)
                 else:pane(t,h,1.65,1.85,c=trim if (k+j)%4 else '68554c')
             if j in (2,8):
                 box(t+1,.48,6.65,.8,.55,.56,trim)
@@ -100,6 +106,7 @@ for a,b in [(2,8),(10,16),(24,30)]:
 for a,b in [(2,16),(24,36)]:
     for j in range(a,b+1,2):
         box(j,-18,.54,.088,.09,1.12,'325449')
+        box(j,-18,1.122,.126,.126,.047,'527267')
         if j==b:continue
         for h in (.18,.86,1.02):box(j+1,-18,h,2,.056,.049,'406958')
         for k in range(1,10):box(j+k*.2,-18,.53,.031,.04,.72,'4a7967')

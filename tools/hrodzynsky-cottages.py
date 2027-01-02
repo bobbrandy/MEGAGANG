@@ -72,10 +72,14 @@ if old:
         rod(arc(j),arc(j+1),.072,'c29c77')
         if j%3==2:rod((door,.253,3.14),arc(j),.024,trim)
     rod((.39,.23,2.74),(w-.39,.23,2.74),.033,'695443')
+    for t in (.23,w-.23):
+        for j in range(8):bar(t,.068,.62+j*.34,.43 if j%2 else .6,.18,.21,trim)
 else:
     for j in range(31):
         t=(j+.5)/31
         rod((w*t,0,h),(4.48,-4.48,5.91),.018,'627c66',n=5)
+    rod((0,.13,h),(w,.13,h),.083,white)
+    rod((.21,.13,h),(.21,.13,.23),.064,white)
     bar(door,.72,2.86,2.18,1.74,.14,roof)
 finish(name+'House','building')
 bar(door,.71,-.18,2.13,1.42,.59,stone)

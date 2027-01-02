@@ -56,6 +56,8 @@ for i in range(12):
                             (13.83,.35,.21,white),(14.12,.54,.12,white),(14.34,.81,.19,white)]:
         box(span/2,depth*.34,z,span+.11,depth,thick,c)
     if public:
+        box(span/2,.27,13.68,span,.22,.067,'e1e2d9')
+        box(span/2,.22,7.01,span,.11,.056,white)
         for k in range(int(span/.56)):
             box((k+.5)*.56,.25,13.98,.16,.28,.19,white)
         for k in range(12):
@@ -90,6 +92,8 @@ for i in range(12):
             box(t,.105,10.6,.52,.24,6.69,white)
             box(t,.185,13.74,.81,.41,.19,white)
         for t in (1.19,span-1.19):
+            for height in (.86,3.67,7.28,10.48,13.35):
+                box(t,.32,height,.195,.276,.055,'6d7773')
             rod((t,-.36,.41),(t,-.36,14.18),.074,'879494')
     transform=Matrix.Translation((x,y,0)) @ Matrix.Rotation(atan2(v-y,u-x),4,'Z')
     for vert in set(bm.verts)-prior:
@@ -100,6 +104,7 @@ for start,end in [(1,31.7),(37.1,67.1)]:
         width=(end-start)/12
         t=start+(j+.5)*width
         box(t,3.52,-.025,width,4.35,.17,'718545')
+        box(t,5.72,.15,.017,.153,.015,'8e8984')
         box(t,5.72,.05,width,.15,.19,'dcd9cd')
         box(t,5.16,.29,width-.03,.79,.51,['486233','526b36','415b37'][j%3])
     for t in (start,end):

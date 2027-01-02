@@ -63,6 +63,13 @@ for i,((x,z),(u,v)) in enumerate(zip(points,points[1:])):
             if screen:
                 for k in range(2):panel(t+(k-.5)*step/2,step/2,2*j+k)
                 for h in (3.22,7.58):bar(t,1.15,h,step,1.9,.13,'959594')
+                # Metal guard on the projecting white screen and ribbed lower trim.
+                for h in (7.85,8.14):
+                    bar(t,2.025,h,step,.048,.045,'686c6c')
+                for dx in (-.43,0,.43):
+                    bar(t+dx*step,2.025,7.89,.034,.042,.56,dark)
+                for k in range(10):
+                    bar(t+step*(k-4.5)/10,2.09,3.18,.094,.115,.118,white)
                 if j==0 or j==(n-1 if i==2 else 3):
                     bar(t+(-1 if not j else 1)*(step/2-.04),1.2,5.4,.09,1.76,4.28,white)
         if curve:
@@ -79,6 +86,8 @@ for i,((x,z),(u,v)) in enumerate(zip(points,points[1:])):
             for j in range(-3,4):
                 bar(t+j*1.12,.47,13.18,.052,.07,.87,dark)
                 rod((t+j*1.12,-.59,12.85),(t+j*1.12,.47,13.51),.038,dark)
+            for s in (-1,1):
+                bar(t+s*4.68,.56,11.31,.15,.25,3.35,dark)
             bar(t,.51,13.08,8.48,.09,.06,dark)
             bar(t,.65,3.21,6.2,1.74,.19,white)
             for s in (-1,1):
@@ -106,6 +115,11 @@ for t in (15.8,24.4):
         rod((a,3.72,1.24),(a,3.72,1.81-.09*abs(j)),.27,'52663a',.074)
 for t in (17.95,22.28):
     rod((t,1.51,0),(t,1.51,3.12),.071,dark)
+    rod((t,1.51,0),(t,1.51,.24),.146,dark,.097)
+    for s in (-1,1):
+        rod((t,1.51,2.21),(t+s*.33,1.51,2.56),.028,dark)
+        rod((t+s*.33,1.51,2.56),(t+s*.33,1.51,2.8),.085,'efe6c8',.122)
+        rod((t+s*.33,1.51,2.8),(t+s*.33,1.51,2.89),.147,dark,.032)
     for h in (2.49,2.78):
         rod((t,1.51,h),(t,1.51,h+.21),.139,'f7eac3',.11)
 place(set(),586.2,420.38,atan2(-26.71,-19.3))

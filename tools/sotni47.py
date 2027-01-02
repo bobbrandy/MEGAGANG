@@ -41,6 +41,8 @@ for i,(x,y) in enumerate(plan):
         for k in range(24):bar((l+15.52)/2,.01,.5+k*.124,l-15.52,.026,.012,'935440')
         for t in (4.62,6.83,9.53,11.86,14.18,16.98,19.36,21.74,29.52):window(t,1.19)
         entry(1.94,0)
+        for t in (16.98,19.36,21.74,29.52):
+            for j in range(11):bar(t+(j-5)*.148,.084,2.96,.14,.18,.22,'ad6449')
         bar(1.94,.76,2.78,3.73,1.77,.16,'77413a')
         for t in (.31,3.57):bar(t,1.43,1.38,.094,.1,2.76,wood)
         # Glazed porch recessed around the second door.

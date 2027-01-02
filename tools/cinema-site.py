@@ -34,8 +34,12 @@ box(12.07,-28.31,6.74,24.28,13.6,46.02,'d7c7ad')
 box(12.07,-28.31,13.66,24.82,.38,46.50,'434447')
 box(11,-2.61,10.09,24.46,6.90,6.14,'deccba')
 box(11,-2.61,13.64,24.9,.26,6.42,'817872')
-for i in range(25):box(i-1,.48,12.54,.022,1.92,.025,'ac9887')
-for i in range(4):box(11,.48,11.8+.48*i,24.44,.023,.024,'b29d89')
+# Exposed tile bands, clear of the clerestory.
+for bottom,top in [(7.36,9.20),(11.54,13.50)]:
+    for j in range(1,81):
+        box(-1.23+j*24.46/81,.469,(bottom+top)/2,.014,top-bottom,.022,'bda895')
+    for j in range(1,6):
+        box(11,.47,bottom+j*(top-bottom)/6,24.46,.014,.025,'b39d8b')
 box(0,.15,3.49,57.22,7.04,.55,'947664')
 box(0,.51,.51,57.35,1.02,.37,'534f4f')
 box(0,.33,6.78,57.45,1.14,.91,'efebe4')
@@ -49,9 +53,14 @@ for k in range(18):
     if min(abs(t-x) for x in (5.4,16.6))<1.32:continue
     box(t,.781,1.99,1.37,3.11,.104,'d1d2cd')
     box(t,.86,2.03,1.24,2.89,.081,'394950')
+    for sign in (-1,1):
+        box(t+sign*.655,.922,2.01,.052,3.13,.052,'e1e2dd')
     for y in (1,3.08):box(t,.93,y,1.33,.053,.04,'d6d5ca')
 box(10.7,2.46,6.16,28.3,.99,5.47,'ede7e5')
-for i in range(15):box(-3+i*1.94,2.46,5.65,.042,.049,5.47,'6f6963')
+for i in range(15):box(-3+i*1.94,2.46,5.65,.138,.049,5.47,'6f6963')
+box(10.7,5.19,6.65,28.36,.073,.105,'6b6058')
+for h in (6.88,7.44):box(10.7,4.92,h,18.12,.033,.044,'8a8078')
+for i in range(10):box(1.7+2*i,4.92,7.06,.044,.83,.052,'82786e')
 finish('cinemaLobby',building)
 # Teatralna elevation. Positive distance runs from the corner towards the rear.
 def side(t,d,z,w,h,b,color):
@@ -131,6 +140,11 @@ for sign in (-1,1):
     for d in (1.01,2.63,4.25):
         rod((x,-d,.72),(x,-d,1.25),.027,'64615f',n=6)
     rod((x,-.91,1.25),(x,-4.36,1.25),.035,'b5af9e',n=8)
+    for j in range(1,4):
+        box(x+sign*.155,.53+j*1.08,.35,.018,.69,.024,'494744')
+for step in range(4):
+    for j in range(-9,10):
+        box(11+1.36*j,4.42-.74*step,.11*(step+1),.015,.009,.73,'80786f')
 finish('cinemaLanding',site)
 for d in (22.7,30.1,37.4,43.62,45.71):
     side(25.77,d,.068,1.48,.136,.74,'a99d8d')
