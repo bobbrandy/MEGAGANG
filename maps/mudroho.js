@@ -1,10 +1,8 @@
 // North of the cathedral. Bay positions in the residential rows are estimates.
 // 5/13 is based on the two street and yard views in the Domik photo album.
-const mudrohoBlocks=new Set([98662985,98663061,1576361009,288204927,98616297,131542629,284909388,284909390,132151667,132151672,147741369,284493400,288092135,288092136,1070812859,97171417,108729261,132151666,284255048,284135121,284139288,284139289,284139290,284275895,96712877,288048004,154283268,154283273,96712812,96712815,96712880,287358256,95928821,96712811,96713005,98662830,108639469,108639471,223289437])
+const mudrohoBlocks=new Set([98662985,98663061,1576361009,288204927,98616297,131542629,284909388,284909390,132151667,147741369,284493400,288092135,288092136,1070812859,97171417,108729261,284255048,284135121,284139288,284139289,284139290,284275895,96712877,288048004,154283268,154283273,96712812,96712815,96712880,287358256,95928821,96712811,96713005,98662830,108639469,108639471,223289437])
 // Number 21. Both the casement pass and the geometry use the same bay indices.
-function brigadeBay(n,j){return [1,3,5,7].some(k=>Math.floor(n*k/8)===j)}
-function brigadeEntry(n,j){return j===Math.floor(n/4)||j===Math.floor(3*n/4)}
-const brigadeDoors=[]
+const brigadeDoors=[],brigadeNorthDoors=[]
 function mudrohoBlock(id,edges,levels){
  const h=levels.at(-1)
  const light='#e9e3d6',stone='#92877c',iron='#4d4a47'
@@ -27,7 +25,7 @@ function mudrohoBlock(id,edges,levels){
   const b=e.boxAt
   for(let k=1;k<levels.length-1;k++){
    const y=levels[k],dy=levels[k+1]-y
-   const pair=id===288204927||id===1576361009||millFlats.has(id)||id===132151666||id===132151672||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===98616297
+   const pair=id===288204927||id===1576361009||millFlats.has(id)||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===98616297
    const variant=(Math.round(t*2)+k*5+id)%11
    const frame=id===96712815&&k===1?light:pair?(variant===1||variant===4?'#775945':variant===6?'#9ca5a3':light):style===3&&k%3?"#8099ab":style===1||k%3===0?light:style===2?'#736054':'#a4a295'
    const glazed=id===96712815&&k===1||(pair?variant%4!==0:style===1||style===2||((k+style)%3===0))
@@ -41,7 +39,7 @@ function mudrohoBlock(id,edges,levels){
      b(t+side*(width/2-.055),.65,y+(dy+1)/2,.083,dy-1,.99,frame)
    }else b(t,1.19,y+.58,width,.99,.085,frame)
    b(t,1.25,y+1.09,width+.06,.058,.15,iron)
-   if((pair||id===132151672)&&!glazed){
+   if(pair&&!glazed){
     const hand=t>e.l/2?1:-1
     b(t+hand*.72,.085,y+1.23,.86,2.3,.19,light)
     b(t+hand*.72,.204,y+1.54,.71,1.48,.06,'#607880')
@@ -216,43 +214,6 @@ function mudrohoBlock(id,edges,levels){
    b(l/2,.16,.28,l,.56,.36,stone)
   }
   entry(edges[4],edges[4].l*.5,true)
- }else if(id===132151667||id===132151672){
-  const angled=id===132151667
-  for(const e of edges){
-   if(e.l<11)continue
-   const {l,boxAt:b}=e
-   b(l/2,.22,levels[1],l,.18,.46,light)
-   if(l<19)continue
-   if(!angled&&e.bays){
-    b(l/2,.17,h-.34,l+.17,.26,.45,light)
-    for(const t of [.38,l-.38]){
-     b(t,.2,h/2,.13,h,.15,'#747679')
-     for(const y of levels.slice(1,-1))b(t,.2,y,.19,.09,.21,iron)
-    }
-    const {n,step}=e.bays
-    for(let j=0;j<n;j++){
-     const t=(j+.5)*step
-     if(brigadeBay(n,j))stack(e,t,(j+(e.dz>0?1:0))%4,2.87)
-     if(e.dz<0&&brigadeEntry(n,j)){
-      entry(e,t)
-      brigadeDoors.push([e,t])
-      g.save();g.scale(3,3)
-      paint(new Path2D('M'+e.at(t,.3).join(',')+' L'+e.at(t,5).join(',')),null,'#b5ac9e',2.2)
-      g.restore()
-     }
-    }
-    const distance=e.dz<0?5:6.5
-    g.save();g.scale(3,3)
-    if(e.dz<0)paint(new Path2D('M'+e.at(l+3,5).join(',')+' L'+e.at(l+3,-19).join(',')),null,'#afa89a',2.45)
-    paint(new Path2D('M'+e.at(-3,distance).join(',')+' L'+e.at(l+3,distance).join(',')),null,'#afa89a',e.dz<0?2.45:3.85)
-    g.restore()
-    continue
-   }
-   const count=l>30?4:2
-   for(let j=0;j<count;j++)stack(e,l*(j+.5)/count,(j+id)%4,angled?3.12:2.87)
-   if(!angled&&e.dz<0)for(const u of [.25,.75])entry(e,l*u)
-   if(angled&&e.dx<-.8)entry(e,l*.49)
-  }
  }else if([147741369,288092135,288092136].includes(id)){
   const park=id===147741369
   const front=park?edges[1]:edges[0]
@@ -268,24 +229,6 @@ function mudrohoBlock(id,edges,levels){
     b(t,.2,h-.61,2.03,.14,.44,light)
     if(park)for(const s of [-1,1])b(t+s*.97,.18,h-1.64,.15,2.02,.37,light)
    }
-  }
- }else if(id===132151666){
-  const front=edges[2]
-  const n=front.l>35?2:1
-  for(let j=0;j<n;j++){
-   const {step,n:count}=front.bays
-   const index=Math.floor(count*(j+.5)/n),mid=(index+.5)*step
-   entry(front,mid)
-   for(const side of [-1,1]){
-    stack(front,mid+side*step,j+1,2.52)
-    front.boxAt(mid+side*1.08,.65,.59,.056,1.12,.06,iron)
-    front.boxAt(mid+side*1.08,.57,1.17,.064,.067,1.14,iron)
-   }
-  }
-  for(const e of edges){
-   e.boxAt(e.l/2,.21,levels[1],e.l,.17,.42,light)
-   for(const t of [.45,e.l-.45])for(let j=0;j<13;j++)
-    e.boxAt(t,.12,.89+j*.46,.82,.31,.26,light)
   }
  }else if([97171417,108729261,284139290].includes(id)){
   const west=id===97171417

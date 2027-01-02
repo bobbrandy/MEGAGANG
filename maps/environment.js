@@ -326,6 +326,14 @@ function groundCover(){
   if(lawn(x,z)&&free(x,z)&&!treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<2.5))plantTree(x,z,type,h,turn)
  }
  clearWalkTrees(lawn)
+ // Rectangles exported with the two apartment sites, in map metres.
+ for(const [x,z,dx,dz,w,b] of [...brigadeFlat21Paths,...brigadeFlat25Paths]){
+  const X=Math.abs(dx)*w+Math.abs(dz)*b+.5,Z=Math.abs(dz)*w+Math.abs(dx)*b+.5
+  for(let i=Math.floor((x-X)*3);i<=(x+X)*3;i++)for(let j=Math.floor((z-Z)*3);j<=(z+Z)*3;j++){
+   const u=(i+.5)/3-x,v=(j+.5)/3-z
+   if(Math.abs(u*dx+v*dz)<w+.38&&Math.abs(u*dz-v*dx)<b+.38)pixels[4*(j*map.width+i)+1]=0
+  }
+ }
  // Conform the lawn cutout to the two widths of the exchange forecourt.
  for(let a=900;a<1043;a++)for(let b=470;b<545;b++){
   const x=(a+.5)/3-300.69,z=(b+.5)/3-169.525

@@ -1029,6 +1029,8 @@ test.pavilionAccess=[.1,.9].map(k=>Array.from({length:36},(_,j)=>{
  const d=1+.19*j
  return yardClear(525.1-2.3*k-.99*d,368.87+16.3*k-.14*d)
 }).every(Boolean))
+test.northWalks=brigadeNorthDoors.map(([e,t])=>[-.45,0,.45].every(s=>
+ Array.from({length:42},(_,j)=>free(...e.at(t+s,1+j*.1))).every(Boolean)))
 test.brigadeWalks=brigadeDoors.map(([e,t])=>[
  [t,1,t,5],[t,5,e.l+3,5],[e.l+3,5,e.l+3,-19]
 ].every(([a,b,c,d])=>Array.from({length:181},(_,j)=>yardClear(...e.at(a+(c-a)*j/180,b+(d-b)*j/180))).every(Boolean)))
@@ -1555,6 +1557,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["museumYardGates"]) and all(results["museumYardPaths"])
  assert results["catDoor"]
  assert results["pavilionAccess"]==[True,True]
+ assert results["northWalks"]==[True,True]
  assert results["brigadeWalks"]==[True,True]
  assert all(clear and solid and step<.19 for clear,solid,step in results["brigadeBankDoors"])
  assert all(clear and step<.19 for clear,step in results["centralPassage"])
