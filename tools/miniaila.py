@@ -59,6 +59,10 @@ for s in (1,3):
     for j in range(41):
         t=j/41
         rod((A[0]*(1-t)+B[0]*t,A[1]*(1-t)+B[1]*t,h),tuple(m*(1-t)+n*t for m,n in zip(apex(A,D),apex(B,C))),.031,'91887c',n=5)
+rod(apex(plan[0],plan[1]),apex(plan[2],plan[3]),.098,'777572')
+for s in (1,3):
+    A,B=plan[s],plan[(s+1)%4]
+    rod((*A,h),(*B,h),.085,'898787')
 bar(2.19,-6.07,4.89,.44,.49,2.14,'965f49')
 bar(2.19,-6.07,6.01,.56,.58,.13,iron)
 bar(door,.07,1.32,1.49,.18,2.62,trim)
@@ -83,6 +87,7 @@ for j in range(4):
     t=length*j/3
     bar(t,depth,.73,.16,.17,2.01,iron)
     bar(t,depth,1.77,.2,.21,.08,stone)
+    bar(t,depth,1.84,.23,.24,.055,'5e625f')
 bar(length-.37,depth+.111,1.12,.41,.13,.32,'536f72')
 bar(length-.37,depth+.184,1.17,.29,.032,.039,iron)
 for t in [1.73,5.22]:

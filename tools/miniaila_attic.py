@@ -59,6 +59,14 @@ def build(plan,door):
             for k in range(8):
                 angle=pi*k/4
                 bar(t+(j-2)*.216+.098*cos(angle),.285,1.775+.098*sin(angle),.022,.028,.085,brass,-angle)
+        # Smaller linked loops below the upper rail, viewed from the lane.
+        for j in range(5):
+            def loop(k):
+                angle=pi*k/4
+                return (t+(j-2)*.216+.083*cos(angle),.284,2.52+.09*sin(angle))
+            for k in range(8):rod(loop(k),loop(k+1),.012,brass,n=4)
+    bar(w/2,.055,3.21,w,.12,.064,'b09676')
+    for t in (0,w):bar(t,.064,1.81,.16,.13,2.83,'c3a887')
     bar(door,.086,1.36,1.48,.21,2.67,'80513a')
     bar(door,.21,1.36,1.25,.1,2.45,'784332')
     bar(door-.49,.3,1.18,.18,.08,.048,iron)
@@ -80,5 +88,6 @@ def build(plan,door):
     for t in [1.73,5.22]:
         bar(t,1.69,-.056,2.24,1.04,.21,'564636')
         for s in [-1,1]:bar(t,1.69+s*.52,.012,2.37,.085,.23,'888279')
+        for end in (-1,1):bar(t+end*1.14,1.69,.012,.09,1,.23,'888279')
     finish('min2aSite','site')
     export('min2a-284291887.blend','min2aKit')
