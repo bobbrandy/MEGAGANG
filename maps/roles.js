@@ -30,13 +30,40 @@ const roles=(()=>{
   const p=hero.position
   return onlineCity.peers.some(a=>heroIds[a.hero]==='evgeniy'&&a.home===career.data.home&&!a.paused&&a.life>0&&Math.hypot(p.x-a.x,p.z-a.z)<=10)
  }
- function mesh(key){
-  const [positions,colors]=littleBroMesh[key]
-  const g=new T.BufferGeometry()
+ const fabric=new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.92})
+ function mesh(key,kit=0){
+  const [positions,colors,indices]=littleBroMesh[key]
+  const g=new T.BufferGeometry(),palette=new Map()
   g.setAttribute('position',new T.Float32BufferAttribute(positions,3))
-  g.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  g.computeVertexNormals()
-  return new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true}))
+  const rgb=colors.flatMap(code=>{
+   if(!palette.has(code)){
+    const hex=code===littleBroMesh.kits[0]?littleBroMesh.kits[kit]:code
+    palette.set(code,new T.Color('#'+hex).toArray())
+   }
+   return palette.get(code)
+  })
+  g.setAttribute('color',new T.Float32BufferAttribute(rgb,3))
+  g.setIndex(indices)
+  return new T.Mesh(g,fabric)
+ }
+ const [facePositions,faceUV]=littleBroMesh.face
+ const faceGeometry=new T.BufferGeometry()
+ faceGeometry.setAttribute('position',new T.Float32BufferAttribute(facePositions,3))
+ faceGeometry.setAttribute('uv',new T.Float32BufferAttribute(faceUV,2))
+ faceGeometry.computeVertexNormals()
+ const faceMap=photo(rolePhotos.bogdanchik.face)
+ const faceMaterial=new T.MeshStandardMaterial({map:faceMap,emissiveMap:faceMap,emissive:0xffffff,emissiveIntensity:.46,roughness:1})
+ function brother(kit){
+  const body=mesh('body',kit)
+  body.add(new T.Mesh(faceGeometry,faceMaterial))
+  for(const [key,[height,frames]] of Object.entries(littleBroMesh.motion)){
+   const limb=mesh(key,kit)
+   limb.position.y=height
+   limb.frames=frames
+   limb.punch=key==='arm1'
+   body.add(limb)
+  }
+  return body
  }
  const bow=mesh('bow')
  head.add(bow)
@@ -51,13 +78,10 @@ const roles=(()=>{
   let b=brothers.find(o=>!o.visible)
   if(!b){
    if(brothers.length>=3)return
-   if(brothers.length)b=brothers[0].clone()
-   else{
-    b=mesh('bro')
-   }
+   b=brother(brothers.length)
    world.add(b);brothers.push(b)
   }
-  b.visible=true;b.position.copy(hero.position);b.life=15;b.wait=0
+  b.visible=true;b.position.copy(hero.position);b.life=15;b.wait=0;b.stride=0
   districtRun.say('Браток у справі!')
  }
  function step(dt,targets,hit,color){
@@ -73,15 +97,29 @@ const roles=(()=>{
    const q=t?t.body.position:h
    const x=q.x-p.x+(t?0:Math.cos(i*2)*1.2),z=q.z-p.z+(t?0:Math.sin(i*2)*1.2)
    const d=Math.hypot(x,z)
+   let running=false
+   if(d>.01)b.rotation.y=Math.atan2(-x,-z)
    if(d>15)p.copy(h)
    else if(d>(t ? .7 : .1)){
-    b.rotation.y=Math.atan2(-x,-z)
     const v=Math.min(1,dt*6/d)
-    if(free(p.x+x*v,p.z+z*v)){p.x+=x*v;p.z+=z*v}
+    if(free(p.x+x*v,p.z+z*v)){p.x+=x*v;p.z+=z*v;running=true}
     p.y=footHeight(p.x,p.z)
    }
    if(t&&d<1&&b.wait<=0&&clearPath(p,q)){
     b.wait=1;hit(t,5,color,'bro')
+   }
+   b.stride=running?(b.stride+dt*44)%16:0
+   for(const limb of b.children){
+    if(!limb.frames)continue
+    let frame=Math.floor(b.stride)
+    // Blender frame 24 is contact. Wind up only when another hit is in range.
+    if(limb.punch){
+     if(b.wait>5/6)frame=24+Math.floor((1-b.wait)*24)
+     else if(t&&d<1&&b.wait>0&&b.wait<1/6)frame=24-Math.ceil(b.wait*24)
+    }
+    const [angle,z]=limb.frames[frame]
+    limb.rotation.x=angle
+    limb.position.z=z
    }
   }
  }
