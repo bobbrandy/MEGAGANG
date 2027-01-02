@@ -54,6 +54,12 @@ function clubLane(id,edges,h){
 }
 
 const sotniCourts={
+ 288092139:['komFour',komFourKit,komFourPlot,3],
+ 288092140:['komSix',komSixKit,komSixPlot,6],
+ 288092141:['komThree',komThreeKit,komThreePlot,3],
+ 288092142:['komFive',komFiveKit,komFivePlot,1],
+ 431283796:['komSeven',komSevenKit,komSevenPlot,2],
+ 1058013868:['komSevenEast',komSevenEastKit,komSevenEastPlot,1],
  288154271:['bankOffice',bankOfficeKit,bankOfficePlot,3],
  288154272:['bankThree',bankThreeKit,bankThreePlot,3],
  288154273:['bankTwelve',bankTwelveKit,bankTwelvePlot,1],
@@ -107,7 +113,6 @@ function addSotniArches(e,side){
 // Front edge index, estimated window spacing and trim.
 const clubRows={
  98649724:[5,3.54,'#58636b'],
- 288092139:[3,3.4,'#52605c'],288092140:[6,4.25,'#63574f'],
  288154268:[2,3.7,'#515453'],
  288204939:[2,4.1,'#646057']
 }

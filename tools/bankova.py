@@ -1,4 +1,4 @@
-"""Bankova. Estimated designs on measured outlines, pending photographs."""
+"""Bankova and Komendantska. Estimated designs on measured outlines, pending photographs."""
 import json,sys
 from math import hypot,atan2,sin,pi
 from mesh_kit import bar,bm,rod
@@ -13,8 +13,16 @@ key,h,wall,cap,frontIndex,nfront,entry,frame={
  '288154273':('bankTwelve',3.67,'cfab96','685d57',1,6,4,'e4d8c6'),
  '288156454':('bankEight',3.42,'b8cab9','89584c',1,3,0,'ebe7de'),
  '288156455':('bankTen',3.74,'d5c9b0','5e686b',1,2,1,'496967'),
- '288204936':('bankSix',3.25,'bdc9d1','655952',1,3,1,'efe6db')
+ '288204936':('bankSix',3.25,'bdc9d1','655952',1,3,1,'efe6db'),
+ '288092139':('komFour',4.05,'cd9e81','736861',3,6,3,'f3e5cd'),
+ '288092140':('komSix',7.31,'d6c6b7','817b71',6,6,3,'e2ded1'),
+ '288092141':('komThree',3.65,'edcfab','806b62',3,3,2,'635747'),
+ '288092142':('komFive',3.87,'e7e5df','815750',1,5,1,'5d6e65'),
+ '431283796':('komSeven',3.43,'d4ad8e','765e54',2,2,1,'e6e1d7'),
+ '1058013868':('komSevenEast',3.52,'cabda4','555950',1,4,3,'e7ddc9')
 }[osm]
+office=key=='bankOffice'
+cottage=key not in ('bankOffice','bankThree','komFour','komSix')
 data=json.loads((root/'maps/center.html').read_text().split('const data=\n')[1].splitlines()[0])
 path=next(r[1] for r in data if len(r)>4 and r[4]==int(osm))
 p=[tuple(map(float,s.split(','))) for s in path[1:].split()]
@@ -51,7 +59,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         t=L*(j+.5)/n
         if street and (j==entry or (n==8 and j==6)):
             doors.append(t)
-            width=2.16 if n==5 else 1.16
+            width=2.16 if office else 1.16
             bar(t,.08,1.24,width+.32,.26,2.48,stone)
             bar(t,.25,1.18,width,.15,2.36,iron)
             for k in (-1,1):
@@ -62,16 +70,29 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             for k in (-1,1):
                 a=t+k*(width/2+.24)
                 rod((a,.1,2.04),(a,1.33,2.55),.037,iron)
-            if n==5:
+            if office:
                 bar(t,.18,3.21,4.84,.32,.71,'193757')
                 bar(t-1.76,.18,1.87,.73,.32,.43,'193757')
         else:
             w=min(1.59,L/n-.92)
-            pane(t,1.8,w,1.72 if h>3.5 else 1.49,frame,street and nfront==5)
+            pane(t,1.8,w,1.72 if h>3.5 else 1.49,frame,street and office)
             if street:
                 bar(t,.21,2.79,w+.39,.34,.13,white)
                 if nfront in (6,3):
                     for k in (-1,1):bar(t+k*(w/2+.14),.15,1.82,.15,.25,1.85,white)
+        if h>6:
+            pane(t,5.38,1.81,1.87,frame)
+            if street:bar(t,.21,6.52,2.29,.43,.15,white)
+    if h>6:bar(m,.12,3.55,L,.33,.2,white)
+    if key in ('komFour','komSix'):
+        for t in (.36,L-.36):
+            bar(t,.08,h/2,.51,.28,h,white)
+            rod((t,.29,0),(t,.29,h),.075,'737573')
+        if street:
+            bar(m,.12,.43,L,.27,.15,stone)
+    if key=='komFive':
+        for t in (.43,L-.43):
+            for j in range(9):bar(t,.09,.63+j*.35,.72 if j%2 else .53,.24,.31,white)
     if nfront==6:
         for j in range(7):bar(m,.022,2.93+j*.09,L,.08,.019,stone)
     rotate(prev,*axis)
@@ -88,12 +109,12 @@ finish(key+'House','building')
 prev=set(bm.verts)
 rails=[]
 areas=[]
-depth=2.25 if frontIndex==3 else 1.82
+depth=2.25 if not cottage else 1.82
 for t in doors:
-    w=3.48 if nfront==5 else 2
+    w=3.48 if office else 2
     areas.append((t,depth/2,w,depth))
     for j in range(4):bar(t,depth*(j+.5)/4,.033,w,depth/4-.013,.066,'a09789')
-if frontIndex==1:
+if cottage:
     t=doors[0]
     for a,b in [(.15,t-1.25),(t+1.25,span-.15)]:
         if b-a<.53:continue
