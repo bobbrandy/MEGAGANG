@@ -33,10 +33,6 @@ sections(receiverHand,[[-.055,.009,.017,.007],[-.038,.017,.027,.009],[-.014,.018
 handAnatomy(receiverHand,flesh,1,false,0,true)
 world.add(thrown);thrown.visible=false
 mountWeapon(phone,'phone')
-function stagger(t){
- const wave=Math.sin(t*1.17)
- return {speed:1+.36*wave,sway:(.36+.13*wave)*Math.sin(t*3.1+.6*Math.sin(t*1.37))}
-}
 function callDuration(rank){return Math.min(7,3+.5*(rank-1))}
 // One reusable batch of curved amber fragments. No gameplay collisions.
 const brokenGlass=(()=>{

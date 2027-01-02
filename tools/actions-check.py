@@ -6,7 +6,7 @@ chrome=os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Go
 code="""
 scene.requestPointerLock=()=>{}
 document.querySelector('#enterGuest').click()
-if(heroName!=='Бидло'||startingWeapons()[0]!=='beer')throw Error('first hero')
+if(heroName!=='Бидло'||startingWeapon()!=='beer')throw Error('first hero')
 picker.selectedIndex=heroIds.indexOf('evgeniy');picker.onchange()
 document.querySelector('#arsenalOpen').click()
 renderer.setSize(480,300)
@@ -54,7 +54,7 @@ menu(false)
 menu(true)
 picker.selectedIndex=heroIds.indexOf('maksim');picker.onchange()
 document.querySelector('#arsenalOpen').click()
-if(list.value!=='guitar'||classes[0]!=='Музикант')throw Error('guitar selection')
+if(list.value!=='guitar')throw Error('guitar selection')
 {
  let high=-1,low=1,flight=false
  for(let k=0;k<23;k++){
@@ -225,7 +225,7 @@ for(const [j,ids] of [['jug','phone','spit'],['mud','beer','camera'],['paint','v
  audit.push(row)
 }
 // Check mouth origin and single-target damage for ordinary spit.
-menu(true);picker.selectedIndex=heroIds.indexOf('nikita');picker.onchange();choose(2);menu(false,false)
+menu(true);picker.selectedIndex=heroIds.indexOf('nikita');picker.onchange();menu(false,false)
 for(const m of mobs){m.body.visible=false;m.delay=999}
 const base=hero.position,near=mobs.slice(0,3)
 battle.immune=99
@@ -251,8 +251,8 @@ battle.items=[{id:'shawarma',rank:1,time:0,bar:document.createElement('i')}]
 battle.immune=99;hero.rotation.y=0
 front.body.visible=true;front.hp=back.hp=100
 let sounds=0
-const originalSound=playRearGas
-playRearGas=()=>sounds++
+const originalSound=sfx.play
+sfx.play=id=>{if(id==='gas')sounds++}
 for(let k=0;k<64;k++){
  front.body.position.set(h.x,h.y+.9,h.z-2)
  back.body.position.set(h.x,h.y+.9,h.z+2)
@@ -268,8 +268,8 @@ for(let k=0;k<64;k++){
   renderer.render(world,camera)
  }
 }
-playRearGas=originalSound
-if(sounds!==1||front.hp!==100||Math.abs(back.hp-91.25)>.001||rearGas.visible)throw Error('rear pulses '+[sounds,front.hp,back.hp])
+sfx.play=originalSound
+if(sounds!==1||front.hp!==100||Math.abs(back.hp-93)>.001||rearGas.visible)throw Error('rear pulses '+[sounds,front.hp,back.hp])
 // Coffee requires movement and has an exact half-second recovery.
 reset()
 for(const m of mobs){m.body.visible=false;m.delay=999}
@@ -300,7 +300,7 @@ for(let k=0;k<46;k++){
  if(k===9){if(!heatStick.visible||thinJet.visible)throw Error('inhale');createViewHand()(450,.05,0)}
  if(k===24){if(!thinJet.visible||heatStick.visible)throw Error('exhale');renderer.render(world,camera)}
 }
-if(Math.abs(vaporTarget.hp-91)>.001||other.hp!==100||thinJet.visible)throw Error('jet targeting '+[vaporTarget.hp,other.hp])
+if(Math.abs(vaporTarget.hp-92.8)>.001||other.hp!==100||thinJet.visible)throw Error('jet targeting '+[vaporTarget.hp,other.hp])
 // Place a temporary wall between the character and the target after drinking.
 reset()
 for(const m of mobs){m.body.visible=false;m.delay=999}
@@ -338,7 +338,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  print(results)
 
 
- assert results[0][:2]==[['jug',0,0],['spit',82,13.2]]
+ assert results[0][:2]==[['jug',0,0],['spit',82,12]]
  assert results[0][2][0]=='phone'
  assert [r[0] for r in results[1][:3]]==['mud','beer','camera']
  assert [r[0] for r in results[2][:3]]==['paint','voice','spit']

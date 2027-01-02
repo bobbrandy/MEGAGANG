@@ -90,7 +90,7 @@
   const face=new T.Group(),base=group(face,0,0,0)
   function dress(ids){
    base.clear()
-   for(const source of talents.base(heroIds[picker.selectedIndex],subclass,ids,false,false)){
+   for(const source of talents.base(heroIds[picker.selectedIndex],heroStyle(),ids,false,false)){
     const copy=source.clone()
     copy.visible=true;base.add(copy)
    }

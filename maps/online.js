@@ -400,7 +400,7 @@ const onlineCity=(()=>{
   // An upgrade dialog may open on the same tick as a launch. Let it finish.
   launches=launches.filter(e=>performance.now()-e.at<950)
   const profile=career.data.heroes[battle.heroId]
-  return {key,ack,inventory:key?undefined:career.data.inventory,home:key?undefined:career.data.home,session:key?undefined:gameAccount.session,attack:attack(),launches,runner:{...pose(hero),hero:picker.selectedIndex,style:subclass,
+  return {key,ack,inventory:key?undefined:career.data.inventory,home:key?undefined:career.data.home,session:key?undefined:gameAccount.session,attack:attack(),launches,runner:{...pose(hero),hero:picker.selectedIndex,style:heroStyle(),
    worn:profile.worn.filter(Boolean),cut:profile.talents,
    maxHp:battle.maxHp,life:Math.min(1,battle.hp/battle.maxHp),paused:paused()},mobs:wave,hits:outbox.splice(0)}
  }

@@ -9,7 +9,7 @@ page=page.replace('<script src="environment.js"></script>','<script>'+env+'</scr
 test="""
 window.addEventListener('load',()=>{
  window.requestAnimationFrame=()=>{}
- selecting=false;choose(2);reset()
+ selecting=false;reset()
  renderer.setPixelRatio(1);renderer.setSize(800,500)
  camera.aspect=1.6;camera.updateProjectionMatrix()
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{willReadFrequently:true})

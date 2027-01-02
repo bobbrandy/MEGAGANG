@@ -209,8 +209,6 @@ const combatFX=(()=>{
    thrown.visible=shot.visible=word.visible=guitar.wave.visible=false
   }
   age+=dt
-  if(!casting.drinking&&!transport.locked){period+=dt;battle.abilityTime+=dt}
-  if(period>=3){period-=3;bonus=1+Math.max(0,4-attacks)*.25;attacks=0}
   const targets=[]
   const scale=onlineCity.spawnScale()
   // Count survivors regardless of slot. Closing in never removes a live enemy.

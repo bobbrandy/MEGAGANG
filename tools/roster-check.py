@@ -52,7 +52,7 @@ with sync_playwright() as pw:
       career.load(saved,()=>{})
       check(Object.values(career.data.heroes).every(h=>h.talents.length===1&&h.worn[0]==='peak'&&h.worn[11]==='shades'),'reload')
       picker.selectedIndex=7;selectHero()
-      check(classes[0]==='Музикант'&&startingWeapons()[0]==='guitar','starting weapon')
+      check(startingWeapon()==='guitar','starting weapon')
       click('#pickHero');click('#gearOpen')
     }""")
     page.wait_for_timeout(600)

@@ -8,10 +8,10 @@ await page.goto('file://'+process.cwd()+'/maps/center.html',{timeout:90000})
 // Fixed-step combat benchmark on the real map.
 await page.evaluate(()=>{scene.requestPointerLock=()=>{};window.requestAnimationFrame=()=>0})
 for(const mode of (process.argv.slice(2).length?process.argv.slice(2):['move','stand'])){
-for(const i of (process.env.SLOTS||'0,1,2,3,4,5').split(',').map(Number))console.log(await page.evaluate(([i,mode])=>{
+for(const i of (process.env.SLOTS||'0,1,2,3,4,5,6,7').split(',').map(Number))console.log(await page.evaluate(([i,mode])=>{
  let seed=8317+Number(mode.match(/-(\d+)/)?.[1]||0)
  Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- picker.selectedIndex=heroIds.indexOf(i<3?'nikita':'bogdan');selectHero();choose(i%3);selecting=false;reset()
+ picker.selectedIndex=i;selectHero();selecting=false;reset()
  const dt=.05,stats=[],p=hero.position,start=p.clone()
  let distance=0
  for(let n=0;n<(runRules.bossInterval+80)/dt;n++){
@@ -49,7 +49,7 @@ for(const i of (process.env.SLOTS||'0,1,2,3,4,5').split(',').map(Number))console
   }
  }
  selecting=true
- return [mode,i,classes[subclass],Math.floor(battle.elapsed),battle.hp?'alive':'loss','L'+battle.level,'kills',battle.kills,'m',Math.round(distance),'hp',stats.join('/'),battle.items.map(w=>w.id+w.rank).join(',')].join(' ')
+ return [mode,i,heroName,Math.floor(battle.elapsed),battle.hp?'alive':'loss','L'+battle.level,'kills',battle.kills,'m',Math.round(distance),'hp',stats.join('/'),battle.items.map(w=>w.id+w.rank).join(',')].join(' ')
 },[i,mode]))
 }
 }finally{await browser.close()}
