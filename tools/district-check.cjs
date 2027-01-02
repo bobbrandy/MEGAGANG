@@ -119,3 +119,20 @@ for(let i=0;i<120;i++){
   assert.equal(winners.filter(h=>h.loot).length,1)
  }
 }
+
+// A one-off park boost counts only accepted hits, including with fractional HP.
+now+=1800001
+const park=require('./park-raid.cjs').park
+const special={...blow,spawn:poll(a).raid.spawn,damage:1.25}
+park.update.boost={account:a,left:10}
+now+=200
+poll(b,'center',[special])
+poll(a,'center',[{...special,spawn:-1}])
+assert.equal(park.update.boost.left,10)
+for(let i=1;i<=10;i++){
+ now+=200
+ const r=poll(a,'center',[special])
+ if(i<10)assert(r.raid.hp>0)
+ else assert.equal(r.raid.remaining,1800000)
+}
+assert.equal(park.update.boost,undefined)
