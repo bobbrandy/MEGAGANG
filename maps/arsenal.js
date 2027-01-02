@@ -29,7 +29,7 @@ const battle=(()=>{
  const state={paused:false,icon,cooldown,preview,key,reset,update,kill,contact}
  const name=id=>arsenal.weapons[id][0]
  function cooldown(id){
-  return arsenal.weapons[id][3]/(roles.is('bogdanchik')?1.3:1)
+  return arsenal.weapons[id][3]*(state.reloadFactor||1)/(roles.is('bogdanchik')?1.3:1)
  }
  function preview(){
   const personal=startingWeapon()
@@ -49,7 +49,7 @@ const battle=(()=>{
   ui('.bossMarker').hidden=true
   ui('.xpGain').hidden=true
   numbers.length=0;ui('.hits').replaceChildren()
-  Object.assign(state,{elapsed:0,gainTime:0,gain:0,totalXp:0,items:[],hp:100,level:1,xp:0,need:3,kills:0,dropUntil:0,call:0,immune:0,paused:false})
+  Object.assign(state,{stride:1,reloadFactor:1,dashInterval:3,elapsed:0,gainTime:0,gain:0,totalXp:0,items:[],hp:100,level:1,xp:0,need:3,kills:0,dropUntil:0,call:0,immune:0,paused:false})
   dialog.hidden=true;hud.classList.remove('hurt')
   runnerFaces.react(state.heroId,false)
   roles.reset()
@@ -193,7 +193,7 @@ const battle=(()=>{
   showWallet()
  }
  function contact(damage=10){
-  if(state.godMode||state.immune>0||state.call>0)return
+  if(atb.active||state.godMode||state.immune>0||state.call>0)return
   const before=state.hp
   const hit=Math.max(1,Math.round(damage*(1-state.gear.guard/100)*100)/100)
   sfx.play('hurt')

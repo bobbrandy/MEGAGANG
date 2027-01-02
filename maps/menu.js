@@ -57,6 +57,7 @@ document.querySelectorAll('.heroes button').forEach((btn,i)=>btn.onclick=()=>cyc
 picker.onchange=selectHero
 selectHero()
 function menu(open,training=tutorial.active){
+ atb.reset()
  if(open||training)runWeapon=null
  if(open&&career.isGuest)career.guest()
  onlineCity.restart()

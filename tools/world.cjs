@@ -73,6 +73,8 @@ module.exports=function exchange(input,send,account){
   players.set(player.key,player)
  }
  if(player.state&&Date.now()-player.last<40)return send(429)
+ const atb=runner.atb===true
+ if(atb)runner.paused=true
  const {x,y,z,angle,hero,life,style}=runner
  if(bounded(runner.maxHp,1000000)&&runner.maxHp>0){player.maxHp=runner.maxHp;player.hp=Math.round(life*runner.maxHp)}
  const now=Date.now()
@@ -81,15 +83,15 @@ module.exports=function exchange(input,send,account){
  if(worn.includes('atlantChain')&&worn.includes('chain'))worn.splice(worn.indexOf('chain'),1)
  if(worn.includes('peak')&&worn.includes('cap'))worn.splice(worn.indexOf('cap'),1)
  const cut=Array.isArray(runner.cut)?[...new Set(runner.cut.slice(0,15).filter(n=>index(n,15)))]:[]
- player.state={worn,cut,home:player.home,id:player.id,x,y,z,angle,hero,life,style,paused:!!runner.paused,safe:now<player.ready}
+ player.state={atb,worn,cut,home:player.home,id:player.id,x,y,z,angle,hero,life,style,paused:!!runner.paused,safe:now<player.ready}
  player.last=Date.now()
  player.wave=runner.paused?[]:wave
  player.attack=runner.paused?undefined:attack(input.attack,runner)
- player.launches=launches(input.launches,runner)
+ player.launches=atb?[]:launches(input.launches,runner)
  if(Number.isSafeInteger(ack))player.pending=player.pending.filter(h=>h.seq>ack)
  const peers=[]
  for(const other of players.values()){
-  if(other===player)continue
+  if(other===player||other.state.atb!==atb)continue
   const near=distance(other.state,runner)<110
   // The previous web client only knows seven models. Use the other guitarist until it reloads.
   const peer=other.state.hero===7&&!Array.isArray(runner.cut)?{...other.state,hero:6}:other.state

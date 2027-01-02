@@ -109,3 +109,6 @@ body:has(#waitWeb) #lobby{display:none}
 #online::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#c2c2bf;margin-right:6px;vertical-align:1px}
 #online.live::before{background:#55ffd1;box-shadow:0 0 7px #55ffd180}
 .touch #online{bottom:max(2px,env(safe-area-inset-bottom));right:5px;font-size:10px;padding:2px 6px}
+#atbPrompt{position:fixed;z-index:45;left:50%;top:16%;transform:translateX(-50%);white-space:pre-line;width:max-content;max-width:96vw;font:bold clamp(13px,1.3vw,18px)/1.6 sans-serif;color:white;background:transparent center/100% 100% no-repeat;border:0;padding:8px 16px}
+#atbPrompt[hidden],.inAtb #combatHud,.inAtb #touchJump,.inAtb #touchDash,.inAtb #touchView,.inAtb #busActions{display:none!important}
+.inAtb #nav{display:none!important}
