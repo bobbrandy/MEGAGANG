@@ -5,6 +5,20 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 287951108:['sim21',sim21Kit,sim21Plot,1],
+ 287953609:['sim32',sim32Kit,sim32Plot,3],
+ 287953611:['sim30',sim30Kit,sim30Plot,3],
+ 287953612:['sim28',sim28Kit,sim28Plot,3],
+ 287953613:['sim26',sim26Kit,sim26Plot,3],
+ 288048017:['sim15',sim15Kit,sim15Plot,1],
+ 288048018:['sim17',sim17Kit,sim17Plot,1],
+ 288048020:['sim13',sim13Kit,sim13Plot,1],
+ 288068004:['sim20',sim20Kit,sim20Plot,3],
+ 288068005:['sim18',sim18Kit,sim18Plot,2],
+ 288068007:['sim16',sim16Kit,sim16Plot,3],
+ 288068008:['sim12',sim12Kit,sim12Plot,3],
+ 288068010:['sim10',sim10Kit,sim10Plot,3],
+ 288068011:['sim14',sim14Kit,sim14Plot,3],
  288048012:['simFive',simFiveKit,simFivePlot,1],
  288048013:['simSeven',simSevenKit,simSevenPlot,1],
  288068002:['simEight',simEightKit,simEightPlot,3],

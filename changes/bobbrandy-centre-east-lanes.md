@@ -37,3 +37,11 @@ Blender Python с `tools/nechuy.py 288015049` пересобирает №5. О�
 Для гаража и корпуса запустить Blender Python с `tools/nechuy.py 288048019`, в Chrome смотреть от (879,624) к (885,615). Остальные идентификаторы указаны в houses. Сцены models/sim*.blend, экспорт maps/assets/sim*Kit.js, подключение maps/center.html и maps/club-lane.js. Реестры survey, CITY_PROGRESS.md, tools/city-inventory.py и tools/route-check.py. Добавлена проверка трёх точек внутри гаража и прохода сбоку.
 
 Прошли повторное открытие сцен, экспорт, check-js, route-check, сверка реестра, sector-progress и centre-audit. Проверено 24 ракурса Chrome, проход сбоку от гаража и 67 подходов группы.
+
+## Симиренко до перекрёстка с Голубиной · 35 из 35
+
+Автор bobbrandy, ветка `bobbrandy/centre-east-lanes`. Ещё 14 сцен с участками. По панорамам 2011 года выделены [эркер и решётки №14](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.117371%2C49.791737&panorama%5Bdirection%5D=222%2C2&panorama%5Bfull%5D=true), [фронтон №13](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.117687%2C49.791482&panorama%5Bdirection%5D=68%2C2&panorama%5Bfull%5D=true) и [угловая ограда](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.117987%2C49.791241&panorama%5Bdirection%5D=107%2C2&panorama%5Bfull%5D=true). Для углового дома сохранён адрес OSM 17/24, на панораме 17/26. №10, 21, 26, 28, 30 и 32 оценочные. Остальные восемь сверены частично. Независимые фото, задние фасады и границы дворов требуют проверки. 35 обозначает новые экспорты, полная приёмка остаётся открытой.
+
+Для повторения запустить в Blender Python `tools/nechuy.py 288068011` с модулем `tools/sim_details.py`, открыть центр в Chrome и подойти к №14 со стороны улицы. Проверить выступ эркера и проход у калитки. Сцены в models, комплекты в maps/assets, подключение в maps/center.html и maps/club-lane.js. Изменены tools/city-inventory.py, tools/route-check.py, реестры survey и CITY_PROGRESS.md.
+
+Проверены открытие сцен, экспорт, check-js, route-check (83 двора, 127 входов и 67 подходов), пересборка реестра, sector-progress и centre-audit. На 56 ракурсах в Chrome на Apple M4 при ширине 1152 получено 59,97–60,05 FPS без кадров дольше 50 мс.

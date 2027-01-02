@@ -5,16 +5,32 @@ from mesh_kit import bar,bm,rod
 from square_kit import rotate,face
 from site_export import root,scene,finish,export
 from flats_joinery import pane,balcony
+from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
- # Limited sight lines from the two ends of the street. All five are estimates.
+ # South of the junction only distant rooflines were visible.
+ '287951108':('sim21',1,3.89,'aa8061','635955',5,1,'547361'),
+ '287953609':('sim32',3,3.65,'dfc8a9','695549',4,2,'705448'),
+ '287953611':('sim30',3,3.44,'dad7cf','515258',3,1,'5f7268'),
+ '287953612':('sim28',3,3.67,'c7c1b6','694842',4,1,'597264'),
+ '287953613':('sim26',3,3.74,'cf9973','55565a',4,2,'c5b9aa'),
+ '288048017':('sim15',1,3.46,'e5e0d6','545255',3,2,'438ca0'),
+ '288048018':('sim17',1,3.61,'e6ded0','505054',4,0,'418b82'),
+ '288048020':('sim13',1,3.58,'c79461','495963',5,3,'658e8d'),
+ '288068004':('sim20',3,3.44,'dcd9ce','735c47',4,1,'4c795a'),
+ '288068005':('sim18',2,3.57,'deded4','5a5a58',3,1,'786c65'),
+ '288068007':('sim16',3,3.96,'c9985c','595859',4,2,'705441'),
+ '288068008':('sim12',3,3.78,'e1dfdc','818b90',4,0,'728884'),
+ '288068010':('sim10',3,3.29,'cfcec6','907c6a',3,1,'5487a2'),
+ '288068011':('sim14',3,6.32,'c19555','53535a',3,0,'65594b'),
  '288048012':('simFive',1,6.99,'b9744e','5a4841',6,4,'568476'),
  '288048013':('simSeven',1,6.57,'bf865d','796c5c',7,2,'86614c'),
  '288068002':('simEight',3,3.55,'e4ded2','504c44',5,0,'666764'),
  '288048019':('simBarn',1,3.08,'a47c59','747465',4,1,'80614e'),
  '288048014':('simNine',1,3.61,'e1ddd2','847869',5,3,'658581'),
  '288048016':('simEleven',1,3.52,'ad957c','545455',3,0,'aeafad'),
+ # Limited sight lines from the two ends of the street. All five are estimates.
  '288015053':('lebStreetSeven',1,3.54,'c0b49e','746e62',4,1,'8d8272'),
  '288015054':('lebStreetFive',1,3.87,'c7a290','605853',5,3,'723f36'),
  '288015055':('lebStreetNine',1,3.42,'ded5c5','776e5f',4,2,'648379'),
@@ -131,6 +147,9 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             if key!='nechWorks':
                 bar(t,.36,1.93,.84,.05,.79,'445761')
                 if key!='simFive':canopy(t,2.04,1.29)
+        elif street and key[3:].isdigit() and key.startswith('sim'):
+            pane(t,1.73,1.4,'423c3c' if key=='sim14' else white,1.51,3)
+            window_detail(key,t,1.73)
         elif key=='simFive':
             pane(t,1.79,1.07,'703e2a',1.91)
             bar(t,.14,2.96,1.54,.21,.2,'918578')
@@ -168,6 +187,9 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             if street and j==3:
                 balcony(t,3.36,3.14,'dad6c9',white,cap=cap,nine=True)
             else:pane(t,4.92,1.43,white,1.65)
+        if key=='sim14':
+            pane(t,4.91,1.37,'473b35',1.53,3)
+            if street:window_detail(key,t,4.91)
         if key=='nechTen':
             pane(t,4.52,1.49,white,1.47,3)
         if key=='nechTwo':
@@ -216,6 +238,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             face([a,b,(t,-4,h+rise),(a[0],-4,h)][::side],cap)
             rod(a,b,.092,'514336',n=6)
         bar(t,.19,h+1,.63,.1,.79,'383633')
+    if street:street_details(key,L,h,door,cap,wall)
     rotate(prev,*axis)
 verts,faces,slope,_=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1])[osm]
 pts=[(x-X,Z-z,h+d*(.21 if key=='nechWorks' else slope)) for x,z,d in verts]
@@ -242,6 +265,7 @@ for j,d in enumerate((1.69,1.37)):bar(door,d/2,.14*(j+1)-.5,2.04,d,1,'92877c')
 rotate(set(),*front)
 finish(key+'Stairs','site')
 rails=[]
+if key=='sim14':rails.append([span*2/3,.5,3.55,1])
 areas=[(door,2.34,2.27,4.68)]
 bar(door,2.34,-.03,2.27,4.68,.083,'a09a90')
 if key=='simBarn':
@@ -317,6 +341,7 @@ if fence:
                 for v in (left,right):
                     rod((v,3.18,1.59),((left+right)/2,3.18,1.94),.038,fence,n=4)
             bar((a+b)/2,3.18,1.94,b-a,.08,.08,fence)
+    posts(key,door)
     if key=='lebLaneEleven':
         for t in (.26,door-1.54,door+1.54,span-.26,span-3.5):
             bar(t,3.1,.94,.42,.42,2.06,'d6d2c7')
