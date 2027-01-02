@@ -58,8 +58,17 @@ for i,(x,z) in enumerate(outline):
                             side*.44*cos(q*tau/2))
                 rod((t,-.36,4.54),(t,-.56,4.54),.248,lime,n=16)
                 rod((t,-.56,4.54),(t,-.58,4.54),.168,'bdb7ad',n=16)
+                # Narrow raised border around each medallion panel.
+                box(t,.38,4.15,3.05,.052,.09,lime)
+                for side in (-1,1):
+                    box(t+side*1.52,.38,4.36,.044,.46,.085,lime)
+                    box(t+side*.88,.39,4.78,1.4,.064,.091,lime,side*.205)
                 box(t,.39,1.35,2.88,.46,.32,'aaa59d')
                 box(t,.41,1.59,2.98,.065,.39,'ded8cb')
+                if i==2 or j in (1,3):
+                    box(t,.53,1.54,1.39,1.61,.14,'725c47')
+                    box(t,.61,1.54,1.28,1.5,.049,'dfd2b9')
+                    box(t,.62,2.38,1.52,.073,.29,'5b5045')
             for y in (2.83,6.29):
                 if wing:
                     pane(t,.32,y,2.82,2.33,3)
@@ -118,6 +127,8 @@ for j in range(6):
     depth=3.78-j*.36
     box(0,depth/2,.075+j*.15,9.6,.15,depth,'77777a')
     box(0,depth,.132+j*.15,9.6,.036,.058,'b6b4ae')
+    for k in range(-4,5):
+        box(k+.5*(j%2),depth+.003,.066+j*.15,.012,.124,.012,'49484a')
 for t in (-4.49,4.49):
     for j in range(3):
         box(t,1.86+j*.89,1.36-j*.37,.065,1.04,.065,iron)
@@ -133,12 +144,12 @@ for t in (1,27):
 for h in (.33,.89):
     bar(14,-3.72,h,26,.046,.048,'933b34')
 for k in range(14):
-    bar(1+2*k,-3.72,.59,.071,.071,.84,'efeadd')
+    bar(1+2*k,-3.72,.59,.071,.071,.84,'933b34')
 for k in range(26):
     t=1.5+k
     pts=[(t+.27*cos(a*tau/12),-3.72,.61+.27*sin(a*tau/12)) for a in range(12)]
     for a,b in zip(pts,pts[1:]+pts[:1]):
-        rod(a,b,.018,'aa493b',n=4)
+        rod(a,b,.018,'efeadd',n=4)
 matrix=Matrix.Translation(local(*outline[0],0)) @ Matrix.Rotation(atan2(-20.2,19.4),4,'Z')
 for vert in set(bm.verts)-steps:
     vert.co=matrix @ vert.co
