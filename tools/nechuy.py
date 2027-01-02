@@ -1,13 +1,51 @@
-"""Нечуя-Левицкого. Панорамы 2011, дворы и размеры по оценке."""
+"""Нечуя-Левицкого, Петра Лебединцева и Симиренко. Панорамы 2011, дворы и размеры по оценке."""
 import json,sys
 from math import hypot,atan2,pi,sin,cos
 from mesh_kit import bar,bm,rod
 from square_kit import rotate,face
 from site_export import root,scene,finish,export
 from flats_joinery import pane,balcony
+from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ # South of the junction only distant rooflines were visible.
+ '287951108':('sim21',1,3.89,'aa8061','635955',5,1,'547361'),
+ '287953609':('sim32',3,3.65,'dfc8a9','695549',4,2,'705448'),
+ '287953611':('sim30',3,3.44,'dad7cf','515258',3,1,'5f7268'),
+ '287953612':('sim28',3,3.67,'c7c1b6','694842',4,1,'597264'),
+ '287953613':('sim26',3,3.74,'cf9973','55565a',4,2,'c5b9aa'),
+ '288048017':('sim15',1,3.46,'e5e0d6','545255',3,2,'438ca0'),
+ '288048018':('sim17',1,3.61,'e6ded0','505054',4,0,'418b82'),
+ '288048020':('sim13',1,3.58,'c79461','495963',5,3,'658e8d'),
+ '288068004':('sim20',3,3.44,'dcd9ce','735c47',4,1,'4c795a'),
+ '288068005':('sim18',2,3.57,'deded4','5a5a58',3,1,'786c65'),
+ '288068007':('sim16',3,3.96,'c9985c','595859',4,2,'705441'),
+ '288068008':('sim12',3,3.78,'e1dfdc','818b90',4,0,'728884'),
+ '288068010':('sim10',3,3.29,'cfcec6','907c6a',3,1,'5487a2'),
+ '288068011':('sim14',3,6.32,'c19555','53535a',3,0,'65594b'),
+ '288048012':('simFive',1,6.99,'b9744e','5a4841',6,4,'568476'),
+ '288048013':('simSeven',1,6.57,'bf865d','796c5c',7,2,'86614c'),
+ '288068002':('simEight',3,3.55,'e4ded2','504c44',5,0,'666764'),
+ '288048019':('simBarn',1,3.08,'a47c59','747465',4,1,'80614e'),
+ '288048014':('simNine',1,3.61,'e1ddd2','847869',5,3,'658581'),
+ '288048016':('simEleven',1,3.52,'ad957c','545455',3,0,'aeafad'),
+ # Limited sight lines from the two ends of the street. All five are estimates.
+ '288015053':('lebStreetSeven',1,3.54,'c0b49e','746e62',4,1,'8d8272'),
+ '288015054':('lebStreetFive',1,3.87,'c7a290','605853',5,3,'723f36'),
+ '288015055':('lebStreetNine',1,3.42,'ded5c5','776e5f',4,2,'648379'),
+ '288015064':('lebStreetFour',3,3.29,'c79f7a','908a7e',3,1,'888885'),
+ '154283275':('lebStreetStore',3,3.48,'bb9278','71675e',6,2,None),
+ '288015049':('lebLaneFive',3,3.55,'c1c2bb','64696c',4,2,'955754'),
+ '288015050':('lebLaneSeven',3,3.78,'b79472','664f49',4,3,'76675e'),
+ '288015051':('lebLaneNine',3,3.39,'91b7ac','4e5353',3,1,'345247'),
+ '288015052':('lebLaneEleven',3,3.62,'b99576','676461',5,1,'75393e'),
+ '288015060':('nechNine',1,3.54,'e1dcd1','847863',4,0,'426452'),
+ '288048006':('nechTen',3,5.87,'dedbd1','524f48',4,2,'a39e96'),
+ '288015059':('nechEleven',1,3.73,'ede9de','858780',4,0,'8d806e'),
+ '288048009':('nechTwelve',3,3.52,'af775e','666362',6,4,'686e65'),
+ '288015058':('nechThirteen',1,3.66,'dbdada','596372',4,1,'747d78'),
+ '288048008':('nechFourteen',3,3.45,'995d46','525052',3,1,'925346'),
  '154283279':('nechWorks',0,3.54,'b77f70','625b54',12,9,None),
  '288048002':('nechTwo',3,6.42,'af7052','504c48',7,1,None),
  '288015063':('nechThree',1,3.23,'cb8976','93918b',5,1,'345c4d'),
@@ -46,6 +84,45 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     bar(m,.04,-.11,L,.13,1.04,'786960')
     bar(m,.074,h-.12,L+.18,.26,.18,cap)
     rod((.19,.18,.23),(.19,.18,h),.059,'74675e',n=6)
+    if key=='simFive':
+        bar(m,.095,3.52,L+.09,.21,.128,'965d43')
+        bar(m,.15,h-.21,L+.29,.37,.19,'784c37')
+        for k in range(round(L/.42)):
+            bar(.21+k*.42,.16,h-.39,.14,.27,.21,'99583a')
+    if street and key=='simEleven':
+        for k in range(24):
+            bar(.44+.42*(k%6),.036,2.59+.14*(k//6),.38,.05,.109,('d9c4a4','91593f','cfb8a2')[k%3])
+    if street and key=='lebStreetSeven':
+        for s in (-1,1):
+            t=m+s*(m-.34)
+            bar(t,.14,1.79,.44,.17,3.21,'70685e')
+            for z in (1.03,2.52):
+                for j in range(4):
+                    def diamond(k):return (t+.18*cos(k*pi/2),.24,z+.24*sin(k*pi/2))
+                    rod(diamond(j),diamond(j+1),.019,white,n=4)
+    if street and key=='lebStreetFive':
+        for j in range(3):bar(m,.17+j*.04,h-.48+j*.12,L,.23,.094,'ddc9ae')
+    if street and key=='lebStreetNine':
+        for j in range(12):
+            bar(.19+j*.48,.91,2.86,.043,1.93,.038,white)
+        bar(2.84,.91,2.78,5.69,1.94,.13,cap)
+        for t in (.23,5.39):bar(t,1.79,1.18,.093,.092,3.18,'62615c')
+    if street and key=='lebLaneSeven':
+        for t in (L*.125,L*.375):
+            for side in (-1,1):
+                bar(t+side*.79,.19,1.71,.15,.13,1.84,'6c84a1')
+            bar(t,.18,2.61,1.93,.19,.16,'536e8b')
+    if street and key=='lebLaneNine':
+        # Transverse gable above the mint street wing.
+        a,b,c=(m-3.34,.23,h-.14),(m,.23,h+2.86),(m+3.34,.23,h-.14)
+        face([a,b,c],wall)
+        for k,q in enumerate((a,c)):
+            r=(q[0],-5.15,q[2])
+            v=(m,-5.15,b[2])
+            face([r,v,b,q] if not k else [q,b,v,r],cap)
+            rod(q,b,.16,white,n=5)
+        bar(m,.27,h+2.09,.24,.14,.24,'484946')
+        rod((.4,.24,2.87),(L-.4,.24,2.87),.044,'aa8844',n=6)
     if street and key=='nechFive':bar(L*.73,.024,h/2+.18,L*.54,.054,h-.36,white)
     if street and key in ('nechSeven','nechTwo','nechEight'):
         rod((.1,.29,3.08),(L-.1,.29,3.08),.047,'ad853d',n=6)
@@ -69,7 +146,33 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             bar(t-.43,.39,1.29,.052,.09,.28,'c4b799')
             if key!='nechWorks':
                 bar(t,.36,1.93,.84,.05,.79,'445761')
-                canopy(t,2.04,1.29)
+                if key!='simFive':canopy(t,2.04,1.29)
+        elif street and key[3:].isdigit() and key.startswith('sim'):
+            pane(t,1.73,1.4,'423c3c' if key=='sim14' else white,1.51,3)
+            window_detail(key,t,1.73)
+        elif key=='simFive':
+            pane(t,1.79,1.07,'703e2a',1.91)
+            bar(t,.14,2.96,1.54,.21,.2,'918578')
+        elif key=='simEight' and street:
+            pane(t,1.68,1.42,'403d51',1.79)
+            bar(t,.21,2.69,1.83,.24,.14,'514a4a')
+        elif key=='simEleven' and street:
+            pane(t,1.67,1.16,'485171',1.67)
+        elif key=='lebStreetStore' and street and j in (0,4,5):
+            bar(t,.12,1.38,3.14,.24,2.93,'676259')
+            for side in (-1,1):
+                bar(t+side*.77,.27,1.39,1.49,.08,2.67,'805c48')
+                bar(t+side*.18,.34,1.27,.063,.071,.32,metal)
+        elif key=='lebStreetFour' and street:
+            pane(t,1.77,1.41,'616f75',1.72,3)
+            for s in (-1,1):bar(t+s*.93,.18,1.77,.29,.12,1.88,'536675')
+        elif street and key=='nechNine':
+            pane(t,1.81,3.07 if j==2 else 1.14,'7d452a',1.57,5 if j==2 else 2)
+            for k in range(10):
+                bar(t,.207,1.29+k*.086,2.96 if j==2 else 1.01,.021,.017,'b4a577')
+        elif street and key=='nechEleven' and j==3:
+            bar(t,.12,h/2,L/4,.27,h,wall)
+            bar(t,.45,h-.32,L/4+.12,1.06,.14,cap)
         elif street and key=='nechWorks':continue
         elif key=='nechWorks' and i==4 and j in (1,4,7):
             bar(t,.11,1.48,3.68,.22,3.09,'605952')
@@ -77,6 +180,18 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         elif not (key=='nechSix' and street and j==0):
             pane(t,1.72,1.02 if key=='nechFive' else 1.38,
                  '7195aa' if key=='nechSix' else white,1.43,3 if key=='nechSeven' else 2)
+        if key=='simFive':
+            pane(t,5.13,1.1,'76432c' if i==1 else white,1.94)
+            bar(t,.16,6.27,1.56,.23,.21,'9c8973')
+        if key=='simSeven':
+            if street and j==3:
+                balcony(t,3.36,3.14,'dad6c9',white,cap=cap,nine=True)
+            else:pane(t,4.92,1.43,white,1.65)
+        if key=='sim14':
+            pane(t,4.91,1.37,'473b35',1.53,3)
+            if street:window_detail(key,t,4.91)
+        if key=='nechTen':
+            pane(t,4.52,1.49,white,1.47,3)
         if key=='nechTwo':
             if street and j in (1,5):
                 balcony(t,3.28,2.76,'bdbeb7',white,cap=cap,nine=True)
@@ -87,10 +202,61 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     if street and key=='nechThree':
         canopy(L-3.1,4.66,2.45)
         for t in (L-5.43,L-.77):bar(t,2.38,1.18,.083,.083,2.91,metal)
+    if street and key=='nechEleven':
+        for j in range(26):
+            bar((j+.5)*L/26,.16,h-.29,.17,.22,.21,'dad6c9')
+    if street and key in ('nechTwelve','nechFourteen'):
+        w=L*.48
+        bar(w/2,.67,2.78,w,1.45,.16,cap)
+        for j in range(19):bar((j+.5)*w/19,.67,2.86,.049,1.47,.05,'85817c')
+        for a in (.12,w-.12):bar(a,1.32,1.18,.12,.12,3.11,'625546')
+        rod((.58,.81,2.69),(.58,.81,4.37),.088,'827d77',n=8)
+    if street and key=='nechNine':
+        for j in range(11):bar(L-.37,.07,.63+j*.137,.49+.16*(j%2),.12,.116,'a26751')
+        rod((0,.24,2.99),(L,.24,2.99),.042,'af8b43',n=6)
+    if street and key=='simFive':
+        for side in (-1,1):
+            t=door+side*1.07
+            bar(t,1.47,1.26,.11,.11,2.92,'803c30')
+            for j in range(9):
+                a=j*pi/18
+                b=(j+1)*pi/18
+                def arc(c):return door+side*1.07*cos(c),1.47,2.63+1.07*sin(c)
+                rod(arc(a),arc(b),.069,'87392e',n=6)
+                rod((door,1.47,2.63),arc(a),.024,'9a4935',n=4)
+                face([arc(a),arc(b),(arc(b)[0],0,arc(b)[2]),(arc(a)[0],0,arc(a)[2])][::side],'625656')
+    if street and key in ('simEight','simBarn'):
+        width=4.52 if key=='simEight' else 3.06
+        rise=2.84 if key=='simEight' else 2.19
+        t=m+.84
+        for j in range(31):
+            dy=rise*(1-abs(j-15)/15.5)
+            bar(t+(j-15)*width/15.5,.067,h+dy/2-.16,width/15.5-.007,.18,dy+.31,'665343')
+        for side in (-1,1):
+            a=(t+side*width,.27,h)
+            b=(t,.27,h+rise)
+            face([a,b,(t,-4,h+rise),(a[0],-4,h)][::side],cap)
+            rod(a,b,.092,'514336',n=6)
+        bar(t,.19,h+1,.63,.1,.79,'383633')
+    if street:street_details(key,L,h,door,cap,wall)
     rotate(prev,*axis)
 verts,faces,slope,_=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1])[osm]
 pts=[(x-X,Z-z,h+d*(.21 if key=='nechWorks' else slope)) for x,z,d in verts]
-for ids in faces:face([pts[j] for j in reversed(ids)],cap)
+if key=='nechThirteen':
+    # Ridge between the short gable ends. Preserve all four mapped corners.
+    corners=[(x-X,Z-z,h) for x,z in p[:-1]]
+    a,b,c,d=corners
+    def peak(a,b):
+        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+4.41)
+    r,q=peak(b,c),peak(d,a)
+    face([a,b,r,q],cap)
+    face([r,c,d,q],cap)
+    for u,v,w in ((b,c,r),(d,a,q)):
+        face([u,v,w],wall)
+        for t in (u,v):rod(t,w,.106,'404952',n=6)
+    pts=[peak(q,r)]
+else:
+    for ids in faces:face([pts[j] for j in reversed(ids)],cap)
 for x,y,z in pts[-1:]:
     bar(x,y,z+.23,.55,.72,1.52,'995c40')
     bar(x,y,z+1,.71,.86,.12,'745447')
@@ -99,10 +265,61 @@ for j,d in enumerate((1.69,1.37)):bar(door,d/2,.14*(j+1)-.5,2.04,d,1,'92877c')
 rotate(set(),*front)
 finish(key+'Stairs','site')
 rails=[]
+if key=='sim14':rails.append([span*2/3,.5,3.55,1])
 areas=[(door,2.34,2.27,4.68)]
 bar(door,2.34,-.03,2.27,4.68,.083,'a09a90')
+if key=='simBarn':
+    # Long sheet-metal garage beside the gate, approximate setback.
+    rails.append([10.67,6.45,7.06,3.54])
+    bar(10.67,6.45,1.05,7.06,3.54,2.54,'884f3a')
+    for s in (-1,1):
+        a,b=(7.01,6.45+s*1.93,2.31),(14.33,6.45+s*1.93,2.31)
+        c,d=(14.33,6.45,2.64),(7.01,6.45,2.64)
+        face([a,b,c,d][::-s],'835442')
+        rod(a,b,.055,metal,n=5)
+        for j in range(10):
+            t=7.15+j*.78
+            bar(t,6.45+s*1.78,1.14,.043,.053,2.36,'623c32')
+            rod((t,6.45+s*1.93,2.31),(t,6.45,2.64),.027,'674433',n=4)
+        x=10.67+s*3.53
+        face([(x,4.68,2.31),(x,8.22,2.31),(x,6.45,2.64)][::s],'814731')
+        bar(7.09,6.45+s*.81,1.07,.1,1.59,2.23,'714333')
+        bar(7.01,6.45+s*.18,1.05,.08,.063,.27,metal)
+    areas.append((10.67,6.45,7.1,3.61))
+if key=='lebLaneFive':
+    # Attic garage under a broken pitched roof, set beside the gate.
+    cx=2.29
+    rails.append([cx,4.35,4.21,5.6])
+    bar(cx,4.35,1.04,4.21,5.6,2.83,'925d49')
+    ridge=[(-2.16,2.42),(-1.51,4.16),(0,5.01),(1.51,4.16),(2.16,2.42)]
+    def corner(i,y):
+        dx,z=ridge[i]
+        return cx+dx,y,z
+    for i in range(4):
+        face([corner(i,7.32),corner(i,1.36),corner(i+1,1.36),corner(i+1,7.32)],cap)
+        rod(corner(i,7.32),corner(i+1,7.32),.077,metal,n=5)
+        for j in range(1,21):
+            y=1.36+j*.28
+            rod(corner(i,y),corner(i+1,y),.025,'57514b',n=4)
+    for y,order in [(7.15,range(5)),(1.55,reversed(range(5)))]:
+        face([corner(i,y) for i in order],'9b6b56')
+    for s in (-1,1):
+        bar(cx+s*.81,7.19,1.09,1.59,.12,2.27,'633e34')
+        bar(cx+s*.21,7.28,1.11,.064,.11,.31,metal)
+    bar(cx,7.21,3.55,.94,.13,1.38,white)
+    for s in (-1,1):bar(cx+s*.215,7.29,3.52,.38,.06,1.24,'445261')
+    bar(cx,7.34,3.79,.93,.06,.061,white)
+    for j in range(5):
+        for side in (-1,1):
+            bar(cx+side*(.81+.28*(j%2)),7.18,2.83+j*.26,.35,.08,.113,'cdc3ad')
+    bar(cx,8.32,-.044,4.31,2.44,.11,'a09c91')
+    areas.append((cx,8.32,4.31,2.44))
+if key=='lebStreetStore':
+    for t in (1.81,16.3,19.93):
+        bar(t,2.01,-.036,3.41,4.02,.09,'a19b92')
+        areas.append((t,2.01,3.41,4.02))
 if fence:
-    for a,b in [(0,door-1.42),(door+1.42,span)]:
+    for a,b in [(4.4 if key=='lebLaneFive' else 0,door-1.42),(door+1.42,span)]:
         w=b-a
         if w<.28:continue
         t=(a+b)/2
@@ -114,6 +331,32 @@ if fence:
         for k in range(1+round(w/2.5)):
             bar(a+k*w/max(1,round(w/2.5)),3.1,.85,.14,.19,1.94,'827664')
     for s in (-1,1):bar(door+s*1.41,3.1,.9,.18,.21,2.04,metal)
+    if key in ('simFive','simEleven','simBarn'):
+        for a,b in [(0,door-1.42),(door+1.42,span)]:
+            if b-a<.3:continue
+            n=max(1,round((b-a)/1.39))
+            for j in range(n):
+                left=a+j*(b-a)/n
+                right=left+(b-a)/n
+                for v in (left,right):
+                    rod((v,3.18,1.59),((left+right)/2,3.18,1.94),.038,fence,n=4)
+            bar((a+b)/2,3.18,1.94,b-a,.08,.08,fence)
+    posts(key,door)
+    if key=='lebLaneEleven':
+        for t in (.26,door-1.54,door+1.54,span-.26,span-3.5):
+            bar(t,3.1,.94,.42,.42,2.06,'d6d2c7')
+            bar(t,3.1,2.01,.54,.54,.12,'83817f')
+            for j in range(9):bar(t,3.325,.19+j*.19,.42,.024,.021,'aba79e')
+    if key=='nechTen':
+        for side in (-1,1):
+            bar(door+side*1.52,3.1,1.04,.39,.39,2.33,'a5a29b')
+        for j in range(16):
+            def arc(k):
+                return door+1.52*cos(pi*k/16),3.1,2.19+.65*sin(pi*k/16)
+            rod(arc(j),arc(j+1),.18,'c6c2b9',n=7)
+    if key=='nechEleven':
+        for t in (4.11,7.36,9.98):bar(t,2.07,1.22,.065,.065,2.69,metal)
+        for j in range(4):bar(7.05,2.07,1.81+j*.23,5.96,.041,.039,'74614c')
     for t in (1.3,span-1.3):
         if abs(t-door)<2:continue
         bar(t,1.25,.014,2.14,1.1,.12,'594535')
