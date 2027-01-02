@@ -322,6 +322,10 @@ const onlineCity=(()=>{
    if(!a.ready||a.body.position.distanceToSquared(a.goal)>36){
     a.body.position.copy(a.goal);a.body.rotation.y=a.angle;a.ready=true
    }
+   if(runner){
+    if(a.hp>p.life*100)a.reactionUntil=performance.now()+300
+    runnerFaces.react(heroIds[p.hero],performance.now()<a.reactionUntil,a.rig.head.children[0])
+   }
    a.hp=runner?p.life*100:p.hp
    a.elite=p.elite
    if(runner){a.rig.label(p);a.rig.fx.sync(p)}

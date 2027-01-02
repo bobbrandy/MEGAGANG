@@ -90,7 +90,7 @@ const menuPortrait=(()=>{
    hero.visible=true;dirty=false
   }
   const id=heroIds[picker.selectedIndex]
-  u.keepGold.value=id==='bogdanchik'||id==='yarik'
+  u.keepGold.value=id==='nikita'
   u.pointer.value.lerp(target,.09)
   const {x,y}=u.pointer.value
   u.shape.value.set(narrow?1:1.44,aspect)

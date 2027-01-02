@@ -51,6 +51,7 @@ const battle=(()=>{
   numbers.length=0;ui('.hits').replaceChildren()
   Object.assign(state,{elapsed:0,gainTime:0,gain:0,totalXp:0,items:[],hp:100,level:1,xp:0,need:3,kills:0,call:0,immune:0,paused:false})
   dialog.hidden=true;hud.classList.remove('hurt')
+  runnerFaces.react(state.heroId,false)
   roles.reset()
   districtRun.setup(state)
   state.capacity=state.heroId==='bogdanchik'?2:3
@@ -186,6 +187,7 @@ const battle=(()=>{
   const hit=Math.max(1,Math.round(damage*(1-state.gear.guard/100)*100)/100)
   sfx.play('hurt')
   state.hp=Math.max(0,state.hp-(revo.active?hit/2:hit));state.immune=1
+  runnerFaces.react(state.heroId,true)
   hud.classList.add('hurt');draw()
   if(roles.is('evgeniy'))return (before-state.hp)*.3
  }
@@ -307,7 +309,10 @@ const battle=(()=>{
   }
   tick()
   state.immune-=dt
-  if(state.immune<.7)hud.classList.remove('hurt')
+  if(state.immune<.7&&hud.classList.contains('hurt')){
+   runnerFaces.react(state.heroId,false)
+   hud.classList.remove('hurt')
+  }
   if(!state.hp){
    if(casting.current?.id==='revo')casting.reset()
    sfx.stop()
