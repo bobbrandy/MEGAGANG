@@ -64,3 +64,90 @@ def balustrade(span,door,rails,areas):
                 bar(t,8,1.02,.18,.19,.29,'bfb9ae')
     bar(door,6.53,-.035,2.27,3.8,.09,'a09a90')
     areas.append([door,6.53,2.27,3.8])
+
+def works_wall(i,L,h):
+    """Three storeys facing Holubyna. Inner yard openings are provisional."""
+    trim='b9bec2'
+    frame='72645a'
+    bar(L/2,.095,.34,L,.23,1.58,'ab9789')
+    bar(L/2,.09,h-.46,L,.26,.12,trim)
+    if i!=11:
+        n=max(1,round(L/4.55))
+        for j in range(n):
+            t=L*(j+.5)/n
+            for z in (2.54,6.52,10.48):
+                if i==10 and z<3:
+                    for k in range(3):
+                        x=t+(k-1)*1.13
+                        bar(x,.13,z,1.12,.19,1.57,'ded9ca')
+                        for a,c in ((-.26,'305988'),(0,'bb7542'),(.26,'4f83b6')):
+                            bar(x+a,.24,z,.19,.05,.79,c,a*1.6)
+                        rod((x,.26,z+.14),(x,.3,z+.14),.125,'cb9036',n=9)
+                        for side in (-1,1):
+                            rod((x,.27,z-.42),(x+side*.41,.27,z-.15),.049,'3c6b99',n=5)
+                        bar(x,.24,z-.55,1.04,.06,.18,'366c99')
+                else:pane(t,z,min(2.16,L/n-.35),frame,1.92,3)
+        return
+    for j in range(6):
+        t=15.45+4.05*j
+        for z in (2.64,6.56,10.51):
+            pane(t,z,2.32,frame,2.22,3)
+            bar(t,.25,z-.47,2.25,.04,.05,frame)
+    for t in (.46,5.1,10.33,13.43):
+        bar(t,.95,6.08,.72,2,12.44,trim)
+        bar(t,1,.46,.78,2.06,1.18,'968478')
+    for t,w in ((2.78,3.98),(7.7,4.54),(11.87,2.45)):
+        bar(t,.87,8.48,w,1.76,8.24,trim)
+        for z in (6.2,10.06):
+            bar(t,1.78,z,w-.25,.12,2.19,frame)
+            n=round(w/.93)
+            for k in range(n):
+                bar(t+(k+.5-n/2)*(w-.31)/n,1.86,z,(w-.31)/n-.08,.07,2.01,'526675')
+        bar(t,1.79,4.52,w,.15,.13,'988171')
+    bar(2.78,.11,2.21,4.04,.17,4.42,'2e3437')
+    for k in range(19):
+        bar(.86+k*.214,.39,2.14,.033,.08,4.24,'7b8083')
+    for z in (.25,1.21,3.23,4.21):bar(2.78,.4,z,4.02,.08,.08,'818386')
+    for k in range(9):
+        x=1.07+k*.425
+        for sign in (-1,1):
+            rod((x,.45,.43),(x+.19*sign,.45,.91),.018,'899195',n=4)
+    bar(7.7,.14,2.49,2.86,.31,2.79,'806f54')
+    for x in (7.07,8.33):
+        bar(x,.34,2.56,1.17,.12,2.56,'b1a383')
+        bar(x,.44,2.97,1.01,.07,1.27,'364851')
+        bar(x+(.46 if x<7.7 else -.46),.52,2.19,.049,.12,.21,'544c41')
+    for t in (5.66,9.74):
+        rod((t,1,2.07),(t,3.49,.95),.051,'403d3a')
+        for d,z in ((1,2.07),(3.49,.95)):rod((t,d,z-.95),(t,d,z),.044,'403d3a')
+
+def north_wall(key,i,L,h):
+    m=L/2
+    if key=='holubCorner':
+        bar(m,.12,3.45,L,.27,.15,'d9d3c8')
+        for z in (5.02,8.38):
+            n=max(1,round(L/3.5))
+            for j in range(n):
+                pane(L*(j+.5)/n,z,2.04,'6b3b28',2.03,2)
+        if i in (2,3):
+            bar(m,.41,5.12,L,.85,3.37,'a15d40')
+            for j in range(6):
+                bar(L*(j+.5)/6,.88,5.16,L/6-.089,.12,2.29,'414d59')
+            bar(m,.49,3.39,L+.16,1.11,.2,'e6ddd1')
+            for t in (.35,L-.35):
+                bar(t,.71,1.57,.29,.29,3.53,'ded7cb')
+                bar(t,.71,3.15,.54,.54,.29,'e3dbcd')
+    if key=='holub16' and i in (1,3):
+        pane(m,h+1.53,1.02,'e8e4d8',1.47,2)
+    if key=='holub18':
+        if i==3:bar(m,.035,h/2,L,.08,h,'d6b49a')
+        for j in range(round(L/.25)):
+            bar(.13+.25*j,.12,h-.29,.14,.19,.17,'eaded1')
+    if key=='holub22' and i==2:
+        for j in range(16):
+            z=.51+j*.17
+            bar(m,.026,z,L,.028,.019,'938774')
+            for k in range(15):
+                bar(.11+.51*k+.25*(j%2),.027,z+.08,.024,.029,.15,'a3967e')
+        rod((.03,.22,h-.34),(L-.03,.22,h-.34),.043,'c69f53',n=6)
+        rod((L-.22,.22,h-.34),(L-.22,.22,.35),.043,'c69f53',n=6)

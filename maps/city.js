@@ -307,6 +307,12 @@ function streets(){
    for(;gap<=l;gap+=34){
     const a=x+gap*dx+dz*4.4,b=z+gap*dz-dx*4.4
     if(a<3||a>997||b<3||b>997||!free(a,b))continue
+    // Holubyna 13/19: leave the full width of the seven entrance steps clear.
+    if(Math.hypot(a-965.62,b-709.42)<.1){
+     const u=a-5*dx,v=b-5*dz
+     if(free(u,v))previous=pole(u,v,dx,dz,previous)
+     continue
+    }
     previous=pole(a,b,dx,dz,previous)
    }
    gap-=l
