@@ -915,41 +915,6 @@ function squareDetails(){
   for(let n=0;n<3;n++)batch(new T.DodecahedronGeometry(.41+randomTown()*.25,1),['#405724','#6e7c39','#663940'][Math.floor(j*j/12)%3],X-1.6,.49,z+n*.46)
  }
 }
-function landmarks(){
- const white='#f3eee1',blue='#454d56',bronze='#b18b3b'
- function porch(x,z,a,w,h,n){
-  function place(geo,col,dx,dy,dz){
-   batch(geo,col,x+dx*Math.cos(a)+dz*Math.sin(a),dy,z-dx*Math.sin(a)+dz*Math.cos(a),a)
-  }
-  for(let i=0;i<7;i++)place(new T.BoxGeometry(w+1, .16, 8-i*.63),'#9d968e',0,.08+.16*i,1.9)
-  for(let i=0;i<n;i++){
-   const dx=(i/(n-1)-.5)*(w-1.6)
-   const X=x+dx*Math.cos(a)+3.15*Math.sin(a),Z=z-dx*Math.sin(a)+3.15*Math.cos(a)
-   const post=new Path2D();post.arc(X,Z,.76,0,Math.PI*2);indexWall(post,[[X,Z]],.8)
-   place(new T.CylinderGeometry(.51,.68,h-2,16),white,dx,h*.5+.2,3.15)
-   for(const y of [1.32,h-.92])place(new T.CylinderGeometry(.83,.82,.42,16),y<2?blue:white,dx,y,3.15)
-  }
-  const frame=churchFrame(x,z,a)
-  frame.arch(0,1.1,.42,1.69,4.7,'#332821')
-  frame.rim(0,5.8,.52,1.78,.18,white)
-  for(const s of [-1,1]){
-   frame.box(1.81*s,3.45,.52,.33,4.7,.39,white)
-   frame.box(.79*s,3.45,.6,1.51,4.6,.12,'#65432e')
-   for(const y of [2.28,4.56])frame.box(.79*s,y,.68,1.17,1.87,.08,'#503324')
-   frame.box(.17*s,2.52,.79,.07,.55,.09,bronze)
-  }
-  place(new T.BoxGeometry(w+.44,1.2,5),white,0,h-.19,1.97)
-  const tri=new T.Shape()
-  tri.moveTo(-w/2,0);tri.lineTo(w/2,0);tri.lineTo(0,w*.21);tri.closePath()
-  place(new T.ExtrudeGeometry(tri,{depth:4.7,bevelEnabled:false}),white,0,h+.37,-.25)
-  for(const s of [-1,1])place(new T.BoxGeometry(w*.55,.26,5.34).rotateZ(-s*.397),blue,s*w*.25,h+.6+w*.105,2)
- }
- pad=cathedralBase
- for(const [x,z,a,w,n] of cathedralFronts)porch(x,z,a,w,14,n)
- cathedralCrown()
- pad=null
-}
-
 const hotel14Angle=-Math.atan2(19.4,-20.8)
 let hotel14Base
 function cityParkFacade(){

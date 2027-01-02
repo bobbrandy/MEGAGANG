@@ -83,7 +83,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 95928821,727.46,367.85,49.7941882,30.115159,0/0,вулиця Ярослава Мудрого,12/7,dormitory,1285.07,,,,game,https://btnau.edu.ua/g3/,dorm12,partial,tested
 95928822,597.83,498.32,49.7930151,30.1133587,0/0,вулиця Ярослава Мудрого,2,yes,1155.95,,,,game,https://lb.ua/society/2016/08/25/343514_zdanii_belotserkovskoy_rga.html,mudroho2,partial,tested
 95928823,676.11,428.67,49.7936413,30.1144459,0/0,вулиця Ярослава Мудрого,10,apartments,744.71,5,,,game,https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-yaroslava-mudrogo-vul-10-87724.html,mudroho10,partial,tested
-95928875,722.93,500.06,49.7929994,30.1150961,0/0,Млинова вулиця,10,yes,1141.63,3,,,game,,base,,
+95928875,722.93,500.06,49.7929994,30.1150961,0/0,Млинова вулиця,10,yes,1141.63,3,,,game,,transfiguration,partial,tested
 95928944,708.31,441.95,49.7935219,30.1148931,0/0,вулиця Ярослава Мудрого,8,apartments,327.36,5,,,game,,mudryi,estimated,tested
 95929665,791.11,461.01,49.7933505,30.116043,0/0,Млинова вулиця,8,apartments,418.18,2,,,game,https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-tsentr-melnichnaya-gagarina-ulitsa-33449105.html,millEight,partial,tested
 95929666,757.6,477.68,49.7932007,30.1155777,0/0,Млинова вулиця,10,church,241.39,1,,,game,,nicholas,partial,tested
@@ -1417,10 +1417,10 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 154283274,835.63,439.46,49.7935443,30.1166613,0/0,Млинова вулиця,9,yes,208.82,,,,game,,millNine,partial,tested
 154283275,861.26,432.29,49.7936087,30.1170172,0/0,вулиця Петра Лебединцева,,yes,209.9,,,,game,,base,,
 154283279,855.85,478.58,49.7931926,30.1169421,0/0,вулиця Нечуя-Левицького,1,industrial,621.11,,,,game,,base,,
-154284455,722.75,511.91,49.7928929,30.1150937,0/0,,,yes,19.88,2,,,game,,base,,
-154284456,739.66,501.57,49.7929859,30.1153285,0/0,,,yes,21.41,2,,,game,,base,,
-154284457,728.68,483.66,49.7931469,30.115176,0/0,,,yes,33.4,2,,,game,,base,,
-154284460,711.5,493.89,49.793055,30.1149373,0/0,,,yes,25.56,2,,,game,,base,,
+154284455,722.75,511.91,49.7928929,30.1150937,0/0,,,yes,19.88,2,,,game,,soborSW,partial,tested
+154284456,739.66,501.57,49.7929859,30.1153285,0/0,,,yes,21.41,2,,,game,,soborSE,partial,tested
+154284457,728.68,483.66,49.7931469,30.115176,0/0,,,yes,33.4,2,,,game,,soborNE,partial,tested
+154284460,711.5,493.89,49.793055,30.1149373,0/0,,,yes,25.56,2,,,game,,soborNW,partial,tested
 154317388,5954.53,-502.33,49.8020117,30.1877542,5/-1,,,industrial,2149.49,,,,game,,base,,
 154317389,6474.47,-324.98,49.8004172,30.1949753,6/-1,,,industrial,402.47,,,,game,,base,,
 154317390,6131.71,-405.59,49.8011419,30.1902149,6/-1,,,industrial,624.62,,,,game,,base,,

@@ -59,10 +59,10 @@ function footHeight(x,z){
  if(x>936&&x<941){const y=ceremonySteps(x,z);if(y!==null)return y}
  if(x>725&&x<827&&z>5&&z<107){const y=marketFloor(x,z);if(y!==null)return y}
  if(x>700&&x<734&&z>922){const deck=millHeight(x,z);if(deck!==null)return deck}
- for(const [u,v,a,w] of cathedralFronts){
+ for(const [u,v,a,w,,run] of cathedralFronts){
   const d=(x-u)*Math.sin(a)+(z-v)*Math.cos(a)
-  if(d>=0&&d<=5.9&&Math.abs((x-u)*Math.cos(a)-(z-v)*Math.sin(a))<w/2+.5)
-   return cathedralBase+.16*Math.min(7,1+Math.floor((5.9-d)/.315))
+  if(d>=0&&d<=run&&Math.abs((x-u)*Math.cos(a)-(z-v)*Math.sin(a))<w/2+.5)
+   return cathedralBase+.16*Math.min(7,1+Math.floor((run-d)/.315))
  }
  const landing=squareLanding(x,z)
  if(landing!==null)return landing
@@ -317,52 +317,30 @@ function hillMuseum(block){
 
 // Cathedral precinct. Each portico is centred on its surveyed end wall.
 let cathedralBase
-const cathedralFronts=[[701.644,513.113,-1.005,16,4],[741.76,488.15,2.576,15.9,4],[736.61,515.4,.563,15.4,6]]
-function cathedralBody(id,points,block){
- const main=id===95928875,h=main?14.3:9.6
- if(main)cathedralBase=pad
- block(-2,3.04,'#92877c')
- block(1.04,h-1.04,'#f5ecd8')
- block(h,.29,'#536862')
- for(let i=1;i<points.length;i++){
-  const [x,z]=points[i-1],[u,v]=points[i],w=Math.hypot(u-x,v-z)
-  const {box,arch,rim}=churchFrame((x+u)/2,(z+v)/2,Math.atan2(z-v,u-x))
-  for(const [y,b,d] of [[1.06,.22,.46],[h-.95,.17,.4],[h-.28,.48,.72],[h,.14,.94]])box(0,y,0,w+.15,b,d,'#fff7e6')
-  if(w<2.5)continue
-  const n=Math.max(1,Math.round(w/4))
-  for(let j=0;j<n;j++){
-   const t=w*((j+.5)/n-.5),r=Math.min(.91,w/n*.26),base=main?3.5:2.1,d=main?5.3:3.85
-   arch(t,base,.01,r,d,'#324048')
-   rim(t,base+d,.13,r,.14,'#fff9e9')
-   for(const k of [-1,0,1])box(t+k*r,base+d/2,.15,k?.24:.066,d,.21,k?'#fff9e9':'#a19680')
-   for(const f of [.33,.66,1])box(t,base+d*f,.17,2*r,.075,.09,'#b3a68e')
-   box(t,base,.16,2*r+.57,.21,.46,'#fffae9')
+function addCathedral(){
+ cathedralBase=pad
+ // These five OSM ways form one building. Use the same height at their seams.
+ for(const [name,kit,[x,z,a]] of [
+  ['transfiguration',transfigurationKit,transfigurationPlacement],
+  ['soborSW',soborSWKit,soborSWPlacement],
+  ['soborSE',soborSEKit,soborSEPlacement],
+  ['soborNE',soborNEKit,soborNEPlacement],
+  ['soborNW',soborNWKit,soborNWPlacement]
+ ])openParkKit(name,kit,x,z,a)
+ const [x,z,a]=transfigurationPlacement
+ facadePart('transfigurationStairs',x,0,z,a)
+ const site=parkFrame(x,z,a)
+ for(const rail of cathedralRails)site.solid(...rail)
+ for(const [u,v,angle,w,columns,run] of cathedralFronts){
+  const f=parkFrame(u,v,angle)
+  for(const t of columns){
+   const [px,pz]=f.at(t,3.15)
+   const post=new Path2D()
+   post.arc(px,pz,.76,0,Math.PI*2)
+   indexWall(post,[[px,pz]],.8)
   }
+  for(const s of [-1,1])f.solid(s*(w/2+.08),run-.98,.81,2.07)
  }
-}
-function cathedralCrown(){
- const x=725.65,z=497.65,a=.563
- const {put,drum,vault,cross}=churchFrame(x,z,a)
- const white='#fff6e3',metal='#4b7169'
- for(const s of [-1,1]){
-  put(new T.BoxGeometry(47,.28,8.89).rotateX(s*.393),metal,-4.15,15.99,s*4.05)
-  put(new T.BoxGeometry(8.42,.27,39.6).rotateZ(-s*.393),metal,s*3.86,15.97,1.07)
- }
- drum(0,16.3,0,8.4,4.2,white)
- drum(0,23.85,0,7.77,11.1,'#eee4ce')
- for(const y of [18.4,19,27.7,28.9,29.4])drum(0,y,0,8.24,.39,white)
- for(let i=0;i<16;i++){
-  const b=i*Math.PI/8
-  const f=churchFrame(x+7.72*Math.sin(b),z+7.72*Math.cos(b),b)
-  f.arch(0,20,0,.79,5.55,'#263b47')
-  f.rim(0,25.55,.14,.79,.13,white)
-  for(const k of [-1,0,1])f.box(k*.79,22.77,.16,k?.19:.075,5.55,.18,white)
-  for(let j=1;j<=4;j++)f.box(0,20+j*1.38,.16,1.58,.08,.08,white)
-  f.drum(1.49,23.35,-.12,.28,8.5,white,10)
- }
- vault(0,29.55,0,8.42,6.45,metal)
- drum(0,36.8,0,.56,1.65,'#bf9035')
- cross(0,38.8,0,1)
 }
 
 // St Nicholas mesh and paving are exported by tools/nicholas.py.
