@@ -35,6 +35,16 @@ if(support.admin&&!db.prepare('SELECT 1 FROM players WHERE id=?').get(support.ad
 }
 const digest=s=>createHash('sha256').update(s).digest('hex')
 const ttl=30*86400
+const week=7*86400*1000
+if(!db.prepare('PRAGMA table_info(players)').all().some(c=>c.name==='homeChosen')){
+ db.exec('BEGIN IMMEDIATE; ALTER TABLE players ADD COLUMN homeChosen INTEGER;')
+ // Old profiles have no registration date. Use the oldest surviving session if possible.
+ db.prepare(`UPDATE players SET homeChosen=COALESCE(
+  (SELECT min(expires)-? FROM sessions WHERE player=players.id),?)
+  WHERE json_extract(progress,'$.home') IS NOT NULL`).run(ttl*1000,Date.now())
+ db.exec('COMMIT')
+}
+const schedule=chosen=>({homeAvailable:chosen==null?0:chosen+week,serverTime:Date.now()})
 const attempts=new Map()
 let busy=0
 setInterval(()=>{
@@ -88,7 +98,7 @@ async function handle(req,res){
   }
   return exchange(input,send,account)
  }
- const profile=p=>({name:p.name,version:p.version,progress:JSON.parse(p.progress)})
+ const profile=p=>({...schedule(p.homeChosen),name:p.name,version:p.version,progress:JSON.parse(p.progress)})
  if(path==='/api/register'||path==='/api/login'){
   const {name,password}=input
   if(typeof name!=='string'||!/^[-_\p{L}\p{N}]{3,24}$/u.test(name)||typeof password!=='string'||password.length<10||password.length>128)return send(400)
@@ -113,7 +123,7 @@ async function handle(req,res){
    if(support.closed()&&id!==support.admin)return send(423)
    const progress=input.progress??{}
    if(typeof progress!=='object'||Array.isArray(progress)||(progress.home&&progress.home!==input.home))return send(400)
-   if(!db.prepare('INSERT OR IGNORE INTO players(id,name,salt,hash,progress) VALUES(?,?,?,?,?)').run(id,name,salt,hash,JSON.stringify({...progress,home:input.home})).changes)return send(409)
+   if(!db.prepare('INSERT OR IGNORE INTO players(id,name,salt,hash,progress,homeChosen) VALUES(?,?,?,?,?,?)').run(id,name,salt,hash,JSON.stringify({...progress,home:input.home}),Date.now()).changes)return send(409)
    if(id===support.admin){invite=null;unlinkSync(invitePath)}
   }else if(!player||!timingSafeEqual(hash,player.hash))return send(401)
   if(support.banned(id)||input.admin&&support.admin!==id)return send(403)
@@ -135,13 +145,25 @@ async function handle(req,res){
  }
  const player=db.prepare('SELECT * FROM players JOIN sessions ON player=id WHERE token=? AND expires>?').get(sid,Date.now())
  if(!player||input.name!==player.name)return send(401)
- if(!Number.isSafeInteger(input.version)||!input.progress||typeof input.progress!=='object')return send(400)
+ if(!Number.isSafeInteger(input.version))return send(400)
  if(player.version!==input.version)return send(409)
- const home=JSON.parse(player.progress).home
- if(Array.isArray(input.progress)||!validHome(input.progress.home)||(home&&home!==input.progress.home))return send(400)
- const result=db.prepare('UPDATE players SET progress=?,version=version+1 WHERE id=? AND version=?')
-  .run(JSON.stringify(input.progress),player.id,input.version)
- return result.changes?send(200,{version:input.version+1}):send(409)
+ const stored=JSON.parse(player.progress)
+ const change=Object.hasOwn(input,'changeHome')
+ let progress=input.progress,chosen=player.homeChosen
+ if(change){
+  if(!validHome(input.changeHome)||stored.home===input.changeHome)return send(400)
+  const now=Date.now()
+  if(stored.home&&now<chosen+week)return send(423,schedule(chosen))
+  if(exchange.runs().some(run=>run.account===player.id))return send(412)
+  progress={...stored,home:input.changeHome}
+  chosen=now
+ }else{
+  if(!progress||Array.isArray(progress)||!validHome(progress.home)||(stored.home&&stored.home!==progress.home))return send(400)
+  if(!stored.home)chosen=Date.now()
+ }
+ const result=db.prepare('UPDATE players SET progress=?,homeChosen=?,version=version+1 WHERE id=? AND version=?')
+  .run(JSON.stringify(progress),chosen,player.id,input.version)
+ return result.changes?send(200,{version:input.version+1,...schedule(chosen)}):send(409)
 }
 const server=createServer((req,res)=>handle(req,res).catch(()=>{
  if(!res.headersSent)res.writeHead(500)

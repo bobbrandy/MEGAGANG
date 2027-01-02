@@ -13,7 +13,7 @@ const gameAccount=(()=>{
    <label>Пароль<input type="password" name="password" required minlength="10" maxlength="128" placeholder="Щонайменше 10 символів" autocomplete="current-password"></label>
    <label>Рідний район · для реєстрації
     <select name="home"><option value="">Обери район</option></select>
-    <small>Один район для всіх героїв. Змінити його не можна. Земляки — союзники, інші райони — PvP.</small>
+    <small>Один район для всіх героїв. ${online?'Зміна доступна раз на 7 діб.':''} Земляки — союзники, інші райони — PvP.</small>
    </label>
    <nav><button value="login">Увійти</button><button value="register">Реєстрація</button></nav>
   </form>
@@ -48,23 +48,58 @@ const gameAccount=(()=>{
  if(online)setInterval(presence,5000)
  const home=form.elements.home
  for(const [id,title] of Object.entries(homeDistricts))home.add(new Option(title,id))
- const legacy=document.createElement('div')
- legacy.innerHTML='<p>Обери рідний район для всіх героїв. Змінити його не можна.</p><button>Підтвердити район</button>'
- const choice=home.cloneNode(true)
- legacy.querySelector('button').before(choice)
- panel.append(legacy)
- legacy.querySelector('button').onclick=()=>{
-  if(!user||career.data.home||!validHome(choice.value))return
-  career.data.home=choice.value
-  career.save()
-  label()
-  if(entry.isConnected)finishEntry()
+ const district=document.createElement('div')
+ district.innerHTML='<h3>Рідний район</h3><p></p><button>Змінити район</button>'
+ const choice=home.cloneNode(true),apply=district.querySelector('button'),hint=district.querySelector('p')
+ choice.name='newHome'
+ choice.setAttribute('aria-label','Новий рідний район')
+ apply.before(choice)
+ write.before(district)
+ let clockOffset=0
+ function syncTime(result){
+  if(!online)return
+  clockOffset=result.serverTime-Date.now()
+  user.homeAvailable=result.homeAvailable
+ }
+ function districtState(){
+  const current=career.data.home
+  district.hidden=!user||(!online&&!!current)
+  if(district.hidden)return
+  const locked=current&&user.homeAvailable>Date.now()+clockOffset
+  hint.textContent=locked?'Наступна зміна з '+new Date(user.homeAvailable).toLocaleString('uk-UA')+' за місцевим часом.':
+   online?'Район спільний для всіх героїв. Після вибору наступна зміна через 7 діб.':'Обери район для всіх героїв.'
+  choice.disabled=!!locked||saving||dirty
+  apply.textContent=current?'Змінити район':'Підтвердити район'
+  apply.disabled=choice.disabled||!validHome(choice.value)||choice.value===current
+ }
+ choice.onchange=districtState
+ setInterval(()=>{if(panel.open&&user&&choice.disabled)districtState()},1000)
+ apply.onclick=async()=>{
+  const next=choice.value
+  if(!user||apply.disabled||!validHome(next))return
+  if(career.data.home&&!confirm('Змінити район на «'+homeDistricts[next]+'» для всіх героїв? Наступна зміна через 7 діб.'))return
+  if(!online){
+   career.data.home=next;career.save();label()
+   if(entry.isConnected)finishEntry()
+   return
+  }
+  panel.inert=true;saving=true;error='';label()
+  try{
+   const result=await api('save',{name:user.name,version:user.version,changeHome:next})
+   user.version=result.version
+   syncTime(result)
+   career.data.home=next
+   if(entry.isConnected)finishEntry()
+  }catch(code){
+   choice.value=career.data.home||''
+   error=({409:'Профіль змінився. Онови сторінку.',412:'Спочатку заверши забіг на всіх пристроях.',423:'Ще не минуло 7 діб. Онови сторінку.'})[code]||'Не вдалося змінити район. Онови сторінку.'
+  }finally{saving=false;panel.inert=false;label();if(dirty)flush()}
  }
  let user=null,dirty=false,saving=false,error=''
  function label(){
   const name=user?.name||'Гість'
   open.textContent='Кабінет　·　'+name+(error?'　⚠':dirty||saving?'　…':'')
-  legacy.hidden=!user||!!career.data.home
+  districtState()
   form.hidden=!!user
   write.hidden=!online||!user
   if(waiting)open.textContent+=' · +'+waiting
@@ -106,7 +141,7 @@ const gameAccount=(()=>{
     dirty=false
     if(!online){await persist(user,career.data);continue}
     const result=await api('save',{name:user.name,version:user.version,progress:career.data})
-    user.version=result.version
+    user.version=result.version;syncTime(result)
    }
   }catch(code){
    dirty=true
@@ -126,8 +161,9 @@ const gameAccount=(()=>{
   onlineCity.setProfile(user)
   if(!user)career.guest()
   else career.load(user.progress,save)
+  if(user)syncTime(user)
+  choice.value=user?career.data.home||'':''
   form.reset();label()
-  choice.value=''
   if(user&&entry.isConnected&&career.data.home)finishEntry()
  }
  async function serverAccount(action,name,password){
