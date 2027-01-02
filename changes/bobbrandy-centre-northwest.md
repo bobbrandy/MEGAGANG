@@ -29,3 +29,11 @@ bobbrandy, ветка bobbrandy/centre-northwest. По контурам OSM со
 В Chrome проверить участки у (250,132) и (284,43), для узкого прохода использовать (250,148). В tools/route-check.py проверяются три траектории у основного входа каждого корпуса.
 
 Прошли sh tools/check-js.sh, tools/route-check.py, сравнение реестра, 40 видов Chrome и 24 точки tools/city-check.py --facades (59,95–60,06 FPS при ширине 1152). В партии 12 из 35.
+
+## Героев 72-й Бригады, 23/1 · Укртелеком
+
+bobbrandy, ветка bobbrandy/centre-northwest. На [панораме 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109914%2C49.795502&panorama%5Bdirection%5D=0%2C9&panorama%5Bfull%5D=true) видны ряды проёмов, техническая надстройка и синие козырьки. [Фотографии и описание оператора, стр. 1](https://procedure.prozorro.sale/api/documents/public/42d37aea68c64efeada6a71bc725c322#page=1) подтверждают четыре этажа вместо пяти в прежней модели. Год снимков оператора не указан.
+
+Запустить tools/brigade23.py через bpy. Исходник models/exchange-95930361.blend и экспорт maps/assets/exchangeKit.js включают корпус, витражи, навес, остановку и подходы. В maps/center.html, district.js и boulevard.js подключена модель с коллизиями, в environment.js исключена трава на мощении. В tools/route-check.py проверяются обходы и опоры. В survey, tools/city-inventory.py и CITY_PROGRESS.md отмечена частичная сверка. Из (359,169) смотреть на запад, пройти по сторонам остановки к дверям. Оценочные размеры, задний двор, точное расположение ограды, бокового въезда и деревьев требуют проверки. В полной приёмке объект не учтён.
+
+Прошли сравнение реестра, sh tools/check-js.sh, tools/route-check.py, восемь видов Chrome. После проверки обходов удлинена последняя плита до тротуара, стык проверен сверху. Три замера tools/city-check.py --facades при ширине 1152 дали 60,00–60,02 FPS. В партии 13 из 35.

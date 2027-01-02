@@ -65,7 +65,7 @@ const profiles={
  284255045:[1,'#c6b29a','#72716b'],1057999252:[1,'#d9c9ae','#acaaa0'],
  1057999253:[1,'#beb4a6','#a29d97'],1057999254:[1,'#b4b1a3','#998879'],
  108637079:[2,'#d9b786','#99928a'],
- 95930361:[5,'#d7d2c1','#706f69'],108637777:[3,'#c69879','#724b43'],
+ 95930361:[4,'#d7d2c1','#706f69'],108637777:[3,'#c69879','#724b43'],
  96712877:[5,'#c7ae93','#525053'],288048004:[5,'#d7c6a9','#595556'],
  154283268:[2,'#ddc9aa','#595751'],154283273:[2,'#d4c5ac','#99958e'],
  154283274:[1,'#e1d6b7','#815f52'],154283275:[1,'#bbad9b','#72695d'],
@@ -666,7 +666,7 @@ function details(id,kind,points,h,roof,heights){
  if([284135121,284139288,284139289].includes(id))return brigadeRow(id,edges)
  if(id===288204930||id===287906999)return brigadeEight(id,edges[0])
  if(id===108637079)return ornateCorner(edges)
- if(id===95930361)return exchangeHouse(edges,heights)
+ if(id===95930361)return exchangeHouse(edges)
  if(id===108637777)return instituteHall(edges,heights)
  if(id===154283279){
   pitchedRoof(id,h,roof,edges)

@@ -326,6 +326,12 @@ function groundCover(){
   if(lawn(x,z)&&free(x,z)&&!treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<2.5))plantTree(x,z,type,h,turn)
  }
  clearWalkTrees(lawn)
+ // Conform the lawn cutout to the two widths of the exchange forecourt.
+ for(let a=900;a<1043;a++)for(let b=470;b<545;b++){
+  const x=(a+.5)/3-300.69,z=(b+.5)/3-169.525
+  const depth=x-.0194*z
+  if(depth>0&&depth<45.9&&Math.abs(z+.0194*x)<(depth<20.1?10.42:6.04))pixels[4*(b*map.width+a)+1]=0
+ }
  // Mask the Blender driveway in the grass cache without changing tree placement.
  for(let j=1;j<nwHallDrive.length;j++){
   const [x,z]=nwHallDrive[j-1],[u,v]=nwHallDrive[j]

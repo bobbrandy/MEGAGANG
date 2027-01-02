@@ -66,46 +66,14 @@ function instituteHall(edges,levels){
   }
  }
 }
-function exchangeHouse(edges,levels){
- const h=levels.at(-1),trim='#e7e5df',aluminium='#a6aaa6'
- for(const e of edges){
-  const {boxAt:b,l}=e,m=l/2
-  b(m,.13,.43,l,.86,.28,'#80766b')
-  b(m,.17,h+.34,l+.08,.64,.38,trim)
-  b(m,.18,h+.71,l+.16,.13,.49,'#585c59')
-  if(l<8)continue
-  const main=e.dz>.94&&l>19
-  const n=Math.round(l/3.36),w=l/n
-  for(let i=0;i<n;i++){
-   const t=w*(i+.5)
-   for(let k=0;k<5;k++){
-    if(main&&!k)continue
-    const y=levels[k+1]-1.58
-    b(t,.06,y,w,2.47,.16,'#928e83')
-    boulevardPane(b,t,.15,y,w-.71,1.98,aluminium,3)
-   }
-   b(t-w*.5,.31,h/2,.38,h,.65,trim)
-  }
-  if(e.dz>.9){
-   for(let i=0;i<n;i++){
-    const t=(i+.5)*w
-    b(t,.66,h*.5,.22,h,.6,'#dad8cd')
-   }
-  }
-  if(!main)continue
-  b(m,.62,2.1,l-.64,4.21,.61,'#444a4a')
-  for(let i=0;i<14;i++)boulevardPane(b,(i+.5)*l/14,.96,1.88,l/14-.18,3.33,aluminium,1)
-  b(m,2.63,4.28,l+.45,.62,5.55,'#8e887a')
-  b(m,5.39,4.36,l+.49,.43,.16,trim)
-  for(const s of [-1,1])for(const offset of [3.58,8.73]){
-   const t=m+s*offset
-   b(t,4.6,2,.61,4.03,.72,'#bdb4a5')
-   const p=e.at(t,4.6)
-   parkFrame(...p,e.A).solid(0,0,.61,.72)
-  }
-  const [x,z]=e.at(m,5.52)
-  letters('УКРТЕЛЕКОМ',6.3,.55,'#344e67',x,4.34,z,e.A+Math.PI)
- }
+function exchangeHouse(edges){
+ const [x,z]=edges[0].at(edges[0].l,0)
+ openParkKit('exchange',exchangeKit,x,z,0)
+ const e=edges[12],m=e.l/2
+ const frame=parkFrame(e.x,e.z,e.A)
+ for(const t of [-3,0,3])frame.solid(m+t,-40,.62,1.61)
+ for(const t of [-1.5,1.5])frame.solid(m+t,-40,2.58,.48)
+ for(const t of [-7,7])for(const d of [6.8,13.8])frame.solid(m+t,-d,2.2,5.75)
 }
 
 // The front and rear stairs are meshes in the Blender site collection.
