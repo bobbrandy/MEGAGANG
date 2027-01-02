@@ -1,10 +1,8 @@
 // North of the cathedral. Bay positions in the residential rows are estimates.
 // 5/13 is based on the two street and yard views in the Domik photo album.
-const mudrohoBlocks=new Set([98662985,98663061,1576361009,288204927,98616297,131542629,284909388,284909390,132151667,132151672,147741369,284493400,288092135,288092136,1070812859,97171417,108729261,132151666,284255048,284135121,284139288,284139289,284139290,284275895,96712877,288048004,154283268,154283273,96712812,96712815,96712880,287358256,95928821,96712811,96713005,98662830,108639469,108639471,223289437])
+const mudrohoBlocks=new Set([98662985,98663061,1576361009,98616297,131542629,284909388,284909390,132151667,147741369,284493400,288092135,288092136,1070812859,97171417,108729261,284255048,284135121,284139288,284139289,284139290,284275895,96712877,288048004,154283268,154283273,96712812,96712815,96712880,287358256,95928821,96712811,96713005,98662830,108639469,108639471,223289437])
 // Number 21. Both the casement pass and the geometry use the same bay indices.
-function brigadeBay(n,j){return [1,3,5,7].some(k=>Math.floor(n*k/8)===j)}
-function brigadeEntry(n,j){return j===Math.floor(n/4)||j===Math.floor(3*n/4)}
-const brigadeDoors=[]
+const brigadeDoors=[],brigadeNorthDoors=[]
 function mudrohoBlock(id,edges,levels){
  const h=levels.at(-1)
  const light='#e9e3d6',stone='#92877c',iron='#4d4a47'
@@ -27,7 +25,7 @@ function mudrohoBlock(id,edges,levels){
   const b=e.boxAt
   for(let k=1;k<levels.length-1;k++){
    const y=levels[k],dy=levels[k+1]-y
-   const pair=id===288204927||id===1576361009||millFlats.has(id)||id===132151666||id===132151672||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===98616297
+   const pair=id===1576361009||millFlats.has(id)||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===98616297
    const variant=(Math.round(t*2)+k*5+id)%11
    const frame=id===96712815&&k===1?light:pair?(variant===1||variant===4?'#775945':variant===6?'#9ca5a3':light):style===3&&k%3?"#8099ab":style===1||k%3===0?light:style===2?'#736054':'#a4a295'
    const glazed=id===96712815&&k===1||(pair?variant%4!==0:style===1||style===2||((k+style)%3===0))
@@ -41,7 +39,7 @@ function mudrohoBlock(id,edges,levels){
      b(t+side*(width/2-.055),.65,y+(dy+1)/2,.083,dy-1,.99,frame)
    }else b(t,1.19,y+.58,width,.99,.085,frame)
    b(t,1.25,y+1.09,width+.06,.058,.15,iron)
-   if((pair||id===132151672)&&!glazed){
+   if(pair&&!glazed){
     const hand=t>e.l/2?1:-1
     b(t+hand*.72,.085,y+1.23,.86,2.3,.19,light)
     b(t+hand*.72,.204,y+1.54,.71,1.48,.06,'#607880')
@@ -148,18 +146,6 @@ function mudrohoBlock(id,edges,levels){
     for(const u of [.31,.69])b(l*u,.21,(h+levels[1])/2,.52,h-levels[1],.46,'#9b795e')
    }
   }
- }else if(id===288204927){
-  const street=edges[1]
-  const {n,step}=street.bays
-  for(let j=0;j<n;j++){
-   if(mudryiOpening(id,2,n,j,false))entry(street,(j+.5)*step)
-   if(mudryiOpening(id,2,n,j,true))stack(street,(j+.5)*step,0,2.88)
-   street.boxAt((j+.5)*step,.18,h-.68,2.53,.14,.42,light)
-  }
-  for(const {boxAt:b,l} of edges){
-   b(l/2,.24,levels[1],l,.19,.53,light)
-   for(const t of [.44,l-.44])for(let i=0;i<14;i++)b(t,.14,i*.45+.71,.74,.36,.33,'#d8c6ad')
-  }
  }else if(id===284909390){
   for(const e of edges){
    if(e.l<45)continue
@@ -216,43 +202,6 @@ function mudrohoBlock(id,edges,levels){
    b(l/2,.16,.28,l,.56,.36,stone)
   }
   entry(edges[4],edges[4].l*.5,true)
- }else if(id===132151667||id===132151672){
-  const angled=id===132151667
-  for(const e of edges){
-   if(e.l<11)continue
-   const {l,boxAt:b}=e
-   b(l/2,.22,levels[1],l,.18,.46,light)
-   if(l<19)continue
-   if(!angled&&e.bays){
-    b(l/2,.17,h-.34,l+.17,.26,.45,light)
-    for(const t of [.38,l-.38]){
-     b(t,.2,h/2,.13,h,.15,'#747679')
-     for(const y of levels.slice(1,-1))b(t,.2,y,.19,.09,.21,iron)
-    }
-    const {n,step}=e.bays
-    for(let j=0;j<n;j++){
-     const t=(j+.5)*step
-     if(brigadeBay(n,j))stack(e,t,(j+(e.dz>0?1:0))%4,2.87)
-     if(e.dz<0&&brigadeEntry(n,j)){
-      entry(e,t)
-      brigadeDoors.push([e,t])
-      g.save();g.scale(3,3)
-      paint(new Path2D('M'+e.at(t,.3).join(',')+' L'+e.at(t,5).join(',')),null,'#b5ac9e',2.2)
-      g.restore()
-     }
-    }
-    const distance=e.dz<0?5:6.5
-    g.save();g.scale(3,3)
-    if(e.dz<0)paint(new Path2D('M'+e.at(l+3,5).join(',')+' L'+e.at(l+3,-19).join(',')),null,'#afa89a',2.45)
-    paint(new Path2D('M'+e.at(-3,distance).join(',')+' L'+e.at(l+3,distance).join(',')),null,'#afa89a',e.dz<0?2.45:3.85)
-    g.restore()
-    continue
-   }
-   const count=l>30?4:2
-   for(let j=0;j<count;j++)stack(e,l*(j+.5)/count,(j+id)%4,angled?3.12:2.87)
-   if(!angled&&e.dz<0)for(const u of [.25,.75])entry(e,l*u)
-   if(angled&&e.dx<-.8)entry(e,l*.49)
-  }
  }else if([147741369,288092135,288092136].includes(id)){
   const park=id===147741369
   const front=park?edges[1]:edges[0]
@@ -268,24 +217,6 @@ function mudrohoBlock(id,edges,levels){
     b(t,.2,h-.61,2.03,.14,.44,light)
     if(park)for(const s of [-1,1])b(t+s*.97,.18,h-1.64,.15,2.02,.37,light)
    }
-  }
- }else if(id===132151666){
-  const front=edges[2]
-  const n=front.l>35?2:1
-  for(let j=0;j<n;j++){
-   const {step,n:count}=front.bays
-   const index=Math.floor(count*(j+.5)/n),mid=(index+.5)*step
-   entry(front,mid)
-   for(const side of [-1,1]){
-    stack(front,mid+side*step,j+1,2.52)
-    front.boxAt(mid+side*1.08,.65,.59,.056,1.12,.06,iron)
-    front.boxAt(mid+side*1.08,.57,1.17,.064,.067,1.14,iron)
-   }
-  }
-  for(const e of edges){
-   e.boxAt(e.l/2,.21,levels[1],e.l,.17,.42,light)
-   for(const t of [.45,e.l-.45])for(let j=0;j<13;j++)
-    e.boxAt(t,.12,.89+j*.46,.82,.31,.26,light)
   }
  }else if([97171417,108729261,284139290].includes(id)){
   const west=id===97171417
@@ -439,217 +370,32 @@ function brigadeGarden(){
 // No.19, adjoining the 2/17 wing. South and east faces from P1920927/8.
 // The courtyard window rhythm is inferred.
 let brigadeLanding=null
-function brigadeBank(edges,h,roof){
- const brick='#aa634a',cream='#ebe5d7',iron='#463e39',glass='#607880'
- pitchedRoof(132151667,h,roof,edges.slice(0,7))
- function opening(b,t,y,width,door=false,frame=cream){
-  const height=door?2.54:2.08,cy=y+height/2
-  b(t,.053,cy,width+.22,height+.21,.13,'#553e33')
-  b(t,.14,cy,width,height,.085,frame)
-  for(const s of [-1,1])b(t+s*width*.234,.2,cy,width*.417,height-.17,.048,glass)
-  b(t,.236,y+height-.51,width,.078,.057,frame)
-  b(t,.195,y-.066,width+.25,.12,.38,'#b4a694')
-  b(t,.141,y+height+.18,width+.34,.23,.17,'#b4997b')
-  for(let j=-4;j<=4;j++)b(t+j*width/9,.24,y+height+.18,.063,.118,.041,'#745543')
- }
- for(const [i,e] of edges.entries()){
-  const {boxAt:b,l}=e
-  const lo=i===7?3.46:0,hi=i===8?l-3.52:l,m=(lo+hi)/2
-  b(m,.1,.36,hi-lo,.72,.24,'#84786d')
-  for(const y of [h-.32,h+.12])b(m,.1,y,hi-lo,.16,.35,brick)
-  if(i===7||i===8){
-   // Posterrr P1920927/8: projecting brick courses and recessed panels.
-   for(const [y,height,depth] of [[.82,.13,.26],[3.93,.11,.34],[4.12,.17,.46],[4.34,.08,.28],[7.56,.14,.42],[7.83,.11,.57]])
-    b(m,depth*.45,y,hi-lo,height,depth,brick)
-   const count=Math.floor((hi-lo)/.43)
-   for(let j=0;j<count;j++)b(lo+(j+.5)*(hi-lo)/count,.19,7.36,.18,.28,.24,brick)
-  }
-  if(i===8)continue
-  const n=Math.max(1,Math.floor((hi-lo)/2.99))
-  for(let j=0;j<n;j++){
-   const t=lo+(hi-lo)*(j+.5)/n
-   for(const y of [1.01,4.98])opening(b,t,y,1.43,false,i===7&&j%3===0?iron:cream)
-   if(i===7){
-    b(t,.13,4.61,1.64,.32,.2,'#8e5e47')
-    for(let k=-3;k<=3;k++)b(t+k*.205,.29,2.03,.026,2.09,.033,iron)
-    for(const y of [1.43,2.52])b(t,.3,y,1.49,.032,.045,iron)
-   }
-  }
- }
- const e=edges[8],b=e.boxAt
- for(const t of [1.62,4.04,7.44,10,12.58,15.46,18.05]){
-  opening(b,t,4.98,1.48)
-  if(t<11)opening(b,t,t===4.04?.38:1.03,1.42,t===4.04)
-  if(t<11&&t!==4.04)for(let k=-3;k<=3;k++)b(t+k*.2,.295,2.07,.028,2.07,.034,iron)
- }
- for(const t of [.29,5.75,8.85]){
-  b(t,.16,4.21,.56,8.39,.42,brick)
-  b(t,.21,8.44,.75,.19,.56,brick)
- }
- for(const t of [5.75,8.74]){
-  b(t,.49,2.38,.84,.64,.56,iron)
-  b(t,.81,2.38,.82,.59,.1,'#d8d0bc')
-  for(let k=0;k<6;k++)b(t-.29+k*.11,.875,2.38,.04,.47,.03,'#92877c')
- }
- b(7.32,.19,8.1,3.54,1.54,.48,brick)
- b(7.32,.45,8.18,1.3,.57,.055,'#503a2d')
- b(7.32,.21,8.94,3.92,.17,.63,brick)
- b(14.86,.061,1.86,8.32,3.23,.12,cream)
- for(const t of [10.84,12.93,15.1,17.14,18.99]){
-  b(t,.18,1.86,.135,3.23,.18,cream)
-  b(t,.19,3.29,.29,.26,.23,cream)
- }
- for(const t of [11.84,14.01,16.18])opening(b,t,.93,1.67)
- opening(b,18.08,.38,1.52,true,iron)
- b(18.08,.98,3.16,2.1,.135,1.8,iron)
- b(14.96,.4,3.68,8.64,.97,.45,'#739b42')
- const [x,z]=e.at(14.96,.65)
- letters('А-Банк',8.55,.91,'#73b82d',x,3.68,z,e.A+Math.PI)
- displayedBusinesses.push(['А-Банк',x,z])
+function brigadeBank(edges){
+ const [x,z]=edges[0].at(edges[0].l,0)
+ Object.assign(cityKit,round19Kit)
+ for(const name of ['round19House','round19Site'])facadePart(name,x,0,z)
+ const e=edges[8]
+ displayedBusinesses.push(['А-Банк',...e.at(14.96,.65)])
  brigadeLanding={e,level:pad}
- for(const t of [4.04,18.08]){
-  for(let i=0;i<3;i++)b(t,1.56-i*.27,.058+i*.105,3.16,.116,3.18-i*.54,'#a49183')
-  for(const s of [-1,1]){
-   parkFrame(...e.at(t+s*1.49,1.46),e.A).solid(0,0,.07,2.2)
-   for(let j=0;j<7;j++)b(t+s*1.49,.42+j*.34,.77,.037,.89,.037,iron)
-   b(t+s*1.49,1.46,1.22,.065,.069,2.2,iron)
-  }
- }
- // Curved masonry, external balcony and vertical balusters.
- const cx=322.12,cz=253.96
- for(let j=0;j<20;j++){
-  const a=-.3+(j+.5)*1.87/20,f=parkFrame(cx,cz,a)
-  f.box(0,4.16,4.61,.474,8.75,.22,brick)
-  f.box(0,8.56,4.69,.485,.19,.31,'#8e5e47')
-  f.box(0,4.12,5.19,.584,.22,1.45,'#b8aa95')
-  f.box(0,5.19,5.84,.566,.069,.083,iron)
-  for(const y of [4.34,5.02])f.box(0,y,5.84,.56,.042,.054,iron)
-  for(const t of [-.18,0,.18])f.box(t,4.69,5.84,.032,.97,.031,iron)
-  for(const s of [-1,1])f.put(new T.BoxGeometry(.033,.74,.035).rotateZ(s*.6),0,4.68,5.87,iron)
-  for(const y of [.83,3.98,7.65,7.91])f.box(0,y,4.79,.49,.13,.29,brick)
-  f.box(0,7.42,4.79,.21,.31,.23,brick)
-  f.box(0,.37,4.77,.48,.74,.14,'#84786d')
- }
- for(const a of [-.058,.63,1.31]){
-  const f=parkFrame(cx,cz,a)
-  const windowAt=(t,d,y,w,H,D,c)=>f.box(t,y,4.72+d,w,H,D,c)
-  opening(windowAt,0,1.02,1.39)
-  opening(windowAt,0,4.31,1.42,true,'#4e493e')
+ for(const t of [4.04,18.08])for(const s of [-1,1]){
+  parkFrame(...e.at(t+s*1.49,1.46),e.A).solid(0,0,.07,2.2)
+  parkFrame(...e.at(t+s*2.35,1.61),e.A).solid(0,0,1.22,1.77)
  }
 }
 
-// Hotel street elevation from the exterior photo. Bank and courtyard bays estimated.
-function centralHotel(edges,levels,roof,podium){
- const h=levels[5],frame='#e2ded1'
- for(const [i,e] of edges.entries()){
-  const {boxAt:b,l}=e,m=l/2
-  b(m,.16,h-.29,l+.22,.86,.54,roof)
-  b(m,.24,h+.17,l+.34,.09,.66,'#282831')
-  for(const y of [levels[1],levels[2]])b(m,.06,y,l,.095,.16,frame)
-  if(i!==2&&i!==3)b(m,.06,.53,l,.095,.16,frame)
-  if(i===3){
-   const [[x,z],[u,v]]=podium.slice(3,5)
-   const span=Math.hypot(u-x,v-z),angle=-Math.atan2(v-z,u-x)
-   const side=(t,d,y,w,H,D,c)=>batch(new T.BoxGeometry(w,H,D),c,x+t*Math.cos(angle)+d*Math.sin(angle),y,z-t*Math.sin(angle)+d*Math.cos(angle),angle)
-   side(span/2,.035,.53,span,.08,.08,frame)
-   for(const t of [2.4,6.1,9.8,13.5]){
-    boulevardPane(side,t,-.03,1.93,1.43,1.39,frame,2,'#607880')
-    side(t,.12,2.98,.43,.075,.26,'#474443')
-    side(t,.13,2.93,.36,.045,.19,'#fff0cf')
-   }
-  }
-  if(i>=4&&i<=6){
-   for(let y=.95;y<levels[2];y+=.97)b(m,.012,y,l,.035,.035,'#c7c0ad')
-   for(let y=levels[2]+.12;y<h-.8;y+=.16)b(m,.006,y,l,.018,.018,'#d7ad8a')
-  }
-  if(i===5){
-   b(.52,.05,h/2,1.04,h-.8,.13,'#49464a')
-   for(let j=1;j<5;j++)boulevardPane(b,.63,.1,levels[j]+1.36,.74,1.86,frame,1)
-  }else if(l>3.5){
-   for(let j=0;j<5;j++){
-    if((i===3||i===6)&&!j)continue
-    const n=i===4?(j<2||j===4?2:4):Math.round(l/2.65)
-    for(let k=0;k<n;k++){
-     const t=(k+.5)*l/n
-     boulevardPane(b,t,.04,levels[j]+(j?1.39:1.93),l/n*(n===4?.56:.7),j===4?1.31:j<2?1.99:1.63,frame,j>=2&&n===4?1:2,j?undefined:'#607880')
-    }
-   }
-  }
-  if(i===5||i===6){
-   const metalFrame='#343739',bank=i===6,w=bank?l-.6:2.66
-   boulevardPane(b,m,.08,1.5,w,2.93,frame,bank?8:3,'#607880')
-   const door=bank?w/8:w/3
-   for(const side of [-1,1]){
-    b(m+side*door,.29,1.22,.065,2.44,.09,metalFrame)
-    b(m+side*.11,.39,1.16,.038,.61,.056,metalFrame)
-   }
-   b(m,.29,1.22,.052,2.44,.09,metalFrame)
-   b(m,.29,2.44,door*2,.085,.09,metalFrame)
-   b(m,.65,3.06,w+.31,.16,1.46,bank?'#446960':roof)
-   if(bank){
-    const [x,z]=e.at(m,.27)
-    letters('OTP Bank',4.1,.78,'#f1f0e9',x,3.58,z,e.A+Math.PI)
-    displayedBusinesses.push(['OTP Bank',x,z])
-   }
-  }
-  if(i===5){
-   for(const y of [9.4,13.8])b(.11,.69,y,.07,.07,1.42,roof)
-   b(.11,1.09,11.6,.16,4.86,.86,roof)
-   for(let j=0;j<6;j++)for(const side of [-1,1]){
-    const [x,z]=e.at(.11+side*.095,1.09)
-    letters('ГОТЕЛЬ'[j],.84,.79,frame,x,13.6-j*.8,z,e.A+side*Math.PI/2)
-   }
-  }
-  if(i===5)for(const [t,y] of [[1.82,14.2],[2.65,14.2],[1.84,12.85],[1.85,9.95],[2.68,9.95],[2.23,6.1]]){
-   b(t,.22,y,.72,.52,.45,'#d7cec0')
-   b(t,.455,y,.41,.38,.04,'#676360')
-   for(let k=-2;k<=2;k++)b(t,.49,y+k*.075,.42,.019,.02,'#aca79e')
-  }
-  if(i===4){
-   for(const [name,y,w] of [['ГОТЕЛЬ',10.91,2.53],['ЦЕНТРАЛЬНИЙ',10.29,5.55]]){
-    const [x,z]=e.at(m,.21)
-    b(m,.1,y,w,.54,.18,'#895433')
-    letters(name,w,.54,'#895433',x,y,z,e.A+Math.PI)
-   }
-  }
- }
- hotelLink(levels,roof)
- pitchedRoof(284493400,h,roof,edges)
-}
-
-// The street photo shows a glazed link above a walk-through opening.
-// Depth inferred from the narrowing gap between ways 284493400 and 132151667.
-function hotelLink(levels,roof){
- const brick='#c48560',metal='#393739',stone='#aaa498',trim='#e1ddd2'
- const box=(t,d,y,w,h,b,c)=>batch(new T.BoxGeometry(b,h,w),c,326.99+d,y,232.88+t)
- const base=levels[1]-.59,top=levels[3]+.52
- box(0,-1.86,(base+top)/2,1.93,top-base,3.72,stone)
- box(0,-1.86,base,1.96,.14,3.79,metal)
- box(0,-1.86,top,2.1,.37,4.04,roof)
- for(const y of [base+.18,levels[1],levels[2]])box(0,.026,y,1.9,.072,.11,trim)
- boulevardPane(box,0,0,levels[1]+1.32,1.56,1.81,trim,3)
- const deck=levels[2]+.16
- box(0,.11,(deck+top)/2,1.69,top-deck,.27,brick)
- boulevardPane(box,0,.24,deck+1.14,1.12,2.18,trim,2)
- const face=new T.Shape()
- face.moveTo(-.85,0);face.lineTo(.85,0);face.lineTo(0,.79);face.closePath()
- batch(new T.ExtrudeGeometry(face,{depth:3.98,bevelEnabled:false}),brick,323.28,top,232.88,Math.PI/2)
- for(const side of [-1,1])batch(new T.BoxGeometry(4.23,.12,1.39).rotateX(side*.745),metal,325.22,top+.43,232.88+side*.44)
- batch(new T.CylinderGeometry(.213,.213,.09,18).rotateZ(Math.PI/2),'#575450',327.29,top-.24,232.88)
- batch(new T.TorusGeometry(.221,.044,6,20),trim,327.35,top-.24,232.88,Math.PI/2)
- // Rounded balcony slab and wrought iron rail.
- batch(new T.CylinderGeometry(.74,.74,.15,24),stone,327.34,deck,232.88)
- for(let j=0;j<=16;j++){
-  const a=Math.PI*j/16,t=.69*Math.cos(a),d=.36+.69*Math.sin(a)
-  box(t,d,deck+.54,.028,.98,.028,metal)
- }
- for(const y of [.23,.93,1.04])batch(new T.TorusGeometry(.69,.023,5,24,Math.PI).rotateX(Math.PI/2),metal,327.35,deck+y,232.88,Math.PI/2)
+let central15Front
+function centralHotel(edges){
+ const [x,z]=edges[0].at(edges[0].l,0)
+ openParkKit('central15',central15Kit,x,z,0)
+ const bank=edges[6]
+ central15Front=[edges[5],bank]
+ displayedBusinesses.push(['OTP Bank',...bank.at(bank.l/2,.27)])
+ for(const t of [1.13,bank.l-1.13])parkFrame(...bank.at(t,2.28),bank.A).solid(0,0,1.66,1.69)
 }
 
 // Share exact window axes with the wall generator. Positive values are balcony
 // bays and negative values reserve the ground-floor opening for a stair door.
 function mudryiOpening(id,edge,n,j,upper){
- if(id===288204927)return edge===2&&(upper?j===1||j===n-2:j===Math.floor(n/2))
  if(id===1576361009)return upper&&[1,3,5,7].includes(edge)&&(j===1||j===n-2)
  if(id===287358256)return (upper||edge===1)&&j===Math.floor(n/2)
  if(id===96712815){

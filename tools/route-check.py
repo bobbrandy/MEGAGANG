@@ -824,6 +824,11 @@ test.danceBoundary=!free(326.34,404.18)&&!free(311.34,402.18)
 
 
 const roseDoor=parkFrame(235.998,297.339,-Math.atan2(3.4,-10.7))
+test.exchangeAccess=[-4.55,4.55].every(offset=>
+ Array.from({length:84},(_,j)=>free(301.7+j*.5,169.5+offset-j*.0097)).every(Boolean))
+test.exchangePosts=[-3,0,3].every(s=>!free(340.68,168.75+s))
+const eastLanding=roseEvenAccess.find(row=>row.id===284493410)
+test.nwLink=[3.15,3.5,3.85].every(d=>Array.from({length:51},(_,j)=>free(...eastLanding.front.at(eastLanding.uDoor+j*.1,d))).every(Boolean))
 test.roseEvenAccess=roseEvenAccess.map(({id,front,uDoor,walk})=>{
  const gaps=[-.35,0,.35].map(s=>Array.from({length:41},(_,j)=>front.at(uDoor+s,.8+j*(walk-.8)/40)).filter(p=>!free(...p)).length)
  return [id,...gaps]
@@ -840,12 +845,12 @@ test.roseva=[-.79,0,.79].map(t=>{
  const heights=walk.map(p=>footHeight(...p))
  return [walk.every(p=>free(...p)),Math.max(...heights.slice(1).map((v,i)=>Math.abs(v-heights[i]))),heights[0],heights.at(-1)]
 })
-test.rosePaths=rosePaths.map(path=>{
+test.rosePaths=[...rosePaths,nwHallDrive].map(path=>{
  let blocked=0,trees=0,samples=0
  let step=0
  for(let i=1;i<path.length;i++){
   const [x,z]=path[i-1],[u,v]=path[i],l=Math.hypot(u-x,v-z),n=Math.ceil(l*10)
-  for(const side of [-.42,0,.42]){
+  for(const side of (path===nwHallDrive?[-1.62,-.81,0,.81,1.62]:[-.42,0,.42])){
    let prev=null
    for(let j=0;j<=n;j++){
     const a=x+(u-x)*j/n+side*(v-z)/l,b=z+(v-z)*j/n-side*(u-x)/l
@@ -1024,6 +1029,8 @@ test.pavilionAccess=[.1,.9].map(k=>Array.from({length:36},(_,j)=>{
  const d=1+.19*j
  return yardClear(525.1-2.3*k-.99*d,368.87+16.3*k-.14*d)
 }).every(Boolean))
+test.northWalks=brigadeNorthDoors.map(([e,t])=>[-.45,0,.45].every(s=>
+ Array.from({length:42},(_,j)=>free(...e.at(t+s,1+j*.1))).every(Boolean)))
 test.brigadeWalks=brigadeDoors.map(([e,t])=>[
  [t,1,t,5],[t,5,e.l+3,5],[e.l+3,5,e.l+3,-19]
 ].every(([a,b,c,d])=>Array.from({length:181},(_,j)=>yardClear(...e.at(a+(c-a)*j/180,b+(d-b)*j/180))).every(Boolean)))
@@ -1031,9 +1038,24 @@ test.brigadeBankDoors=[4.04,18.08].map(t=>{
  const {e}=brigadeLanding
  const path=Array.from({length:61},(_,i)=>e.at(t,.8+i*.07))
  const y=path.map(p=>footHeight(...p))
- return [path.every(p=>free(...p)),[-1,1].every(s=>!free(...e.at(t+s*1.49,1.46))),Math.max(...y.slice(1).map((v,i)=>Math.abs(v-y[i])))]
+ return [path.every(p=>free(...p)),[-1,1].every(s=>!free(...e.at(t+s*1.49,1.46))&&!free(...e.at(t+s*2.35,1.61))),Math.max(...y.slice(1).map((v,i)=>Math.abs(v-y[i])))]
 })
 // From the street through the entire link into the courtyard, both directions.
+test.dormSteps=dormSixEntries.map(e=>{
+ const levels=Array.from({length:6},(_,i)=>footHeight(...e.at(e.l/2,3.89-i*.32)))
+ return levels.every((y,i)=>Math.abs(y-levels[0]-i*.16)<.001)
+})
+test.dormSix=dormSixEntries.map(e=>[-.65,0,.65].every(s=>
+ Array.from({length:47},(_,j)=>yardClear(...e.at(e.l/2+s,2+j*.1))).every(Boolean)))
+test.sixGate=[-1.6,0,1.6].every(s=>Array.from({length:46},(_,j)=>yardClear(...sixStoreGate.at(sixStoreGate.l/2+s,.9+j*.1))).every(Boolean))
+test.sotniArches=[-4.44,0,4.44].map(offset=>[-.35,0,.35].every(s=>
+ Array.from({length:81},(_,i)=>yardClear(...sotniArchesFront.at(sotniArchesFront.l/2+s+offset*Math.max(0,1-Math.max(0,i-12)/17),.84+i*.1))).every(Boolean)))
+test.sotniFences=sotniArchesRails.every(([t,d])=>!free(...sotniArchesFront.at(t,d)))
+test.sotniCourts=sotniCourtAccess.map(({e,doors})=>doors.every(t=>[-.28,0,.28].every(s=>
+ Array.from({length:36},(_,j)=>yardClear(...e.at(t+s,.93+j*.1))).every(Boolean))))
+test.central15Doors=central15Front.map(e=>[-.35,0,.35].every(s=>
+ Array.from({length:43},(_,j)=>yardClear(...e.at(e.l/2+s,.86+j*.1))).every(Boolean)))
+test.central15Trees=[1.13,central15Front[1].l-1.13].every(t=>!free(...central15Front[1].at(t,2.28)))
 test.centralPassage=[-1,1].map(dir=>{
  const walk=Array.from({length:241},(_,i)=>{
   const x=dir<0?330-i*.1:306+i*.1
@@ -1550,9 +1572,14 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["museumYardGates"]) and all(results["museumYardPaths"])
  assert results["catDoor"]
  assert results["pavilionAccess"]==[True,True]
+ assert results["northWalks"]==[True,True]
  assert results["brigadeWalks"]==[True,True]
  assert all(clear and solid and step<.19 for clear,solid,step in results["brigadeBankDoors"])
  assert all(clear and step<.19 for clear,step in results["centralPassage"])
+ assert results["dormSteps"]==[True,True] and results["dormSix"]==[True,True] and results["sixGate"]
+ assert results["sotniArches"]==[True,True,True] and results["sotniFences"]
+ assert results["sotniCourts"]==[True]*15
+ assert results["central15Doors"]==[True,True] and results["central15Trees"]
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])
  assert results["brigadeThree"]
@@ -1606,14 +1633,16 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results['house17']
  assert len(results['parkYardDoors'])==15 and all(ok and step<.05 for ok,step in results['parkYardDoors'])
  assert len(results['parkYardGap'])==3 and all(r['samples']>900 and not r['blocked'] and not r['trees'] for r in results['parkYardGap'])
- assert len(results['rosePaths'])==3
+ assert len(results['rosePaths'])==4
  assert all(r['samples']>900 and not r['blocked'] and not r['trees'] and r['step']<.05 for r in results['rosePaths'])
  assert {r['id'] for r in results['roseYards']}=={284496632,284496634,284493404}
  assert sum(len(r['wings']) for r in results['roseYards'])==6
  for r in results['roseYards']:
   assert all(not blocked and step<.05 for blocked,step in r['doors'])
   assert all(all(w) for w in r['wings'])
- assert len(results["roseEvenAccess"])==9 and all(not any(row[1:]) for row in results["roseEvenAccess"])
+ assert results["nwLink"]
+ assert results["exchangeAccess"] and results["exchangePosts"]
+ assert len(results["roseEvenAccess"])==21 and {1057999252,1057999253,1057999254,284255044,284255045,284135118,284135119,284135120,132151445,132151676,284493410,284493418}.issubset({row[0] for row in results["roseEvenAccess"]}) and all(not any(row[1:]) for row in results["roseEvenAccess"])
  assert len(results["roseOddAccess"])==4 and all(access and clear for _,access,clear in results["roseOddAccess"])
  assert results["roseRails"] and all(abs(start-.865)<.01 for _,_,start,_ in results["roseva"])
  assert all(results["roseEight"]) and all(ok and step<.05 for ok,step,_,_ in results["roseva"])
@@ -1661,7 +1690,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert sorted(results["smoliana"])==[[i,0,True,True] for i in [1,2,3,4,5,6,7,9]]
  assert results["hotelCourt"]
  assert results["squareShopsOpen"]==[True]*3
- assert results["squareDoors"]==[True]*68
+ assert results["squareDoors"]==[True]*71
  assert all(results["eastStreets"])
  assert all(results["clinicAccess"]) and results["crystalFront"],(results["clinicAccess"],results["crystalFront"])
  assert all(not b and abs(h-3.1)<.01 for _,_,b,h in results["marketBays"]),results["marketBays"]

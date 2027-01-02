@@ -249,14 +249,6 @@ function cityWall(points,h,id,heights,kind){
     }
     // Ground floor cafe bays have their own frames and interior.
     if(id===108643514&&i===4&&!index&&Math.abs((j+.5)*step-length/2)<2.06){randomTown();continue}
-    if(id===132151666&&i===3&&[.25,.75].some(f=>Math.abs(j-Math.floor(n*f))===(index?1:0))){
-     randomTown()
-     continue
-    }
-    if(id===132151672&&length>30&&((index&&brigadeBay(n,j))||(!index&&dz<0&&brigadeEntry(n,j)))){
-     randomTown()
-     continue
-    }
     if(i===entrance&&!index&&Math.abs(mid-length/2)<w*.36+.97){
      randomTown() // keep all subsequent window variants stable
      continue

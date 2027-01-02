@@ -5,9 +5,8 @@ const clubFronts=new Map([
 ])
 function clubLane(id,edges,h){
  const institution=clubFronts.get(id)
- if(!institution&&![108637775,1058013869].includes(id))return
+ if(!institution&&id!==1058013869)return
  const targets={
-  108637775:[421,117],
   1058013869:[565,159]
  }
  const [x,z,title,ink]=institution||targets[id]
@@ -52,22 +51,69 @@ function clubLane(id,edges,h){
   box(m,1.1,-.28,3.55,.91,2.32,'#a39c90')
   return
  }
- if(id===108637775){
-  for(const t of [m-8,m+8]){
-   box(t,.27,1.44,6.8,2.82,.38,'#453337')
-   for(let j=-2;j<=2;j++)box(t+j*1.26,.5,1.49,1.15,2.33,.12,'#465057')
-   box(t,1.04,3.09,7.19,.21,2.32,'#583b33')
-   for(let j=-7;j<=7;j++)box(t+j*.47,2.12,2.92,.47,.37,.14,j%2?'#77382e':'#dfc392')
-   for(const s of [-1,1])box(t+s*3.31,1.94,1.5,.1,3,.1,'#37292c')
+}
+
+const sotniCourts={
+ 288092139:['komFour',komFourKit,komFourPlot,3],
+ 288092140:['komSix',komSixKit,komSixPlot,6],
+ 288092141:['komThree',komThreeKit,komThreePlot,3],
+ 288092142:['komFive',komFiveKit,komFivePlot,1],
+ 431283796:['komSeven',komSevenKit,komSevenPlot,2],
+ 1058013868:['komSevenEast',komSevenEastKit,komSevenEastPlot,1],
+ 288154271:['bankOffice',bankOfficeKit,bankOfficePlot,3],
+ 288154272:['bankThree',bankThreeKit,bankThreePlot,3],
+ 288154273:['bankTwelve',bankTwelveKit,bankTwelvePlot,1],
+ 288156454:['bankEight',bankEightKit,bankEightPlot,1],
+ 288156455:['bankTen',bankTenKit,bankTenPlot,1],
+ 288204936:['bankSix',bankSixKit,bankSixPlot,1],
+ 288204927:['sotni60',sotni60Kit,sotni60Plot],
+ 288204934:['sotniYard34',sotniYard34Kit,sotniYard34Plot],
+ 288204935:['sotniYard35',sotniYard35Kit,sotniYard35Plot]
+}
+const sotniCourtPaths=[],sotniCourtAccess=[]
+function addSotniCourt(id,edges){
+ const [name,kit,[doors,rails,areas],index=1]=sotniCourts[id],e=edges[index]
+ const [x,z]=edges[0].at(edges[0].l,0)
+ openParkKit(name,kit,x,z,0)
+ if(id===288154271){
+  const [,,title,ink]=clubFronts.get(id)
+  for(const [t,h,w,b,text] of [[e.l/2,3.21,4.74,.61,title],[e.l/2-1.76,1.87,.71,.41,houseNumbers[id]]]){
+   const [u,v]=e.at(t,.36)
+   letters(text,w,b,ink,u,h,v,e.A+Math.PI)
   }
  }
+ if(id===288204927){
+  facadePart('sotni60Stairs',x,0,z)
+  squareStairs.push({e,centre:doors[0],width:2.49,d:3.63,n:5,rise:.16,base:pad})
+  displayedBusinesses.push(['Бояриня',...e.at(e.l/2+.92,.19)])
+ }
+ const f=parkFrame(e.x,e.z,e.A)
+ for(const [t,d,w,b] of rails)f.solid(t,-d,w,b)
+ for(const [t,d,w,b] of areas)sotniCourtPaths.push([...e.at(t,d),e.dx,e.dz,w/2,b/2])
+ if(eastHomes[id]){
+  const setback=eastHomes[id][1]
+  yardApproaches.push({id,front:e,uDoor:doors[0],setback,walk:setback-3.55})
+ }
+ sotniCourtAccess.push({id,e,doors})
+}
+
+let sotniArchesFront
+function addSotniArches(e,side){
+ squareStairs.push({e:side,centre:side.l-2,width:2.8,d:1.95,n:3,rise:.14,base:pad})
+ displayedBusinesses.push(['Паладіум',...side.at(side.l-2,.35)])
+ sotniArchesFront=e
+ openParkKit('sotniArches',sotniArchesKit,e.x,e.z,0)
+ facadePart('sotniArchesStep',e.x,0,e.z)
+ const frame=parkFrame(e.x,e.z,e.A)
+ for(const [t,d,w,b] of sotniArchesRails)frame.solid(t,-d,w,b)
+ squareStairs.push({e,centre:e.l/2,width:15.2,d:2.28,n:1,rise:.15,base:pad})
+ displayedBusinesses.push(['Комод',...e.at(e.l/2,.27)])
 }
 
 // Front edge index, estimated window spacing and trim.
 const clubRows={
  98649724:[5,3.54,'#58636b'],
- 288092139:[3,3.4,'#52605c'],288092140:[6,4.25,'#63574f'],
- 288154268:[2,3.7,'#515453'],288154272:[3,3.23,'#735e51'],
+ 288154268:[2,3.7,'#515453'],
  288204939:[2,4.1,'#646057']
 }
 function clubRow(id,edges,levels,roof){
