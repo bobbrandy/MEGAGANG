@@ -760,6 +760,13 @@ function batch(geo,color,x,y,z,angle=0){
 <script src="assets/weirShopKit.js"></script>
 <script src="assets/weirMillKit.js"></script>
 <script src="assets/weirFrameKit.js"></script>
+<script src="assets/ctEightKit.js"></script>
+<script src="assets/ctFiveKit.js"></script>
+<script src="assets/ctNineteenKit.js"></script>
+<script src="assets/ctTwentyFourKit.js"></script>
+<script src="assets/ctTwentySixKit.js"></script>
+<script src="assets/ctCastleKit.js"></script>
+<script src="assets/ctNorthKit.js"></script>
 <script src="assets/pressYardKit.js"></script>
 <script src="assets/komShedKit.js"></script>
 <script src="assets/komDepotKit.js"></script>
@@ -825,6 +832,13 @@ for(let [k,d,levels,bridge,id,kind] of data){
   details(id,kind,points,h,roof,heights);continue
  }
  if(id===108637775){details(id,kind,points,h,roof,heights);continue}
+ if(centreFlats[id]){
+  const [name,kit]=centreFlats[id],[x,z]=points[0]
+  Object.assign(cityKit,kit)
+  facadePart(name+'House',x,0,z)
+  cityAdditions.push([name+'Site',x,0,z,0,1,1,true])
+  continue
+ }
  if(weirLots[id]||id===676054240||id===132154153||sotniCourts[id]){details(id,kind,points,h,roof,heights);continue}
  if(id===284493400){
   details(id,kind,points,h,roof,heights);continue

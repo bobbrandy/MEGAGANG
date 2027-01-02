@@ -115,6 +115,15 @@ function mlynovaEight(e,level){
 
 // Estimated openings by footprint edge (one-based). Share the window grid
 // with cityWall so a balcony never straddles two unrelated casements.
+const centreFlats={
+ 95928944:['ctEight',ctEightKit],
+ 96712877:['ctFive',ctFiveKit],
+ 98616297:['ctNineteen',ctNineteenKit],
+ 131542629:['ctTwentyFour',ctTwentyFourKit],
+ 284909388:['ctTwentySix',ctTwentySixKit],
+ 284909390:['ctCastle',ctCastleKit],
+ 1576361009:['ctNorth',ctNorthKit]
+}
 const millFlats=new Set([96712812,96712811,96712877,154283273,288048004,154283268,131542629,284909388])
 function millOpening(id,i,n,j,upper){
  const mid=Math.floor(n/2),pair=j===1||j===n-2
