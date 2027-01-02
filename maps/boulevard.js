@@ -26,7 +26,7 @@ function exchangeHouse(edges){
  const frame=parkFrame(e.x,e.z,e.A)
  for(const t of [-3,0,3])frame.solid(m+t,-40,.62,1.61)
  for(const t of [-1.5,1.5])frame.solid(m+t,-40,2.58,.48)
- for(const t of [-7,7])for(const d of [6.8,13.8])frame.solid(m+t,-d,2.2,5.75)
+ for(const t of [-7,7])for(const d of [6.6,11.9])frame.solid(m+t,-d,2.2,4.3)
 }
 
 // The front and rear stairs are meshes in the Blender site collection.

@@ -35,7 +35,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     tower=i in (13,14,15)
     h=18.49 if tower else 14.93
     bar(m,-.09,h/2-.6,L,.21,h+1.2,stone)
-    bar(m,.04,.32,L,.18,1.15,'625f59')
+    bar(m,.04,.32,L,.18,1.39,'433e3c')
     bar(m,.04,h+.24,L+.16,.32,.5,rib)
     bar(m,.05,h+.53,L+.23,.42,.09,metal)
     if tower:
@@ -52,6 +52,8 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
                 pane(t,7.04,1.34,1.91)
                 pane(t,10.96,1.32,.68)
                 bar(t+s*1.17,.16,8.94,.27,.39,11.9,rib)
+            for t in (m+s*3.23,m+s*9.95):
+                rod((t,.29,5.84),(t,2.92,4.71),.038,metal,n=6)
             bar(m+s*6.62,1.43,4.36,7.39,3.02,.16,metal)
             for k in range(8):
                 bar(m+s*(3.46+k*.91),1.46,4.88,.89,2.95,.09,blue)
@@ -91,10 +93,11 @@ for k in range(22):
     bar(m,1.02+2*k,.019,20.36 if k<10 else 11.6,1.984,.048,'a9a39b' if k%2 else 'aca7a0')
 bar(m,44.82,.019,11.6,1.644,.048,"aca7a0")
 for s in (-1,1):
-    for d in (6.8,13.8):
-        bar(m+s*7,d,.16,2.2,5.75,.31,'878477')
+    for d in (6.6,11.9):
+        bar(m+s*7,d,.16,2.2,4.3,.31,'878477')
+        bar(m+s*7,d,.31,2.08,4.18,.08,'5f5946')
         for k in range(5):
-            bar(m+s*7,d+(k-2)*1.09,.62,2.08,1.13,.77+.11*(k%2),'475733' if k%2 else '52643b')
+            bar(m+s*7,d+(k-2)*.79,.62,1.98,.83,.77+.11*(k%2),'475733' if k%2 else '52643b')
 # Double arch at the stop, separate from the canopy on the building.
 for t in (m-3,m,m+3):
     bar(t,40,1.26,.43,1.47,2.52,rib)
