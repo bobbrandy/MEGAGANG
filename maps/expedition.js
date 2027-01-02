@@ -107,7 +107,7 @@ const districtRun=(()=>{
   if(transport.locked)return
   if(code==='KeyQ'&&battle.dashCd<=0){
    sfx.play('dash')
-   battle.dash=.18;battle.dashCd=3;battle.immune=Math.max(.24,battle.immune)
+   battle.dash=.18;battle.dashCd=battle.dashInterval;battle.immune=Math.max(.24,battle.immune)
   }
   if(code==='Space'&&battle.jumps<2){sfx.play('jump',1,1+battle.jumps*.2);battle.vy=5.8;battle.jumps++}
  }

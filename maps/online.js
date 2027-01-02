@@ -314,7 +314,7 @@ const onlineCity=(()=>{
     rig.guard()
     if(runner)rig.dress(p)
     const body=rig.body
-    world.add(body);body.visible=true
+    (atb.active?atb.hall:world).add(body);body.visible=true
     a={rig,body,slot,type,id,remote:true,spawn:p.spawn,skin:rig.skin,stain:rig.stain,
      boss:!!mobs[slot]?.boss,goal:new V(),flash:0}
     actors.set(uid,a)
@@ -331,7 +331,7 @@ const onlineCity=(()=>{
    a.hp=runner?p.life*100:p.hp
    a.elite=p.elite
    if(runner){a.rig.label(p);a.rig.fx.sync(p)}
-   a.canHit=!runner||(hostile(p)&&!(p.paused||p.safe||safe))
+   a.canHit=!atb.active&&(!runner||(hostile(p)&&!(p.paused||p.safe||safe)))
    if(a.canHit)targets.push(a)
   }
   for(const raid of cityRaids)if(raid.target.canHit)targets.push(raid.target)
@@ -339,6 +339,7 @@ const onlineCity=(()=>{
  }
  function step(dt){
   if(!active()||paused())return
+  if(atb.active)return moveActors(dt)
   for(const raid of cityRaids)raid.step(dt)
   defeat=0
   for(const event of inbox){
@@ -388,6 +389,9 @@ const onlineCity=(()=>{
    battle.update(0)
    return
   }
+  moveActors(dt)
+ }
+ function moveActors(dt){
   for(const a of actors.values()){
    const {rig,body,goal}=a,alpha=1-Math.exp(-dt*17)
    const speed=Math.min(7,body.position.distanceTo(goal)*alpha/Math.max(.001,dt))
@@ -410,7 +414,7 @@ const onlineCity=(()=>{
  function snapshot(){
   const wave=[]
   mobs.forEach((m,slot)=>{
-   if(m.body.visible&&m.hp>0&&distance(m.body.position)<64)
+   if(!atb.active&&m.body.visible&&m.hp>0&&distance(m.body.position)<64)
     wave.push({...pose(m.body),slot,type:m.boss?undefined:waveKinds.indexOf(m.kind),spawn:m.spawn,hp:m.hp,elite:m.elite})
   })
   // An upgrade dialog may open on the same tick as a launch. Let it finish.
@@ -418,7 +422,7 @@ const onlineCity=(()=>{
   const profile=career.data.heroes[battle.heroId]
   return {key,ack,inventory:key?undefined:career.data.inventory,home:key?undefined:career.data.home,session:key?undefined:gameAccount.session,attack:attack(),launches,runner:{...pose(hero),hero:picker.selectedIndex,style:heroStyle(),
    worn:profile.worn.filter(Boolean),cut:profile.talents,
-   maxHp:battle.maxHp,life:Math.min(1,battle.hp/battle.maxHp),paused:paused()},mobs:wave,hits:outbox.splice(0)}
+   maxHp:battle.maxHp,life:Math.min(1,battle.hp/battle.maxHp),atb:atb.active,paused:atb.active||paused()},mobs:wave,hits:outbox.splice(0)}
  }
  const url='api/world',headers={'Content-Type':'application/json'}
  function leave(){
@@ -470,7 +474,7 @@ const onlineCity=(()=>{
     key=data.key;safe=data.safe
     battle.godMode=data.godMode===true
     if(!active()){restart();return}
-    if(joining&&battle.elapsed<2&&data.peers.some(p=>distance(p)<1)){
+    if(!atb.active&&joining&&battle.elapsed<2&&data.peers.some(p=>distance(p)<1)){
      const pos=hero.position
      for(let i=0;i<24;i++){
       const angle=data.id*2.4+i*2.4,r=1.8+i*.18
@@ -480,10 +484,11 @@ const onlineCity=(()=>{
      }
     }
     for(const event of data.hits)if(event.seq>ack){inbox.push(event);ack=event.seq}
+    if(atb.active){sync(data.peers.filter(p=>p.atb));return}
     parkRaid.sync(data.raid,!paused())
     vegaRaid.sync(data.vega,!paused())
     marketRaid.sync(data.market,!paused())
-    sync(data.peers)
+    sync(data.peers.filter(p=>!p.atb))
    }
   }catch(error){
    if(version===generation){battle.godMode=false;status(null);clear();delay=1200;console.warn('Онлайн',error)}
@@ -494,5 +499,6 @@ const onlineCity=(()=>{
  }
  addEventListener('pagehide',leave)
  addEventListener('pageshow',e=>{if(e.persisted)restart()})
- return {step,hit,launch,restart,setProfile,tint,district,shoulder,spawnScale,get targets(){return targets},get peers(){return peers}}
+ function changeRoom(){clear();outbox=[];launches=[]}
+ return {changeRoom,step,hit,launch,restart,setProfile,tint,district,shoulder,spawnScale,get targets(){return targets},get peers(){return peers}}
 })()

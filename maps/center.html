@@ -1141,7 +1141,7 @@ function reset(){cameraReach=Infinity;resetFacing();const [x,z,heading]=selectin
 </script><script src="assets/faces.js"></script><script src="assets/crowd.js"></script><script src="assets/altFace.js"></script><script src="assets/shepherd.js"></script><script src="crowd.js"></script><script src="shepherd.js"></script><script src="hooligans.js"></script><script src="progression.js"></script><script src="assets/effectSamples.js"></script><script src="assets/cityAudio.js"></script><script src="shawarma-sound.js"></script><script src="sound.js"></script><script src="arsenal.js"></script><script src="assets/weaponModels.js"></script><script src="equipment.js"></script><script src="brush.js"></script><script src="bogdan.js"></script><script src="trading.js"></script><script src="assets/revo.js"></script><script src="revo.js"></script><script src="actions.js"></script><script src="transport.js"></script><script src="minibus-data.js"></script><script src="minibus.js"></script><script>
 </script><script>
 dress()
-</script><script src="assets/yodaFace.js"></script><script src="assets/maksimFace.js"></script><script src="guitar.js"></script><script src="assets/class-skins.js"></script><script src="assets/meme-portraits.js"></script><script src="friends.js"></script><script src="vibecoder.js"></script><script src="assets/yarikHair.js"></script><script src="assets/heroHair.js"></script><script src="talents.js"></script><script src="homes.js"></script><script src="assets/gear.js"></script><script src="assets/clinic.js"></script><script src="assets/clinicModel.js"></script><script src="assets/atlant.js"></script><script src="assets/atlantModel.js"></script><script src="gear-room.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="assets/panini.js"></script><script src="park-raid.js"></script><script src="online.js"></script><script src="assets/little-bro.js"></script><script src="roles.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
+</script><script src="assets/yodaFace.js"></script><script src="assets/maksimFace.js"></script><script src="guitar.js"></script><script src="assets/class-skins.js"></script><script src="assets/meme-portraits.js"></script><script src="friends.js"></script><script src="vibecoder.js"></script><script src="assets/yarikHair.js"></script><script src="assets/heroHair.js"></script><script src="talents.js"></script><script src="homes.js"></script><script src="assets/gear.js"></script><script src="assets/clinic.js"></script><script src="assets/clinicModel.js"></script><script src="assets/atlant.js"></script><script src="assets/atlantModel.js"></script><script src="gear-room.js"></script><script src="expedition.js"></script><script src="run-menu.js"></script><script src="tutorial.js"></script><script src="menu-portrait.js"></script><script src="assets/panini.js"></script><script src="park-raid.js"></script><script src="assets/atb-panel.js"></script><script src="assets/atb.js"></script><script src="atb.js"></script><script src="online.js"></script><script src="assets/little-bro.js"></script><script src="roles.js"></script><script src="menu.js"></script><script src="navigation.js"></script><script src="first-person.js"></script><script src="showcase.js"></script><script src="performance.js"></script><script>
 onkeydown=e=>{
  if(battle.demo){showroom.key(e);return}
  if(selecting)return
@@ -1149,7 +1149,8 @@ onkeydown=e=>{
   if(e.code==='KeyP'&&!e.repeat)resumeRun()
   return
  }
- if(battle.paused){battle.key(e);return}if(e.code==="KeyM"||e.code==="KeyP"||(expanded&&e.code==="Escape")){
+ if(atb.active&&e.code==="KeyM")return
+if(battle.paused){battle.key(e);return}if(e.code==="KeyM"||e.code==="KeyP"||(expanded&&e.code==="Escape")){
  if(!e.repeat){if(e.code==="KeyM"||expanded)toggleMap(!expanded);else pauseRun()}
  return
 }
@@ -1157,6 +1158,12 @@ if(expanded)return
 if(revo.active&&e.code!=='KeyV'&&e.code!=='KeyR'){
  // Remember held movement keys for the first frame back under player control.
  keys[e.code]=1
+ return
+}
+if(atb.active&&e.code==='KeyE'&&!e.repeat){atb.act();return}
+if(atb.active){
+ if(e.code==='KeyX'&&!e.repeat)atb.leave()
+ else keys[e.code]=1
  return
 }
 if(!tutorial.active&&!e.repeat&&minibus.input(e.code))return;if(!e.repeat)districtRun.input(e.code);if(e.code==="KeyV"&&!e.repeat)toggleView();keys[e.code]=1;if(e.code==='KeyR'&&!e.repeat)pauseRun('restart')}
@@ -1180,6 +1187,7 @@ function simulateRun(t,dt,eyes,finalStep){
  }
  const dizzy=battle.coffee>0&&battle.coffee<=.5
  hero.rotation.z=(dizzy?.105*Math.sin(battle.coffee*Math.PI*4):0)
+ if(!battle.dash&&!revo.active)v*=battle.stride
  if(roles.supported())v*=1.15
  if(!revo.active)v*=battle.dash&&!dizzy?1:caffeine
  const oldX=p.x,oldZ=p.z
@@ -1189,6 +1197,7 @@ function simulateRun(t,dt,eyes,finalStep){
   if(free(p.x+dx/slices,p.z))p.x+=dx/slices
   if(free(p.x,p.z+dz/slices))p.z+=dz/slices
  }
+ if(atb.enter())return 0
  battle.running=!!(a||b)&&!transport.locked&&(p.x!==oldX||p.z!==oldZ)
  p.y=footHeight(p.x,p.z)+battle.air
  if(!transport.locked)hero.rotation.y=-yaw-(eyes?0:Math.atan2(a,b))
@@ -1218,13 +1227,16 @@ function loop(t){
  if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}
  if(battle.demo){showroom.step(t,dt);requestAnimationFrame(loop);return}
  if(selecting){webPreview(t);requestAnimationFrame(loop);return}
+ atb.show()
  onlineCity.step(dt)
  if(expanded||battle.paused){requestAnimationFrame(loop);return}
+ if(atb.active){atb.frame(t,dt);requestAnimationFrame(loop);return}
  // Keep collision and weapon timing stable below 20 fps.
  const steps=Math.max(1,Math.ceil(dt/.05)),slice=dt/steps
  let speed=0
  for(let i=0;i<steps;i++){
   speed=simulateRun(t-(steps-1-i)*slice*1000,slice,eyes,i===steps-1)
+  if(atb.active){atb.frame(t,0);requestAnimationFrame(loop);return}
   if(battle.paused||runMenu.open)break
  }
  avenue.update(hero.position.x,hero.position.z)
