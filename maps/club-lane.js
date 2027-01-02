@@ -2,7 +2,11 @@
 const clubFronts=new Map([
  [288154271,[439,31,'ДЕРЖАВНА НОТАРІАЛЬНА КОНТОРА','#193757']],
 ])
+const millBarriers=[]
 const sotniCourts={
+ 96712817:['millSix',millSixKit,millSixPlot,4],
+ 154283273:['millSeven',millSevenKit,millSevenPlot,3],
+ 154283274:['millNine',millNineKit,millNinePlot,0],
  96712812:['millFour',millFourKit,millFourPlot,2],
  96712811:['millFourA',millFourAKit,millFourAPlot,2],
  96712813:['preNine',preNineKit,preNinePlot,3],
@@ -43,6 +47,25 @@ const sotniCourtPaths=[],sotniCourtAccess=[]
 function addSotniCourt(id,edges,[x,z]){
  const [name,kit,[doors,rails,areas],index=1]=sotniCourts[id],e=edges[index]
  openParkKit(name,kit,x,z,0)
+ if(id===96712817||id===154283273||id===154283274){
+  const [steps,titles,solids]=id===96712817?millSixShops:id===154283273?millSevenShops:millNineShops
+  facadePart(name+'Stairs',x,0,z)
+  for(const [i,a,t,b,w,d] of solids){
+   const [u,v]=id===154283274?[x,z]:[edges[i].x,edges[i].z]
+   parkFrame(u,v,a).solid(t,b,w,d)
+   millBarriers.push([u+t*Math.cos(a)+b*Math.sin(a),v-t*Math.sin(a)+b*Math.cos(a)])
+  }
+  if(id===154283274){
+   const [u,v]=e.at(5.3,4.63)
+   if(free(u,v))plantTree(u,v,1,9.3,5.3)
+  }
+  for(const [centre,width,d,n,rise] of steps)squareStairs.push({e,centre,width,d,n,rise,base:pad})
+  for(const [text,t,d,y,w,h,c] of titles){
+   const [u,v]=e.at(t,d)
+   letters(text,w,h,c,u,y,v,e.A+Math.PI)
+   displayedBusinesses.push([text,u,v])
+  }
+ }
  if(id===96712812){
   const street=edges[4]
   for(const [t,h] of [[4.5,9.6],[27.2,12.4]]){
