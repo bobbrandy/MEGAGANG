@@ -62,7 +62,11 @@ with sync_playwright() as pw:
       const random=Math.random
       try{Math.random=()=>.01;battle.kill({xp:1})}finally{Math.random=random}
       combat(.05);check(battle.damageByWeapon.bro===5,'brother hit')
-      start('Малий');check(battle.capacity===2&&battle.cooldown('voice')===1.1/1.3,'attack speed')
+      const squad=()=>world.children.filter(o=>o.visible&&o.children.some(c=>c.punch))
+      check(squad().length===1&&squad()[0].children.find(c=>c.punch).position.z<-.15,'punch pose')
+      try{Math.random=()=>.01;for(let i=0;i<3;i++)roles.summon()}finally{Math.random=random}
+      check(squad().length===3&&squad().every(o=>o.children.length===4),'squad')
+      start('Малий');check(squad().length===0,'squad reset');check(battle.capacity===2&&battle.cooldown('voice')===1.1/1.3,'attack speed')
       const parts=talents.base('bogdanchik',0,[],false,false)
       check(parts[0].material.map.image.src===rolePhotos.bogdanchik.face&&parts[1].visible,'schoolboy')
       check(!talents.base('bogdanchik',0,[],true,false).includes(parts[1]),'hair under cap')
