@@ -6088,7 +6088,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284464260,0.11,253.84,49.7952132,30.1050574,0/0,вулиця Академіків Гродзинських,17,detached,73.59,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.104931%2C49.795516&panorama%5Bdirection%5D=177.136931%2C4&panorama%5Bfull%5D=true,gro17,estimated,tested
 284464261,33.07,224.12,49.7954804,30.1055151,0/0,вулиця Академіків Гродзинських,13,detached,102.4,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.105410%2C49.795781&panorama%5Bdirection%5D=197.798622%2C4&panorama%5Bfull%5D=true,gro13,estimated,tested
 284493398,-14.88,299.11,49.7948062,30.1048492,-1/0,Росева вулиця,,detached,190.33,,,,game,,base,,
-284493400,318.87,224.11,49.7954804,30.1094844,0/0,вулиця Героїв 72-ї Бригади,15,office,281.6,,,,game,,base,,
+284493400,318.87,224.11,49.7954804,30.1094844,0/0,вулиця Героїв 72-ї Бригади,15,office,281.6,,,,game,https://hotelcentralua.blogspot.com/,central15,partial,tested
 284493402,237.64,289.8,49.7948899,30.1083562,0/0,Росева вулиця,6,yes,150.28,,,,game,,roseBank,partial,tested
 284493404,250.13,271.22,49.7950569,30.1085298,0/0,Росева вулиця,4,detached,368.91,,,,game,,roseFour,partial,tested
 284493409,201.74,262.49,49.7951354,30.1078577,0/0,Росева вулиця,8,detached,217.28,,,,game,,roseEight,estimated,tested

@@ -395,112 +395,14 @@ function brigadeBank(edges){
  }
 }
 
-// Hotel street elevation from the exterior photo. Bank and courtyard bays estimated.
-function centralHotel(edges,levels,roof,podium){
- const h=levels[5],frame='#e2ded1'
- for(const [i,e] of edges.entries()){
-  const {boxAt:b,l}=e,m=l/2
-  b(m,.16,h-.29,l+.22,.86,.54,roof)
-  b(m,.24,h+.17,l+.34,.09,.66,'#282831')
-  for(const y of [levels[1],levels[2]])b(m,.06,y,l,.095,.16,frame)
-  if(i!==2&&i!==3)b(m,.06,.53,l,.095,.16,frame)
-  if(i===3){
-   const [[x,z],[u,v]]=podium.slice(3,5)
-   const span=Math.hypot(u-x,v-z),angle=-Math.atan2(v-z,u-x)
-   const side=(t,d,y,w,H,D,c)=>batch(new T.BoxGeometry(w,H,D),c,x+t*Math.cos(angle)+d*Math.sin(angle),y,z-t*Math.sin(angle)+d*Math.cos(angle),angle)
-   side(span/2,.035,.53,span,.08,.08,frame)
-   for(const t of [2.4,6.1,9.8,13.5]){
-    boulevardPane(side,t,-.03,1.93,1.43,1.39,frame,2,'#607880')
-    side(t,.12,2.98,.43,.075,.26,'#474443')
-    side(t,.13,2.93,.36,.045,.19,'#fff0cf')
-   }
-  }
-  if(i>=4&&i<=6){
-   for(let y=.95;y<levels[2];y+=.97)b(m,.012,y,l,.035,.035,'#c7c0ad')
-   for(let y=levels[2]+.12;y<h-.8;y+=.16)b(m,.006,y,l,.018,.018,'#d7ad8a')
-  }
-  if(i===5){
-   b(.52,.05,h/2,1.04,h-.8,.13,'#49464a')
-   for(let j=1;j<5;j++)boulevardPane(b,.63,.1,levels[j]+1.36,.74,1.86,frame,1)
-  }else if(l>3.5){
-   for(let j=0;j<5;j++){
-    if((i===3||i===6)&&!j)continue
-    const n=i===4?(j<2||j===4?2:4):Math.round(l/2.65)
-    for(let k=0;k<n;k++){
-     const t=(k+.5)*l/n
-     boulevardPane(b,t,.04,levels[j]+(j?1.39:1.93),l/n*(n===4?.56:.7),j===4?1.31:j<2?1.99:1.63,frame,j>=2&&n===4?1:2,j?undefined:'#607880')
-    }
-   }
-  }
-  if(i===5||i===6){
-   const metalFrame='#343739',bank=i===6,w=bank?l-.6:2.66
-   boulevardPane(b,m,.08,1.5,w,2.93,frame,bank?8:3,'#607880')
-   const door=bank?w/8:w/3
-   for(const side of [-1,1]){
-    b(m+side*door,.29,1.22,.065,2.44,.09,metalFrame)
-    b(m+side*.11,.39,1.16,.038,.61,.056,metalFrame)
-   }
-   b(m,.29,1.22,.052,2.44,.09,metalFrame)
-   b(m,.29,2.44,door*2,.085,.09,metalFrame)
-   b(m,.65,3.06,w+.31,.16,1.46,bank?'#446960':roof)
-   if(bank){
-    const [x,z]=e.at(m,.27)
-    letters('OTP Bank',4.1,.78,'#f1f0e9',x,3.58,z,e.A+Math.PI)
-    displayedBusinesses.push(['OTP Bank',x,z])
-   }
-  }
-  if(i===5){
-   for(const y of [9.4,13.8])b(.11,.69,y,.07,.07,1.42,roof)
-   b(.11,1.09,11.6,.16,4.86,.86,roof)
-   for(let j=0;j<6;j++)for(const side of [-1,1]){
-    const [x,z]=e.at(.11+side*.095,1.09)
-    letters('ГОТЕЛЬ'[j],.84,.79,frame,x,13.6-j*.8,z,e.A+side*Math.PI/2)
-   }
-  }
-  if(i===5)for(const [t,y] of [[1.82,14.2],[2.65,14.2],[1.84,12.85],[1.85,9.95],[2.68,9.95],[2.23,6.1]]){
-   b(t,.22,y,.72,.52,.45,'#d7cec0')
-   b(t,.455,y,.41,.38,.04,'#676360')
-   for(let k=-2;k<=2;k++)b(t,.49,y+k*.075,.42,.019,.02,'#aca79e')
-  }
-  if(i===4){
-   for(const [name,y,w] of [['ГОТЕЛЬ',10.91,2.53],['ЦЕНТРАЛЬНИЙ',10.29,5.55]]){
-    const [x,z]=e.at(m,.21)
-    b(m,.1,y,w,.54,.18,'#895433')
-    letters(name,w,.54,'#895433',x,y,z,e.A+Math.PI)
-   }
-  }
- }
- hotelLink(levels,roof)
- pitchedRoof(284493400,h,roof,edges)
-}
-
-// The street photo shows a glazed link above a walk-through opening.
-// Depth inferred from the narrowing gap between ways 284493400 and 132151667.
-function hotelLink(levels,roof){
- const brick='#c48560',metal='#393739',stone='#aaa498',trim='#e1ddd2'
- const box=(t,d,y,w,h,b,c)=>batch(new T.BoxGeometry(b,h,w),c,326.99+d,y,232.88+t)
- const base=levels[1]-.59,top=levels[3]+.52
- box(0,-1.86,(base+top)/2,1.93,top-base,3.72,stone)
- box(0,-1.86,base,1.96,.14,3.79,metal)
- box(0,-1.86,top,2.1,.37,4.04,roof)
- for(const y of [base+.18,levels[1],levels[2]])box(0,.026,y,1.9,.072,.11,trim)
- boulevardPane(box,0,0,levels[1]+1.32,1.56,1.81,trim,3)
- const deck=levels[2]+.16
- box(0,.11,(deck+top)/2,1.69,top-deck,.27,brick)
- boulevardPane(box,0,.24,deck+1.14,1.12,2.18,trim,2)
- const face=new T.Shape()
- face.moveTo(-.85,0);face.lineTo(.85,0);face.lineTo(0,.79);face.closePath()
- batch(new T.ExtrudeGeometry(face,{depth:3.98,bevelEnabled:false}),brick,323.28,top,232.88,Math.PI/2)
- for(const side of [-1,1])batch(new T.BoxGeometry(4.23,.12,1.39).rotateX(side*.745),metal,325.22,top+.43,232.88+side*.44)
- batch(new T.CylinderGeometry(.213,.213,.09,18).rotateZ(Math.PI/2),'#575450',327.29,top-.24,232.88)
- batch(new T.TorusGeometry(.221,.044,6,20),trim,327.35,top-.24,232.88,Math.PI/2)
- // Rounded balcony slab and wrought iron rail.
- batch(new T.CylinderGeometry(.74,.74,.15,24),stone,327.34,deck,232.88)
- for(let j=0;j<=16;j++){
-  const a=Math.PI*j/16,t=.69*Math.cos(a),d=.36+.69*Math.sin(a)
-  box(t,d,deck+.54,.028,.98,.028,metal)
- }
- for(const y of [.23,.93,1.04])batch(new T.TorusGeometry(.69,.023,5,24,Math.PI).rotateX(Math.PI/2),metal,327.35,deck+y,232.88,Math.PI/2)
+let central15Front
+function centralHotel(edges){
+ const [x,z]=edges[0].at(edges[0].l,0)
+ openParkKit('central15',central15Kit,x,z,0)
+ const bank=edges[6]
+ central15Front=[edges[5],bank]
+ displayedBusinesses.push(['OTP Bank',...bank.at(bank.l/2,.27)])
+ for(const t of [1.13,bank.l-1.13])parkFrame(...bank.at(t,2.28),bank.A).solid(0,0,1.66,1.69)
 }
 
 // Share exact window axes with the wall generator. Positive values are balcony

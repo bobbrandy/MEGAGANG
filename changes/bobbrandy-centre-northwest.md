@@ -57,3 +57,11 @@ bobbrandy, ветка bobbrandy/centre-northwest. tools/brigade-flats.py при�
 Проверить балкон от (333,269), двери от (334,251) и (331,235), пройти от (329,233) на запад между домом и гостиницей. Прошли проверка экспорта после открытия сцены, сверка реестра, sh tools/check-js.sh, tools/route-check.py и просмотр в Chrome с обеих сторон прохода. В партии 16 из 35.
 
 Три замера tools/city-check.py --facades при ширине 1152 дали 59,99–60,00 FPS.
+
+## Гостиница «Центральний» на Героев 72-й Бригады, 15
+
+bobbrandy, ветка bobbrandy/centre-northwest. По [фотографии в публикации 2008 года](https://hotelcentralua.blogspot.com/) сверены оконные оси кирпичного фасада, вывески, кондиционеры, балкон над проходом и посадки. Дата самой фотографии неизвестна. [Панорама Яндекса 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109914%2C49.795502&panorama%5Bdirection%5D=266%2C11&panorama%5Bfull%5D=true) показывает стеклянный фронтон и ProCredit Bank. Сохранена игровая вывеска OTP Bank до уточнения актуального арендатора. Двор, глубина перехода, размеры кровли и отделка со стороны банка частично оценочные.
+
+Запустить tools/central15.py через bpy, результат в models/central15-284493400.blend и maps/assets/central15Kit.js. Подключение и коллизии в maps/center.html, maps/district.js и maps/mudroho.js. Проверить от (352,222) оба крыла, от (338,212) вход между деревьями, от (329,233) проход к двору. Подоконники скорректированы по уклону земли. В tools/route-check.py проверяются оба входа и две клумбы, сохранена проверка сквозного прохода бегом в обе стороны. Обновлены tools/city-inventory.py, survey и CITY_PROGRESS.md. В партии 17 из 35.
+
+Прошли sh tools/check-js.sh, tools/route-check.py, сравнение реестра, 9 ракурсов Chrome и три замера tools/city-check.py --facades при ширине 1152, от 59,98 до 60,00 FPS.

@@ -1041,6 +1041,9 @@ test.brigadeBankDoors=[4.04,18.08].map(t=>{
  return [path.every(p=>free(...p)),[-1,1].every(s=>!free(...e.at(t+s*1.49,1.46))&&!free(...e.at(t+s*2.35,1.61))),Math.max(...y.slice(1).map((v,i)=>Math.abs(v-y[i])))]
 })
 // From the street through the entire link into the courtyard, both directions.
+test.central15Doors=central15Front.map(e=>[-.35,0,.35].every(s=>
+ Array.from({length:43},(_,j)=>yardClear(...e.at(e.l/2+s,.86+j*.1))).every(Boolean)))
+test.central15Trees=[1.13,central15Front[1].l-1.13].every(t=>!free(...central15Front[1].at(t,2.28)))
 test.centralPassage=[-1,1].map(dir=>{
  const walk=Array.from({length:241},(_,i)=>{
   const x=dir<0?330-i*.1:306+i*.1
@@ -1561,6 +1564,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeWalks"]==[True,True]
  assert all(clear and solid and step<.19 for clear,solid,step in results["brigadeBankDoors"])
  assert all(clear and step<.19 for clear,step in results["centralPassage"])
+ assert results["central15Doors"]==[True,True] and results["central15Trees"]
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])
  assert results["brigadeThree"]
