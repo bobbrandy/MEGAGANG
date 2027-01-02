@@ -12,7 +12,7 @@ renderer.setSize(1040,624);camera.aspect=1040/624;camera.fov=65;camera.updatePro
 renderer.debug.onShaderError=(gl,p,v,f)=>{throw Error(gl.getShaderInfoLog(v)+gl.getShaderInfoLog(f))}
 for(const name of [...Object.keys(avenue.starts),'cityRandom','market']){
  document.getElementById('spawnSite').value=name
- document.querySelector('#start').click()
+ document.querySelector('#start').click();document.querySelector('#weaponPicker [data-weapon]').click()
  const {x,y,z}=hero.position
  result[name]={x,z,y,free:free(x,z),tiles:avenue.loaded.size,active:mobs.filter(m=>m.body.visible).length}
  camera.position.set(x,y+1.66,z);camera.rotation.set(.095,-yaw,0,'YXZ')

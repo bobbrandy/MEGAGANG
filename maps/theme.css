@@ -4,17 +4,17 @@
  --edge:1px solid #fffbed4a;
  --sticker:4px 4px var(--purple),7px 8px #100c1a99;
 }
-:is(#runMenu,#account,#career,#menuKeys,#reward,#showcase,#lesson,#route,#combatHud) :is(h2,h3,strong,small,summary,button,select),
+:is(#weaponPicker,#runMenu,#account,#career,#menuKeys,#reward,#showcase,#lesson,#route,#combatHud) :is(h2,h3,strong,small,summary,button,select),
 #mode,#online,#runInventory,#streetPrompt,#touchControls button{
  font-family:var(--display);font-weight:700;letter-spacing:.025em
 }
-:is(#account,#runMenu,#career,#showcase,#lesson,#reward,#menuKeys,#route) :is(h2,h3,strong,small,summary,button,select),
+:is(#weaponPicker,#account,#runMenu,#career,#showcase,#lesson,#reward,#menuKeys,#route) :is(h2,h3,strong,small,summary,button,select),
 #mode,#online,#streetPrompt,#combatHud :is(.level,.waveStatus,.passive,.loadout){text-transform:uppercase}
-:is(#runMenu,#account,#career,#showcase,#lesson),#lobby #menuKeys{
+:is(#weaponPicker,#runMenu,#account,#career,#showcase,#lesson),#lobby #menuKeys{
  background:var(--paper);color:var(--milk);border:var(--edge);border-top:4px solid var(--lime);
  border-radius:0;box-shadow:var(--sticker)
 }
-:is(#runMenu,#account,#career,#menuKeys)::backdrop,#reward{
+:is(#weaponPicker,#runMenu,#account,#career,#menuKeys)::backdrop,#reward{
  background:radial-gradient(#b987ff18 1px,transparent 1.2px) 0 0/5px 5px,linear-gradient(150deg,#100d19ed,#291642dc)
 }
 :is(#runMenu,#account,#career,#reward) h2,#lobby #menuKeys h2{
@@ -88,3 +88,14 @@ body :focus-visible{outline:2px solid var(--lime);outline-offset:2px}
  #lobby .utilities #accountOpen{max-width:12em}
  #lobby .utilities button:not(#fullMenu){padding-inline:.58em}
 }
+
+#weaponPicker{width:min(1060px,95vw);max-height:92dvh;padding:clamp(16px,3vw,34px);overflow:auto}
+#weaponPicker h2{margin:.12em 0 .45em;font-size:clamp(26px,4vw,48px);line-height:1.1}
+#weaponPicker small{color:var(--lime);font-size:16px}
+#weaponPicker>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px}
+#weaponPicker button{position:static;transform:none;padding:14px;color:var(--milk);font-size:19px;text-align:left;cursor:pointer}
+#weaponPicker>div button{display:grid;grid-template-columns:44px 1fr;align-content:start;align-items:center;gap:8px}
+#weaponPicker svg{width:44px}
+#weaponPicker span{grid-column:1/-1;font:14px/1.35 system-ui;text-transform:none;letter-spacing:normal}
+#weaponPicker button:is(:hover,:focus-visible){color:var(--lime);outline:2px solid var(--lime)}
+#weaponPicker>button{margin-top:14px;padding:8px 26px}

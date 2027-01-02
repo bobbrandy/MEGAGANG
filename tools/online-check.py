@@ -26,7 +26,7 @@ def visit(name=None):
       window.frozen=true
       await new Promise(resolve=>requestAnimationFrame(resolve))
       scene.requestPointerLock=()=>{}
-      document.querySelector('#start').click()
+      document.querySelector('#start').click();document.querySelector('#weaponPicker [data-weapon]').click()
     }""")
     return page
 

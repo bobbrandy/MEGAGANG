@@ -15,7 +15,8 @@ check(picker.length===expected.length)
 for(const [index,weapon] of expected.entries()){
  picker.selectedIndex=index;picker.onchange()
  check(!document.querySelector('#choices'))
- check(document.querySelector('#starter').textContent.endsWith(arsenal.weapons[weapon][0]))
+ const title=document.querySelector('#starter').textContent
+ check(title===(heroIds[index]==='evgeniy'?'':roles.list[heroIds[index]]?.[1]||''))
  startLesson()
  check(tutorial.active&&!mobs.some(m=>m.body.visible))
  check(battle.items[0].id===weapon&&runRules.boost()===0)
@@ -39,7 +40,12 @@ for(const [index,weapon] of expected.entries()){
  resumeButton.click()
  check(selecting&&!tutorial.active)
 }
+document.querySelector('#start').click();check(selecting&&weaponPicker.open)
+weaponPicker.querySelector(':scope > button').click()
+check(selecting&&!weaponPicker.open)
 document.querySelector('#start').click()
+weaponPicker.querySelector('[data-weapon="paint"]').click()
+check(battle.items.length===1&&battle.items[0].id==='paint'&&!weaponPicker.open)
 check(!tutorial.active&&battle.wave.count===4&&mobs.some(m=>m.body.visible)&&battle.immune===0)
 document.body.setAttribute('data-audit',JSON.stringify(audit))
 """

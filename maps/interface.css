@@ -6,7 +6,7 @@
  --selected:url(assets/ui/selected.png);--pad:url(assets/ui/pad.png)
 }
 #lobby #panel h1{background:url(assets/ui/title.png) center 58%/contain no-repeat;height:42%}
-#lobby .tear:before,#lobby .utilities,#account,#career,#menuKeys,#runMenu,#runStats,#lesson,#showcase,#reward section,#route>div,#touchZoom,#online,#runInventory,#streetPrompt:not(:empty),#busNotice:not(:empty){
+#lobby .tear:before,#lobby .utilities,#account,#career,#menuKeys,#weaponPicker,#runMenu,#runStats,#lesson,#showcase,#reward section,#route>div,#touchZoom,#online,#runInventory,#streetPrompt:not(:empty),#busNotice:not(:empty){
  background-image:var(--panelArt)!important;background-size:100% 100%!important
 }
 body button,body select:not(#character),#account input,#stick{

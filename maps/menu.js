@@ -11,7 +11,8 @@ const heroDefaults={
  maksim:['guitar','#57E5FF'],
  guitarist:['guitar','#E0A569']
 }
-function startingWeapon(){return heroDefaults[heroIds[picker.selectedIndex]][0]}
+let runWeapon=null
+function startingWeapon(){return runWeapon??heroDefaults[heroIds[picker.selectedIndex]][0]}
 function heroStyle(){return heroDefaults[heroIds[picker.selectedIndex]][2]??0}
 function selectHero(){
  const id=heroIds[picker.selectedIndex],i=heroStyle()
@@ -27,7 +28,7 @@ function selectHero(){
  outfit(i);bogdanLook(id==='bogdan',i);friendLook(id,i)
  equipmentRoom.wear(career.data.heroes[id])
  lightActor(hero);battle.preview()
- document.querySelector('#starter').textContent=[roles.list[id]?.[1],arsenal.weapons[weapon][0]].filter(Boolean).join(' · ')
+ document.querySelector('#starter').textContent=id==='evgeniy'?'':roles.list[id]?.[1]||''
  document.querySelector('#weaponInfo').textContent=roles.list[id]?.[2]||arsenal.weapons[weapon][1]
  document.querySelector('header small').textContent=heroName.toUpperCase()+' · ЦЕНТР'
 }
@@ -47,6 +48,7 @@ document.querySelectorAll('.heroes button').forEach((btn,i)=>btn.onclick=()=>cyc
 picker.onchange=selectHero
 selectHero()
 function menu(open,training=tutorial.active){
+ if(open||training)runWeapon=null
  if(open&&career.isGuest)career.guest()
  onlineCity.restart()
  tutorial.reset(!open&&training)
@@ -81,7 +83,36 @@ function prepareRun(ready){
 document.querySelector('#pickHero').onclick=()=>prepareRun(true)
 document.querySelector('#backHero').onclick=()=>prepareRun(false)
 document.querySelector('#trainingStart').onclick=()=>menu(false,true)
-document.querySelector('#start').onclick=()=>menu(false,false)
+const weaponPicker=document.createElement('dialog')
+weaponPicker.id='weaponPicker'
+weaponPicker.setAttribute('aria-labelledby','weaponHeading')
+weaponPicker.innerHTML='<small></small><h2 id="weaponHeading">Вибери стартову зброю</h2><div></div><button type="button">‹ Назад</button>'
+document.body.append(weaponPicker)
+weaponPicker.querySelector('button').onclick=()=>weaponPicker.close()
+document.querySelector('#start').onclick=()=>{
+ const id=heroIds[picker.selectedIndex]
+ const grid=weaponPicker.querySelector('div')
+ grid.replaceChildren()
+ weaponPicker.querySelector('small').textContent=heroName+' · Вибери одну зброю, щоб почати забіг'
+ const first=heroDefaults[id][0]
+ // A solo starter must be able to earn the first level without another weapon.
+ for(const key of new Set([first,...Object.keys(arsenal.weapons)])){
+  const [name,desc,damage]=arsenal.weapons[key]
+  if(!damage||!personalWeaponAllowed(key,id))continue
+  const button=document.createElement('button')
+  button.dataset.weapon=key
+  button.innerHTML=battle.icon(key)+'<strong>'+name+'</strong><span>'+desc+'</span>'
+  button.onclick=()=>{
+   if(!weaponPicker.open)return
+   runWeapon=key
+   weaponPicker.close()
+   menu(false,false)
+  }
+  grid.append(button)
+ }
+ weaponPicker.showModal()
+ weaponPicker.scrollTop=0
+}
 mode.onclick=()=>pauseRun()
 menu(true)
 

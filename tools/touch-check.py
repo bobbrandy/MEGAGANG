@@ -61,6 +61,7 @@ with sync_playwright() as pw:
     page.set_viewport_size({'width':844,'height':390})
     assert not page.is_visible('#route')
     page.tap('#start')
+    page.tap('#weaponPicker [data-weapon]:first-child')
     advance(4)
     assert page.is_visible('#touchJump')
     page.evaluate("""()=>{

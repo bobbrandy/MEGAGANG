@@ -53,6 +53,7 @@ body.selecting a{z-index:3;background:none;box-shadow:none;border:0;opacity:.72;
 #lobby .heroes button{border:1px solid #fff5;width:1.44em;height:1.44em;font:normal 1.8em/1 Arial}
 #lobby #starter{top:52%;font:700 1.55em StreetOswald,sans-serif;text-transform:uppercase;color:var(--tone)}
 #lobby button svg,#lobby .pin{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+#lobby #starter:empty+#weaponInfo{top:53%;height:15.5%}
 #lobby #weaponInfo{top:59.5%;height:9%;width:100%;margin:0;font:500 1em/1.33 system-ui;color:#dedbe6;border-bottom:1px solid #ffffff36;animation-delay:.22s!important}
 #lobby label[for=spawnSite]{top:70.3%;font:bold .73em system-ui;text-transform:uppercase;letter-spacing:.18em;margin-left:3.75em;color:#c1bcca}
 #lobby #panel .pin{top:71%;color:var(--lime);width:1.85em;height:1.85em}

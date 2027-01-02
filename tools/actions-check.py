@@ -149,7 +149,7 @@ for(const delta of [1,-1,-1]){
  if(battle.trash!==before+delta||career.data.silver!==savedBalance||trading.tablet.visible)throw Error('trade accounting')
 }
 menu(true);picker.selectedIndex=heroIds.indexOf('nikita');picker.onchange()
-document.querySelector('#start').click()
+document.querySelector('#start').click();document.querySelector('#weaponPicker [data-weapon]').click()
 window.requestAnimationFrame=()=>0
 
 renderer.setSize(480,300)
