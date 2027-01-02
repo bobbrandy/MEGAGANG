@@ -314,6 +314,31 @@ function roseWing(e,t,w,d,y,metal,wall){
  g.strokeStyle='#b8ad9e';g.lineWidth=1.67;g.lineCap='butt';g.stroke();g.restore()
  parkFrame(...e.at(t,d/2),e.A).solid(0,0,w,d)
 }
+const roseEvenRows={
+ 284493420:['roseEven420',roseEven420Kit,roseEven420Plot],
+ 284493423:['roseEven423',roseEven423Kit,roseEven423Plot],
+ 284493426:['roseEven426',roseEven426Kit,roseEven426Plot],
+ 284493428:['roseEven428',roseEven428Kit,roseEven428Plot],
+ 284493430:['roseEven430',roseEven430Kit,roseEven430Plot],
+ 284493436:['roseEven436',roseEven436Kit,roseEven436Plot],
+ 284493438:['roseEven438',roseEven438Kit,roseEven438Plot],
+ 284493411:['roseEven411',roseEven411Kit,roseEven411Plot],
+ 284493412:['roseEven412',roseEven412Kit,roseEven412Plot],
+}
+const roseEvenAccess=[]
+function roseEvenHouse(id,edges){
+ const [name,kit,[index,uDoor,depth,walk,reverse]]=roseEvenRows[id]
+ const front=edges[index]
+ const [x,z]=edges[0].at(reverse?edges[0].l:0,0)
+ openParkKit(name,kit,x,z,0)
+ if(eastHomes[id])yardApproaches.push({id,front,uDoor,setback:eastHomes[id][1],walk})
+ roseEvenAccess.push({id,front,uDoor,walk})
+ if(!depth)return
+ const frame=parkFrame(front.x,front.z,front.A)
+ for(const [lo,hi] of [[0,uDoor-1.42],[uDoor+1.42,front.l]]){
+  if(hi-lo>=.65)frame.solid((lo+hi)/2,-depth,hi-lo,.18)
+ }
+}
 const roseOddRows={
  284493451:['roseOdd9',roseOdd9Kit,7/8,4.5,8.7],
  284493447:['roseOdd11',roseOdd11Kit,1/6,4.5,6.8],

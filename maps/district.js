@@ -693,6 +693,7 @@ function details(id,kind,points,h,roof,heights){
  if(id===98645515)return cultureHall(edges,h)
  if(id===284493400)return centralHotel(edges,heights,roof,hotelPodium(points))
  if(id===132151667)return brigadeBank(edges,h,roof)
+ if(roseEvenRows[id])return roseEvenHouse(id,edges)
  if(westBlocks.has(id))return westBlock(id,edges,heights,roof)
  if(id===1070812859)return parkTwinAccess(edges)
  if(id===284493402)return rosevaOffice(edges)
