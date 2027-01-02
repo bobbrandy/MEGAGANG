@@ -89,6 +89,17 @@ async function handle(req,res){
   return exchange(input,send,account)
  }
  const profile=p=>({name:p.name,version:p.version,progress:JSON.parse(p.progress)})
+ const remembered=req.headers.cookie?.match(/(?:^|; *)mgPlayer=([a-f0-9]{64})(?:;|$)/)?.[1]
+ const remember=value=>res.setHeader('Set-Cookie','mgPlayer='+value+'; Path=/api/; HttpOnly; SameSite=Strict; Max-Age='+(value?ttl:0)+(origin.startsWith('https:')?'; Secure':''))
+ if(path==='/api/resume'){
+  if(!remembered)return send(200,null)
+  const player=db.prepare('SELECT * FROM players JOIN sessions ON player=id WHERE token=? AND expires>?').get(digest(remembered),Date.now())
+  if(!player||support.banned(player.id)){
+   remember('')
+   return send(200,null)
+  }
+  return send(200,{...profile(player),session:remembered})
+ }
  if(path==='/api/register'||path==='/api/login'){
   const {name,password}=input
   if(typeof name!=='string'||!/^[-_\p{L}\p{N}]{3,24}$/u.test(name)||typeof password!=='string'||password.length<10||password.length>128)return send(400)
@@ -119,6 +130,7 @@ async function handle(req,res){
   if(support.banned(id)||input.admin&&support.admin!==id)return send(403)
   const value=token()
   db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(digest(value),id,Date.now()+ttl*1000)
+  if(input.remember===true)remember(value)
   return send(200,{...profile(find.get(id)),session:value})
  }
  if(path==='/api/support'||path==='/api/admin'){
@@ -130,6 +142,7 @@ async function handle(req,res){
  if(typeof input.session!=='string')return send(401)
  const sid=digest(input.session)
  if(path==='/api/logout'){
+  if(input.session===remembered)remember('')
   db.prepare('DELETE FROM sessions WHERE token=?').run(sid)
   return send(200)
  }

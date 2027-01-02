@@ -78,7 +78,7 @@ function render(){
    }
   }
   for(const r of p.runs){
-   const hp=(r.maxHp?r.hp+'/'+r.maxHp:Math.round(r.life*100)+'%')+' HP'
+   const hp=(r.maxHp?Math.ceil(r.hp)+'/'+r.maxHp:Math.round(r.life*100)+'%')+' HP'
    const marker=button(city,p.name+' · '+hp,()=>choose(p),active)
    const clamp=n=>Math.min(96,Math.max(4,n))+'%'
    marker.style.left=clamp((r.x+6400)/152)

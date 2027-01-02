@@ -12,7 +12,32 @@ const profileStorage=(()=>{
    profile.record=next
   })
  }
- async function localAccount(action,name,password,district){
+ // IndexedDB preserves the non-extractable CryptoKey without storing a password.
+ function active(profile){
+  return new Promise((resolve,reject)=>{
+   const request=indexedDB.open('megagang.local',1)
+   request.onupgradeneeded=()=>request.result.createObjectStore('session')
+   request.onerror=()=>reject(request.error)
+   request.onsuccess=()=>{
+    const db=request.result
+    const tx=db.transaction('session',profile===undefined?'readonly':'readwrite')
+    const store=tx.objectStore('session')
+    const op=profile===undefined?store.get('active'):profile?
+     store.put({name:profile.name,key:profile.key,until:Date.now()+30*86400000},'active'):store.delete('active')
+    tx.oncomplete=()=>resolve(op.result)
+    tx.onabort=()=>reject(tx.error)
+    db.close()
+   }
+  })
+ }
+ async function resume(){
+  const saved=await active()
+  if(!saved)return null
+  if(saved.until>Date.now())return localAccount('login',saved.name,null,null,saved.key)
+  await active(null)
+  return null
+ }
+ async function localAccount(action,name,password,district,savedKey){
   if(action==='logout')return null
   if(!crypto.subtle||!navigator.locks)throw 503
   const id=prefix+name.toLowerCase(),record=localStorage.getItem(id)
@@ -20,9 +45,12 @@ const profileStorage=(()=>{
   if(action==='register'&&!fresh)throw 409
   if(action==='login'&&fresh)throw record==='pending'?428:401
   const box=fresh?{salt:[...random(16)]}:JSON.parse(record)
-  const base=await crypto.subtle.importKey('raw',bytes.encode(password),'PBKDF2',false,['deriveKey'])
-  const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array(box.salt),iterations:600000,hash:'SHA-256'},
+  let key=savedKey
+  if(!key){
+   const base=await crypto.subtle.importKey('raw',bytes.encode(password),'PBKDF2',false,['deriveKey'])
+   key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:new Uint8Array(box.salt),iterations:600000,hash:'SHA-256'},
    base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+  }
   const profile={name,id,record,key,salt:box.salt,progress:{}}
   if(fresh){profile.progress.home=district;await persist(profile,profile.progress)}
   else{
@@ -54,5 +82,5 @@ const profileStorage=(()=>{
   if(!invite)throw 412
   return request({name,password,home:progress.home,progress,invite:invite.trim(),admin:true},'register')
  }
- return {prefix,localAccount,persist,errors,claimOwner}
+ return {active,resume,prefix,localAccount,persist,errors,claimOwner}
 })()
