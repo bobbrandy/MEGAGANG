@@ -30,6 +30,8 @@ function cameraClearance(origin,direction,maximum,dt){
  g.lineWidth=.36
  function blocked(d){
   const x=origin.x+d*direction.x,z=origin.z+d*direction.z
+  const opening=atb.passage(x,z,.17)
+  if(opening!==undefined)return !opening
   for(const path of wallsAt(x,z)){
    if(g.isPointInPath(path,x,z)||g.isPointInStroke(path,x,z))return true
   }

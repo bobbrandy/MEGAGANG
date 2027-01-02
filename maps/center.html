@@ -1149,7 +1149,6 @@ onkeydown=e=>{
   if(e.code==='KeyP'&&!e.repeat)resumeRun()
   return
  }
- if(atb.active&&e.code==="KeyM")return
 if(battle.paused){battle.key(e);return}if(e.code==="KeyM"||e.code==="KeyP"||(expanded&&e.code==="Escape")){
  if(!e.repeat){if(e.code==="KeyM"||expanded)toggleMap(!expanded);else pauseRun()}
  return
@@ -1161,11 +1160,6 @@ if(revo.active&&e.code!=='KeyV'&&e.code!=='KeyR'){
  return
 }
 if(atb.active&&e.code==='KeyE'&&!e.repeat){atb.act();return}
-if(atb.active){
- if(e.code==='KeyX'&&!e.repeat)atb.leave()
- else keys[e.code]=1
- return
-}
 if(!tutorial.active&&!e.repeat&&minibus.input(e.code))return;if(!e.repeat)districtRun.input(e.code);if(e.code==="KeyV"&&!e.repeat)toggleView();keys[e.code]=1;if(e.code==='KeyR'&&!e.repeat)pauseRun('restart')}
 onkeyup=e=>keys[e.code]=0;onblur=()=>keys={}
 scene.onclick=lockCamera
@@ -1194,18 +1188,19 @@ function simulateRun(t,dt,eyes,finalStep){
  const dx=(a*c+b*s)*v,dz=(a*s-b*c)*v
  const slices=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.3))
  for(let i=0;i<slices;i++){
-  if(free(p.x+dx/slices,p.z))p.x+=dx/slices
-  if(free(p.x,p.z+dz/slices))p.z+=dz/slices
+  if(atb.walk(p.x+dx/slices,p.z))p.x+=dx/slices
+  if(atb.walk(p.x,p.z+dz/slices))p.z+=dz/slices
  }
- if(atb.enter())return 0
+ atb.update()
  battle.running=!!(a||b)&&!transport.locked&&(p.x!==oldX||p.z!==oldZ)
- p.y=footHeight(p.x,p.z)+battle.air
+ p.y=(atb.active?crystalEntrance.y+.09:footHeight(p.x,p.z))+battle.air
  if(!transport.locked)hero.rotation.y=-yaw-(eyes?0:Math.atan2(a,b))
- if(!tutorial.active)transport.step(dt)
+ if(!atb.active&&!tutorial.active)transport.step(dt)
  s=Math.sin(yaw);c=Math.cos(yaw)
  const moving=a||b
  steerBody(dt,moving&&!eyes,p.x-oldX,p.z-oldZ)
- if(finalStep){combat(dt);webRadar(t);}else combat(dt)
+ if(atb.active){if(finalStep)webRadar(t)}
+ else if(finalStep){combat(dt);webRadar(t);}else combat(dt)
  if(tutorial.active)tutorial.step(Math.hypot(p.x-oldX,p.z-oldZ))
  const speed=dt?Math.min(6.8,Math.hypot(p.x-oldX,p.z-oldZ)/dt):0
  sfx.move(speed,dt)
@@ -1230,13 +1225,11 @@ function loop(t){
  atb.show()
  onlineCity.step(dt)
  if(expanded||battle.paused){requestAnimationFrame(loop);return}
- if(atb.active){atb.frame(t,dt);requestAnimationFrame(loop);return}
  // Keep collision and weapon timing stable below 20 fps.
  const steps=Math.max(1,Math.ceil(dt/.05)),slice=dt/steps
  let speed=0
  for(let i=0;i<steps;i++){
   speed=simulateRun(t-(steps-1-i)*slice*1000,slice,eyes,i===steps-1)
-  if(atb.active){atb.frame(t,0);requestAnimationFrame(loop);return}
   if(battle.paused||runMenu.open)break
  }
  avenue.update(hero.position.x,hero.position.z)

@@ -8,24 +8,22 @@ const atb=(()=>{
   ['Кава',50,'Шкода +10%',()=>battle.gear.power+=10],
   ['Молоко',30,'Макс. здоров’я +20',()=>{battle.hp+=20;battle.maxHp+=20}]
  ]
- const hall=new T.Scene(),view=new T.PerspectiveCamera(54,1,.1,150)
+ const hall=new T.Group()
+ const {x,z,a,y}=crystalEntrance,c=Math.cos(a),r=Math.sin(a)
+ hall.position.set(x,y+.09,z);hall.rotation.y=a
+ world.add(hall)
  const prompt=document.createElement('button')
  prompt.id='atbPrompt';prompt.hidden=true
  prompt.style.backgroundImage='url("'+atbPanel+'")'
  document.body.append(prompt)
- const tills=[4,10,16,22,28,34]
- let outside,ready=false
+ let active=false
  const bought=new Set()
  function build(){
-  hall.background=new T.Color(0xdce4e9)
-  hall.add(new T.HemisphereLight(0xffffff,0xdfd5c9,1.8))
-  const sun=new T.DirectionalLight(0xfff7e9,1.5)
-  sun.position.set(-5,9,4);hall.add(sun)
   for(const [color,vertices,poses] of atbModel.parts){
    const geo=new T.BufferGeometry()
    geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3))
    geo.computeVertexNormals()
-   const mesh=new T.InstancedMesh(geo,new T.MeshStandardMaterial({color:'#'+color}),poses.length/6)
+   const mesh=new T.InstancedMesh(geo,new T.MeshLambertMaterial({color:'#'+color,emissive:'#'+color,emissiveIntensity:.38}),poses.length/6)
    const matrix=new T.Matrix4()
    for(let j=0;j<poses.length;j+=6){
     matrix.makeScale(poses[j+3],poses[j+4],poses[j+5])
@@ -33,24 +31,52 @@ const atb=(()=>{
    }
    hall.add(mesh)
   }
-  ready=true
+ }
+ build()
+ function local(X,Z){
+  const u=X-x,v=Z-z
+  return [u*c-v*r,u*r+v*c]
+ }
+ function inside(u,v){return Math.abs(u)<9.36&&v<=0&&v>-57}
+ // Only the player and camera use this opening. City paths still exclude mobs.
+ function passage(X,Z,pad){
+  if(X<600||X>656||Z<322||Z>381)return
+  const [u,v]=local(X,Z),side=Math.abs(u)
+  if(side>9.6||v>1||v< -57.2||v>.15&&side>2)return
+  if(v> -pad-.16)return side<1.95-pad
+  if(side>8.34-pad||v< -57+pad)return false
+  if(Math.abs(side-5)<1.07+pad&&Math.abs(v+4)<2.06+pad)return false
+  return !atbModel.racks.some(([a,b])=>Math.abs(u-a)<.95+pad&&Math.abs(v-b)<3.3+pad)
+ }
+ function walk(X,Z){
+  if(!transport.locked&&!tutorial.active&&!revo.active){
+   const open=passage(X,Z,.38)
+   if(open!==undefined)return open
+  }
+  return free(X,Z)
+ }
+ function update(){
+  const p=hero.position
+  const next=inside(...local(p.x,p.z))
+  if(active&&!next)battle.immune=Math.max(1.5,battle.immune)
+  active=next
+  hall.visible=Math.hypot(p.x-x,p.z-z)<145
  }
  function near(){
-  const p=hero.position
-  return !selecting&&!tutorial.active&&!transport.locked&&!revo.active&&!battle.air&&battle.hp>0&&Math.hypot(p.x-647.26,p.z-373.07)<5.5
+  return !selecting&&!tutorial.active&&!transport.locked&&Math.hypot(hero.position.x-x,hero.position.z-z)<6
  }
  function shelf(){
-  const p=hero.position
-  return atbModel.racks.find(([x,z])=>Math.abs(p.x-x)<2.45&&Math.abs(p.z-z)<4.4)?.[2]
+  const [u,v]=local(hero.position.x,hero.position.z)
+  return atbModel.racks.find(([a,b])=>Math.abs(u-a)<2.35&&Math.abs(v-b)<3.95)?.[2]
  }
  function show(){
-  prompt.hidden=runMenu.open||expanded||battle.paused||(!outside&&!near())
+  prompt.hidden=runMenu.open||expanded||battle.paused||(!active&&!near())
   if(prompt.hidden)return
   let text='АТБ · Забіжіть під арку в безпечну зону'
-  if(outside){
+  if(active){
    const i=shelf()
-   text='АТБ · Безпечна зона · '+career.balance()+' · Вихід ↓ біля кас\n'
-   if(i===undefined)text+='До полиць ↑ · Бонуси до кінця забігу'
+   text='АТБ · Безпечна зона · '+career.balance()+' · Вихід біля кас\n'
+   if(i===undefined)text+='Підійдіть до полиці · Бонуси до кінця забігу'
    else{
     const [name,cost,bonus]=goods[i]
     text+=name+' · '+bonus+' · '+(bought.has(i)?'Придбано':(career.data.kopecks<cost?'Бракує коштів':'E Купити')+' · '+cost+' коп.')
@@ -58,66 +84,16 @@ const atb=(()=>{
   }
   if(prompt.textContent!==text)prompt.textContent=text
  }
- function leave(){
-  if(!outside)return
-  world.add(hero);hero.position.copy(outside.position);yaw=outside.yaw;pitch=outside.pitch
-  outside=null;keys={};battle.immune=Math.max(1.5,battle.immune)
-  document.body.classList.remove('inAtb')
-  onlineCity.changeRoom()
-  show()
- }
- function enter(){
-  if(!near())return false
-  const dx=hero.position.x-647.26,dz=hero.position.z-373.07
-  const depth=dx*.672+dz*.740
-  if(depth<0||depth>1.55||Math.abs(dx*.740-dz*.672)>1.85)return false
-  act()
-  return !!outside
- }
  function act(){
-  if(runMenu.open||expanded||battle.paused||selecting)return
-  if(!outside){
-   if(!near())return
-   if(!ready)build()
-   const position=hero.position.clone()
-   if(free(650,376))position.set(650,footHeight(650,376),376)
-   outside={position,yaw:Math.atan2(12.8,-14.1),pitch}
-   hall.add(hero);hero.position.set(0,0,56);hero.visible=true;hero.rotation.set(0,0,0)
-   sfx.stop();document.body.classList.add('inAtb')
-   onlineCity.changeRoom()
-  }else{
-   const i=shelf()
-   if(i===undefined||bought.has(i))return
-   const [,cost,,apply]=goods[i]
-   if(career.data.kopecks<cost)return
-   career.data.kopecks-=cost;bought.add(i);apply();career.save()
-  }
+  if(!active||runMenu.open||expanded||battle.paused||selecting)return
+  const i=shelf()
+  if(i===undefined||bought.has(i))return
+  const [,cost,,apply]=goods[i]
+  if(career.data.kopecks<cost)return
+  career.data.kopecks-=cost;bought.add(i);apply();career.save()
   show()
  }
- prompt.onclick=()=>{
-  prompt.blur()
-  if(outside)act()
- }
- function clear(x,z){
-  return Math.abs(x)<38.2&&Math.abs(z)<59.4&&
-   !atbModel.racks.some(([u,v])=>Math.abs(x-u)<1.32&&Math.abs(z-v)<3.68)&&
-   !(Math.abs(z-54)<2.5&&tills.some(u=>Math.abs(Math.abs(x)-u)<1.45))
- }
- function frame(t,dt){
-  sight.hidden=true
-  const p=hero.position,a=(keys.KeyD||keys.ArrowRight||0)-(keys.KeyA||keys.ArrowLeft||0)
-  const b=(keys.KeyW||keys.ArrowUp||0)-(keys.KeyS||keys.ArrowDown||0)
-  const speed=(keys.ShiftLeft?6.8:3.8)*battle.stride
-  const d=dt*speed/(Math.hypot(a,b)||1)
-  if(clear(p.x+a*d,p.z))p.x+=a*d
-  if(clear(p.x,p.z-b*d))p.z-=b*d
-  if(p.z>58&&Math.abs(p.x)<2.5){leave();return}
-  if(a||b)hero.rotation.y=-Math.atan2(a,b)
-  animateStyle(t,a||b,dt,speed,true)
-  view.aspect=camera.aspect;view.updateProjectionMatrix()
-  view.position.set(p.x,7.6,p.z+6.6)
-  view.lookAt(p.x,0,p.z-2.6)
-  renderer.render(hall,view);show()
- }
- return {get active(){return !!outside},hall,show,frame,enter,leave,act,reset(){leave();bought.clear();prompt.hidden=true}}
+ prompt.onclick=()=>{prompt.blur();act()}
+ return {get active(){return active},walk,passage,show,update,act,
+  reset(){active=false;bought.clear();prompt.hidden=true;hall.visible=true}}
 })()
