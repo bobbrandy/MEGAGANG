@@ -5,6 +5,18 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 288074900:['lane1',lane1Kit,lane1Plot,2],
+ 288074901:['lane3',lane3Kit,lane3Plot,3],
+ 284913881:['frank1',frank1Kit,frank1Plot,3],
+ 284913882:['frank2',frank2Kit,frank2Plot,3],
+ 284913883:['frank4',frank4Kit,frank4Plot,3],
+ 284913884:['frank6',frank6Kit,frank6Plot,3],
+ 284913885:['frank8',frank8Kit,frank8Plot,3],
+ 284913890:['frank19',frank19Kit,frank19Plot,5],
+ 287953596:['nadr46',nadr46Kit,nadr46Plot,3],
+ 287953598:['nadr44',nadr44Kit,nadr44Plot,2],
+ 287953604:['nadr42',nadr42Kit,nadr42Plot,1],
+ 287953600:['nadr40',nadr40Kit,nadr40Plot,1],
  288074886:['pek3',pek3Kit,pek3Plot,1],
  288074887:['pek5',pek5Kit,pek5Plot,1],
  288074888:['pek9',pek9Kit,pek9Plot,1],
@@ -140,8 +152,8 @@ function addSotniCourt(id,edges,[x,z]){
  if(name==='holubWorks'){
   facadePart(name+'Stairs',x,0,z)
   squareStairs.push({e,centre:doors[0],width:4.01,d:3.55,n:7,rise:.16,base:pad})
- }else if(name.startsWith('nech')||name.startsWith('lebLane')||name.startsWith('lebStreet')||name.startsWith('pek')||name.startsWith('holub')||name.startsWith('sim')){
-  for(const t of ({pek7:[1.07],pek9:[8.95],pek13:[12.3,18.3],pek6:[4.8],pek15:[2.5],holub15:[4.2],simFive:[1.37],simSeven:[3.8,18.1],simNine:[2.17],simEight:[10.23],lebStreetFive:[1.9],lebStreetSeven:[9.5],lebStreetFour:[1.6],lebLaneSeven:[2.15,6.8],lebLaneEleven:[8.4],nechFour:[1.24,9.89],nechSix:[1.42],nechThree:[1.65],nechFive:[10.7]})[name]||[]){
+ }else if(name.startsWith('nech')||name.startsWith('lebLane')||name.startsWith('lebStreet')||/^(lane|frank|nadr)/.test(name)||name.startsWith('pek')||name.startsWith('holub')||name.startsWith('sim')){
+  for(const t of ({frank4:[2.2,11.8],lane3:[5.6],nadr40:[6.5],pek7:[1.07],pek9:[8.95],pek13:[12.3,18.3],pek6:[4.8],pek15:[2.5],holub15:[4.2],simFive:[1.37],simSeven:[3.8,18.1],simNine:[2.17],simEight:[10.23],lebStreetFive:[1.9],lebStreetSeven:[9.5],lebStreetFour:[1.6],lebLaneSeven:[2.15,6.8],lebLaneEleven:[8.4],nechFour:[1.24,9.89],nechSix:[1.42],nechThree:[1.65],nechFive:[10.7]})[name]||[]){
    const [u,v]=e.at(t,2.24)
    if(free(u,v))plantTree(u,v,1,6.11+t*.22,t)
   }

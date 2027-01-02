@@ -6,11 +6,23 @@ from square_kit import rotate,face
 from site_export import root,scene,finish,export
 from flats_joinery import pane,balcony
 from holubyna import meeting_house,balustrade,works_wall,north_wall
-import pekarska
+import pekarska,franko_yards
 from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '288074900':('lane1',2,3.39,'e2dacf','754138',3,1,'655242'),
+ '288074901':('lane3',3,3.17,'cdc1ac','675c58',3,0,'81756a'),
+ '284913881':('frank1',3,3.27,'e1d8c6','94918b',3,1,'347456'),
+ '284913882':('frank2',3,3.38,'eae7df','626569',4,0,'463830'),
+ '284913883':('frank4',3,3.57,'e6e1d8','706762',4,1,None),
+ '284913884':('frank6',3,5.51,'dbd9d4','514f4b',3,2,None),
+ '284913885':('frank8',3,3.31,'e6e7e4','747e89',3,2,None),
+ '284913890':('frank19',5,3.77,'bd8968','56514b',5,3,'4c7565'),
+ '287953596':('nadr46',3,6.11,'dbdcd0','53794e',3,0,'3f6b52'),
+ '287953598':('nadr44',2,3.59,'e9e2cd','328365',3,2,'784936'),
+ '287953604':('nadr42',1,3.72,'c5775c','786957',3,1,'326d50'),
+ '287953600':('nadr40',1,3.39,'deddd2','908579',3,0,'969b95'),
  '288074886':('pek3',1,3.39,'dbc7a8','286563',5,0,None),
  '288074887':('pek5',1,3.48,'cccac2','797366',4,3,'436d58'),
  '288074888':('pek9',1,3.37,'e4e1d9','514844',3,0,'385d56'),
@@ -116,6 +128,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         if street:door=7.7
         rotate(prev,*axis)
         continue
+    if key.startswith(('lane','frank','nadr')):franko_yards.walls(key,i,L,h,street)
     if key=='pek15' and i==2:pekarska.dormer(m,h)
     if key.startswith('pek'):pekarska.walls(key,L,h,street)
     north_wall(key,i,L,h)
@@ -209,6 +222,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             elif key!='nechWorks':
                 bar(t,.36,1.93,.84,.05,.79,'445761')
                 if key not in ('simFive','holub26'):canopy(t,2.04,1.29)
+        elif key.startswith(('lane','frank','nadr')) and street:franko_yards.window(key,t,j)
         elif key.startswith('pek') and street:pekarska.window(key,t,j)
         elif key=='holub22' and street:
             pane(t,1.77,1.51,'853731',1.48,2)
@@ -402,6 +416,7 @@ if key=='holubCorner':
 if key=='sim14':rails.append([span*2/3,.5,3.55,1])
 areas=[(door,2.34,2.27,4.68)]
 bar(door,2.34,-.03,2.27,4.68,.083,'a09a90')
+if key.startswith(('lane','frank','nadr')):franko_yards.site(key,span,door,rails,areas)
 if key=='pek11':pekarska.garage(rails,areas)
 if key=='holub19':
     balustrade(span,door,rails,areas)
