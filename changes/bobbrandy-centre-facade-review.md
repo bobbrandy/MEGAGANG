@@ -45,3 +45,9 @@
 ### Главный корпус БНАУ · 14/35
 
 По панораме и [фото Urc 7 от 06.09.2014](https://commons.wikimedia.org/wiki/File:Agricultural_University.jpg) смоделировал фонари на опорах и профили капителей. Обновлены tools/academic_lots.py, models/uniArc-98649984.blend, maps/assets/uniArcKit.js, tools/city-inventory.py, survey/buildings.csv, survey/photo-references.csv и CITY_PROGRESS.md. Для проверки обойти портик снаружи и подойти к центру. В tools/city-check.py проверены десять опор и 201 точка дуги. Исходная линия OSM остаётся пересечённой колоннами. Пройдены Blender, check-js, route-check, centre-audit и sector-progress. Осмотрено пять кадров, четыре замера Chrome в survey/facade-performance.csv. На фото другой фронтон с надписью, высота ступеней и тыльная часть не подтверждены.
+
+### Четыре корпуса университетского квартала · 18/35
+
+По двум видам с улицы у 141244579 один этаж, трубы, решётки, кондиционер и каменная стенка. Направление 320° от точки южного корпуса пересекает 131542633 в 11 м. Вернул 131542631 в оценочные, фасад 141244579 частично сверён. Фото внутренних дворов нет. Размеры и входы остаются оценочными.
+
+Изменены tools/academic_lots.py, четыре сцены uniCourt, uniNorth, uniSouth, uniLane в models и их Kit в maps/assets. В maps/center.html, campus.js и district.js передан контур для привязки препятствий, исправлена этажность. Обновлены tools/city-inventory.py, survey/buildings.csv и building-review.csv. Для проверки пройти к четырём дверям между вазонами, сверить северо-восточный фасад 141244579. В tools/city-check.py добавлены проверки проходов и опор. В survey/facade-views.csv у южного корпуса изменены две камеры из-за соседних стен. Проверены Blender, check-js, route-check, centre-audit, sector-progress, 20 кадров и 16 замеров Chrome в survey/facade-performance.csv. После переноса вазонов и сокращения стенки все 94 806 проб на 284 маршрутах совпали с исходными по сводке centre-walks.

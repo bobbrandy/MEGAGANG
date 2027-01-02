@@ -92,6 +92,16 @@ with sync_playwright() as pw:
           }
           return free(...f.at(15.3,8.5))
         }'''), 'Museum neighbour entrances and fence'
+    if views and any(row['osm'] in ('131542628','131542630','131542631','141244579') for row in views):
+        assert tab.evaluate("""()=>{
+          for(const [x,z,a,b] of [[552.3,715.25,-.876216,.481919],[529.15,674.69,-.684586,.728932],
+                                  [578.25,764.605,-.973128,.230265],[583.6,631.58,-.869956,.49313]]){
+            const clear=(t,d)=>free(x+a*d-b*t,z+b*d+a*t)
+            for(const t of [-1,0,1])for(let j=9;j<=65;j++)if(!clear(t,j/10))return false
+            for(const s of [-1,1])if(clear(s*2.52,2.52)||clear(s*2.7,x===552.3?1.57:3.77))return false
+          }
+          return true
+        }"""), 'University entrances and planters'
     if views and any(row['osm']=='98649984' for row in views):
         assert tab.evaluate("""()=>{
           const point=(a,r)=>[466.52+r*Math.sin(a),698.03+r*Math.cos(a)]

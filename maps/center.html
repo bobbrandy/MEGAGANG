@@ -851,7 +851,7 @@ for(let [k,d,levels,bridge,id,kind] of data){
   details(id,kind,points,h,roof,heights);continue
  }
  if(id===108637775){details(id,kind,points,h,roof,heights);continue}
- if(universityKits[id]){universityLot(id,points[0]);continue}
+ if(universityKits[id]){universityLot(id,points);continue}
  if(centreFlats[id]){
   if(id===98616297){
    const [u,v]=points[4],[tx,tz]=points[5],span=Math.hypot(tx-u,tz-v)
