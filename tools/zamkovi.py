@@ -25,8 +25,36 @@ def walls(key,L,h,i,street):
                 for j in range(6):
                     for sign in (-1,1):
                         rod((x-.59,.29,1.25+j*.19-sign*.26),(x+.59,.29,1.25+j*.19+sign*.26),.018,pale,n=5)
+    if key=='zcM24':
+        bar(m,.082,.28,L,.18,1.14,'827d73')
+        bar(m,.105,h-.11,L+.12,.27,.68,'d4d7d4')
+        for j in range(int(L*5)):bar(.1+j*.2,.26,h-.11,.037,.046,.68,'abaea9')
+    if key in ('zcM26','zcM32'):
+        for x in (.31,L-.31):
+            for j in range(10):
+                bar(x,.098,.63+j*.33,.59,.22,.306,'eee9dd')
+        for j in range(3):bar(m,.07+j*.06,h-.43+.15*j,L+.1,.22+j*.073,.14,'e9e3d6')
+    if key=='zcM16':
+        for j in range(18):bar(m,.017,.56+j*.147,L,.026,.015,'a39e95')
+        bar(m,.16,h-.18,L+.2,.26,.15,'f1f0eb')
+    if key=='zcM36':bar(m,.1,3.12,L,.23,.17,'dbc9b1')
     if not street:return
     if key=='zcFirst2':heritage(L,h)
+    if key=='zcM24':
+        # The 2012 photo shows a folded blue entrance canopy under the white fascia.
+        t=L*5.5/7
+        blue='305f89'
+        bar(t,.73,3.71,7.36,1.56,.94,blue)
+        for j in range(49):bar(t+(j-24)*.15,1.54,3.71,.045,.072,.91,'41739a')
+        for side in (-1,1):
+            rod((t+side*2.08,1.85,3.24),(t,1.85,4.68),.077,'d2c8be',n=6)
+            rod((t+side*1.93,.19,2.14),(t+side*1.93,1.83,3.24),.049,'9c968a',n=6)
+            for j in range(23):
+                z=1.44*(1-(j+.5)/23)
+                bar(t+side*(j+.5)*2.08/23,1.61,3.24+z/2,.095,.34,z,'353953')
+        bar(t,.38,1.43,1.35,.14,2.11,'ad8548')
+        bar(t,.48,1.49,1.09,.12,1.83,'35404a')
+        for j in range(29):bar(m,.026,.87+j*.106,L,.041,.013,'ce8262')
     if key=='zcBlue':
         for j in range(12):bar(m*1.5,.15+j*.12,2.92-j*.034,2.39,.14,.08,'315c91')
     if key in ('zcMain6','zcThird8','zcFirst10','zcFirst4'):
