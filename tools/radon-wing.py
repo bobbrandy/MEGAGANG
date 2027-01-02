@@ -14,9 +14,17 @@ for i,(x,y) in enumerate(plan):
     # Walk from the corner by number 7 towards the main doors.
     l,a=hypot(u-x,v-y),atan2(v-y,u-x)
     before=set(bm.verts)
-    face([(0,0,-2),(0,0,8.5),(l,0,8.5),(l,0,-2)],'dba693')
+    face([(0,0,-2),(0,0,8.5),(l,0,8.5),(l,0,-2)],'eae8df' if i in (5,6) else 'dba693')
     bar(l/2,0,-.38,l,.15,2.4,'958d80')
     bar(l/2,0,8.38,l+.19,.44,.28,'f3eee1')
+    if i==6:
+        for t in (l*.28,l*.72):
+            bar(t,.08,6.14,1.81,.16,2.46,'faf6eb')
+            bar(t,.18,6.14,1.64,.08,2.31,'354c55')
+            for s in (-1,1):bar(t+s*.28,.24,6.14,.067,.08,2.31,'faf6eb')
+            bar(t,.24,6.63,1.68,.08,.08,'faf6eb')
+        bar(l*.5,.1,1.98,1.91,.24,3.12,'f1ebdb')
+        bar(l*.5,.24,1.98,1.68,.12,2.88,'80593e')
     if i==5:
         for j in range(5):
             t=(j+.5)*l/5
@@ -32,6 +40,11 @@ before=set(bm.verts)
 l=hypot(u-x,v-y)
 for j in range(10):
     bar(l*(j+.5)/10,.37,-.068,l/10-.013,.68,.18,'aba396')
+rotate(before,atan2(v-y,u-x),x,y)
+x,y=plan[6]
+u,v=plan[7]
+before=set(bm.verts)
+for j in range(4):bar(hypot(u-x,v-y)/2,.26+j*.32,.24-j*.15,2.8,.34,.47,'ada69a')
 rotate(before,atan2(v-y,u-x),x,y)
 finish('radonWingSite','site')
 export('radonWing-1058024646.blend','radonWingKit')

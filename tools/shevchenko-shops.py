@@ -1,7 +1,7 @@
 """Shevchenko Square 3 and 5. Origin at the southern end of the shopfront."""
 import json,sys
 from math import hypot,atan2,cos,sin,pi
-from mesh_kit import bm,bar
+from mesh_kit import bm,bar,rod
 from site_export import root,scene,finish,export
 from square_kit import face,rotate
 osm=int(sys.argv[1])
@@ -59,6 +59,12 @@ if big:
         bar(13,1.81,3.37+.27*j,15.28,.07,.032,'b29773')
         for i in range(20):bar(5.72+i*.76+j%2*.38,1.81,3.51+.27*j,.029,.06,.24,'b29773')
 
+    # Turned balusters across the gallery.
+    for j in range(39):
+        t=5.76+j*.38
+        rod((t,1.94,3.47),(t,1.94,3.81),.093,cream,.055)
+        rod((t,1.94,3.81),(t,1.94,4.1),.055,cream,.109)
+    for z in (3.44,4.11):bar(13,1.94,z,15.1,.19,.09,trim)
     door(8.61)
     before=set(bm.verts)
     for t in [2.4,5.35,8.3]:pane(t,4.17,1.26,5.64,1)
@@ -68,6 +74,11 @@ else:
         pane(t,2.03,3.96,2.13,5)
         pane(t,5.91,3.96,2.27,3)
         bar(t,.16,3.96,4.14,.28,1.47,'a1b5b2')
+        for z in (1.3,1.99,2.69):bar(t,.38,z,3.96,.053,.041,trim)
+        for j in range(14):
+            x=t+(j-7)*.26
+            for z in (1.3,1.99):
+                for s in (-1,1):rod((x,.38,z+.34+s*.34),(x+.26,.38,z+.34-s*.34),.014,trim,n=4)
         for k in range(15):bar(t+(k-7)*.26,.34,2.05,.034,.05,2.1,trim)
     door(L/2)
     pane(L/2,5.91,3.35,2.27,3)

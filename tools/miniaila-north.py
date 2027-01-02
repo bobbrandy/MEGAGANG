@@ -90,6 +90,25 @@ if num!=6:
 for t in [.26,w-.26]:
     rod((t,.23,.31),(t,.23,h-.14),.071,'827d76')
     rod((t,.23,.31),(t,.44,.21),.074,'827d76')
+    for z in (.54,h-1):bar(t,.18,z,.19,.3,.054,white if num==6 else iron)
+    rod((t,.23,h-.14),(t,.1,h),.071,'827d76')
+if num==6:
+    line=[(.54,.42,.14),(.54,.42,2.29),(2.31,.42,2.29),(2.31,.42,.14)]
+    for p,q in zip(line,line[1:]):rod(p,q,.038,'bc902b')
+    for t in (.54,2.31):rod((t,0,.68),(t,.42,.68),.03,iron)
+elif num==8:
+    for s in (-1,1):
+        rod((w/2,.17,h+rise),(w/2+s*w/2,.17,h),.064,'a19061')
+elif num==9:
+    bar(w/2,.151,h-.14,w,.17,.078,white)
+    for t in (.29,w-.29):
+        for j in range(6):bar(t,.102,.68+j*.445,.56 if j%2 else .41,.14,.22,white)
+elif num==7:
+    for z in (6.28,6.42):bar(w*.36,-3.73,z,.55,.57,.084,'ac8062')
+elif num==5:
+    for s in (-1,1):rod((w/2,.17,h+rise),(w/2+s*w/2,.17,h),.057,trim)
+elif num==4:
+    for t in front[num]:bar(t,.195,.94,1.73,.42,.081,trim)
 bar(door,.07,1.32,1.49,.18,2.62,trim)
 bar(door,.19,1.32,1.28,.116,2.44,'755446' if num in (5,8,9) else '534b3e')
 bar(door,.28,1.69,1.06,.08,1.24,'41505a')
@@ -116,6 +135,12 @@ else:
     for z in [.26,1.22]:bar((a+b)/2,depth-.069,z,length,.09,.09,iron)
 for j in range(4):
     t=a+length*j/3
+    if num==8:
+        bar(t,depth,.77,.44,.44,2.09,'ddd9cb')
+        for k in range(11):bar(t,depth,.26+.14*k,.454,.454,.016,'94958f')
+        bar(t,depth,1.85,.54,.54,.096,'a5a59d')
+        continue
+    if num in (4,5,7):bar(t,depth,1.8,.19,.2,.08,stone)
     if num==9 and j in [0,3]:
         bar(t,depth,.81,.39,.39,2.31,'b45f41')
         for k in range(14):bar(t,depth,.22+k*.119,.401,.401,.014,'d4b28d')

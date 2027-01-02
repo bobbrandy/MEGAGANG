@@ -82,9 +82,11 @@ for i,(x,y) in enumerate(plan):
             bar(t,.12,2.72,2.19,.25,.13,'876b55')
             for s in [-1,1]:bar(t+s*.46,.16,1.77,.04,.055,1.69,white)
         elif num==11:
+            bar(t,.14,2.78,1.91,.24,.14,trim)
             for sign in [-1,1]:bar(t+sign*.82,.115,1.77,.16,.193,1.97,'7b5946')
         elif num==13:
             bar(t,.08,2.77,width+.42,.18,.17,trim)
+            for z in (1.19,2.37):bar(t,.212,z,width,.045,.032,iron)
             for k in range(4):bar(t+(k-1.5)*.33,.2,1.77,.026,.038,1.69,iron)
         else:
             for sign in [-1,1]:bar(t+sign*.43,.154,1.77,.054,.06,1.69,white)
@@ -107,6 +109,21 @@ bar(w*.32,-3.22,6.51,.61,.63,.1,iron)
 for t in [.26,w-.26]:
     rod((t,.23,.31),(t,.23,h-.14),.071,'827d76')
     rod((t,.23,.31),(t,.44,.21),.074,'827d76')
+    rod((t,.23,h-.14),(t,.12,h-.02),.073,'827d76')
+    for z in (.54,2.69):bar(t,.18,z,.19,.3,.054,iron)
+if gable:
+    # Form corrugations on the same roof planes as the existing sheets.
+    for side in (1,3):
+        A,B,C,D=[plan[(j+side)%4] for j in range(4)]
+        u,v=apex(A,D),apex(B,C)
+        count=round(hypot(B[0]-A[0],B[1]-A[1])/.32)
+        for j in range(1,count):
+            f=j/count
+            rod((A[0]+f*(B[0]-A[0]),A[1]+f*(B[1]-A[1]),h),
+                (u[0]+f*(v[0]-u[0]),u[1]+f*(v[1]-u[1]),h+rise),.028,roof,n=5)
+else:
+    rod((0,.19,h-.08),(w,.19,h-.08),.074,'8c8881')
+    for j in range(int(w)):bar(j+.45,.15,h-.15,.063,.24,.15,iron)
 bar(door,.07,1.32,1.49,.18,2.62,trim)
 bar(door,.19,1.32,1.28,.116,2.44,'755446' if num==11 else '534b3e')
 bar(door,.28,1.69,1.06,.08,1.24,'41505a')
@@ -129,6 +146,7 @@ for a,b in sections:
             t=a+length*j/3
             bar(t,depth,.76,.34,.34,2.24,'a15e48')
             bar(t,depth,1.94,.43,.43,.12,white)
+            for k in range(10):bar(t,depth,.44+k*.147,.35,.35,.014,'bb947d')
     elif num==3:
         bar((a+b)/2,depth,.63,length,.09,1.83,fence)
         for k in range(18):bar(a+(k+.5)*length/18,depth+.065,.63,.043,.05,1.83,'8c8a83')
@@ -160,13 +178,18 @@ for a,b in sections:
     else:
         for j in range(41):
             bar(a+(j+.5)*length/41,depth,.65,.133,.067,1.88,fence if j%4 else '725c46')
+    if num in (3,4,5,6,7,15):
+        rail={3:1.55,4:1.31,5:1.54,6:1.5,7:1.49,15:1.52}[num]
+        bar((a+b)/2,depth,rail,length,.16,.054,iron)
     for z in [.26,1.22]:bar((a+b)/2,depth-.069,z,length,.09,.09,iron)
     for j in range(0 if num=="Court" else 4):
         t=a+length*j/3
         bar(t,depth,.72,.24,.25,2.11,trim)
         bar(t,depth,1.81,.32,.33,.109,stone)
+        if num in (8,11,13):rod((t,depth,1.86),(t,depth,2.01),.22,stone,.03,n=4)
     for t in [a+1,b-1]:
         bar(t,1.69,-.056,1.8,1.04,.21,'564636')
+        for end in (-1,1):bar(t+end*.92,1.69,.012,.085,.96,.23,stone)
         for sign in [-1,1]:bar(t,1.69+sign*.52,.012,1.93,.085,.23,stone)
 finish(name+'Site','site')
 export(f'{name}-{osm}.blend',name+'Kit')
