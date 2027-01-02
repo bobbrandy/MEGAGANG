@@ -5,6 +5,12 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 131542633:['zcHall',zcHallKit,zcHallPlot,2],
+ 131542632:['zcWing',zcWingKit,zcWingPlot,2],
+ 284906147:['zcGarage',zcGarageKit,zcGaragePlot,1],
+ 284906157:['zcBrick',zcBrickKit,zcBrickPlot,0],
+ 284906160:['zcStore',zcStoreKit,zcStorePlot,2],
+ 284906158:['zcAnnex',zcAnnexKit,zcAnnexPlot,1],
  284906159:['zcM24',zcM24Kit,zcM24Plot,0],
  284906162:['zcM30',zcM30Kit,zcM30Plot,0],
  284906165:['zcM16',zcM16Kit,zcM16Plot,3],
@@ -396,38 +402,6 @@ function clubRow(id,edges,levels,roof){
 }
 
 // Service yards along Zamkova. The openings and cladding are reconstructed.
-function zamWorkshop(id,edges,h,roof){
- const [face,,paint]=zamWorks[id],storage=id===284906160,garage=id===284906147
- pitchedRoof(id,h,roof,edges)
- for(const [i,e] of edges.entries()){
-  const {boxAt:b,l}=e,loading=i===face
-  if((id===131542633&&i===3)||(id===131542632&&i===1))continue
-  const n=Math.max(1,Math.round(l/(garage?3.5:storage?8.9:6.4))),step=l/n
-  b(l/2,.08,.28,l,.56,.25,'#76726c')
-  b(l/2,.13,h-.22,l,.24,.31,'#827f76')
-  for(let j=0;j<=n;j++){
-   const t=Math.max(.15,Math.min(l-.15,j*step))
-   b(t,.105,h/2,.33,h,.28,'#aca493')
-   if(j===0||j===n){
-    const [x,z]=e.at(t,.31)
-    batch(new T.CylinderGeometry(.076,.076,h,8),'#676968',x,h/2,z)
-   }
-   if(j===n||step<3)continue
-   const c=(j+.5)*step
-   if(loading&&(garage||storage||j%3===0)){
-    const w=Math.min(step-.49,storage?4.6:3.72),y=Math.min(h-.42,3.8)
-    b(c,.1,y/2,w+.2,y+.2,.21,'#373937')
-    b(c,.23,y/2,w,y,.09,paint)
-    for(let k=1;k<10;k++)b(c,.3,k*y/10,w,.038,.045,'#414849')
-    b(c,.55,y+.23,w+.47,.12,1.25,roof)
-    for(const s of [-1,1])b(c+s*(w/2+.15),.25,.47,.13,.94,.13,'#cb963e')
-   }else if(!garage&&(!storage||l<20)){
-    boulevardPane(b,c,.04,h-.98,Math.min(3.55,step-.8),1.04,'#545d60',4)
-   }
-  }
- }
-}
-
 const cl3Angle=-Math.atan2(-19,-18.2)
 const cl3Frame=parkFrame(563.7,203.43,cl3Angle)
 let cl3Base

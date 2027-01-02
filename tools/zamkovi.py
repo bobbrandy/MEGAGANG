@@ -97,3 +97,42 @@ def heritage(L,h):
         for j in range(22):
             bar(t+s*(j+.5)*2.39/22,.96,3.8-.86*(j+.5)/22,.126,2.08,.09,'575350')
     bar(t,1.91,3.32,.095,.1,.84,'837c68')
+
+def workshop_bay(key,t,j,w,street):
+    from flats_joinery import pane
+    if key in ('zcHall','zcWing'):
+        # The long south wall alternates blind bays and multi-light sashes.
+        stone='e5dfce'
+        x=t-w/2+.11
+        bar(x,.13,2.1,.28,.32,4.2,stone)
+        bar(t,.11,.84,w,.29,.135,'cfc7b7')
+        for k in range(3):bar(t,.12+k*.044,3.54+k*.13,w,.29,.102,stone)
+        if key=='zcWing' and street and j in (2,3,4,6,7,10,11,13,14,15):
+            bar(t,.04,2.2,w-.54,.08,2.42,'e2dece')
+        else:
+            pane(t,2.19,1.56,'8a8275',2.22,3)
+            for k in range(1,5):bar(t,.22,1.08+k*.44,1.56,.04,.038,'cdc4b1')
+    elif key in ('zcGarage','zcStore'):
+        if not street:
+            if key=='zcStore' and j%2==0:pane(t,4.13,2.34,'72706a',.76,4)
+            return
+        tall=key=='zcStore'
+        height=3.78 if tall else 2.49
+        width=min(w-.48,4.67 if tall else 3.17)
+        bar(t,.12,height/2,width+.22,.26,height+.19,'383b39')
+        bar(t,.28,height/2,width,.12,height,'6b7976' if tall else ('76534a','654643','666e64')[j%3])
+        if tall:
+            for n in range(1,12):bar(t,.36,n*height/12,width,.055,.042,'424945')
+        else:
+            bar(t,.36,1.26,.068,.07,2.49,'3f3836')
+            for side in (-1,1):
+                for z in (.48,2.04):bar(t+side*(width/2-.16),.36,z,.33,.06,.098,'41403e')
+        bar(t,.41,height+.23,width+.26,.91,.12,'646660')
+    elif key=='zcBrick':
+        pane(t,1.74,1.42,'ebe4d4',1.72,2)
+        for side in (-1,1):
+            for k in range(-4,5):
+                c=.26*k
+                a=max(-.68,(-.84-c)/.99)
+                b=min(.68,(.84-c)/.99)
+                rod((t+side*a,.26,1.74+c+a*.99),(t+side*b,.26,1.74+c+b*.99),.019,'b5b4aa',n=5)

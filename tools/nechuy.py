@@ -11,6 +11,12 @@ from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '131542633':('zcHall',2,4.35,'eee9da','68655e',4,0,None),
+ '131542632':('zcWing',2,4.35,'efebde','706e65',19,12,None),
+ '284906147':('zcGarage',1,3.05,'bba68f','655950',12,1,None),
+ '284906157':('zcBrick',0,4.15,'bb805d','555454',11,9,None),
+ '284906160':('zcStore',2,5.23,'d3cdbf','878985',6,2,None),
+ '284906158':('zcAnnex',1,3.75,'e8e4d8','716d66',3,2,'63766c'),
  '284906159':('zcM24',0,4.52,'b75837','827f76',7,5,None),
  '284906162':('zcM30',0,3.54,'e2d9c6','777366',3,2,'685e50'),
  '284906165':('zcM16',3,3.29,'e1dfd7','733f37',3,1,None),
@@ -184,7 +190,7 @@ else:
     p=[tuple(map(float,s.split(','))) for s in next(r[1] for r in data if len(r)>4 and r[4]==int(osm))[1:].split()]
 X,Z=p[0]
 positive=sum(x*v-z*u for (x,z),(u,v) in zip(p,p[1:]))>0
-assert positive==(key in ('holubWorks','kot42','dru3','zcFirst10','zcBlue','zcThird10'))
+assert positive==(key in ('holubWorks','kot42','dru3','zcFirst10','zcBlue','zcThird10','zcHall','zcWing'))
 
 def canopy(t,w,d):
     for j in range(10):
@@ -210,6 +216,9 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         rotate(prev,*axis)
         continue
     bar(m,-.13,h/2-.65,L,.27,h+1.3,'dedfdc' if key=='holub17' and i==1 else wall)
+    if (key,i) in (('zcHall',3),('zcWing',1)):
+        rotate(prev,*axis)
+        continue
     bar(m,.04,-.11,L,.13,1.04,'786960')
     if key!='holub19':bar(m,.074,h-.12,L+.18,.26,.18,cap)
     rod((.19,.18,.23),(.19,.18,h),.059,'74675e',n=6)
@@ -335,6 +344,8 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
                 if key not in ('zcM24','zcFirst2','zcRed','zcBlue','simFive','holub26','frank37','kot36','kot32'):canopy(t,2.04,1.29)
         elif street and (key in ('kot32','kot40') or (key=='kot36' and j==1)):continue
         elif key=='zalLane13' and street and j<2:continue
+        elif key in ('zcHall','zcWing','zcGarage','zcBrick','zcStore'):
+            zamkovi.workshop_bay(key,t,j,L/n,street)
         elif key=='zcM24':
             pane(t,3.47,1.31,'e2ded1',.58,1)
         elif key in ('zcM26','zcM32'):
@@ -513,14 +524,14 @@ elif key=='holub26':
     pts=[]
 elif key=='zalLane10':
     pts=[zalizniaka.mansard([(x-X,Z-z,h) for x,z in p[:-1]],h,wall,cap)]
-elif border or key in ('zcM16','zcM34','zcM36','zcFirst10','zcBlue','zcThird10','zcFirst2','zcCourt','dru3','dru5','zalLane8','zalLane13','zalLane9','zal79','zal83','zal87','kot50','kot29','kot33','kot52','kot54','kot56','kot23','kot21','kot30','kot34','nechThirteen','holub17','holub16','pek5','pek7','pek13'):
+elif border or key in ('zcBrick','zcGarage','zcAnnex','zcM16','zcM34','zcM36','zcFirst10','zcBlue','zcThird10','zcFirst2','zcCourt','dru3','dru5','zalLane8','zalLane13','zalLane9','zal79','zal83','zal87','kot50','kot29','kot33','kot52','kot54','kot56','kot23','kot21','kot30','kot34','nechThirteen','holub17','holub16','pek5','pek7','pek13'):
     # Ridge between the short gable ends. Preserve all four mapped corners.
     corners=[(x-X,Z-z,h) for x,z in p[:-1]]
     if key in ("zcBlue","zcFirst10","zcThird10"):corners.reverse()
     a,b,c,d=corners
-    if key in ('zcM36','zcFirst10','holub17','pek5','nadr39','kot17a','kot17','dru5','dru7a'):a,b,c,d=d,a,b,c
+    if key in ('zcGarage','zcM36','zcFirst10','holub17','pek5','nadr39','kot17a','kot17','dru5','dru7a'):a,b,c,d=d,a,b,c
     def peak(a,b):
-        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+{'zcM16':2.74,'zcM34':2.05,'zcM36':3.04,'zcFirst10':2.35,'zcBlue':1.68,'zcThird10':2.61,'zcFirst2':2.49,'zcCourt':1.63,'dru3':4.08,'dru5':2.63,'dru7a':2.12,'zalLane8':2.54,'zalLane13':2.62,'zalLane9':2.64,'zal79':2.13,'zal83':2.28,'zal87':2.25,'kot50':3.67,'kot29':2.11,'kot33':2.78,'kot52':2.34,'kot54':2.02,'kot56':2.21,'kot17a':3.58,'kot17':2.37,'kot24':1.68,'kot23':3.69,'kot21':2.12,'kot30':3.51,'kot34':3.69,'frank37':2.14,'nadr39':3.11,'nadr41':2.08,'frank10':2.37,'holub17':3.37,'pek5':2.2,'pek7':2.46,'pek13':2.33}.get(key,4.41))
+        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+{'zcBrick':2.05,'zcGarage':.67,'zcAnnex':2.58,'zcM16':2.74,'zcM34':2.05,'zcM36':3.04,'zcFirst10':2.35,'zcBlue':1.68,'zcThird10':2.61,'zcFirst2':2.49,'zcCourt':1.63,'dru3':4.08,'dru5':2.63,'dru7a':2.12,'zalLane8':2.54,'zalLane13':2.62,'zalLane9':2.64,'zal79':2.13,'zal83':2.28,'zal87':2.25,'kot50':3.67,'kot29':2.11,'kot33':2.78,'kot52':2.34,'kot54':2.02,'kot56':2.21,'kot17a':3.58,'kot17':2.37,'kot24':1.68,'kot23':3.69,'kot21':2.12,'kot30':3.51,'kot34':3.69,'frank37':2.14,'nadr39':3.11,'nadr41':2.08,'frank10':2.37,'holub17':3.37,'pek5':2.2,'pek7':2.46,'pek13':2.33}.get(key,4.41))
     r,q=peak(b,c),peak(d,a)
     face([a,b,r,q],cap)
     face([r,c,d,q],cap)
@@ -562,7 +573,11 @@ walk_length={'zcMain2':31.625,'zcFirst2':24.598,'zal81':2.09,'zal83':1.91,'zal87
 areas=[(door,walk_length/2,2.27,walk_length)]
 bar(door,walk_length/2,-.03,2.27,walk_length,.083,'a09a90')
 if key.startswith(('lane','frank','nadr')):franko_yards.site(key,span,door,rails,areas)
-if key.startswith('zc'):zamkovi.site(key,span,door,areas)
+if key in ('zcGarage','zcStore'):
+    depth=4.32 if key=='zcGarage' else 6.18
+    bar(span/2,depth/2,-.024,span,depth,.08,'958e84')
+    areas.append((span/2,depth/2,span,depth))
+elif key.startswith('zc'):zamkovi.site(key,span,door,areas)
 if key.startswith('zal'):zalizniaka.site(key,span,door,rails,areas)
 if key.startswith('kot'):kotlia.site(key,span,door,rails,areas)
 if key=='druShop':
