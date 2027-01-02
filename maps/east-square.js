@@ -52,7 +52,7 @@ function eastSquare(id,edges){
  if(id===96712957){
   councilBase=pad
   const site=parkFrame(862.72,149.92,Math.atan2(20.4,22))
-  site.solid(-18.91,-5.24,7.76,19.61)
+  site.solid(-20.915,-6.77,3.82,16.53)
   for(const x of [-24.51,-27.66,-30.81])site.solid(x,-13.98,1.19,.71)
   Object.assign(cityKit,councilSite)
   const yaw=Math.atan2(20.4,22)
