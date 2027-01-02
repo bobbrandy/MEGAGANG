@@ -2,19 +2,16 @@
 const westSheds=new Set([819827468,819827469,819827470,819827471,819827472,819827478,819827479])
 const westDoorChecks=[]
 function riverShelter(){
- const a=-.292,c=Math.cos(a),s=Math.sin(a)
+ const f=openParkKit('rosShade',rosShadeKit,58.03,427.38,-.292)
  for(const dir of [-1,1]){
-  const g=new T.BoxGeometry(17.91,.16,4.76).rotateX(dir*.37)
-  batch(g,'#515a57',58.03+s*dir*2.18,3.54,427.38+c*dir*2.18,a)
-  batch(new T.BoxGeometry(17.58,.23,.22),'#494446',58.03+s*dir*3.68,2.77,427.38+c*dir*3.68,a)
   for(const t of [-8,-4,0,4,8]){
-   const x=58.03+t*c+dir*s*3.68,z=427.38-t*s+dir*c*3.68
+   const [x,z]=f.at(t,dir*3.68)
    const post=new Path2D()
    post.arc(x,z,.13,0,Math.PI*2);indexWall(post,[[x,z]],.13)
-   batch(new T.CylinderGeometry(.085,.12,3.8,8),'#545354',x,.93,z)
-   if(dir===1)batch(new T.BoxGeometry(.21,.21,7.77),'#514940',58.03+t*c,2.76,427.38-t*s,a)
   }
  }
+ // The low edge of the inland screen is below head height.
+ f.solid(0,-3.62,16,.12)
 }
 function shoreYardHouse(id,[x,z]){
  const [key,kit,entry]={

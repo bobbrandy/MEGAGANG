@@ -1573,7 +1573,11 @@ test.millWalks=millDecks.map(d=>{
 })
 test.stationGaps=[5.495,11.105].map(t=>Array.from({length:22},(_,j)=>free(...stationEdge.at(t,.85+j*.17))).every(Boolean))
 test.stationRails=[2.69,8.30,13.91].map(t=>!free(...stationEdge.at(t,2.36)))
-test.shelter=free(58.03,427.38)
+test.shelter=Array.from({length:61},(_,i)=>{
+ const t=i*.25-7.5,c=Math.cos(-.292),s=Math.sin(-.292)
+ const x=58.03+t*c,z=427.38-t*s
+ return free(x,z)&&!free(x-3.62*s,z-3.62*c)
+}).every(Boolean)
 const gate=parkFrame(532.7,295.36,-.861)
 test.arches=[-5.365,0,5.365].map(u=>Array.from({length:31},(_,i)=>free(...gate.at(u,(i-15)*.2))).every(Boolean))
 test.gateBins=[-7.93,7.93].every(t=>!free(...gate.at(t,1.49)))
