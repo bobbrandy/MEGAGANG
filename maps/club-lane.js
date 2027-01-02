@@ -5,6 +5,12 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 288015060:['nechNine',nechNineKit,nechNinePlot,1],
+ 288048006:['nechTen',nechTenKit,nechTenPlot,3],
+ 288015059:['nechEleven',nechElevenKit,nechElevenPlot,1],
+ 288048009:['nechTwelve',nechTwelveKit,nechTwelvePlot,3],
+ 288015058:['nechThirteen',nechThirteenKit,nechThirteenPlot,1],
+ 288048008:['nechFourteen',nechFourteenKit,nechFourteenPlot,3],
  154283279:['nechWorks',nechWorksKit,nechWorksPlot,0],
  288048002:['nechTwo',nechTwoKit,nechTwoPlot,3],
  288015063:['nechThree',nechThreeKit,nechThreePlot,1],

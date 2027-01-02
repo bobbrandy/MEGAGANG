@@ -8,6 +8,12 @@ from flats_joinery import pane,balcony
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '288015060':('nechNine',1,3.54,'e1dcd1','847863',4,0,'426452'),
+ '288048006':('nechTen',3,5.87,'dedbd1','524f48',4,2,'a39e96'),
+ '288015059':('nechEleven',1,3.73,'ede9de','858780',4,0,'8d806e'),
+ '288048009':('nechTwelve',3,3.52,'af775e','666362',6,4,'686e65'),
+ '288015058':('nechThirteen',1,3.66,'dbdada','596372',4,1,'747d78'),
+ '288048008':('nechFourteen',3,3.45,'995d46','525052',3,1,'925346'),
  '154283279':('nechWorks',0,3.54,'b77f70','625b54',12,9,None),
  '288048002':('nechTwo',3,6.42,'af7052','504c48',7,1,None),
  '288015063':('nechThree',1,3.23,'cb8976','93918b',5,1,'345c4d'),
@@ -70,6 +76,13 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             if key!='nechWorks':
                 bar(t,.36,1.93,.84,.05,.79,'445761')
                 canopy(t,2.04,1.29)
+        elif street and key=='nechNine':
+            pane(t,1.81,3.07 if j==2 else 1.14,'7d452a',1.57,5 if j==2 else 2)
+            for k in range(10):
+                bar(t,.207,1.29+k*.086,2.96 if j==2 else 1.01,.021,.017,'b4a577')
+        elif street and key=='nechEleven' and j==3:
+            bar(t,.12,h/2,L/4,.27,h,wall)
+            bar(t,.45,h-.32,L/4+.12,1.06,.14,cap)
         elif street and key=='nechWorks':continue
         elif key=='nechWorks' and i==4 and j in (1,4,7):
             bar(t,.11,1.48,3.68,.22,3.09,'605952')
@@ -77,6 +90,8 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         elif not (key=='nechSix' and street and j==0):
             pane(t,1.72,1.02 if key=='nechFive' else 1.38,
                  '7195aa' if key=='nechSix' else white,1.43,3 if key=='nechSeven' else 2)
+        if key=='nechTen':
+            pane(t,4.52,1.49,white,1.47,3)
         if key=='nechTwo':
             if street and j in (1,5):
                 balcony(t,3.28,2.76,'bdbeb7',white,cap=cap,nine=True)
@@ -87,10 +102,36 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     if street and key=='nechThree':
         canopy(L-3.1,4.66,2.45)
         for t in (L-5.43,L-.77):bar(t,2.38,1.18,.083,.083,2.91,metal)
+    if street and key=='nechEleven':
+        for j in range(26):
+            bar((j+.5)*L/26,.16,h-.29,.17,.22,.21,'dad6c9')
+    if street and key in ('nechTwelve','nechFourteen'):
+        w=L*.48
+        bar(w/2,.67,2.78,w,1.45,.16,cap)
+        for j in range(19):bar((j+.5)*w/19,.67,2.86,.049,1.47,.05,'85817c')
+        for a in (.12,w-.12):bar(a,1.32,1.18,.12,.12,3.11,'625546')
+        rod((.58,.81,2.69),(.58,.81,4.37),.088,'827d77',n=8)
+    if street and key=='nechNine':
+        for j in range(11):bar(L-.37,.07,.63+j*.137,.49+.16*(j%2),.12,.116,'a26751')
+        rod((0,.24,2.99),(L,.24,2.99),.042,'af8b43',n=6)
     rotate(prev,*axis)
 verts,faces,slope,_=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1])[osm]
 pts=[(x-X,Z-z,h+d*(.21 if key=='nechWorks' else slope)) for x,z,d in verts]
-for ids in faces:face([pts[j] for j in reversed(ids)],cap)
+if key=='nechThirteen':
+    # Ridge between the short gable ends. Preserve all four mapped corners.
+    corners=[(x-X,Z-z,h) for x,z in p[:-1]]
+    a,b,c,d=corners
+    def peak(a,b):
+        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+4.41)
+    r,q=peak(b,c),peak(d,a)
+    face([a,b,r,q],cap)
+    face([r,c,d,q],cap)
+    for u,v,w in ((b,c,r),(d,a,q)):
+        face([u,v,w],wall)
+        for t in (u,v):rod(t,w,.106,'404952',n=6)
+    pts=[peak(q,r)]
+else:
+    for ids in faces:face([pts[j] for j in reversed(ids)],cap)
 for x,y,z in pts[-1:]:
     bar(x,y,z+.23,.55,.72,1.52,'995c40')
     bar(x,y,z+1,.71,.86,.12,'745447')
@@ -114,6 +155,16 @@ if fence:
         for k in range(1+round(w/2.5)):
             bar(a+k*w/max(1,round(w/2.5)),3.1,.85,.14,.19,1.94,'827664')
     for s in (-1,1):bar(door+s*1.41,3.1,.9,.18,.21,2.04,metal)
+    if key=='nechTen':
+        for side in (-1,1):
+            bar(door+side*1.52,3.1,1.04,.39,.39,2.33,'a5a29b')
+        for j in range(16):
+            def arc(k):
+                return door+1.52*cos(pi*k/16),3.1,2.19+.65*sin(pi*k/16)
+            rod(arc(j),arc(j+1),.18,'c6c2b9',n=7)
+    if key=='nechEleven':
+        for t in (4.11,7.36,9.98):bar(t,2.07,1.22,.065,.065,2.69,metal)
+        for j in range(4):bar(7.05,2.07,1.81+j*.23,5.96,.041,.039,'74614c')
     for t in (1.3,span-1.3):
         if abs(t-door)<2:continue
         bar(t,1.25,.014,2.14,1.1,.12,'594535')
