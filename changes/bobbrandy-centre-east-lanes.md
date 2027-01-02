@@ -29,3 +29,11 @@ Blender Python с `tools/nechuy.py 288015049` пересобирает №5. О�
 Исправлены 18 ссылок survey/building-review.csv для Нечуя-Левицкого и переулка Петра Лебединцева. Угол обзора отделён от координат. В tools/building_review.py добавлена проверка числовых пар, диапазона координат и повторных параметров. Проверены 284 записи и семь некорректных вариантов. Проверка формата не подтверждает соответствие адреса изображению.
 
 Прошли повторное открытие сцен, экспорт, check-js, route-check, сверка реестра, sector-progress и centre-audit. Проверено 20 ракурсов Chrome и 26 проходов группы.
+
+## Симиренко, №5, 7, 8, 9, 11 и корпус без номера · 21 из 35
+
+Автор bobbrandy, ветка `bobbrandy/centre-east-lanes`. По панорамам 2011 года сверены [красный кирпич и арочный козырёк №5](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116853%2C49.792029&panorama%5Bdirection%5D=350%2C2&panorama%5Bfull%5D=true), [деревянный фронтон №8](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116853%2C49.792029&panorama%5Bdirection%5D=195%2C2&panorama%5Bfull%5D=true), [гараж и двор перед №7](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116853%2C49.792029&panorama%5Bdirection%5D=86%2C2&panorama%5Bfull%5D=true), [ограды у №9 и №11](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.117371%2C49.791737&panorama%5Bdirection%5D=100%2C2&panorama%5Bfull%5D=true). Для корпуса без номера привязка ориентировочная. Гараж включён в участок и отдельно не засчитан. Нет подтверждённых независимых снимков. Тыльные стороны, дворовая застройка и фактические границы требуют повторной сверки.
+
+Для гаража и корпуса запустить Blender Python с `tools/nechuy.py 288048019`, в Chrome смотреть от (879,624) к (885,615). Остальные идентификаторы указаны в houses. Сцены models/sim*.blend, экспорт maps/assets/sim*Kit.js, подключение maps/center.html и maps/club-lane.js. Реестры survey, CITY_PROGRESS.md, tools/city-inventory.py и tools/route-check.py. Добавлена проверка трёх точек внутри гаража и прохода сбоку.
+
+Прошли повторное открытие сцен, экспорт, check-js, route-check, сверка реестра, sector-progress и centre-audit. Проверено 24 ракурса Chrome, проход сбоку от гаража и 67 подходов группы.

@@ -5,6 +5,12 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 288048012:['simFive',simFiveKit,simFivePlot,1],
+ 288048013:['simSeven',simSevenKit,simSevenPlot,1],
+ 288068002:['simEight',simEightKit,simEightPlot,3],
+ 288048019:['simBarn',simBarnKit,simBarnPlot,1],
+ 288048014:['simNine',simNineKit,simNinePlot,1],
+ 288048016:['simEleven',simElevenKit,simElevenPlot,1],
  288015053:['lebStreetSeven',lebStreetSevenKit,lebStreetSevenPlot,1],
  288015054:['lebStreetFive',lebStreetFiveKit,lebStreetFivePlot,1],
  288015055:['lebStreetNine',lebStreetNineKit,lebStreetNinePlot,1],
@@ -90,8 +96,8 @@ function addSotniCourt(id,edges,[x,z]){
    if(free(u,v))plantTree(u,v,1,8.4,t)
   }
  }
- if(name.startsWith('nech')||name.startsWith('lebLane')||name.startsWith('lebStreet')){
-  for(const t of ({lebStreetFive:[1.9],lebStreetSeven:[9.5],lebStreetFour:[1.6],lebLaneSeven:[2.15,6.8],lebLaneEleven:[8.4],nechFour:[1.24,9.89],nechSix:[1.42],nechThree:[1.65],nechFive:[10.7]})[name]||[]){
+ if(name.startsWith('nech')||name.startsWith('lebLane')||name.startsWith('lebStreet')||name.startsWith('sim')){
+  for(const t of ({simFive:[1.37],simSeven:[3.8,18.1],simNine:[2.17],simEight:[10.23],lebStreetFive:[1.9],lebStreetSeven:[9.5],lebStreetFour:[1.6],lebLaneSeven:[2.15,6.8],lebLaneEleven:[8.4],nechFour:[1.24,9.89],nechSix:[1.42],nechThree:[1.65],nechFive:[10.7]})[name]||[]){
    const [u,v]=e.at(t,2.24)
    if(free(u,v))plantTree(u,v,1,6.11+t*.22,t)
   }
