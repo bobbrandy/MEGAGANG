@@ -11,6 +11,14 @@ from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '279437488':('kot25lane',2,2.95,'b2cdcc','686661',2,0,'677c7a'),
+ '279437489':('kot23',3,4.14,'b46547','463c39',3,1,'824936'),
+ '279437490':('kot23a',3,3.54,'bf775a','544846',3,0,'6f5146'),
+ '279437491':('kot21',3,3.26,'e6e3db','60636b',3,2,'74695c'),
+ '279437492':('kot19',2,3.15,'eae8df','686d76',4,1,None),
+ '279437493':('kot17a',2,3.62,'bd7855','615c59',4,3,'6b5144'),
+ '279437494':('kot17',2,6.12,'f1eee5','505765',3,0,'3f6351'),
+ '279382363':('kot24',1,3.26,'eae7df','666760',3,2,'46433e'),
  '279382368':('kot30',1,3.64,'e2cbbf','b33825',4,1,'473835'),
  '279382369':('kot32',1,6.18,'dededa','224576',3,0,None),
  '279382370':('kot34',1,6.31,'ae6547','484647',3,0,None),
@@ -109,7 +117,7 @@ osm=scene['osm']=sys.argv[1]
 key,index,h,wall,cap,count,entrance,fence=houses[osm]
 white,metal='ece7db','443f39'
 data=json.loads((root/'maps/center.html').read_text().split('const data=\n')[1].splitlines()[0])
-border=key in ('nadr39','nadr41','frank37','frank10')
+border=key in ('kot17a','kot17','kot24','nadr39','nadr41','frank37','frank10')
 if border:
     homes=json.loads((root/'maps/avenue-data.js').read_text().split('avenueData=')[1])['homes']
     ring=next(r[4] for r in homes if r[0]==int(osm))
@@ -249,6 +257,11 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
                 bar(t,.36,1.93,.84,.05,.79,'445761')
                 if key not in ('simFive','holub26','frank37','kot36','kot32'):canopy(t,2.04,1.29)
         elif street and (key in ('kot32','kot40') or (key=='kot36' and j==1)):continue
+        elif key=='kot21' and street:
+            if j==0:kotlia.double_gate(L)
+        elif key=='kot24' and street:
+            pane(t,1.66,1.02,'6a5343',1.57)
+            bar(t,.24,2.56,1.35,.17,.22,'3d65bd')
         elif key=='kot34':
             for z in (1.66,4.73):
                 bar(t,.025,z,1.34,.08,1.72,'45332c')
@@ -401,13 +414,13 @@ elif key=='holub26':
     # Roof not visible behind parapet, provisional inset slab.
     face([(x-X,Z-z,h-.16) for x,z in p[:-1]],cap)
     pts=[]
-elif border or key in ('kot30','kot34','nechThirteen','holub17','holub16','pek5','pek7','pek13'):
+elif border or key in ('kot23','kot21','kot30','kot34','nechThirteen','holub17','holub16','pek5','pek7','pek13'):
     # Ridge between the short gable ends. Preserve all four mapped corners.
     corners=[(x-X,Z-z,h) for x,z in p[:-1]]
     a,b,c,d=corners
-    if key in ('holub17','pek5','nadr39'):a,b,c,d=d,a,b,c
+    if key in ('holub17','pek5','nadr39','kot17a','kot17'):a,b,c,d=d,a,b,c
     def peak(a,b):
-        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+{'kot30':3.51,'kot34':3.69,'frank37':2.14,'nadr39':3.11,'nadr41':2.08,'frank10':2.37,'holub17':3.37,'pek5':2.2,'pek7':2.46,'pek13':2.33}.get(key,4.41))
+        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+{'kot17a':3.58,'kot17':2.37,'kot24':1.68,'kot23':3.69,'kot21':2.12,'kot30':3.51,'kot34':3.69,'frank37':2.14,'nadr39':3.11,'nadr41':2.08,'frank10':2.37,'holub17':3.37,'pek5':2.2,'pek7':2.46,'pek13':2.33}.get(key,4.41))
     r,q=peak(b,c),peak(d,a)
     face([a,b,r,q],cap)
     face([r,c,d,q],cap)
@@ -554,6 +567,10 @@ if key=='lebStreetStore':
         areas.append((t,2.01,3.41,4.02))
 if fence:
     fences=[(4.4 if key=='lebLaneFive' else 0,door-1.42),(door+1.42,span)]
+    if key=='kot21':
+        fences=[(0,.39),(span*.65,door-1.42),(door+1.42,span)]
+        areas.append([span/3,2.52,span*.57,5.04])
+        bar(span/3,2.52,-.038,span*.57,5.04,.105,'8e8983')
     if key=='pek10':
         # Leave the garage driveway open beside the pedestrian entrance.
         fences=[(0,span/2-1.87),(door+1.42,span)]
@@ -605,7 +622,7 @@ if fence:
         for t in (4.11,7.36,9.98):bar(t,2.07,1.22,.065,.065,2.69,metal)
         for j in range(4):bar(7.05,2.07,1.81+j*.23,5.96,.041,.039,'74614c')
     for t in (1.3,span-1.3):
-        if abs(t-door)<2:continue
+        if abs(t-door)<2 or key=='kot21':continue
         bar(t,1.25,.014,2.14,1.1,.12,'594535')
         for j in range(6):bar(t-.85+j*.34,1.25,.26,.38,.81,.41+.16*sin(j),'5b6d41')
 else:

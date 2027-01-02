@@ -622,6 +622,14 @@ function batch(geo,color,x,y,z,angle=0){
 <script src="assets/kot34Kit.js"></script>
 <script src="assets/kot36Kit.js"></script>
 <script src="assets/kot40Kit.js"></script>
+<script src="assets/kot25laneKit.js"></script>
+<script src="assets/kot23Kit.js"></script>
+<script src="assets/kot23aKit.js"></script>
+<script src="assets/kot21Kit.js"></script>
+<script src="assets/kot19Kit.js"></script>
+<script src="assets/kot17aKit.js"></script>
+<script src="assets/kot17Kit.js"></script>
+<script src="assets/kot24Kit.js"></script>
 <script src="assets/pressYardKit.js"></script>
 <script src="assets/komShedKit.js"></script>
 <script src="assets/komDepotKit.js"></script>
@@ -854,7 +862,7 @@ for(let [k,d,levels,bridge,id,kind] of data){
  details(id,kind,points,h,roof,heights)
 }
 // These plots use avenue collision rings and the centre's Blender renderer.
-const borderCourts=new Map([[287755274,3.54],[287755273,3.33],[287755272,6.14],[284913886,3.41]])
+const borderCourts=new Map([[279437493,3.62],[279437494,6.12],[279382363,3.26],[287755274,3.54],[287755273,3.33],[287755272,6.14],[284913886,3.41]])
 for(const [id,,,,ring] of avenueData.homes){
  if(!borderCourts.has(id))continue
  const points=[]

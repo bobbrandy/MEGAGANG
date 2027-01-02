@@ -6,6 +6,25 @@ from flats_joinery import pane
 
 def walls(key,L,street):
     m=L/2
+    if key=='kot17':
+        for t in (L*.27,L*.73):pane(t,4.62,1.36,'51565a',1.78)
+        bar(m,.12,3.17,L,.23,.14,'b9b8b2')
+    if key in ('kot23','kot17a','kot23a'):
+        for j in range(19):bar(m,.013,.44+.155*j,L,.019,.012,'db9d7c')
+        for j in range(int(L/.32)):bar(.15+j*.32,.09,3.21,.15,.18,.19,'9e523d')
+    if key=='kot24':
+        for t in (.23,L-.23):bar(t,.07,1.64,.46,.17,3.24,'416ac5')
+        bar(m,.08,3.04,L,.19,.16,'305ab6')
+    if key=='kot25lane' and street:
+        for j in range(int(L/.16)):bar(.08+j*.16,.024,1.51,.035,.06,2.89,'75999a')
+    if key=='kot17a' and street:landing(m)
+    if key=='kot23' and street:
+        pane(m,5.05,1.3,'4c4542',1.82)
+        for t in (m-.9,m+.9):bar(t,.11,4.34,.19,.21,2.39,'6e6564')
+    if key=='kot21' and street:bar(m,.12,4.12,.54,.27,.87,'494749')
+    if key=='kot19' and street:
+        bar(m,.09,2.93,L,.22,.11,'b7b7ae')
+        for j in range(int(L/.28)):bar(.14+j*.28,.08,2.8,.14,.17,.14,'cccac4')
     if key=='kot32':
         for t in (.22,L-.22):
             for j in range(16):
@@ -62,7 +81,21 @@ def shell(L):
 
 def site(key,L,door,rails,areas):
     # Continue beyond the garden gate up to the mapped verge.
-    end={'kot30':10.35,'kot32':9.95,'kot34':7.95,'kot36':4.68,'kot40':4.68}[key]
+    if key=='kot17a':
+        rails.append([L/2-2.67,1.14,3.68,1.26])
+    if key=='kot19':
+        for a,b in [(0,door-1.42),(door+1.42,L)]:
+            n=max(1,round((b-a)/1.94))
+            w=(b-a)/n
+            rails.append([(a+b)/2,3.1,b-a,.16])
+            for j in range(n):
+                t=a+w*(j+.5)
+                bar(t,3.1,.72,w,.15,1.62,'adb3b6')
+                for k in range(11):
+                    bar(t+(k-5)*w/11,3.1,1.48+.2*sin(pi*k/10),w/11,.18,.36,'c1c7ce')
+                for z in (.38,.77,1.15):bar(t,3.2,z,w,.06,.052,'929999')
+                bar(t-w/2,3.1,.86,.17,.26,1.91,'d3d5d4')
+    end={'kot30':10.35,'kot32':9.95,'kot34':7.95,'kot36':4.68,'kot40':4.68,'kot24':7.4,'kot23':5.07,'kot17a':5.3}.get(key,4.68)
     if end>4.68:
         centre=(end+4.68)/2
         bar(door,centre,-.03,2.27,end-4.68,.083,'a09a90')
@@ -76,7 +109,34 @@ def site(key,L,door,rails,areas):
         for t in (door-1.61,door+1.61):
             bar(t,2.08,.34,.21,4.16,.83,'908a84')
             rails.append([t,2.08,.21,4.16])
-    if key=='kot30':
+    if key in ('kot30','kot23','kot23a'):
         for t in (.18,L-.18,door-1.55,door+1.55):
             bar(t,3.1,1.03,.39,.39,2.19,'b39682')
             bar(t,3.1,2.17,.48,.48,.14,'786357')
+
+def double_gate(L):
+    t=L/3
+    bar(t,.1,1.32,L*.57,.21,2.76,'544c44')
+    for s in (-1,1):
+        x=t+s*L*.136
+        bar(x,.22,1.27,L*.266,.08,2.57,'959a99')
+        bar(x,.28,1.28,L*.26,.03,.046,'717272')
+        bar(t+s*.15,.31,1.17,.064,.08,.28,'343937')
+
+def landing(m):
+    # Exterior metal stair to the attic. The lower flight is a solid obstacle.
+    c='405b47'
+    bar(m,.81,3.33,3.14,1.62,.16,c)
+    bar(m,.79,5.77,3.37,1.77,.12,'444844')
+    bar(m,.12,4.44,1.55,.25,2.21,'e1dfd4')
+    for x in (m-.44,m+.44):bar(x,.26,4.65,.68,.052,1.46,'475b65')
+    for x in (m-1.49,m+1.49):bar(x,1.53,4.54,.069,.069,2.44,c)
+    for k in range(15):bar(m-1.47+k*.21,1.58,3.91,.039,.038,1.02,c)
+    bar(m,1.58,4.41,3.09,.064,.068,c)
+    for j in range(15):
+        x=m-4.39+j*.196
+        z=.22+j*.218
+        bar(x,1.14,z,.23,1.03,.06,c)
+        if j%3==0:bar(x,1.64,z+.48,.039,.04,1,c)
+    for y in (.63,1.64):rod((m-4.49,y,.08),(m-1.46,y,3.31),.074,c,n=5)
+    rod((m-4.46,1.64,1.14),(m-1.48,1.64,4.35),.036,c,n=5)

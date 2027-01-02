@@ -1088,6 +1088,10 @@ test.holubWorks=sotniCourtAccess.filter(a=>a.id===132197980).map(({e})=>
 test.holub19=sotniCourtAccess.filter(a=>a.id===287953616).map(({e,doors})=>
  [2,e.l-2].every(t=>!free(...e.at(t,8)))&&
  [-.4,0,.4].every(s=>Array.from({length:54},(_,j)=>yardClear(...e.at(doors[0]+s,4+j*.1))).every(Boolean)))
+const kotTwin=sotniCourtAccess.find(row=>row.id===279437491).e
+test.kotTwin=[-2,0,2].every(o=>[1,2,3.1,4,5].every(d=>yardClear(...kotTwin.at(kotTwin.l/3+o,d))))
+const kotFlight=sotniCourtAccess.find(row=>row.id===279437493)
+test.kotFlight=!free(...kotFlight.e.at(3.2,1.14))&&free(...kotFlight.e.at(kotFlight.doors[0],1.14))
 const kotGarage=sotniCourtAccess.find(row=>row.id===279382369).e
 test.kotGarage=[-1.42,0,1.42].every(offset=>{
  const t=kotGarage.l*.67+offset
@@ -1643,8 +1647,9 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["pekGarages"]==[True,True]
  assert results["holubWorks"]==[True]
  assert results["holub19"]==[True]
+ assert results["kotTwin"] and results["kotFlight"]
  assert results["kotGarage"]
- assert results["sotniCourts"]==[True]*131
+ assert results["sotniCourts"]==[True]*139
  assert results["central15Doors"]==[True,True] and results["central15Trees"]
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])
@@ -1759,7 +1764,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert sorted(results["smoliana"])==[[i,0,True,True] for i in [1,2,3,4,5,6,7,9]]
  assert results["hotelCourt"]
  assert results["squareShopsOpen"]==[True]*3
- assert results["squareDoors"]==[True]*175
+ assert results["squareDoors"]==[True]*183
  assert all(results["eastStreets"])
  assert all(results["clinicAccess"]) and results["crystalFront"],(results["clinicAccess"],results["crystalFront"])
  assert all(not b and abs(h-3.1)<.01 for _,_,b,h in results["marketBays"]),results["marketBays"]
