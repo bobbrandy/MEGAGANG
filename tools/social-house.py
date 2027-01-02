@@ -136,10 +136,13 @@ for t in (15.4,39.1,45.1):
 for t in (9,24.04,l/2,l-24.04,l-9):
     for j in range(6):
         b(t,1.64+j*.58,.011,2.13,.575,.059,'b6ac98' if j%2 else 'bcb4a7')
-for t in (3.5,55.8):
-    for d in (4.38,4.95):
+for t,d0 in ((3.5,4.38),(55.8,3.54)):
+    for d in (d0,d0+.57):
+        b(t,d,.033,.24,.24,.058,'72675b')
         rod((t,d,.01),(t,d,.79),.072,iron)
-    rod((t,4.38,.79),(t,4.95,.79),.069,iron)
+        for side in (-1,1):
+            rod((t+side*.083,d,.062),(t+side*.083,d,.087),.019,'afa698',n=6)
+    rod((t,d0,.79),(t,d0+.57,.79),.069,iron)
 place(mat,set())
 finish('sobornaOneSite','site')
 export('soborna-one-132151376.blend','sobornaOneSite')

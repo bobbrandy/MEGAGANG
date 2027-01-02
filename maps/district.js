@@ -1010,7 +1010,7 @@ function socialHouse(){
  facadePart('sobornaOneHouse',440,0,570)
  cityAdditions.push(['sobornaOneSite',440,0,570,0,1,1,true])
  f.solid(socialLength/2,-.675,9.74,1.35)
- for(const t of [3.5,55.8])f.solid(t,-4.665,.15,.71)
+ for(const [t,d] of [[3.5,4.665],[55.8,3.825]])f.solid(t,-d,.15,.71)
  for(const [id,name,,,color] of businesses){
   if(id!==132151376)continue
   const [t,w]=name==='TAS'?[15.4,4.88]:name==='Lux-mobile'?[39.1,5.15]:[45.1,5.6]

@@ -37,3 +37,7 @@
 ### Краеведческий музей · 12/35
 
 По виду с Соборной уточнил белую решётку, навершия и торцевую опору ступенчатой стены. Сместил секции на 0,94 м к участку и заново измерил рельеф. Изменены tools/hill-museum.py, models/hill-museum-98649867.blend, maps/assets/hillMuseumSite.js и maps/castle-hill.js. Для проверки пройти от входа вниз вдоль каменной стены. В tools/route-check.py перенесена проверка стены, tools/city-check.py проверяет пять секций и тротуар. Выполнены Blender, check-js, route-check, осмотр пяти кадров Chrome и три замера в survey/facade-performance.csv. По survey/centre-walks.csv на way/1070821835 осталось 6 из 70 заблокированных проб за пределами музея. Форма решётки и размеры оценочные, дальняя сторона требует проверки.
+
+### Соборная 1/1 · 13/35
+
+Переставил юго-западный ограничитель на 84 см к фасаду и добавил опорные пластины с крепежом в tools/social-house.py. Обновлены models/soborna-one-132151376.blend, maps/assets/sobornaOneSite.js, maps/district.js. Проверить проход от музея к торцу. В tools/city-check.py добавлена проверка непрерывности пути. Blender, check-js, route-check, пять кадров и три замера Chrome прошли. В survey/centre-walks.csv на way/1070821835 свободны все 655 точек. Результаты в survey/facade-performance.csv. На панораме виден номер 2, вид ограничителей у 1/1 остаётся оценочным.

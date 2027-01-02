@@ -117,7 +117,8 @@ with sync_playwright() as pw:
             for(let d=t===l/2?2.1:1.15;d<=6.5;d+=.2)
               if(!free(...f.at(t,-d)))return false
           }
-          return !free(...f.at(l/2,-1))&&[3.5,55.8].every(t=>!free(...f.at(t,-4.65)))
+          for(let t=51;t<60;t+=.1)if(!free(...f.at(t,-5.36+.037*(t-55))))return false
+          return !free(...f.at(l/2,-1))&&!free(...f.at(3.5,-4.665))&&!free(...f.at(55.8,-3.825))
             &&[[461,594],[479,530],[425,549]].every(([x,z])=>free(x,z))
         }'''), 'Soborna 1/1 doors, bollards or camera points'
     if views and any(row['osm']=='284503441' for row in views):
