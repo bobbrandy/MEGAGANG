@@ -633,7 +633,6 @@ function details(id,kind,points,h,roof,heights){
  if(zamWorks[id])return zamWorkshop(id,edges,h,roof)
  if(sotniCourts[id])return addSotniCourt(id,edges,points[0])
  if(clubRows[id])return clubRow(id,edges,heights,roof)
- if(id>=1058005747&&id<=1058005752)return hotelOutbuilding(id,edges,h)
  if(id===223259307)return theatreShell(edges,heights,roof)
  if(id===132224303)return theatreThree(edges)
  if(id===108643514)return theatreAnnex(edges,h,roof)
@@ -711,7 +710,6 @@ function details(id,kind,points,h,roof,heights){
   return
  }
 
- clubLane(id,edges,h)
  eastSquare(id,edges)
  if(id===96712970||id===287358269)return
  if(id===288011649)squareShops(id,edges,h)

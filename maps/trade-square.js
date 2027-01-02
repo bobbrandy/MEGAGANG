@@ -171,27 +171,6 @@ function dachaTerrace(){
 }
 
 const hotelYardDoors=[]
-function hotelOutbuilding(id,edges,h){
- const [face,roof,door,width]=hotelSheds[id-1058005747]
- for(const e of edges){
-  const b=e.boxAt,m=e.l/2
-  b(m,.08,.23,e.l,.46,.17,'#787269')
-  b(m,.12,h+.18,e.l+.22,.36,.33,roof)
-  b(m,.14,h+.39,e.l+.32,.1,.38,'#52595b')
-  if(e!==edges[face])continue
-  hotelYardDoors.push({id,e})
-  const height=width>2?2.45:2.17
-  b(m,.1,height/2,width+.22,height+.17,.24,'#46423c')
-  b(m,.26,height/2,width,height,.12,door)
-  const n=Math.ceil(width/.31)
-  for(let j=1;j<n;j++)b(m+width*(j/n-.5),.33,height/2,.031,height,.043,'#434746')
-  b(m+width*.29,.39,1.1,.063,.24,.14,'#b3afa5')
-  b(m,.41,height+.17,width+.52,.115,.89,roof)
-  const [x,z]=e.at(e.l-.28,.26)
-  batch(new T.CylinderGeometry(.054,.066,h+.15,7),'#747674',x,h*.5+.12,z)
- }
-}
-
 // Street elevations from Commons photographs of Torhova 5 and 6.
 // Torhova 6. The facade has a single visible level. Keep the survey discrepancy.
 const squareSixAngle=-Math.atan2(16.5,-18.1)

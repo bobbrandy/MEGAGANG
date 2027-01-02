@@ -2,18 +2,16 @@
 const clubFronts=new Map([
  [288154271,[439,31,'ДЕРЖАВНА НОТАРІАЛЬНА КОНТОРА','#193757']],
 ])
-function clubLane(id,edges,h){
- if(id!==1058013869)return
- const score=e=>Math.hypot(e.x+e.dx*e.l/2-565,e.z+e.dz*e.l/2-159)
- const face=edges.reduce((a,b)=>score(a)<score(b)?a:b)
- for(const e of edges){
-  e.boxAt(e.l/2,.085,.19,e.l,.38,.22,'#68665d')
-  e.boxAt(e.l/2,.12,h+.27,e.l+.22,.15,.36,'#4e4b46')
- }
- garageDoors(id,face,Math.max(1,Math.floor(face.l/3.3)))
-}
-
 const sotniCourts={
+ 1058013869:['pressGarages',pressGaragesKit,pressGaragesPlot,2],
+ 1058015868:['pressShed',pressShedKit,pressShedPlot,5],
+ 1058015881:['komNorth',komNorthKit,komNorthPlot,4],
+ 1058005747:['kyivPass',kyivPassKit,kyivPassPlot,0],
+ 1058005748:['kyivWorkshop',kyivWorkshopKit,kyivWorkshopPlot,0],
+ 1058005749:['kyivBay',kyivBayKit,kyivBayPlot,3],
+ 1058005750:['kyivUtility',kyivUtilityKit,kyivUtilityPlot,0],
+ 1058005751:['kyivService',kyivServiceKit,kyivServicePlot,0],
+ 1058005752:['kyivCorner',kyivCornerKit,kyivCornerPlot,2],
  223252124:['pressYard',pressYardKit,pressYardPlot,8],
  1058015870:['komShed',komShedKit,komShedPlot,4],
  1058015872:['komDepot',komDepotKit,komDepotPlot,2],
@@ -59,6 +57,7 @@ function addSotniCourt(id,edges,[x,z]){
   const setback=eastHomes[id][1]
   yardApproaches.push({id,front:e,uDoor:doors[0],setback,walk:setback-3.55})
  }
+ if(id>=1058005747&&id<=1058005752)hotelYardDoors.push({id,e})
  sotniCourtAccess.push({id,e,doors})
 }
 

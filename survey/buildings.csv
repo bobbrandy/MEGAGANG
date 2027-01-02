@@ -14259,21 +14259,21 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 1057999254,243.44,148.04,49.7961644,30.1084368,0/0,,,yes,61.55,,,,game,,nwCourt254,estimated,tested
 1057999255,387.75,190.46,49.795783,30.110441,0/0,,,warehouse,531.59,,,,game,,sixStore,estimated,tested
 1058002879,639.46,90.18,49.7966846,30.1139369,0/0,,,yes,321.75,,,,game,https://ru.restaurantguru.com/Dacha-Bila-Tserkva,tradeSquare,partial,tested
-1058005747,637.14,79.13,49.7967839,30.1139047,0/0,,,yes,33.87,,,,game,,base,,
-1058005748,620.9,119.03,49.7964253,30.1136792,0/0,,,yes,124.73,,,,game,,base,,
-1058005749,632.92,135.36,49.7962784,30.1138461,0/0,,,yes,203.73,,,,game,,base,,
-1058005750,620.3,135.3,49.7962789,30.1136708,0/0,,,yes,67.74,,,,game,,base,,
-1058005751,645.02,136.55,49.7962677,30.1140141,0/0,,,yes,68.19,,,,game,,base,,
-1058005752,639.14,143.56,49.7962046,30.1139324,0/0,,,yes,49.94,,,,game,,base,,
+1058005747,637.14,79.13,49.7967839,30.1139047,0/0,,,yes,33.87,,,,game,,kyivPass,estimated,tested
+1058005748,620.9,119.03,49.7964253,30.1136792,0/0,,,yes,124.73,,,,game,,kyivWorkshop,estimated,tested
+1058005749,632.92,135.36,49.7962784,30.1138461,0/0,,,yes,203.73,,,,game,,kyivBay,estimated,tested
+1058005750,620.3,135.3,49.7962789,30.1136708,0/0,,,yes,67.74,,,,game,,kyivUtility,estimated,tested
+1058005751,645.02,136.55,49.7962677,30.1140141,0/0,,,yes,68.19,,,,game,,kyivService,estimated,tested
+1058005752,639.14,143.56,49.7962046,30.1139324,0/0,,,yes,49.94,,,,game,,kyivCorner,estimated,tested
 1058013868,609.02,109.31,49.7965126,30.113514,0/0,Комендантська вулиця,7,detached,73.24,,,,game,,komSevenEast,estimated,tested
-1058013869,570.67,156.12,49.7960917,30.1129815,0/0,,,garages,165.4,,,,game,,garageRow,estimated,tested
-1058015868,584.38,189.61,49.7957906,30.1131718,0/0,,,shed,132.61,,,,game,,base,,
+1058013869,570.67,156.12,49.7960917,30.1129815,0/0,,,garages,165.4,,,,game,,pressGarages,estimated,tested
+1058015868,584.38,189.61,49.7957906,30.1131718,0/0,,,shed,132.61,,,,game,,pressShed,estimated,tested
 1058015870,554.17,162.46,49.7960347,30.1127523,0/0,,,shed,200.56,,,,game,,komShed,estimated,tested
 1058015872,541.26,135.88,49.7962738,30.112573,0/0,,,yes,125.54,,,,game,,komDepot,estimated,tested
 1058015873,547.58,126.52,49.7963579,30.1126608,0/0,,,yes,142.57,,,,game,,komStore,estimated,tested
 1058015874,538.4,113.0,49.7964794,30.1125333,0/0,,,yes,52.96,,,,game,,komBooth,estimated,tested
 1058015878,562.98,80.26,49.7967738,30.1128748,0/0,,,yes,165.41,,,,game,,komLong,estimated,tested
-1058015881,576.26,62.31,49.7969352,30.1130591,0/0,,,shed,232.0,,,,game,,base,,
+1058015881,576.26,62.31,49.7969352,30.1130591,0/0,,,shed,232.0,,,,game,,komNorth,estimated,tested
 1058017110,501.56,281.19,49.7949673,30.1120216,0/0,,,yes,268.51,,,,game,https://www.openstreetmap.org/way/1058017110,whiteCat,partial,tested
 1058017111,490.78,272.16,49.7950485,30.1118719,0/0,,,yes,351.06,,,,game,,parkTent,estimated,tested
 1058017112,527.05,221.49,49.7955041,30.1123757,0/0,"вулиця Леся Курбаса, 8",,apartments,4065.29,5,,,game,https://lun.ua/new/kyiv/bila-tserkva-central-park-construction,central8,partial,tested

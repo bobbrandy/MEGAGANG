@@ -1195,6 +1195,14 @@ test.northSquareDoors=[[651.91,30.69,636.91,45.30,[-3.68,12.92,5.22]],[677.51,7.
   }).every(Boolean))
  })
 })
+const bayEdge=hotelYardDoors.find(a=>a.id===1058005749).e
+test.hotelParking=kyivBayPlot[1].length===2&&kyivBayPlot[1].every(([t,d])=>
+ !free(...bayEdge.at(t,d))&&[-.8,0,.8].every(s=>[1.6,2.6,3.6,4.6,5.6].every(r=>yardClear(...bayEdge.at(t+s,r)))))
+test.serviceAprons=sotniCourtAccess.filter(a=>[1058013869,1058015868].includes(a.id)).map(({e,doors})=>
+ doors.every(t=>[-1,0,1].every(s=>Array.from({length:36},(_,j)=>{
+  const [x,z]=e.at(t+s,.93+.1*j)
+  return yardClear(x,z)&&bushSites.every(([u,v])=>Math.hypot(u-x,v-z)>.6)
+ }).every(Boolean))))
 test.hotelDoors=hotelYardDoors.map(({id,e})=>[id,[.8,1.1,1.4].every(d=>free(...e.at(e.l/2,d)))])
 test.dachaSite={
  entrance:[-.55,0,.55].every(t=>Array.from({length:41},(_,i)=>{
@@ -1582,7 +1590,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(clear and step<.19 for clear,step in results["centralPassage"])
  assert results["dormSteps"]==[True,True] and results["dormSix"]==[True,True] and results["sixGate"]
  assert results["sotniArches"]==[True,True,True] and results["sotniFences"]
- assert results["sotniCourts"]==[True]*21
+ assert results["sotniCourts"]==[True]*30
  assert results["central15Doors"]==[True,True] and results["central15Trees"]
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])
@@ -1603,6 +1611,8 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["squareFive"].values()),results["squareFive"]
  assert all(results["northSquareDoors"])
  assert all(results["dachaSite"].values()),results["dachaSite"]
+ assert results["serviceAprons"]==[True,True]
+ assert results["hotelParking"]
  assert len(results["hotelDoors"])==6 and all(ok for _,ok in results["hotelDoors"]) and all(results["dacha"])
  assert all(results["tradePaths"]) and results["tradeRing"]
  assert all(all(side.values()) for side in results["kurbasaSixSite"]),results["kurbasaSixSite"]
