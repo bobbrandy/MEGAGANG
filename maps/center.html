@@ -159,7 +159,7 @@ function hotelPodium(points){
 function brigadeCorner(d){
  return d.replace('326.79,257.45','323.52,258.45 324.59,257.97 325.54,257.22 326.24,256.23 326.68,255.07 326.82,253.96')
 }
-const southPaths=southHomes.map(([name,x,z,a,q])=>{
+const southPaths=Object.values(southRings).map(q=>{
  const path=new Path2D('M'+q.join(' ')+'Z')
  indexWall(path,q)
  return path
@@ -714,6 +714,41 @@ function batch(geo,color,x,y,z,angle=0){
 <script src="assets/zcCurveKit.js"></script>
 <script src="assets/zcWallKit.js"></script>
 <script src="assets/zcCornerKit.js"></script>
+<script src="assets/mlChapelKit.js"></script>
+<script src="assets/mlSalonKit.js"></script>
+<script src="assets/mlAutoKit.js"></script>
+<script src="assets/mlTeaKit.js"></script>
+<script src="assets/mlSixteenKit.js"></script>
+<script src="assets/mlSideKit.js"></script>
+<script src="assets/mlRetailKit.js"></script>
+<script src="assets/mlPawnKit.js"></script>
+<script src="assets/mlYardKit.js"></script>
+<script src="assets/mlBoothKit.js"></script>
+<script src="assets/edgeKot26Kit.js"></script>
+<script src="assets/edgeKot28Kit.js"></script>
+<script src="assets/edgeBandKit.js"></script>
+<script src="assets/edgeDruKit.js"></script>
+<script src="assets/edgeZ14Kit.js"></script>
+<script src="assets/edgeZ18Kit.js"></script>
+<script src="assets/edgeLane3Kit.js"></script>
+<script src="assets/edgeLane5Kit.js"></script>
+<script src="assets/edgeFrank21Kit.js"></script>
+<script src="assets/edgeFrank23Kit.js"></script>
+<script src="assets/edgeDiamondKit.js"></script>
+<script src="assets/edgeCourtKit.js"></script>
+<script src="assets/cyHallKit.js"></script>
+<script src="assets/cyEastKit.js"></script>
+<script src="assets/cyWestKit.js"></script>
+<script src="assets/cyNorthKit.js"></script>
+<script src="assets/cyDepotKit.js"></script>
+<script src="assets/cy23Kit.js"></script>
+<script src="assets/cy80Kit.js"></script>
+<script src="assets/cyKioskKit.js"></script>
+<script src="assets/cyShedKit.js"></script>
+<script src="assets/cyLinkKit.js"></script>
+<script src="assets/cyLongKit.js"></script>
+<script src="assets/cy22Kit.js"></script>
+<script src="assets/cy24Kit.js"></script>
 <script src="assets/pressYardKit.js"></script>
 <script src="assets/komShedKit.js"></script>
 <script src="assets/komDepotKit.js"></script>
@@ -946,7 +981,7 @@ for(let [k,d,levels,bridge,id,kind] of data){
  details(id,kind,points,h,roof,heights)
 }
 // These plots use avenue collision rings and the centre's Blender renderer.
-const borderCourts=new Map([[1450768120,3.23],[279437493,3.62],[279437494,6.12],[279382363,3.26],[287755274,3.54],[287755273,3.33],[287755272,6.14],[284913886,3.41]])
+const borderCourts=new Map([[279441852,3.22],[279441854,3.36],[1450768120,3.23],[279437493,3.62],[279437494,6.12],[279382363,3.26],[287755274,3.54],[287755273,3.33],[287755272,6.14],[284913886,3.41]])
 for(const [id,,,,ring] of avenueData.homes){
  if(!borderCourts.has(id))continue
  const points=[]
@@ -954,6 +989,12 @@ for(const [id,,,,ring] of avenueData.homes){
  pad=points.reduce((sum,[x,z])=>sum+terrainHeight(x,z),0)/points.length
  points.push(points[0])
  const h=borderCourts.get(id)
+ shadowBlocks.push([[points],h])
+ details(id,'detached',points,h,null,[0,h])
+}
+for(const [osm,points] of Object.entries(southRings)){
+ const id=Number(osm),h=sotniCourts[id][4]
+ pad=points.slice(1).reduce((sum,[x,z])=>sum+terrainHeight(x,z),0)/(points.length-1)
  shadowBlocks.push([[points],h])
  details(id,'detached',points,h,null,[0,h])
 }
@@ -1050,17 +1091,6 @@ const updateGrass=groundCover()
 </script><script src="garage-fronts.js"></script><script src="neighbourhood-data.js"></script><script src="neighbourhoods.js"></script><script src="assets/cityMassing.js"></script><script src="assets/districtSurvey.js"></script><script src="assets/districtKit.js"></script><script src="assets/landmarks.js"></script><script src="assets/house64.js"></script><script src="assets/prospect.js"></script><script src="assets/lowrise.js"></script><script src="assets/haiok.js"></script><script src="assets/banderyKit.js"></script><script src="assets/bandery207.js"></script><script src="assets/cornerShop.js"></script><script src="assets/cottages.js"></script><script src="assets/playKit.js"></script><script src="assets/playSites.js"></script><script src="assets/pitchKit.js"></script><script src="assets/parkingKit.js"></script><script src="assets/parkingSites.js"></script><script src="parking.js"></script><script src="assets/pitchSites.js"></script><script src="pitches.js"></script><script src="assets/prospectWalks.js"></script><script src="assets/streetSurvey.js"></script><script src="assets/streetKit.js"></script><script src="assets/streetscapeKit.js"></script><script src="assets/streetscape.js"></script><script src="assets/canopies.js"></script><script src="assets/platforms.js"></script><script src="streets.js"></script><script src="assets/gardenKit.js"></script><script src="assets/gardens.js"></script><script src="gardens.js"></script><script src="assets/vegaTowerKit.js"></script><script src="assets/vegaKit.js"></script><script src="assets/germesKit.js"></script><script src="district-models.js"></script><script src="avenue.js"></script><script>
 avenue=createAvenue()
 installSurvey()
-Object.assign(districtKit,southMeshes)
-{
- const material=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
- for(const [name,x,z,a,q] of southHomes){
-  const mesh=districtMesh(name,material,1)
-  const base=Math.max(...q.map(([u,v])=>terrainHeight(u,v)))-.13
-  mesh.setMatrixAt(0,new T.Matrix4().makeRotationY(a).setPosition(x,base,z))
-  mesh.castShadow=true
-  world.add(mesh)
- }
-}
 let hero=new T.Group();world.add(hero);hero.scale.setScalar(1)
 function box(w,h,d,col,x,y,z){return mesh(new T.BoxGeometry(w,h,d),col,x,y,z,hero)}
 </script><script src="atmosphere.js"></script><script src="assets/wardrobe.js"></script><script src="rig.js"></script><script src="assets/strands.js"></script><script src="portrait.js"></script><script src="assets/musician.js"></script><script src="style.js"></script><script>
