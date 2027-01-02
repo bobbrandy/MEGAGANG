@@ -137,6 +137,35 @@ for t in doors:
     bar(t,b,1.31,1.47,.37,2.71,'a68c54' if wing else iron)
     pane(t,1.67,1.05,1.4,b+.18,iron)
     bar(t+.39,b+.44,1.08,.054,.072,.35,'c8ac75')
+if cafe:
+    for t in (7.12,8.44):
+        face([(t+.144*cos(k*pi/8),.37,8.18+.144*sin(k*pi/8)) for k in range(16)],glass)
+    rod((7.78,.24,9.18),(7.78,.24,11.38),.037,iron,n=6)
+    for k in range(3):bar(7.78,.26,9.18+.09*k,.91-.22*k,.53-.09*k,.1,white)
+    for t in doors:
+        bar(t,.61,2.54,1.24,.06,.22,glass)
+        for k in range(-2,3):bar(t+k*.26,.66,2.54,.034,.05,.22,'957053')
+elif wing:
+    for t in (.85,4.37):
+        face([(t-.35,.16,2.74),(t,.16,3.21),(t+.35,.16,2.74)],glass)
+        for s in (-1,1):
+            rod((t+s*.36,.27,2.73),(t,.27,3.23),.052,white)
+            rod((t+s*.2,.27,2.73),(t,.27,3.02),.023,white)
+    face([(2.61+.82*cos(k*pi/16),.31,2.39+.82*sin(k*pi/16)) for k in range(17)],glass)
+    for k in range(1,6):
+        a=k*pi/6
+        rod((2.61,.39,2.39),(2.61+.82*cos(a),.39,2.39+.82*sin(a)),.023,white)
+    bar(2.61,.53,1.31,.073,.06,2.53,'c49740')
+    for z in (3.89,4.21):bar(L/2,.12,z,L,.38,.098,white)
+elif key=='mint7':
+    for k in range(15):
+        t=22.4+(k-7)*.67
+        for s in (-1,1):
+            for z in (7.09,7.95):
+                rod((t,1.27,z),(t+s*.33,1.27,7.52),.021,iron,n=5)
+    face([(22.4+.49*cos(k*pi/16),.51,11.95+.49*sin(k*pi/16)) for k in range(17)],glass)
+    bar(22.4,.59,12.19,.06,.07,.49,white)
+    bar(22.4,.62,12.53,.22,.21,.26,white)
 finish(key+'House','building')
 if cafe:
     for k in range(6):bar(L/2,.37+k*.74,.018,L,.733,.063,'a69c90' if k%2 else 'b1a99c')
@@ -145,6 +174,11 @@ if wing:
 for t in ([] if cafe or wing else doors):
     for k in range(6):bar(t,.37+k*.74,.018,1.93,.733,.063,'a69c90')
 if wing:
+    for s in (-1,1):
+        t=2.61+s*.96
+        for y in (.49,1.42):bar(t,y,.52,.049,.049,1.04,iron)
+        rod((t,.49,1.08),(t,1.42,1.01),.041,iron)
+    for j in range(2):bar(2.61,.51+.38*j,.102-.035*j,1.99,.38,.17-.07*j,stone)
     bar(-5.4,.23,.68,10.8,.34,1.76,white)
     for t in (-10.75,-7.2,-3.6,0):bar(t,.23,1.09,.36,.49,2.36,white)
     for k in range(12):

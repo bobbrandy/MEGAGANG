@@ -58,6 +58,20 @@ for i in range(len(p)-1):
                 for k in range(3):bar(mid+s*(4.42+k*.43),.49,3.54,.21,.089,.96,'f8f2e9')
         else:
             bar(mid,1.86,2.85,4.84,.096,.23,metal)
+        for s in (-1,1):
+            t=mid+s*2.08
+            rod((t,.31,3.01),(t,1.79,2.74),.036,frame)
+            bar(mid+s*.8,.58,.21,1.52,.055,.106,metal)
+            bar(mid+s*.8,.58,2.39,1.52,.055,.052,metal)
+        if diner:
+            bar(mid,.46,3.01,l,.09,.078,frame)
+            for j in range(n+1):
+                if abs(j*l/n-mid)>1.78:bar(j*l/n,.32,1.53,.053,.073,2.94,metal)
+        else:
+            bar(mid,.17,3.48,l,.51,.12,metal)
+            for t in (.28,l-.28):
+                rod((t,.34,.31),(t,.34,h+.18),.081,metal)
+                for k in (1.1,3.43,6.2):bar(t,.22,k,.19,.33,.06,frame)
     if not diner and i==2:
         for s in (-1,1):
             q=-6.2+s*6.2
@@ -77,7 +91,8 @@ for j in range(6):bar(l/2,.45+.86*j,.01,4.28,.85,.063,'b4aca0')
 if diner:
     for s in (-1,1):
         for d in (.83,3.91):bar(l/2+s*2.08,d,.47,.06,.06,.94,metal)
-        bar(l/2+s*2.08,2.37,.94,.06,3.18,.06,metal)
+        for z in (.37,.66,.94):bar(l/2+s*2.08,2.37,z,.06,3.18,.06,metal)
+        for d in (.83,3.91):bar(l/2+s*2.08,d,.075,.16,.16,.065,frame)
     for row in range(2):
         for j in range(6):
             t,d=l+1.65+j*2.35,1.6+row*2.47
@@ -94,6 +109,9 @@ else:
     for s in (-1,1):
         for j in range(4):bar(l/2+s*(2.82+j*.91),1.44,.05,.89,2.85,.13,stone)
         bar(l/2+s*4.51,2.83,.21,3.91,.21,.43,metal)
+        for j in range(4):
+            t=l/2+s*(3.04+j*.98)
+            bar(t,2.83,.45,.965,.29,.066,stone)
 rotate(prior,a,x,y)
 finish(key+'Site','site')
 export(f'{key}-{osm}.blend',key+'Kit')

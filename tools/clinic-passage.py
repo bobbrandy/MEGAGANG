@@ -37,6 +37,18 @@ if key=='clinic513':
             for s in (-1,1):bar(t+s*(width/2-.05),.66,base+1.94,.1,1.3,1.7,glass)
             for q in range(5):bar(t+width*(q/4-.5),1.4,base+1.94,.07,.07,1.78,c)
             bar(t,1.41,base+2.42,width,.053,.06,c)
+        if i==4:
+            if not closed:
+                for s in (-1,1):
+                    for j in range(4):
+                        bar(t+s*(width/2-.08-j*.105),1.405,base+.56,.032,.04,.96,'695449')
+                bar(t,1.396,base+.98,width,.043,.046,iron)
+            else:
+                for s in (-1,1):
+                    for j in range(3):
+                        bar(t+s*width/2,.27+j*.46,base+1.94,.075,.061,1.72,c)
+                    bar(t+s*width/2,.66,base+2.42,.09,1.32,.06,c)
+                for j in (-1,0,1):bar(t+j*width/4,1.39,base+.56,.027,.039,.93,'beb9ab')
         if f==4:bar(t,.66,base+2.84,width+.23,1.6,.135,stone)
     for i,n in enumerate([2,16,2,3,7,21]):
         l,a,x,y=edge(i)
@@ -50,11 +62,22 @@ if key=='clinic513':
             for f in range(5):
                 if not f and (i==4 and t>4 or i==5 and t<16 or i==1 and min(abs(t-12),abs(t-35))<1.6 or i==0):continue
                 z=1.81 if not f else 5.44+(f-1)*2.91
-                pane(t,z,1.14 if i==4 and b in (1,4,5) else 1.65,white if (b+f)%5 else '79614f')
+                w=1.14 if i==4 and b in (1,4,5) else 1.65
+                c='497b98' if i==4 and f==1 and b>=3 else (white if (b+f)%5 else '79614f')
+                pane(t,z,w,c)
+                if i==4:
+                    bar(t,.24,z+.4,w,.055,.048,c)
+                    if c=='497b98':bar(t,.275,z-.72,w+.13,.082,.084,c)
         if i==4:
+            for t in (1.01,7.83):
+                rod((t,.16,.47),(t,.16,h),.066,'8d8a84')
+                for j in range(5):bar(t,.14,1.3+2.91*j,.19,.19,.062,iron)
             for t,glazed in [(3.09,[2,3,4]),(12.41,[2]),(15.38,[3,4]),(21.45,[2])]:
                 for f in (2,3,4):stack(t,f,f in glazed,2.91)
-            for z in (9.1,14.61):bar(17.06,.53,z,.68,.49,.5,'bcb8ac')
+            for z in (9.1,14.61):
+                bar(17.06,.28,z,.68,.56,.5,'bcb8ac')
+                for j in range(6):bar(16.81+j*.061,.57,z,.028,.04,.37,iron)
+                for s in (-1,1):bar(17.06+s*.23,.26,z-.27,.06,.57,.07,iron)
         if i in (1,5):
             for t in ([3.8] if i==1 else [9.6,13,16.3,28,31.4,49]):
                 for f in range(1,5):stack(t,f,(f+int(t))%5!=0,3.04)
@@ -127,7 +150,21 @@ else:
         for j in range(3):
             bar(sign*(.71+j*1.23),-.16,1.31,.088,.12,2.62,metal)
         bar(sign*1.82,-.15,1.31,2.42,.09,2.59,'30414a')
-    bar(0,-.25,2.76,6.52,.52,.24,iron)
+    # Suspended entry canopy and a pair of sliding panels across the portal.
+    bar(0,-.99,2.8,6.52,2.04,.12,'677e86')
+    bar(0,-2.01,2.78,6.56,.11,.21,metal)
+    for s in (-1,1):
+        for x in (1.12,2.94):
+            bar(s*x,-.99,2.71,.075,2.04,.085,iron)
+            rod((s*x,-.09,4.45),(s*x,-1.92,2.87),.034,metal)
+        bar(s*.66,-.13,1.3,1.25,.049,2.55,'3e535c')
+        bar(s*.63,-.2,1.04,1.24,.05,.06,metal)
+        bar(s*.03,-.21,1.29,.055,.05,2.56,metal)
+        for j in range(20):
+            y=(j+.5)*d/20
+            for z in (2.26,6.85):bar(s*9.62,y,z,.086,2.76,.065,metal)
+            bar(s*9.62,y,h/2,.089,.073,h,metal)
+
     bar(0,d,h/2,19,.23,h,glass)
     for j in range(-3,4):bar(j*r/3,-.05,h/2,.06,.07,h,iron)
     for z in (2.58,4.45,6.21,8.05,h):bar(0,-.06,z,r*2,.07,.075,iron)

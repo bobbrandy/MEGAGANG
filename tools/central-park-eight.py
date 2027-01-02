@@ -41,11 +41,16 @@ for name,col in [('cpLight',cream),('cpDark',slate)]:
     for z in (.18,1.14):bar(0,1.93,z,3.94,.07,.065,slate)
     for k in range(21):bar((k-10)*.194,1.93,.65,.033,.039,.99,slate)
     for s in (-1,1):
+        bar(s*1.95,1.07,.18,.065,1.74,.061,slate)
+        for y0 in (.29,1.93):bar(s*1.95,y0,.63,.064,.066,1.09,slate)
         bar(s*1.95,1.07,1.14,.065,1.74,.061,slate)
         for k in range(8):bar(s*1.95,.36+k*.195,.65,.036,.035,.99,slate)
     finish(name,'building')
 bar(0,.46,.02,.94,.71,.64,slate)
 for j in range(8):bar((j-3.5)*.11,.84,.03,.046,.048,.61,'63676a')
+for s in (-1,1):
+    for k in range(4):bar(s*.48,.18+.18*k,.02,.055,.049,.65,'63676a')
+for z0 in (-.31,.35):bar(0,.84,z0,1.01,.087,.063,slate)
 finish('cpBasket','building')
 face([(x-X,Z-z,top) for x,z in reversed(p[:-1])],'75736d')
 # Each arrangement runs along one actual footprint edge.

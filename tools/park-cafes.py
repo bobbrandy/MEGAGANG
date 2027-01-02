@@ -32,6 +32,9 @@ def window(t,w,door=False):
         for s in (-1,1):
             rod((t+s*.19,.39,.99),(t+s*.19,.39,1.46),.029,trim)
         if not cat:
+            for s in (-1,1):
+                rod((t+s*.81,.14,2.55),(t+s*.81,1.18,3.09),.041,wood,n=5)
+                for z0 in (.99,1.46):rod((t+s*.19,.22,z0),(t+s*.19,.39,z0),.028,trim)
             bar(t,.28,.5,w,.09,.75,wood)
             bar(t,.63,3.15,w+.61,1.31,.14,wood)
     else:
@@ -54,6 +57,15 @@ for i in range(len(p)-1):
             window((j+.5)*l/n,1.45 if door else l/n-.41,door)
     if cat and i==3:
         t=3.8
+        for s in (-1,1):
+            for j in range(6):
+                bar(t+s*2.15,.135,.46+j*.071,2.64,.15,.066,
+                    ['ae8d69','b8a188','c4aa85'][j%3])
+        for j in range(16):
+            def handle(k):
+                return t+.18*cos(k*pi/8),.46,1.23+.18*sin(k*pi/8)
+            rod(handle(j),handle(j+1),.027,white,n=6)
+        for s in (-1,1):rod((t+s*.18,.27,1.23),(t+s*.18,.46,1.23),.029,white)
         window(t,1.67,True)
         for s in (-1,1):window(t+s*2.15,2.27)
         bar(t,.36,3.57,7.23,.41,1.02,'833d36')
@@ -64,6 +76,7 @@ for i in range(len(p)-1):
                 return t+2.42*u,.31,4.19+1.03*(1-u*u)
             u,v=crown(j),crown(j+1)
             face([(u[0],.31,4.11),u,v,(v[0],.31,4.11)],'d39c71')
+            rod((u[0],.39,u[2]-.16),(v[0],.39,v[2]-.16),.037,wood,n=5)
             rod(u,v,.086,trim,n=6)
         for j in range(4):window(9.43+j*3.48,1.83)
         for t in (7.72,14.61,21.59):
@@ -84,6 +97,8 @@ if not cat:
         for j,c in enumerate(corners):
             face([c,corners[(j+1)%4],(t,0,z+rise)],col)
             rod(c,(t,0,z+rise),.051,'474f50')
+            end=corners[(j+1)%4]
+            rod(c,end,.054,'474f50',n=6)
         rotate(prior,-atan2(16.3,-2.3),527.35-X,Z-377.52)
 finish(key+'House','building')
 l,a,x,y=edge(3 if cat else 0)
