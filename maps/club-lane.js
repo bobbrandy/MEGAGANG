@@ -5,6 +5,7 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 288048004:['millEleven',millElevenKit,millElevenPlot,0],
  95929665:['millEight',millEightKit,millEightPlot,0],
  96712817:['millSix',millSixKit,millSixPlot,4],
  154283273:['millSeven',millSevenKit,millSevenPlot,3],
@@ -49,6 +50,12 @@ const sotniCourtPaths=[],sotniCourtAccess=[]
 function addSotniCourt(id,edges,[x,z]){
  const [name,kit,[doors,rails,areas],index=1]=sotniCourts[id],e=edges[index]
  openParkKit(name,kit,x,z,0)
+ if(id===288048004){
+  facadePart(name+'Stairs',x,0,z)
+  squareStairs.push({e,centre:1.49,width:2.52,d:2.64,n:6,rise:.16,base:pad})
+  squareStairs.push({e:edges[10],centre:1.1,width:2.22,d:2.64,n:6,rise:.16,base:pad})
+  sotniCourtPaths.push([...edges[10].at(1.1,1.93),edges[10].dx,edges[10].dz,1.705,1.93])
+ }
  if(id===95929665){
   facadePart('millEightStairs',x,0,z)
   for(const [i,t,offset,w,d,n] of millEightEntries){

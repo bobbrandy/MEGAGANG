@@ -94,3 +94,9 @@
 В Chrome осмотреть из (675,528), (748,536), (761,502), (707,457), затем поднять камеру над северным и южным скатами. После первого прогона расширен центральный проход между колоннами, исправлены нормали скатов и положение окон на северной стене.
 
 Прошли повторное открытие и сверка сеток в Blender, sh tools/check-js.sh, tools/route-check.py, аудит центра и повторная генерация реестра. Проверены ворота, колонны, подходы и высоты всех семи ступеней каждой лестницы. На Apple M4 в Chrome при ширине 1152 в 20 точках получено 59.97–60.01 FPS.
+
+## Млинова 11/2
+
+bobbrandy, ветка `bobbrandy/centre-kom-yards`. По [панораме 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116146%2C49.793011&panorama%5Bdirection%5D=77%2C5&panorama%5Bfull%5D=true) добавлены три пролёта, белая башня, мансарда и две лестницы с подходами. Двор, угловая галерея, высоты и актуальные вывески требуют независимой фотографии. Приёмка открыта.
+
+Повторить через Blender Python с tools/mill-eleven.py. Сцена models/millEleven-288048004.blend, ресурс maps/assets/millElevenKit.js, подключение maps/center.html и maps/club-lane.js. Изменены tools/city-inventory.py, tools/route-check.py, реестры survey и CITY_PROGRESS.md. В Chrome смотреть из (799,499) на (820,493). После исправления ориентации прошли повторное открытие сцены, check-js, route-check, сверка реестра, sector-progress, centre-audit и четыре замера Chrome 59,99–60,04 FPS.
