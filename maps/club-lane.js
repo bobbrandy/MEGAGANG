@@ -5,6 +5,9 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 279441856:['cy26',cy26Kit,cy26Plot,3],
+ 284906169:['cyLane1',cyLane1Kit,cyLane1Plot,3],
+ 583191449:['cy30a',cy30aKit,cy30aPlot,3],
  98662986:['cyHall',cyHallKit,cyHallPlot,1],
  132564101:['cyEast',cyEastKit,cyEastPlot,1],
  132564102:['cyWest',cyWestKit,cyWestPlot,0],

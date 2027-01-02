@@ -627,9 +627,8 @@ function details(id,kind,points,h,roof,heights){
   }
  }
  if(!edges.length)return
- if(id===284493416)return rivieraFront(points,edges,heights)
  const main=id===141244579?edges[2]:id===141244581?edges[3]:edges.reduce((a,b)=>a.l>b.l?a:b)
- if([284906178,284913878,284909389,284909394].includes(id))return millQuarter(id,edges,h,roof)
+ if(weirLots[id])return weirLot(id,edges,points[0])
  if(id===98662985)return mudroho26()
  if(id===98663061){mudrohoBlock(id,edges,heights);pitchedRoof(id,h,roof,edges);return}
  if(sotniCourts[id])return addSotniCourt(id,edges,points[0])
@@ -639,12 +638,10 @@ function details(id,kind,points,h,roof,heights){
  if(id===108643514)return theatreAnnex(edges,h,roof)
  if(id===681590079)return choralCollege(edges,heights,roof)
  if(id===223250925)return squareCornerSeven(edges,heights,roof)
- if(id===132154153)return clinicFront(edges,h)
- if(id===676054240)return busOffice(edges,h)
+ if(id===132154153||id===676054240)return mlynovaEntrance(id,edges,points[0])
  if(mlynovaSites.has(id))return avenueFront(id,edges,h,roof)
  if(id===132197979||id===132197980)return breadWorks(id,edges,heights)
  if([288074895,288074905,287953616].includes(id))return pekarskaShops(id,edges,h,roof)
- if(id===284909396)return oldMill(edges,h,roof)
  if(halOdd[id])return halOddSite(id,edges[eastHomes[id][0]])
  if(id===284291879)return halchusaNine(edges[3])
  if(minNorth[id])return minNorthSite(id,edges[eastHomes[id][0]])
@@ -705,11 +702,6 @@ function details(id,kind,points,h,roof,heights){
  if(precinctRoofs.has(id))precinctFacade(id,edges,heights)
  if(id===95928823)mudrohoTen()
  if(courtServices.has(id))return courtService(id,edges,h)
- if(kind==='university'){
-  campus(id,edges,heights)
-  pitchedRoof(id,h,roof,edges)
-  return
- }
 
  eastSquare(id,edges)
  if(id===96712970||id===287358269)return
@@ -815,7 +807,6 @@ function details(id,kind,points,h,roof,heights){
   main.boxAt(.57,.27,2.25,.84,.48,.08,'#f8f6df')
   letters(houseNumbers[id],.78,.42,'#22456a',X,2.25,Z,main.A+Math.PI)
  }
- if(id===141244579)campusVents(edges[4],h)
  if(id===141244581)laneRoof(id,edges,h,roof,'#c7bea9')
  else pitchedRoof(id,h,roof,edges)
  if(kind==='detached'||kind==='house'){

@@ -68,163 +68,31 @@ function footHeight(x,z){
  if(landing!==null)return landing
  return hotelSteps(x,z,palaceSteps(x,z,campusSteps(x,z,organSteps(x,z,theatreGround(x,z,elevation(x,z))))))
 }
-function hillChurch(id,block,points){
- const georgian=id===371484184
- const white='#fff4dc',lime='#faf4e1',brick='#994f35',green='#436b60',gold='#d6a343'
- const dark='#24313a',grey='#797569',cap='#55605e'
- const frame=churchFrame
- block(-2,2.54,grey)
- if(georgian)return georgeChurch(block,white,lime,gold)
- block(.54,13.8,lime);block(14.34,.42,white);block(14.76,.49,green)
+const hillLots={
+ 98649661:['hillOrgan',hillOrganKit],
+ 371484184:['hillGeorge',hillGeorgeKit],
+ 135739158:['hillSport',hillSportKit],
+ 284493416:['hillRiviera',hillRivieraKit],
+ 1576361010:['hillDynastia',hillDynastiaKit]
+}
+function hillChurch(id){
+ if(id===371484184)return georgeChurch()
  const x=345.8,z=698.2,a=2.269
- const {box,put,drum,vault,cross}=frame(x,z,a)
- drum(0,17.78,0,7.77,6.17,white)
- for(let i=0;i<20;i++){
-  const f=frame(x,z,i*Math.PI/10)
-  f.box(0,18.72,7.73,.86,3.27,.21,dark)
-  f.box(1.09,18.72,7.7,.28,4.12,.24,lime)
- }
- drum(0,20.7,0,8.22,.43,cap)
- vault(0,20.89,0,8.16,5.63,green)
- drum(0,27.23,0,1.31,1.67,white,8)
- for(let i=0;i<8;i++){
-  const u=i*Math.PI/4
-  frame(x,z,u).arch(0,26.49,1.24,.27,.87,dark)
- }
- drum(0,28.09,0,1.45,.17,white,8)
- put(new T.ConeGeometry(1.43,.95,8),green,0,28.64,0)
- cross(0,29.52,0,.48)
- // Front elevation in the two photographs linked in review/architecture.md.
- // Shallow bell chamber roofs, corner pilasters and through openings.
- for(const side of [-1,1]){
-  const t=side*9.18
-  box(t,16.36,16.16,5.84,4.0,5.9,lime)
-  const opening=new T.Shape()
-  opening.moveTo(-2.92,0);opening.lineTo(-1.12,0);opening.lineTo(-1.12,2.21)
-  opening.absarc(0,2.21,1.12,Math.PI,0,true)
-  opening.lineTo(1.12,0);opening.lineTo(2.92,0);opening.lineTo(2.92,4.21);opening.lineTo(-2.92,4.21);opening.closePath()
-  for(const y of [14.54,22.45,22.74])box(t,y,16.16,6.28,.27,6.34,white)
-  for(let i=0;i<4;i++){
-   const f=frame(x+t*Math.cos(a)+16.16*Math.sin(a),z-t*Math.sin(a)+16.16*Math.cos(a),a+i*Math.PI/2)
-   f.put(new T.ExtrudeGeometry(opening,{depth:.53,bevelEnabled:false,curveSegments:12}),lime,0,18.27,2.4)
-   f.rim(0,20.48,2.98,1.21,.13,white)
-   for(const u of [-2,2]){
-    f.box(u,20.29,2.99,.48,4.09,.4,white)
-    f.box(u,22.04,3.04,.76,.29,.58,white)
-   }
-  }
-  put(new T.CylinderGeometry(3.21,4.24,.63,4),green,t,23.16,16.16,Math.PI/4)
-  drum(t,23.88,16.16,.047,1.26,cap,8)
-  if(side>0){
-   drum(t,20.18,16.16,.056,3.45,dark,8)
-   put(new T.CylinderGeometry(.34,.75,.93,16),'#514632',t,19.83,16.16)
-   drum(t,19.36,16.16,.81,.11,'#645a47',16)
-  }
-  // Upper rectangular window on each side of the portico.
-  const u=side*7.58
-  box(u,10.06,19.4,1.63,3.08,.24,'#c4bca7')
-  box(u,10.06,19.55,1.39,2.76,.11,dark)
-  for(let i=-1;i<=1;i++)box(u,10.06+i*.68,19.63,1.39,.06,.08,'#141e22')
-  box(u,10.06,19.64,.077,2.8,.08,'#161c21')
-  box(u,8.6,19.66,1.88,.17,.48,white)
- }
- // The projecting transept and curved apse need separate exterior normals.
- const winding=Math.sign(points.slice(1).reduce((sum,[u,v],i)=>sum+points[i][0]*v-points[i][1]*u,0))
- for(let i=1;i<points.length;i++){
-  const [u,v]=points[i-1],[r,s]=points[i],len=Math.hypot(u-r,v-s)
-  if(len<2.26)continue
-  const X=(u+r)/2,Z=(v+s)/2
-  const f=frame(X,Z,Math.atan2(winding*(s-v),winding*(u-r)))
-  f.box(0,1.56,0,len+.18,.36,.48,white)
-  f.box(0,13.46,0,len+.24,.35,.64,white)
-  f.box(0,14.18,0,len+.46,.43,.93,white)
-  if((X-x)*Math.sin(a)+(Z-z)*Math.cos(a)>16.8)continue
-  const n=Math.max(1,Math.floor(len/3.67))
-  for(let j=0;j<n;j++){
-   const t=len*((j+.5)/n-.5),w=Math.min(1.09,len/n*.27)
-   f.arch(t,3.37,.02,w,5.63,dark)
-   f.rim(t,9,.17,w+.09,.15,white)
-   for(const side of [-1,1]){
-    f.box(t+side*(w+.09),6.2,.11,.21,5.7,.3,white)
-    f.box(t+side*w*.36,6.36,.22,.045,5.94,.07,'#b1aa94')
-   }
-   for(let j=0;j<6;j++)f.box(t,4+j,.22,2*w,.05,.08,'#b1aa94')
-   f.box(t,3.26,.14,w*2+.62,.25,.56,white)
-  }
-  if(len>6)for(const dir of [-1,1]){
-   const t=dir*(len/2-.44)
-   f.box(t,7.36,.15,.68,11.87,.49,white)
-   f.box(t,13.08,.22,1.03,.47,.77,white)
-  }
- }
  const cs=Math.cos(a),sn=Math.sin(a),base=pad
  const approach=elevation(x+24.6*sn,z+24.6*cs)
  const risers=Math.max(1,Math.ceil((base+1.02-approach)/.18))
  const rise=(base+1.02-approach)/risers
  const run=2.14/risers
- for(let j=0;j<risers;j++){
-  const y=1.02-rise*j
-  box(0,y-1.14,22.46+(j+.5)*run,13.2,2.28,run+.008,grey)
- }
- box(0,-.12,20.87,13.2,2.28,3.18,grey)
  organSteps=(X,Z,ground)=>{
   const t=(X-x)*cs-(Z-z)*sn,d=(X-x)*sn+(Z-z)*cs
   if(Math.abs(t)>6.6||d<19.28||d>=24.6)return organApproach.floor(X,Z,ground)
   return Math.max(ground,base+1.02-rise*Math.max(0,Math.floor((d-22.46)/run)))
  }
  organForecourt()
- // OSM 6180835742 falls within the right leaf of the axial doorway.
- const doorT=0
- const wood='#462f23',bead='#b9b29f'
- box(doorT,2.91,19.51,2.84,3.86,.34,wood)
- for(const d of [-1,1]){
-  const t=doorT+d*.61
-  box(t,2.87,19.71,1.18,3.55,.09,'#634532')
-  for(const y of [1.71,2.81,3.91]){
-   box(t,y,19.77,.96,.94,.06,wood)
-   box(t,y,19.81,.83,.8,.046,'#573b2c')
-  }
-  box(doorT+d*.14,2.56,19.87,.048,.42,.074,gold)
-  box(doorT+d*1.52,2.97,19.63,.19,3.98,.48,white)
-  put(new T.BoxGeometry(1.93,.14,1.24).rotateZ(-d*.31),green,doorT+d*.9,5.09,19.93)
- }
- box(doorT,4.87,19.76,3.66,.19,.95,white)
- const front=frame(x,z,a)
- front.arch(0,8.95,19.37,2.17,.04,dark)
- front.rim(0,8.99,19.65,2.31,.16,white)
- for(let i=-2;i<=2;i++){
-  const t=i*.72,H=Math.sqrt(2.17**2-t*t)
-  box(t,8.98+H*.5,19.59,.074,H,.09,'#121d20')
- }
- for(const v of [.52,1.06,1.6])box(0,8.99+v,19.59,2*Math.sqrt(2.17**2-v*v),.072,.09,'#121d20')
- box(0,8.89,19.6,4.98,.18,.62,white)
- box(0,8.03,19.38,16.99,.17,.35,bead)
- box(0,8.14,19.43,17,.14,.42,white)
  for(const t of [-5.4,-2.75,2.75,5.4]){
-  for(let i=0;i<10;i++){
-   const u=i*Math.PI/5
-   put(new T.SphereGeometry(.14,6,5).scale(1,2.08,1),white,t+.61*Math.cos(u),12.65,22.26+.61*Math.sin(u))
-  }
   const pillar=new Path2D()
   pillar.arc(x+t*cs+22.26*sn,z-t*sn+22.26*cs,.74,0,Math.PI*2)
   indexWall(pillar,[[x+t*cs+22.26*sn,z-t*sn+22.26*cs]],.74)
-  put(new T.CylinderGeometry(.54,.69,11.8,24),white,t,7,22.26)
-  for(const [y,r,h] of [[1.24,.91,.56],[1.68,.78,.28],[12.32,.69,.27],[12.78,.81,.62],[13.17,.98,.17]])
-   drum(t,y,22.26,r,h,white)
- }
- for(let i=-10;i<=10;i++)box(i*.64,14.16,23.96,.28,.33,.32,white)
- for(const d of [-1,1])for(let i=0;i<8;i++){
-  const u=.53+i*.82
-  box(u*d,17.4-u*.446,23.99,.29,.26,.26,white)
- }
- box(0,13.86,21.2,13.7,1.22,5.31,white)
- box(0,14.56,21.2,14.28,.27,5.71,white)
- const pediment=new T.Shape()
- pediment.moveTo(-7,0);pediment.lineTo(7,0);pediment.lineTo(0,3.12);pediment.closePath()
- put(new T.ExtrudeGeometry(pediment,{depth:5.52,bevelEnabled:false}),lime,0,14.68,18.42)
- for(const dir of [-1,1]){
-  put(new T.BoxGeometry(7.98,.32,5.95).rotateZ(-dir*.42),green,dir*3.54,16.31,21.21)
-  put(new T.BoxGeometry(7.55,.18,.36).rotateZ(-dir*.42),white,dir*3.45,16,24)
  }
 }
 
@@ -422,7 +290,7 @@ function organForecourt(){
 let georgeBase,statueBase
 const georgeAxis=-.816
 const georgeFrame=parkFrame(279.69,687.35,georgeAxis)
-function georgeChurch(block,white,lime,gold){
+function georgeChurch(){
  georgeBase=pad
  hillMonument()
  for(let j=0;j<35;j++){
@@ -433,113 +301,6 @@ function georgeChurch(block,white,lime,gold){
   const [u,v]=georgeFrame.at(-18.9+j*.96,6.35)
   bush(u,v,1.21+.18*Math.cos(j),1.77)
  }
- const x=279.69,z=687.35,a=georgeAxis
- const fired='#a2593c',shadow='#67311e',edge='#714630',slate='#524b4b',light='#e2d7bf'
- const {box,put,drum,vault,cross}=churchFrame(x,z,a)
- block(.54,10.48,lime)
- block(11.02,.16,slate)
- // Hand-laid plinth bricks, alternating lengths on successive courses.
- const canvas=document.createElement('canvas')
- canvas.width=512;canvas.height=512
- const pen=canvas.getContext('2d')
- pen.fillStyle='#885841';pen.fillRect(0,0,512,512)
- let state=371484184
- const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
- for(let row=0;row<32;row++)for(let j=-1;j<8;j++){
-  const u=j*64+(row%2)*32
-  pen.fillStyle=['#a46043','#b96c48','#9e5639','#ad6241','#a25135'][Math.floor(random()*5)]
-  pen.fillRect(u,16*row+1,61,13)
-  pen.fillStyle='#da996851';pen.fillRect(u,16*row+1,61,2)
- }
- const tex=new T.CanvasTexture(canvas)
- tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.anisotropy=4;tex.colorSpace=T.SRGBColorSpace
- const masonry=new T.MeshLambertMaterial({map:tex})
- function bond(geo,w,h,X,Y,Z,angle){
-  const uv=geo.attributes.uv
-  for(let k=0;k<uv.count;k++)uv.setXY(k,uv.getX(k)*w/2.63,uv.getY(k)*h/2.52)
-  const mesh=new T.Mesh(geo,masonry)
-  mesh.rotation.y=angle;mesh.position.set(X,pad+Y,Z)
-  mesh.castShadow=mesh.receiveShadow=true;world.add(mesh)
- }
- for(let i=0;i<4;i++){
-  const angle=a+i*Math.PI/2,f=churchFrame(x,z,angle)
-  const {box:b,arch,rim}=f,side=i%2,d=side?7.62:10.15,step=side?6.74:5.04
-  const brickPanel=(t,y,w,h,depth=.224)=>bond(new T.PlaneGeometry(w,h),w,h,x+t*Math.cos(angle)+(d+depth)*Math.sin(angle),y,z-t*Math.sin(angle)+(d+depth)*Math.cos(angle),angle)
-  function lightBay(t,y,r,h){
-   arch(t,y,d+.24,r+.136,h,shadow)
-   arch(t,y+.1,d+.39,r,h-.1,'#292521')
-   b(t,y+h*.47,d+.56,.034,h,.034,'#836c53')
-   for(const k of [.31,.65])b(t,y+h*k,d+.56,2*r,.044,.036,'#92755a')
-  }
-  for(const j of [-1,0,1]){
-   const t=j*step,r=step/2-.07,y=j?10.86:13.12
-   arch(t,.51,d-3.34,r,y-.51,lime,3.54)
-   rim(t,y,d+.14,r,.156,slate)
-   rim(t,y,d+.2,r-.27,.073,white)
-   rim(t,y,d+.205,r-.46,.063,light)
-   // Continue the curved sheet-metal roof behind the masonry gable.
-   const shell=new T.CylinderGeometry(r+.055,r+.055,3.94,28,1,true,Math.PI/2,Math.PI)
-   shell.rotateX(Math.PI/2)
-   f.put(shell,slate,t,y,d-1.6)
-   for(const dir of [-1,1]){
-    const u=t+dir*(r-.17)
-    b(u,y/2+.24,d+.24,.38,y-.45,.47,white)
-    for(const level of [.74,.95,y-.2,y])b(u,level,d+.23,.49,.107,.52,light)
-   }
-   if(!j){
-    brickPanel(0,11.86,step-.86,3.37)
-    arch(0,12.95,d+.23,r-.59,.18,fired)
-    for(const u of [-1,0,1])lightBay(u*(side?1.26:1.04),10.57,.276,2.52)
-    for(let k=-2;k<=2;k++){
-     b(k*.61,9.24,d+.28,.42,.91,.14,'#968c78')
-     b(k*.61,9.24,d+.362,.31,.76,.048,white)
-    }
-    for(let k=-1;k<=1;k++)b(0,10.17+k*.113,d+.31,step-.78,.072,.16,edge)
-   }
-   if(i===0&&j===0){
-    for(const [k,col] of [light,white,fired,white,shadow].entries())
-     arch(0,.35,d+.21+k*.075,1.92-k*.186,2.77,col)
-    for(const dir of [-1,1]){
-     b(dir*.57,1.78,d+.681,1.07,2.67,.074,'#65432e')
-     for(const h of [1.03,2.28])b(dir*.57,h,d+.738,.85,1.06,.053,'#493122')
-     b(dir*.093,1.63,d+.79,.046,.42,.082,gold)
-    }
-    b(0,3.13,d+.71,2.27,.083,.09,edge)
-    arch(0,5.69,d+.23,.52,.79,fired)
-    arch(0,5.78,d+.38,.35,.7,shadow)
-    for(let k=0;k<3;k++)b(0,.075+k*.137,d+1.54-k*.32,3.58,.15,.34,'#a49b88')
-   }else if(j){
-    if(i===0&&j===1||i===1&&j===-1){
-     brickPanel(t,9.44,step-.69,2.98)
-     brickPanel(t-.22,5.54,step-1.17,2.69)
-     brickPanel(t+.53,3.21,1.56,2.14)
-    }
-    lightBay(t,5.5,.165,1.83)
-    lightBay(t,1.16,.124,.64)
-   }else lightBay(t,4.23,.32,3.09)
-  }
- }
- box(0,12.22,0,8.85,3.05,12.6,lime)
- box(0,13.89,0,9.04,.32,12.8,slate)
- for(let i=0;i<4;i++){
-  const f=churchFrame(x,z,a+i*Math.PI/2)
-  f.arch(0,13.95,2.18,2.88,.93,shadow,1.49)
-  f.rim(0,14.88,3.69,2.86,.13,slate)
-  f.arch(0,14.01,3.69,2.56,.86,fired)
- }
- drum(0,16.81,0,3.05,.48,edge)
- bond(new T.CylinderGeometry(2.84,2.84,6.99,48,1,true),17.84,6.99,x,20.32,z,a)
- for(let i=0;i<12;i++){
-  const f=churchFrame(x,z,a+i*Math.PI/6)
-  f.arch(0,17.92,2.81,.386,4.55,shadow)
-  f.arch(0,18.03,2.96,.217,4.43,'#261e1a')
-  f.rim(0,22.47,3.02,.486,.075,'#be7651')
-  f.box(.66,20.16,2.77,.16,5.96,.19,fired)
- }
- for(const y of [17.12,17.34,23.18,23.42,23.64])drum(0,y,0,2.97,.127,edge)
- drum(0,23.83,0,3.11,.29,'#c69451')
- vault(0,23.94,0,3.1,1.54,gold)
- drum(0,25.61,0,.24,.44,gold);cross(0,26.64,0,.84)
 }
 
 // Bronze figure on the west side of the terrace. Pose inferred from rear views.
@@ -600,42 +361,6 @@ function hillMonument(){
 }
 
 // Two adjoining grey roof sections visible from above. Estimated openings.
-function riversideHall(){
- const a=.615,{box:b,put}=parkFrame(240.89,634.73,a)
- const trim='#dcd6c8',iron='#575e62'
- for(const [t,w,h] of [[5,10,5.04],[26.3,32.6,7.47]]){
-  b(t,-.69,0,w,2,19.65,'#827c71')
-  b(t,h/2,0,w,h,19.61,'#c7bfad')
-  for(const s of [-1,1]){
-   put(new T.BoxGeometry(w+.44,.16,10.43).rotateX(s*.18),t,h+.91,s*5.08,'#666a6f')
-   b(t,h,s*10.11,w+.56,.22,.21,iron)
-   b(t,.36,s*9.86,w,.72,.21,'#8e887f')
-   const n=w>20?7:2
-   for(let j=0;j<=n;j++){
-    const u=t-w/2+.24+(w-.48)*j/n
-    b(u,h/2,s*9.86,.42,h,.31,trim)
-    if(j===n)continue
-    const v=t-w/2+(j+.5)*w/n,y=h-2.37
-    b(v,y,s*9.88,3.54,3.17,.23,iron)
-    b(v,y,s*10.03,3.34,2.97,.1,'#607880')
-    for(let i=-1;i<=1;i++)b(v+i*.84,y,s*10.1,.063,3,.065,trim)
-    for(const delta of [-.61,.62])b(v,y+delta,s*10.1,3.35,.067,.071,trim)
-    b(v,y-1.6,s*10.05,3.74,.14,.4,trim)
-   }
-  }
-  const cap=new T.Shape()
-  cap.moveTo(-9.8,0);cap.lineTo(0,1.87);cap.lineTo(9.8,0);cap.closePath()
-  put(new T.ExtrudeGeometry(cap,{depth:w,bevelEnabled:false}).rotateY(Math.PI/2),t-w/2,h-.03,0,'#aaa596')
-  b(t,h+1.88,0,w+.54,.11,.25,iron)
- }
- b(-.12,1.42,0,.26,2.84,3.2,iron)
- for(const s of [-1,1]){
-  b(-.28,1.4,s*.74,.1,2.63,1.42,'#445056')
-  b(-.36,1.82,s*.74,.09,1.3,1.23,'#607880')
-  b(-.44,1.11,s*.15,.06,.47,.06,trim)
- }
- b(-.83,2.96,0,1.94,.18,4,iron)
-}
 const pitchPosts=[]
 function riversideGoals(){
  const {at,box,solid}=parkFrame(267.53,592.69,.615)

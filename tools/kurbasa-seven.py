@@ -89,6 +89,10 @@ for j in [4,6,13]:
     if j==4:
         bar(t,2.34,3.64,2.89,.18,.38,'365286')
         for s in [-1,1]:bar(t+1.28*s,.29,2.14,.11,.48,2.49,'637985')
+    for side in (-1,1):
+        u=t+side*1.26
+        rod((u,.13,3.07),(u,1.91,3.74),.036,steel,n=6)
+        bar(u,1.19,3.72,.083,2.27,.09,steel)
 finish('kurbasaSevenHouse','building')
 for j in [4,6,13]:
     t=pitch*(j+.5)
@@ -101,6 +105,9 @@ for j in [4,6,13]:
             rod((a,d,z),(a,d,z+.92),.041,cream,n=6)
         rod((a,.72,1.34),(a,1.45,1.34),.048,cream,n=6)
         rod((a,1.45,1.34),(a,1.89,1.06),.048,cream,n=6)
+        for d in (.95,1.18,1.64):
+            top=1.34-max(0,d-1.45)*.64
+            rod((a,d,.42 if d<1.45 else .28),(a,d,top),.019,cream,n=5)
 # Kurbasa landing
 prior=set(bm.verts)
 x,y=plan[1]

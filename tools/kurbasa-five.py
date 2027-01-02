@@ -111,6 +111,10 @@ for t in [mid-4.7,mid+4.7,mid-1.6,mid+1.6]:
 for t in [mid-2.29,mid+4.64,span-9.6]:
     bar(t,.61,7.23,.9,.49,.59,cream)
     rod((t,.86,7.23),(t,.91,7.23),.217,'646462',n=10)
+    for j in range(-2,3):
+        bar(t,.925,7.23+j*.069,.334,.021,.022,cream)
+    for side in (-1,1):
+        bar(t+side*.31,.53,6.91,.067,.76,.074,steel)
 finish('kurbasaFiveHouse','building')
 for j in range(4):
     d=3.12-.34*j
@@ -124,5 +128,7 @@ for s in [-1,1]:
     for t in [mid+s*7.1,mid+s*13.9]:
         bar(t,1,.12,4.52,1.35,.47,'76635c')
         for j in range(8):bar(t+(j-3.5)*.53,1,.52,.62,1.27,.64+.19*sin(j+t),'536337')
+        bar(t,1.7,.338,4.59,.094,.084,'b7a791')
+        for side in (-1,1):bar(t+side*2.24,1,.338,.11,1.4,.084,'b7a791')
 finish('kurbasaFiveSite','site')
 export('kurbasa-five-108639479.blend','kurbasaFiveKit')
