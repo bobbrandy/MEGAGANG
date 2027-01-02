@@ -51,7 +51,40 @@ for path,inline in re.findall(r'<script(?: src="([^"]+)")?>(.*?)</script>',page,
         js=js.replace('samples:2','samples:0').replace('(float(i)+.72)/12.', '(float(i)+.72)/6.').replace('.136*ao', '.272*ao')
         js=js.replace('i<12;i++','i<6;i++').replace('/12.,0.', '/6.,0.').replace('lit/12.', 'lit/6.')
     scripts.append(js)
-code='\n;\n'.join(scripts)
+# Parse large Blender exports as data. Keep only a few response buffers alive
+# at once instead of compiling millions of numeric literals in one script.
+packs=[]
+chunk=[]
+chunk_size=0
+def flush_pack():
+    global chunk_size
+    if chunk:
+        packs.append(asset(('{'+','.join(chunk)+'}').encode(),'js'))
+        chunk.clear()
+        chunk_size=0
+
+def extract_data(line):
+    global chunk_size
+    if len(line)<50000 or not line.startswith('const '):
+        return line
+    name,sep,value=line[6:].partition('=')
+    value=value.removesuffix(';')
+    if not sep or not name.isidentifier() or not value.startswith(('[','{')):
+        return line
+    try:
+        json.loads(value)
+    except ValueError:
+        return line
+    if chunk_size+len(value)>4000000:
+        flush_pack()
+    chunk.append(json.dumps(name)+':'+value)
+    chunk_size+=len(value)
+    return f'const {name}=window.cityPayload.{name};'
+
+code='\n;\n'.join('\n'.join(map(extract_data,js.split('\n'))) for js in scripts)
+flush_pack()
+code+='\n;delete window.cityPayload;'
+
 # The offline and online editions share the same renderer. Wait for external
 # textures before warming up the web build.
 code=code.replace('loop(0)',"""THREE.DefaultLoadingManager.onLoad=()=>{
@@ -72,7 +105,8 @@ preloads=''.join(f'<link rel="preload" as="script" href="{script}">' for script 
 page=page.replace('<body', preloads+'<body')
 page+='<div id="waitWeb" style="position:fixed;inset:0;display:grid;place-items:center;background:#171428;color:#ffdc43;font:bold 22px system-ui;z-index:9999">МІСТО ДОБРА · Загрузка города…</div>'
 loading=asset(('const webTextures='+json.dumps(images)+';\n').encode()+(root/'tools/web-loading.js').read_bytes(),'js')
-page+=f'<script src="{loading}"></script><script defer src="{three}"></script><script defer src="{game}"></script>'
+page+=''.join(f'<meta name="city-pack" content="{name}">' for name in packs)
+page+=f'<script src="{loading}" data-game="{game}"></script><script defer src="{three}"></script>'
 page=embed_menu_fonts(page,src)
 page+='<!--\n'+(src/'LICENSE-three.txt').read_text()+'\n-->'
 (out/'index.html').write_text(page)
