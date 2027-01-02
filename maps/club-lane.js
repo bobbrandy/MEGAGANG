@@ -53,8 +53,31 @@ function clubLane(id,edges,h){
  }
 }
 
+const sotniCourts={
+ 288204927:['sotni60',sotni60Kit,sotni60Plot],
+ 288204934:['sotniYard34',sotniYard34Kit,sotniYard34Plot],
+ 288204935:['sotniYard35',sotniYard35Kit,sotniYard35Plot]
+}
+const sotniCourtPaths=[],sotniCourtAccess=[]
+function addSotniCourt(id,edges){
+ const [name,kit,[doors,rails,areas]]=sotniCourts[id],e=edges[1]
+ const [x,z]=edges[0].at(edges[0].l,0)
+ openParkKit(name,kit,x,z,0)
+ if(id===288204927){
+  facadePart('sotni60Stairs',x,0,z)
+  squareStairs.push({e,centre:doors[0],width:2.49,d:3.63,n:5,rise:.16,base:pad})
+  displayedBusinesses.push(['Бояриня',...e.at(e.l/2+.92,.19)])
+ }
+ const f=parkFrame(e.x,e.z,e.A)
+ for(const [t,d,w,b] of rails)f.solid(t,-d,w,b)
+ for(const [t,d,w,b] of areas)sotniCourtPaths.push([...e.at(t,d),e.dx,e.dz,w/2,b/2])
+ sotniCourtAccess.push({id,e,doors})
+}
+
 let sotniArchesFront
-function addSotniArches(e){
+function addSotniArches(e,side){
+ squareStairs.push({e:side,centre:side.l-2,width:2.8,d:1.95,n:3,rise:.14,base:pad})
+ displayedBusinesses.push(['Паладіум',...side.at(side.l-2,.35)])
  sotniArchesFront=e
  openParkKit('sotniArches',sotniArchesKit,e.x,e.z,0)
  facadePart('sotniArchesStep',e.x,0,e.z)

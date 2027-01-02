@@ -1,6 +1,6 @@
 // North of the cathedral. Bay positions in the residential rows are estimates.
 // 5/13 is based on the two street and yard views in the Domik photo album.
-const mudrohoBlocks=new Set([98662985,98663061,1576361009,288204927,98616297,131542629,284909388,284909390,132151667,147741369,284493400,288092135,288092136,1070812859,97171417,108729261,284255048,284135121,284139288,284139289,284139290,284275895,96712877,288048004,154283268,154283273,96712812,96712815,96712880,287358256,95928821,96712811,96713005,98662830,108639469,108639471,223289437])
+const mudrohoBlocks=new Set([98662985,98663061,1576361009,98616297,131542629,284909388,284909390,132151667,147741369,284493400,288092135,288092136,1070812859,97171417,108729261,284255048,284135121,284139288,284139289,284139290,284275895,96712877,288048004,154283268,154283273,96712812,96712815,96712880,287358256,95928821,96712811,96713005,98662830,108639469,108639471,223289437])
 // Number 21. Both the casement pass and the geometry use the same bay indices.
 const brigadeDoors=[],brigadeNorthDoors=[]
 function mudrohoBlock(id,edges,levels){
@@ -25,7 +25,7 @@ function mudrohoBlock(id,edges,levels){
   const b=e.boxAt
   for(let k=1;k<levels.length-1;k++){
    const y=levels[k],dy=levels[k+1]-y
-   const pair=id===288204927||id===1576361009||millFlats.has(id)||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===98616297
+   const pair=id===1576361009||millFlats.has(id)||id===96712815||id===98662830||id===108639469||id===98662985||id===98663061||id===98616297
    const variant=(Math.round(t*2)+k*5+id)%11
    const frame=id===96712815&&k===1?light:pair?(variant===1||variant===4?'#775945':variant===6?'#9ca5a3':light):style===3&&k%3?"#8099ab":style===1||k%3===0?light:style===2?'#736054':'#a4a295'
    const glazed=id===96712815&&k===1||(pair?variant%4!==0:style===1||style===2||((k+style)%3===0))
@@ -145,18 +145,6 @@ function mudrohoBlock(id,edges,levels){
      stack(e,step*(j+.5),1,Math.min(step-.24,3.62))
     for(const u of [.31,.69])b(l*u,.21,(h+levels[1])/2,.52,h-levels[1],.46,'#9b795e')
    }
-  }
- }else if(id===288204927){
-  const street=edges[1]
-  const {n,step}=street.bays
-  for(let j=0;j<n;j++){
-   if(mudryiOpening(id,2,n,j,false))entry(street,(j+.5)*step)
-   if(mudryiOpening(id,2,n,j,true))stack(street,(j+.5)*step,0,2.88)
-   street.boxAt((j+.5)*step,.18,h-.68,2.53,.14,.42,light)
-  }
-  for(const {boxAt:b,l} of edges){
-   b(l/2,.24,levels[1],l,.19,.53,light)
-   for(const t of [.44,l-.44])for(let i=0;i<14;i++)b(t,.14,i*.45+.71,.74,.36,.33,'#d8c6ad')
   }
  }else if(id===284909390){
   for(const e of edges){
@@ -408,7 +396,6 @@ function centralHotel(edges){
 // Share exact window axes with the wall generator. Positive values are balcony
 // bays and negative values reserve the ground-floor opening for a stair door.
 function mudryiOpening(id,edge,n,j,upper){
- if(id===288204927)return edge===2&&(upper?j===1||j===n-2:j===Math.floor(n/2))
  if(id===1576361009)return upper&&[1,3,5,7].includes(edge)&&(j===1||j===n-2)
  if(id===287358256)return (upper||edge===1)&&j===Math.floor(n/2)
  if(id===96712815){

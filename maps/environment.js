@@ -337,7 +337,7 @@ function groundCover(){
   else if(free(x,z))plantTree(x,z,0,9+t*.06,t)
  }
  // Paving rectangles exported with the Blender sites, in map metres.
- for(const [x,z,dx,dz,w,b] of [...brigadeFlat21Paths,...brigadeFlat25Paths,...dormSixPaths,...sixStorePaths,...sotniArchesPaths]){
+ for(const [x,z,dx,dz,w,b] of [...brigadeFlat21Paths,...brigadeFlat25Paths,...dormSixPaths,...sixStorePaths,...sotniArchesPaths,...sotniCourtPaths]){
   const X=Math.abs(dx)*w+Math.abs(dz)*b+.5,Z=Math.abs(dz)*w+Math.abs(dx)*b+.5
   for(let i=Math.floor((x-X)*3);i<=(x+X)*3;i++)for(let j=Math.floor((z-Z)*3);j<=(z+Z)*3;j++){
    const u=(i+.5)/3-x,v=(j+.5)/3-z

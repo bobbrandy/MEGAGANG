@@ -666,7 +666,8 @@ function details(id,kind,points,h,roof,heights){
  if([284135121,284139288,284139289].includes(id))return brigadeRow(id,edges)
  if(id===288204930||id===287906999)return brigadeEight(id,edges[0])
  if(id===108637079)return ornateCorner(edges)
- if(id===108637775)return addSotniArches(edges[0])
+ if(id===108637775)return addSotniArches(edges[0],edges[1])
+ if(sotniCourts[id])return addSotniCourt(id,edges)
  if(id===95930361)return exchangeHouse(edges)
  if(id===1057999255){sixStoreGate=edges[6];return}
  if(id===108637777)return instituteHall(edges)

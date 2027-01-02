@@ -67,6 +67,20 @@ for i,((x,z),(u,v)) in enumerate(zip(p,p[1:])):
         centre=m
         for j in range(-2,3):window(m+4.51*j,5.58,3.09,2.51)
         for j in (-1,0,1):entry(m+j*4.44)
+    elif i==1:
+        side=axis
+        door=L-2
+        for j in range(3):window((j+.5)*L/3,5.42,1.98,2.01)
+        bar(door,.14,1.61,1.85,.29,2.42,iron)
+        for k in (-1,1):
+            bar(door+k*.45,.31,1.63,.8,.08,2.23,glass)
+            bar(door+k*.11,.39,1.54,.052,.09,.48,trim)
+        bar(door,.89,2.91,2.87,1.8,.18,'302d30')
+        bar(door,.18,3.44,3.36,.25,.81,trim)
+        for j,glyph in enumerate(('00084840','002840 1443','00284840','002840 1443','00024240 12083832','0800','0848 482000','0008244840')):
+            for line in glyph.split():
+                pts=[(door+1.46-j*.38-int(a)*.067,.33,3.44+(int(b)-4)*.06) for a,b in zip(line[::2],line[1::2])]
+                for a,b in zip(pts,pts[1:]):rod(a,b,.026,iron,n=5)
     elif L>6:
         n=round(L/3.6)
         for j in range(n):
@@ -96,6 +110,11 @@ prev=set(bm.verts)
 bar(centre,1.14,-.17,15.2,2.28,.64,'928778')
 bar(centre,2.18,.15,15.22,.19,.038,'b7aa98')
 rotate(prev,*front)
+prev=set(bm.verts)
+for j in range(3):
+    depth=1.95-.32*j
+    bar(door,depth/2,.14*j+.07,2.8,depth,.14,'928778')
+rotate(prev,*side)
 finish('sotniArchesStep','site')
 prev=set(bm.verts)
 for j in range(6):bar(centre,2.85+j*1.13,.026,6.12,1.115,.049,'a39e93')

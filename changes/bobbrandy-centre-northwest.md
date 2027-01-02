@@ -81,3 +81,11 @@ bobbrandy, ветка bobbrandy/centre-northwest. На [панораме Янд�
 Запустить tools/sotni-arches.py через bpy для получения models/sotniArches-108637775.blend и maps/assets/sotniArchesKit.js. Подключение в maps/center.html, maps/district.js и maps/club-lane.js. Перенос деревьев и исключение травы на плитах в maps/environment.js. В tools/route-check.py проверяются три подхода по всей ширине, ограды и новая общая ступень. Обновлены реестр в survey, tools/city-inventory.py и CITY_PROGRESS.md. В Chrome из (422,99) подойти между оградами к каждому входу. В партии 20 из 35.
 
 Прошли sh tools/check-js.sh, tools/route-check.py, сравнение реестра, 7 ракурсов Chrome и три замера tools/city-check.py --facades при ширине 1152, от 60,00 до 60,03 FPS.
+
+## Небесной Сотни, 60 и двор · 23 из 35
+
+bobbrandy, ветка `bobbrandy/centre-northwest`. В tools/sotni60.py добавлены три отдельные сцены с оградами, лестницей и подходами. Запустить через bpy с аргументом 288204927, 288204934 и 288204935 по очереди. В tools/sotni-arches.py добавлен боковой вход «Паладіум» без повторного зачёта здания. Исходники в models, экспорт в maps/assets. Подключение в maps/center.html, club-lane.js и district.js, убран старый декор mudroho.js, обновлена маска травы environment.js. Обновлены survey, tools/city-inventory.py, tools/route-check.py и CITY_PROGRESS.md.
+
+[Панорама 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.111176%2C49.796607&panorama%5Bdirection%5D=355%2C6&panorama%5Bfull%5D=true) показывает вывеску «Бояриня» и смещённый вход. Актуальность вывесок и нумерация 58/60 требуют проверки. Независимого снимка нет. Боковые стены и задний фасад оценочные. Внутренние строения смоделированы как гаражи по контурам, назначение не подтверждено.
+
+В Chrome из (447,103) осмотреть вход слева, пройти во двор, у (446,128) проверить боковые ступени. Проверены 14 ракурсов, sh tools/check-js.sh, маршруты, регенерация реестра, счётчик и аудит центра. Девять замеров tools/city-check.py при ширине 1152 дали 59,96–60,01 FPS.
