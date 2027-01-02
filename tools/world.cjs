@@ -44,6 +44,7 @@ setInterval(expire,2000).unref()
 module.exports=function exchange(input,send,account){
  const {key,runner,mobs,hits,ack}=input
  let player=players.get(key)
+ if(removed.has(key))return send(403,{reason:removed.get(key)})
  if(input.leave){
   if(player&&input.defeat&&input.defeat===player.lastHit?.seq){
    const killer=players.get(player.lastHit.source)
@@ -73,6 +74,7 @@ module.exports=function exchange(input,send,account){
  }
  if(player.state&&Date.now()-player.last<40)return send(429)
  const {x,y,z,angle,hero,life,style}=runner
+ if(bounded(runner.maxHp,1000000)&&runner.maxHp>0){player.maxHp=runner.maxHp;player.hp=Math.round(life*runner.maxHp)}
  const now=Date.now()
  // Only relay unlocked cosmetics. The cut is visual and never awards stats.
  const worn=Array.isArray(runner.worn)?[...player.inventory].filter(id=>runner.worn.includes(id)):[]
@@ -98,7 +100,7 @@ module.exports=function exchange(input,send,account){
    const reach=range.get(hit.weapon)
    if(!reach||other.pending.length>=64)continue
    if(hit.slot===-1){
-    if(!rivals(player.home,other.home))continue
+    if(exchange.isGod?.(other.account)||!rivals(player.home,other.home))continue
     if(now<other.ready||now<player.ready||distance(runner,other.state)>reach+2||Math.abs(y-other.state.y)>5)continue
     const previous=player.attacks.get(other.id)||0
     if(now-previous<250)continue
@@ -116,5 +118,25 @@ module.exports=function exchange(input,send,account){
  const raid=raids.park.update(players,player,hits,range,now)
  const market=raids.market.update(players,player,hits,range,now)
  const vega=raids.vega.update(players,player,hits,range,now)
- return send(200,{raid,market,vega,key:player.key,id:player.id,online:players.size,safe:player.state.safe,peers,hits:player.pending})
+ return send(200,{raid,market,vega,godMode:!!exchange.isGod?.(player.account),key:player.key,id:player.id,online:players.size,safe:player.state.safe,peers,hits:player.pending})
+}
+
+// Only expose public run data to the authenticated dashboard.
+module.exports.runs=()=>{
+ expire()
+ return [...players.values()].map(({account,id,state,hp,maxHp})=>({
+  account,id,hp,maxHp,x:state.x,z:state.z,paused:state.paused,life:state.life
+ }))
+}
+const removed=new Map()
+module.exports.stop=(account,id,reason)=>{
+ let count=0
+ for(const [key,p] of players){
+  if(p.account!==account||(id!==null&&p.id!==id))continue
+  players.delete(key)
+  removed.set(key,reason)
+  setTimeout(()=>removed.delete(key),60000).unref()
+  count++
+ }
+ return count
 }
