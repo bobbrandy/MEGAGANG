@@ -1,59 +1,20 @@
 // Street-facing elevations. Positions are projections onto the mapped outlines.
 const clubFronts=new Map([
  [288154271,[439,31,'ДЕРЖАВНА НОТАРІАЛЬНА КОНТОРА','#193757']],
- [223252124,[611,175,'КНИЖКОВА ФАБРИКА','#314558']],
 ])
 function clubLane(id,edges,h){
- const institution=clubFronts.get(id)
- if(!institution&&id!==1058013869)return
- const targets={
-  1058013869:[565,159]
- }
- const [x,z,title,ink]=institution||targets[id]
- const score=e=>Math.hypot(e.x+e.dx*e.l/2-x,e.z+e.dz*e.l/2-z)
+ if(id!==1058013869)return
+ const score=e=>Math.hypot(e.x+e.dx*e.l/2-565,e.z+e.dz*e.l/2-159)
  const face=edges.reduce((a,b)=>score(a)<score(b)?a:b)
- const {l,boxAt:box,at,A}=face,m=l/2
- function label(t,d,y,w,height,text,color){
-  const [X,Z]=at(t,d)
-  letters(text,w,height,color,X,y,Z,A+Math.PI)
+ for(const e of edges){
+  e.boxAt(e.l/2,.085,.19,e.l,.38,.22,'#68665d')
+  e.boxAt(e.l/2,.12,h+.27,e.l+.22,.15,.36,'#4e4b46')
  }
- if(id===1058013869){
-  for(const e of edges){
-   e.boxAt(e.l/2,.085,.19,e.l,.38,.22,'#68665d')
-   e.boxAt(e.l/2,.12,h+.27,e.l+.22,.15,.36,'#4e4b46')
-  }
-  garageDoors(id,face,Math.max(1,Math.floor(l/3.3)))
-  return
- }
- if(institution){
-  const factory=id===223252124
-  if(factory){
-   for(const e of edges){
-    if(e.l<9)continue
-    for(let i=.35;i<e.l;i+=6)e.boxAt(i,.21,h/2,.56,h,.53,'#bf987c')
-    e.boxAt(e.l/2,.32,h-.1,e.l,.42,.71,'#9b795e')
-   }
-   box(m+8,.48,1.83,5.1,3.7,1,'#474545')
-   for(let j=0;j<14;j++)box(m+8,1, .2+j*.25,4.76,.22,.07,'#757975')
-  }
-  const w=factory?8:4.7
-  box(m,.27,1.74,w,3.48,.57,factory?'#b28162':'#ead9b9')
-  box(m,.65,1.42,2.46,2.75,.34,'#473934')
-  for(const s of [-1,1]){
-   box(m+s*.56,.86,1.73,1,1.81,.06,'#46545d')
-   box(m+s*.13,.95,1.36,.04,.47,.12,'#cfbda3')
-   box(m+s*1.52,1.66,1.57,.14,3.14,.14,'#555353')
-  }
-  box(m,.97,2.87,w,.17,2.12,'#5f5751')
-  box(m,.7,3.28,w,.69,.32,ink)
-  label(m,.88,3.28,w-.08,.61,title,ink)
-  label(m-1.83,.61,1.97,.73,.41,houseNumbers[id],ink)
-  box(m,1.1,-.28,3.55,.91,2.32,'#a39c90')
-  return
- }
+ garageDoors(id,face,Math.max(1,Math.floor(face.l/3.3)))
 }
 
 const sotniCourts={
+ 223252124:['pressYard',pressYardKit,pressYardPlot,8],
  1058015870:['komShed',komShedKit,komShedPlot,4],
  1058015872:['komDepot',komDepotKit,komDepotPlot,2],
  1058015873:['komStore',komStoreKit,komStorePlot,2],

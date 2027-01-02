@@ -1427,6 +1427,10 @@ test.kurbasaFiveSite={
  rails:[-3.26,3.26].every(t=>!free(...k5Frame.at(k5Mid+t,-2))),
  walk:Array.from({length:541},(_,i)=>free(...k5Frame.at(1+.1*i,-4.1))).every(Boolean)
 }
+const pressEntry=sotniCourtAccess.find(a=>a.id===223252124)
+test.pressDock=pressYardPlot[1].every(([t,d])=>!free(...pressEntry.e.at(t,d)))&&
+ pressEntry.doors.every((t,k)=>[-1,0,1].every(s=>Array.from({length:51},(_,j)=>
+ yardClear(...pressEntry.e.at(t+s*(k ? .56:1.55),.95+j*.1))).every(Boolean)))
 test.kurbasaFourSite={
  stairs:[-1.14,0,1.14].every(t=>[1,-1].every(dir=>{
   let prev=null
@@ -1578,7 +1582,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(clear and step<.19 for clear,step in results["centralPassage"])
  assert results["dormSteps"]==[True,True] and results["dormSix"]==[True,True] and results["sixGate"]
  assert results["sotniArches"]==[True,True,True] and results["sotniFences"]
- assert results["sotniCourts"]==[True]*20
+ assert results["sotniCourts"]==[True]*21
  assert results["central15Doors"]==[True,True] and results["central15Trees"]
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])
@@ -1614,6 +1618,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(all(side.values()) for side in results["clubDorm"]),results["clubDorm"]
  assert all(results["clubThreeSite"].values()),results["clubThreeSite"]
  assert all(results["kurbasaFiveSite"].values()),results["kurbasaFiveSite"]
+ assert results["pressDock"]
  assert all(results["kurbasaFourSite"].values()),results["kurbasaFourSite"]
  assert all(results["kurbasaThreeSite"].values()),results["kurbasaThreeSite"]
  assert all(results["kurbasaThree"])
