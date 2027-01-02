@@ -48,12 +48,18 @@ for i,(x,y) in enumerate(plan):
             poly=[a0,b0,(mid,-2.16,5),(mid+s*1.98,-2.16,4.12)]
             face(poly if s>0 else poly[::-1],tone)
             bar(mid+s*1.44,.274,2.12,.18,.29,3.51,stone)
+        for j in range(-7,8):
+            x=mid+j*.22
+            bar(x,.512,4.68-.1*abs(j),.13,.14,.106,stone)
         centers=[mid+s*k for s in [-1,1] for k in (2.51,4.57,6.39,8.48,10.71)]
     else:
         centers=[l*(j+.5)/6 for j in range(6)] if i==2 else []
     for t in centers:
         bar(t,.05,2.02,1.34,.145,2.09,shade)
         bar(t,.14,2.02,1.12,.071,1.93,stone)
+        if i==0:
+            for k in range(-4,5):bar(t+.096*k,.218,2.02,.024,.016,1.74,'555d60')
+            bar(t,.235,2.59,1.04,.061,.052,stone)
         bar(t,.185,2.02,.977,.053,1.78,'39434e')
         for s in [-1,1]:
             bar(t+s*.625,.151,2.04,.168,.17,1.96,stone)

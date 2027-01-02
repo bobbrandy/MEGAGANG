@@ -33,6 +33,13 @@ def window(t,b,front):
     if front and num=='62':
         for j in range(6):bar(t+b*(j/5-.5),.31,1.88,.026,.041,1.53,'bfc0b6')
         for z in [1.32,1.84,2.45]:bar(t,.316,z,b,.045,.032,'bfc0b6')
+    if front and num=='64':
+        for k in (-1,1):
+            bar(t+k*.51,.234,1.88,.085,.097,1.62,cream)
+        for k in range(-3,4):bar(t+k*.124,.235,1.88,.019,.027,1.39,'643730')
+    if front and num=='62':
+        bar(t,.19,2.72,b+.26,.33,.09,'c1b697')
+        for s in (-1,1):bar(t+s*b*.41,.24,1.12,.085,.34,.102,'a79c8c')
     if front and num=='66':
         for j in range(-3,4):bar(t+j*.21,.143,2.81-.009*j*j,.203,.22,.187,'c88055')
 def door(t):
@@ -66,6 +73,9 @@ for i,(x,y) in enumerate(plan):
                 pts=[(t,.52,3.12),(entry,.52,4.81),(entry,-3.39,4.81),(t,-3.39,3.12)]
                 face(pts if s>0 else pts[::-1],metal)
                 rod((t,.53,3.11),(entry,.53,4.8),.079,'413832',n=5)
+        if num=='66':
+            for j in range(12):bar(entry-.92+j*.168,.69,2.718,.036,1.34,.038,'83503e')
+            bar(entry,1.334,2.612,2.08,.109,.183,'90533b')
         if num!='62':
             bar(entry,.64,2.66,1.98,1.43,.101,'51352c')
             for s in [-1,1]:rod((entry+s*.79,.19,2.11),(entry+s*.79,1.22,2.62),.041,timber,n=5)
