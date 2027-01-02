@@ -232,7 +232,7 @@ const onlineCity=(()=>{
   tag.position.y=1.19;tag.scale.set(2.1,.394,1);rig.body.add(tag)
   rig.label=p=>{
    const life=Math.ceil(p.life*100)
-   const label=picker.options[p.hero].text+' #'+p.id+' · '+district(p)+(p.paused?' · Ⅱ':p.safe?' · ◇':'')
+   const label=(p.nick||'Гравець #'+p.id)+' · '+district(p)+(p.paused?' · Ⅱ':p.safe?' · ◇':'')
    const stamp=label+':'+life
    if(rig.stamp===stamp)return
    rig.stamp=stamp
@@ -313,7 +313,7 @@ const onlineCity=(()=>{
     const rig=acquire(slot,type)
     rig.guard()
     if(runner)rig.dress(p)
-    const body=rig.body
+    const body=rig.body;
     (atb.active?atb.hall:world).add(body);body.visible=true
     a={rig,body,slot,type,id,remote:true,spawn:p.spawn,skin:rig.skin,stain:rig.stain,
      boss:!!mobs[slot]?.boss,goal:new V(),flash:0}
@@ -352,7 +352,7 @@ const onlineCity=(()=>{
      if(!career.data.inventory.includes(item))career.data.inventory.push(item)
      career.save()
      districtRun.say('У рюкзаку · '+name+' · '+bonus)
-    }else districtRun.say(event.winner?name+' · Гравець #'+event.winner:'Боса здолано')
+    }else districtRun.say(event.winner?name+' · '+(event.nick||'Гравець #'+event.winner):'Боса здолано')
     continue
    }
    if(event.stomp){
@@ -362,7 +362,7 @@ const onlineCity=(()=>{
     continue
    }
    if(event.defeated){
-    districtRun.say('PvP · '+(++score)+' · Здолано гравця #'+event.defeated)
+    districtRun.say('PvP · '+(++score)+' · Здолано гравця '+(event.nick||'#'+event.defeated))
     continue
    }
    if(event.slot===-1){
@@ -373,7 +373,7 @@ const onlineCity=(()=>{
      if(attacker)hit(attacker,reflected,'thorns')
     }
     if(battle.hp<hp){
-     districtRun.say('PvP · Атака гравця #'+event.from)
+     districtRun.say('PvP · Атака гравця '+(event.nick||'#'+event.from))
      if(!battle.hp)defeat=event.seq
     }
    }else{

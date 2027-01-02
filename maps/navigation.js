@@ -75,7 +75,7 @@ function renderNav(){
   ctx.beginPath();ctx.arc(u,v,expanded?11:7,0,Math.PI*2)
   ctx.fillStyle=onlineCity.tint(peer);ctx.fill()
   ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()
-  if(expanded)label(picker.options[peer.hero].text+' #'+peer.id+' · '+onlineCity.district(peer),u,v-17,19,'#242334')
+  if(expanded)label((peer.nick||'Гравець #'+peer.id)+' · '+onlineCity.district(peer),u,v-17,19,'#242334')
  }
  if(pin){
   const u=X(pin.x),v=Y(pin.z)
