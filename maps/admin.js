@@ -70,8 +70,8 @@ function render(){
    const h=document.createElement('h3')
    h.textContent=p.name
    info.append(h)
-   const mode=p.godMode?'Вимкнути безсмертя':'Увімкнути безсмертя'
-   button(info,'Безсмертя · '+(p.godMode?'увімкнено':'вимкнено'),()=>control('godMode',p,mode+' для '+p.name),p.godMode)
+   const mode=p.godMode?'Вимкнути безсмертя та вбивство з одного удару':'Увімкнути безсмертя та вбивство з одного удару'
+   button(info,'Безсмертя й один удар · '+(p.godMode?'увімкнено':'вимкнено'),()=>control('godMode',p,mode+' для '+p.name),p.godMode)
    if(!p.self){
     const label=p.banned?'Розбанити':'Забанити'
     button(info,label,()=>control(p.banned?'unban':'ban',p,label+' '+p.name))
