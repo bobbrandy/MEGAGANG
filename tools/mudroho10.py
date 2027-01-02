@@ -41,6 +41,9 @@ for s in (1,-1):
         box(t,.146,h/2,.095,.12,h-.28,'8a8882')
         for k in range(4):box(t,.155,3.95+k*3,.15,.17,.064,iron)
     if s<0:
+        # Weathered concrete plinth below the brickwork on the yard side.
+        for j in range(21):
+            box((j+.5)*L/21,.183,.93,L/21-.025,.045,.099,('9a9686','7a7b6c','a49a87')[j%3])
         for j in (3,10):
             t=L*(j+.5)/14
             box(t,.09,1.52,2.38,.23,3.04,'595854')
@@ -68,6 +71,8 @@ for s in (1,-1):
                 continue
             c={'w':cream,'b':'796356','d':'3f5950'}[style]
             box(t,1.22,y+.56,3.12,.09,.92,c)
+            if s>0:
+                for rib in range(-6,7):box(t+rib*.235,1.272,y+.56,.024,.026,.89,c)
             box(t,1.216,y+1.93,3.1,.042,1.7,'51616a')
             for side in (-1,1):
                 box(t+side*1.52,.62,y+.56,.09,1.22,.92,c)
@@ -98,6 +103,9 @@ for a,end in [(1,6),(12,28),(36,41),(48,52)]:
         for i in range((end-a)*3+1):
             b(a+i/3,d,.37,.023,.023,.62,iron)
     for t in (a,end):
+        for d in (5.71,9.17):
+            b(t,d,.4,.082,.082,.79,iron)
+            b(t,d,.81,.11,.11,.064,stone)
         for y in (.16,.64):b(t,7.44,y,.046,3.46,.045,iron)
         for i in range(11):b(t,5.75+i*.335,.37,.026,.026,.66,iron)
 finish('mudroho10Court','site')

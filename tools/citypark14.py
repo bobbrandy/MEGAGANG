@@ -55,6 +55,7 @@ window(18.9,.14,1.99,4.76,3.07,4)
 for t in (18.71,19.09):
     b(t,.39,1.71,.045,.099,.96,'c9c4b8')
 for t in (5,10,15,20):
+    for z in (4.69,7.53):b(t,1.324,z,.106,.017,.19,'eee6cd')
     b(t,1.23,7.53,.125,.18,.28,'ada8a2')
     b(t,1.23,4.69,.125,.18,.28,'ada8a2')
 finish('cityPark14Hotel','building')
@@ -75,17 +76,25 @@ for t in (5,7.6,10.2,12.8):
         a=j*tau/9
         rod((t,-4.24,1),(t+.42*cos(a),-4.24+.42*sin(a),1.59+.27*sin(3*a)),.125,
             ['53733e','889d47','486935'][j%3],.012,n=5)
+# Joints in the outdoor paving, ending at the lip of the top step.
+for k in range(1,39):b(2.8+k*.6,2.49,.481,.012,4.98,.005,'7a7c7e')
+for k in range(1,9):b(14.55,k*.6,.481,23.5,.012,.005,'7a7c7e')
+b(18.9,.78,.49,3.25,.78,.021,'343537')
+for j in range(18):b(17.37+j*.18,.78,.504,.023,.76,.01,'636568')
 # Terrace lounge furniture and fabric parasol.
 x,d=24,2.8
 rod((x,-d,.48),(x,-d,3.66),.044,'735038')
 for j in range(8):
     p,q=[(x+2.25*cos(a),-d+2.25*sin(a),3.12) for a in (j*tau/8,(j+1)*tau/8)]
     face=bm.faces.new([bm.verts.new(v) for v in [(x,-d,3.66),p,q]])
-    face.material_index=slot_for('514947')
+    face.material_index=slot_for('41444a')
+    rod((x,-d,2.8),((x+p[0])/2,(-d+p[1])/2,3.36),.022,'88583b',n=5)
     rod((x,-d,3.61),p,.029,'825937',n=5)
 for t in (22.52,25.48):
     b(t,d,.75,.91,2.25,.48,'473b38')
-    b(t,d,1.02,.89,2.19,.15,'887b75')
+    for side in (-1,1):
+        b(t,d+side*.54,1.02,.89,1.055,.15,'645462')
+        b(t+(.25 if t>x else -.25),d+side*.54,1.31,.2,.93,.49,'554253')
     b(t+(.41 if t>x else -.41),d,1.22,.14,2.26,.73,'453c39')
     for s in (-1,1):
         b(t,d+s*1.08,1.04,.92,.126,.46,'453c39')
