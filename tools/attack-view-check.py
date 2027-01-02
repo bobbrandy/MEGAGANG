@@ -16,6 +16,7 @@ with sync_playwright() as pw:
         page.click('#enterAccount')
         page.fill('[name=nick]','Test'+token_hex(5))
         page.fill('[name=password]',token_hex(12))
+        page.click('#account button[value=register]')
         page.select_option('#account form select','center' if i else 'levan')
         page.click('#account button[value=register]')
         page.wait_for_selector('#pickHero')

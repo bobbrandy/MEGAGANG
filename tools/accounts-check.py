@@ -27,7 +27,15 @@ def auth(page,action,name=nick):
     entering=page.is_visible('#entry')
     page.fill('#account input[name=nick]',name)
     page.fill('#account input[type=password]',password)
-    if action=='register': page.select_option('#account form select','center')
+    assert not page.is_visible('#account form select')
+    if action=='register':
+        page.click('#account button[value=register]')
+        page.select_option('#account form select','dns')
+        page.click('#account button[value=login]')
+        assert not page.is_visible('#account form select')
+        page.click('#account button[value=register]')
+        assert page.input_value('#account form select')==''
+        page.select_option('#account form select','center')
     page.click('#account button[value='+action+']')
     if entering:
         page.wait_for_selector('#pickHero')
@@ -79,6 +87,7 @@ with sync_playwright() as pw:
         page.wait_for_selector('#account form')
         assert page.evaluate('career.data.kills===0')
         auth(page,'login')
+        assert page.evaluate("career.data.home==='center'")
         page.reload()
         page.click('#enterGuest')
         page.wait_for_selector('#pickHero')
@@ -87,6 +96,7 @@ with sync_playwright() as pw:
         page.click('#enterAccount')
         page.wait_for_selector('#account form')
         auth(page,'login')
+        assert page.evaluate("career.data.home==='center'")
         page.wait_for_function('career.data.kills===80')
         assert page.evaluate("""()=>{
           picker.selectedIndex=heroIds.indexOf('nikita');selectHero();menu(false)
