@@ -19,7 +19,7 @@ for i,(x,y) in enumerate(plan):
     u,v=plan[(i+1)%4]
     l=hypot(u-x,v-y)
     prior=set(bm.verts)
-    for low,high,c in [(-2,.46,'875346'),(.46,7.85,'b37254'),(7.85,11.86,'bf916a')]:
+    for low,high,c in [(-2,.46,'875346'),(.46,7.85,'c69879'),(7.85,11.86,'d4ad8e')]:
         face([(0,0,low),(0,0,high),(l,0,high),(l,0,low)],c)
     for z,b,h,c in [(.42,.12,.17,'915642'),(11.57,.22,.21,'95664b'),(11.83,.42,.18,'57463e')]:
         bar(l/2,.01,z,l+.14,b,h,c)
@@ -39,6 +39,12 @@ for i,(x,y) in enumerate(plan):
             bar(t,.216,z+.44,w,.054,.06,trim)
             for s in ([-1,1] if w>1.5 else [0]):
                 bar(t+s*w/6,.216,z-.303,.055,.048,1.46,trim)
+            if i==0 and j>=9:
+                for q in range(9):
+                    bar(t+(q-4)*.154,.093,z+1.33,.142,.12,.24,'c69570' if q%2 else 'b78764')
+                if not k and 13<=j<=18:
+                    for q in range(-4,5):bar(t+.123*q,.273,z,.023,.04,2.11,trim)
+                    for q in range(-4,5):bar(t,.275,z+.2*q,w,.04,.024,trim)
             bar(t,.182,z-1.11,w+.22,.31,.085,'aaa399')
     for t in ([.23,39.6,64.1,l-.26] if not i else [.27]):
         rod((t,.17,.84),(t,.17,11.84),.082,'827771',n=7)
@@ -59,7 +65,10 @@ for s in [-1,1]:
     bar(t+s*.545,.25,2,1.03,.095,2.66,'45634c')
     bar(t+s*.545,.31,2.36,.88,.05,1.63,'313e43')
     bar(t+s*.106,.39,1.76,.045,.095,.46,trim)
-bar(t,1,3.6,3.24,2.08,.14,'5a514b')
+# Small bronze plaque to the left of the public door.
+bar(t+3.71,.11,1.97,.64,.19,.86,'423126')
+for j in range(5):bar(t+3.71,.22,2.14-j*.079,.43 if j else .28,.026,.021,'bc9e6d')
+bar(t,.37,3.6,2.96,.84,.12,'665444')
 finish('kurbasaFourWing','building')
 bar(t,1.72,-.09,3.96,3.44,.18,"8c8173")
 for j in range(5):

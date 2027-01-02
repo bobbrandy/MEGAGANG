@@ -1,59 +1,43 @@
 // Street-facing elevations. Positions are projections onto the mapped outlines.
 const clubFronts=new Map([
  [288154271,[439,31,'ДЕРЖАВНА НОТАРІАЛЬНА КОНТОРА','#193757']],
- [223252124,[611,175,'КНИЖКОВА ФАБРИКА','#314558']],
 ])
-function clubLane(id,edges,h){
- const institution=clubFronts.get(id)
- if(!institution&&id!==1058013869)return
- const targets={
-  1058013869:[565,159]
- }
- const [x,z,title,ink]=institution||targets[id]
- const score=e=>Math.hypot(e.x+e.dx*e.l/2-x,e.z+e.dz*e.l/2-z)
- const face=edges.reduce((a,b)=>score(a)<score(b)?a:b)
- const {l,boxAt:box,at,A}=face,m=l/2
- function label(t,d,y,w,height,text,color){
-  const [X,Z]=at(t,d)
-  letters(text,w,height,color,X,y,Z,A+Math.PI)
- }
- if(id===1058013869){
-  for(const e of edges){
-   e.boxAt(e.l/2,.085,.19,e.l,.38,.22,'#68665d')
-   e.boxAt(e.l/2,.12,h+.27,e.l+.22,.15,.36,'#4e4b46')
-  }
-  garageDoors(id,face,Math.max(1,Math.floor(l/3.3)))
-  return
- }
- if(institution){
-  const factory=id===223252124
-  if(factory){
-   for(const e of edges){
-    if(e.l<9)continue
-    for(let i=.35;i<e.l;i+=6)e.boxAt(i,.21,h/2,.56,h,.53,'#bf987c')
-    e.boxAt(e.l/2,.32,h-.1,e.l,.42,.71,'#9b795e')
-   }
-   box(m+8,.48,1.83,5.1,3.7,1,'#474545')
-   for(let j=0;j<14;j++)box(m+8,1, .2+j*.25,4.76,.22,.07,'#757975')
-  }
-  const w=factory?8:4.7
-  box(m,.27,1.74,w,3.48,.57,factory?'#b28162':'#ead9b9')
-  box(m,.65,1.42,2.46,2.75,.34,'#473934')
-  for(const s of [-1,1]){
-   box(m+s*.56,.86,1.73,1,1.81,.06,'#46545d')
-   box(m+s*.13,.95,1.36,.04,.47,.12,'#cfbda3')
-   box(m+s*1.52,1.66,1.57,.14,3.14,.14,'#555353')
-  }
-  box(m,.97,2.87,w,.17,2.12,'#5f5751')
-  box(m,.7,3.28,w,.69,.32,ink)
-  label(m,.88,3.28,w-.08,.61,title,ink)
-  label(m-1.83,.61,1.97,.73,.41,houseNumbers[id],ink)
-  box(m,1.1,-.28,3.55,.91,2.32,'#a39c90')
-  return
- }
-}
-
+const millEightDoors=[]
+const millBarriers=[]
 const sotniCourts={
+ 154283279:['nechWorks',nechWorksKit,nechWorksPlot,0],
+ 288048002:['nechTwo',nechTwoKit,nechTwoPlot,3],
+ 288015063:['nechThree',nechThreeKit,nechThreePlot,1],
+ 288048003:['nechFour',nechFourKit,nechFourPlot,3],
+ 288015062:['nechFive',nechFiveKit,nechFivePlot,1],
+ 288048005:['nechSix',nechSixKit,nechSixPlot,3],
+ 288015061:['nechSeven',nechSevenKit,nechSevenPlot,1],
+ 288048010:['nechEight',nechEightKit,nechEightPlot,5],
+ 154283268:['millFifteen',millFifteenKit,millFifteenPlot,2],
+ 288048004:['millEleven',millElevenKit,millElevenPlot,0],
+ 95929665:['millEight',millEightKit,millEightPlot,0],
+ 96712817:['millSix',millSixKit,millSixPlot,4],
+ 154283273:['millSeven',millSevenKit,millSevenPlot,3],
+ 154283274:['millNine',millNineKit,millNinePlot,0],
+ 96712812:['millFour',millFourKit,millFourPlot,2],
+ 96712811:['millFourA',millFourAKit,millFourAPlot,2],
+ 96712813:['preNine',preNineKit,preNinePlot,3],
+ 96712810:['preEleven',preElevenKit,preElevenPlot,3],
+ 1058013869:['pressGarages',pressGaragesKit,pressGaragesPlot,2],
+ 1058015868:['pressShed',pressShedKit,pressShedPlot,5],
+ 1058015881:['komNorth',komNorthKit,komNorthPlot,4],
+ 1058005747:['kyivPass',kyivPassKit,kyivPassPlot,0],
+ 1058005748:['kyivWorkshop',kyivWorkshopKit,kyivWorkshopPlot,0],
+ 1058005749:['kyivBay',kyivBayKit,kyivBayPlot,3],
+ 1058005750:['kyivUtility',kyivUtilityKit,kyivUtilityPlot,0],
+ 1058005751:['kyivService',kyivServiceKit,kyivServicePlot,0],
+ 1058005752:['kyivCorner',kyivCornerKit,kyivCornerPlot,2],
+ 223252124:['pressYard',pressYardKit,pressYardPlot,8],
+ 1058015870:['komShed',komShedKit,komShedPlot,4],
+ 1058015872:['komDepot',komDepotKit,komDepotPlot,2],
+ 1058015873:['komStore',komStoreKit,komStorePlot,2],
+ 1058015874:['komBooth',komBoothKit,komBoothPlot,3],
+ 1058015878:['komLong',komLongKit,komLongPlot,2],
  288092139:['komFour',komFourKit,komFourPlot,3],
  288092140:['komSix',komSixKit,komSixPlot,6],
  288092141:['komThree',komThreeKit,komThreePlot,3],
@@ -70,11 +54,97 @@ const sotniCourts={
  288204934:['sotniYard34',sotniYard34Kit,sotniYard34Plot],
  288204935:['sotniYard35',sotniYard35Kit,sotniYard35Plot]
 }
+const preobFronts=[]
 const sotniCourtPaths=[],sotniCourtAccess=[]
-function addSotniCourt(id,edges){
+function addSotniCourt(id,edges,[x,z]){
  const [name,kit,[doors,rails,areas],index=1]=sotniCourts[id],e=edges[index]
- const [x,z]=edges[0].at(edges[0].l,0)
  openParkKit(name,kit,x,z,0)
+ if(id===288048004){
+  facadePart(name+'Stairs',x,0,z)
+  squareStairs.push({e,centre:1.49,width:2.52,d:2.64,n:6,rise:.16,base:pad})
+  squareStairs.push({e:edges[10],centre:1.1,width:2.22,d:2.64,n:6,rise:.16,base:pad})
+  sotniCourtPaths.push([...edges[10].at(1.1,1.93),edges[10].dx,edges[10].dz,1.705,1.93])
+ }
+ if(id===154283268){
+  facadePart(name+'Stairs',x,0,z)
+  squareStairs.push({e,centre:doors[0],width:2.44,d:1.8,n:2,rise:.15,base:pad})
+  const side=edges[0]
+  sotniCourtPaths.push([...side.at(side.l/2,1.04),side.dx,side.dz,side.l/2,1.04])
+  for(const t of [5.67,14.4]){
+   const [u,v]=side.at(t,3.54)
+   if(free(u,v))plantTree(u,v,1,8.4,t)
+  }
+ }
+ if(name.startsWith('nech')){
+  for(const t of ({nechFour:[1.24,9.89],nechSix:[1.42],nechThree:[1.65],nechFive:[10.7]})[name]||[]){
+   const [u,v]=e.at(t,2.24)
+   if(free(u,v))plantTree(u,v,1,6.11+t*.22,t)
+  }
+  facadePart(name+'Stairs',x,0,z)
+  squareStairs.push({e,centre:doors[0],width:2.04,d:1.69,n:2,rise:.14,base:pad})
+ }
+ if(id===95929665){
+  facadePart('millEightStairs',x,0,z)
+  for(const [i,t,offset,w,d,n] of millEightEntries){
+   const side=edges[i],f=parkFrame(side.x,side.z,side.A)
+   f.solid(t,-offset/2,w,offset)
+   squareStairs.push({e:side,centre:t,width:w+.21,d,n,rise:.142,base:pad})
+   millEightDoors.push([side,t,offset,d])
+   sotniCourtPaths.push([...side.at(t,d/2),side.dx,side.dz,w/2,d/2])
+  }
+  for(const [i,t,title,w,y,c] of [[2,3.43,'ПриватБанк',6.41,3.44,'#338551'],[3,6.78,'Буквоїд',2.73,3.24,'#285447']]){
+   const [u,v]=edges[i].at(t,.32)
+   letters(title,w,.47,c,u,y,v,edges[i].A+Math.PI)
+   displayedBusinesses.push([title,u,v])
+  }
+  for(const t of [4.6,18.3,22.94]){
+   const [u,v]=e.at(t,5.23)
+   if(free(u,v))plantTree(u,v,1,6.5+t*.12,t)
+  }
+ }
+ if(id===96712817||id===154283273||id===154283274){
+  const [steps,titles,solids]=id===96712817?millSixShops:id===154283273?millSevenShops:millNineShops
+  facadePart(name+'Stairs',x,0,z)
+  for(const [i,a,t,b,w,d] of solids){
+   const [u,v]=id===154283274?[x,z]:[edges[i].x,edges[i].z]
+   parkFrame(u,v,a).solid(t,b,w,d)
+   millBarriers.push([u+t*Math.cos(a)+b*Math.sin(a),v-t*Math.sin(a)+b*Math.cos(a)])
+  }
+  if(id===154283274){
+   const [u,v]=e.at(5.3,4.63)
+   if(free(u,v))plantTree(u,v,1,9.3,5.3)
+  }
+  for(const [centre,width,d,n,rise] of steps)squareStairs.push({e,centre,width,d,n,rise,base:pad})
+  for(const [text,t,d,y,w,h,c] of titles){
+   const [u,v]=e.at(t,d)
+   letters(text,w,h,c,u,y,v,e.A+Math.PI)
+   displayedBusinesses.push([text,u,v])
+  }
+ }
+ if(id===96712812){
+  const street=edges[4]
+  for(const [t,h] of [[4.5,9.6],[27.2,12.4]]){
+   const [u,v]=street.at(t,7.8)
+   if(free(u,v))plantTree(u,v,1,h,t)
+  }
+  facadePart('millFourStairs',x,0,z)
+  for(const [centre,label] of [[6.92,'Перукарня'],[15.95,'FLAO café']]){
+   squareStairs.push({e:street,centre,width:2.68,d:1.66,n:2,rise:.146,base:pad})
+   const [u,v]=street.at(centre,.34)
+   letters(label,3.15,.42,'#674535',u,3.99,v,street.A+Math.PI)
+   displayedBusinesses.push([label,u,v])
+  }
+ }
+ if(id===96712813||id===96712810){
+  const front=edges[1],west=edges[0]
+  if(id===96712813)parkFrame(west.x,west.z,west.A).solid(4.945,-.68,9.8,.26)
+  for(const [t,d,type,h] of id===96712813?preNineGarden:preElevenGarden){
+   const [u,v]=front.at(t,d)
+   if(free(u,v))plantTree(u,v,type,h,t)
+  }
+  sotniCourtPaths.push([...front.at(front.l/2,1.53),front.dx,front.dz,front.l/2,1.42])
+  preobFronts.push({id,front,west})
+ }
  if(id===288154271){
   const [,,title,ink]=clubFronts.get(id)
   for(const [t,h,w,b,text] of [[e.l/2,3.21,4.74,.61,title],[e.l/2-1.76,1.87,.71,.41,houseNumbers[id]]]){
@@ -94,6 +164,7 @@ function addSotniCourt(id,edges){
   const setback=eastHomes[id][1]
   yardApproaches.push({id,front:e,uDoor:doors[0],setback,walk:setback-3.55})
  }
+ if(id>=1058005747&&id<=1058005752)hotelYardDoors.push({id,e})
  sotniCourtAccess.push({id,e,doors})
 }
 

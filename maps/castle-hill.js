@@ -59,10 +59,10 @@ function footHeight(x,z){
  if(x>936&&x<941){const y=ceremonySteps(x,z);if(y!==null)return y}
  if(x>725&&x<827&&z>5&&z<107){const y=marketFloor(x,z);if(y!==null)return y}
  if(x>700&&x<734&&z>922){const deck=millHeight(x,z);if(deck!==null)return deck}
- for(const [u,v,a,w] of cathedralFronts){
+ for(const [u,v,a,w,,run] of cathedralFronts){
   const d=(x-u)*Math.sin(a)+(z-v)*Math.cos(a)
-  if(d>=0&&d<=5.9&&Math.abs((x-u)*Math.cos(a)-(z-v)*Math.sin(a))<w/2+.5)
-   return cathedralBase+.16*Math.min(7,1+Math.floor((5.9-d)/.315))
+  if(d>=0&&d<=run&&Math.abs((x-u)*Math.cos(a)-(z-v)*Math.sin(a))<w/2+.5)
+   return cathedralBase+.16*Math.min(7,1+Math.floor((run-d)/.315))
  }
  const landing=squareLanding(x,z)
  if(landing!==null)return landing
@@ -317,135 +317,34 @@ function hillMuseum(block){
 
 // Cathedral precinct. Each portico is centred on its surveyed end wall.
 let cathedralBase
-const cathedralFronts=[[701.644,513.113,-1.005,16,4],[741.76,488.15,2.576,15.9,4],[736.61,515.4,.563,15.4,6]]
-function cathedralBody(id,points,block){
- const main=id===95928875,h=main?14.3:9.6
- if(main)cathedralBase=pad
- block(-2,3.04,'#92877c')
- block(1.04,h-1.04,'#f5ecd8')
- block(h,.29,'#536862')
- for(let i=1;i<points.length;i++){
-  const [x,z]=points[i-1],[u,v]=points[i],w=Math.hypot(u-x,v-z)
-  const {box,arch,rim}=churchFrame((x+u)/2,(z+v)/2,Math.atan2(z-v,u-x))
-  for(const [y,b,d] of [[1.06,.22,.46],[h-.95,.17,.4],[h-.28,.48,.72],[h,.14,.94]])box(0,y,0,w+.15,b,d,'#fff7e6')
-  if(w<2.5)continue
-  const n=Math.max(1,Math.round(w/4))
-  for(let j=0;j<n;j++){
-   const t=w*((j+.5)/n-.5),r=Math.min(.91,w/n*.26),base=main?3.5:2.1,d=main?5.3:3.85
-   arch(t,base,.01,r,d,'#324048')
-   rim(t,base+d,.13,r,.14,'#fff9e9')
-   for(const k of [-1,0,1])box(t+k*r,base+d/2,.15,k?.24:.066,d,.21,k?'#fff9e9':'#a19680')
-   for(const f of [.33,.66,1])box(t,base+d*f,.17,2*r,.075,.09,'#b3a68e')
-   box(t,base,.16,2*r+.57,.21,.46,'#fffae9')
+function addCathedral(){
+ cathedralBase=pad
+ // These five OSM ways form one building. Use the same height at their seams.
+ for(const [name,kit,[x,z,a]] of [
+  ['transfiguration',transfigurationKit,transfigurationPlacement],
+  ['soborSW',soborSWKit,soborSWPlacement],
+  ['soborSE',soborSEKit,soborSEPlacement],
+  ['soborNE',soborNEKit,soborNEPlacement],
+  ['soborNW',soborNWKit,soborNWPlacement]
+ ])openParkKit(name,kit,x,z,a)
+ const [x,z,a]=transfigurationPlacement
+ facadePart('transfigurationStairs',x,0,z,a)
+ const site=parkFrame(x,z,a)
+ for(const rail of cathedralRails)site.solid(...rail)
+ for(const [u,v,angle,w,columns,run] of cathedralFronts){
+  const f=parkFrame(u,v,angle)
+  for(const t of columns){
+   const [px,pz]=f.at(t,3.15)
+   const post=new Path2D()
+   post.arc(px,pz,.76,0,Math.PI*2)
+   indexWall(post,[[px,pz]],.8)
   }
+  for(const s of [-1,1])f.solid(s*(w/2+.08),run-.98,.81,2.07)
  }
-}
-function cathedralCrown(){
- const x=725.65,z=497.65,a=.563
- const {put,drum,vault,cross}=churchFrame(x,z,a)
- const white='#fff6e3',metal='#4b7169'
- for(const s of [-1,1]){
-  put(new T.BoxGeometry(47,.28,8.89).rotateX(s*.393),metal,-4.15,15.99,s*4.05)
-  put(new T.BoxGeometry(8.42,.27,39.6).rotateZ(-s*.393),metal,s*3.86,15.97,1.07)
- }
- drum(0,16.3,0,8.4,4.2,white)
- drum(0,23.85,0,7.77,11.1,'#eee4ce')
- for(const y of [18.4,19,27.7,28.9,29.4])drum(0,y,0,8.24,.39,white)
- for(let i=0;i<16;i++){
-  const b=i*Math.PI/8
-  const f=churchFrame(x+7.72*Math.sin(b),z+7.72*Math.cos(b),b)
-  f.arch(0,20,0,.79,5.55,'#263b47')
-  f.rim(0,25.55,.14,.79,.13,white)
-  for(const k of [-1,0,1])f.box(k*.79,22.77,.16,k?.19:.075,5.55,.18,white)
-  for(let j=1;j<=4;j++)f.box(0,20+j*1.38,.16,1.58,.08,.08,white)
-  f.drum(1.49,23.35,-.12,.28,8.5,white,10)
- }
- vault(0,29.55,0,8.42,6.45,metal)
- drum(0,36.8,0,.56,1.65,'#bf9035')
- cross(0,38.8,0,1)
 }
 
-// St Nicholas. The OSM rectangle covers both surviving rooms.
-// Division, colours and vertical dimensions are estimates.
-function nicholasChurch(block){
- const a=.473,x=757.6,z=477.7,c=Math.cos(a),s=Math.sin(a)
- const lime='#faf4e1',trim='#fff4dc',tin='#48695f',base='#938776'
- const f=churchFrame(x,z,a)
- block(-1.6,2.1,base);block(.5,5.1,lime)
- function room(d,depth,h){
-  f.box(0,(5.6+h)/2,d,15.65,h-5.6,depth,lime)
-  for(const [dy,w,b] of [[-.51,.14,.27],[-.21,.19,.47],[0,.16,.69]])f.box(0,h+dy,d,15.65+b,w,depth+b,trim)
-  const half=depth/2+.39,rise=half*.46,len=Math.hypot(half,rise)
-  const g=new T.Shape()
-  g.moveTo(-half,0);g.lineTo(half,0);g.lineTo(0,rise);g.closePath()
-  f.put(new T.ExtrudeGeometry(g,{bevelEnabled:false,depth:15.65}),lime,-7.825,h,d,Math.PI/2)
-  for(const side of [-1,1]){
-   const y=h+rise/2+.1,t=d+half*.5*side
-   const slope=-side*Math.atan(.46)
-   f.put(new T.BoxGeometry(16.63,.18,len+.1).rotateX(-slope),tin,0,y,t)
-   for(let i=-13;i<=13;i++)f.put(new T.BoxGeometry(.035,.058,len).rotateX(-slope),'#719083',i*.617,y+.107,t)
-  }
-  f.put(new T.CylinderGeometry(.13,.13,16.75,10).rotateZ(Math.PI/2),tin,0,h+rise+.12,d)
- }
- room(-5.3,4.76,5.84);room(2.38,10.6,7.13)
- function window(q,t){
-  q.arch(t,1.58,.025,.91,2.86,'#354c5a')
-  q.rim(t,4.44,.15,1.02,.16,trim)
-  for(const k of [-1,1])q.box(t+k*1.03,3,.14,.28,2.88,.32,trim)
-  for(let i=-2;i<=2;i++)q.box(t+i*.32,3.21,.195,.044,3.3,.055,'#55584f')
-  for(let j=0;j<5;j++)q.box(t,1.96+j*.62,.2,1.8,.046,.057,'#565b58')
-  q.box(t,1.49,.21,2.56,.19,.54,trim)
- }
- const north=churchFrame(x-s*7.68,z-c*7.68,a+Math.PI)
- for(const t of [-7.36,-2.45,2.45,7.36]){
-  north.box(t,2.88,.055,.59,4.87,.28,trim)
-  north.box(t,.66,.09,.8,.25,.4,trim)
- }
- for(const [q,w] of [[north,15.65],[churchFrame(x-c*7.83,z+s*7.83,a-Math.PI/2),15.36]]){
-  q.box(0,.49,.055,w,.11,.23,base)
-  q.box(0,.035,.21,w+.32,.105,.52,'#807c73')
- }
- north.put(new T.CylinderGeometry(.094,.094,16.56,10).rotateZ(Math.PI/2),'#606662',0,5.84,.44)
- for(const t of [-6.91,6.91]){
-  north.drum(t,3.04,.23,.087,5.44,'#707672',10)
-  for(const y of [.48,2.92,5.47])north.drum(t,y,.23,.109,.074,'#474e4c',10)
-  north.put(new T.CylinderGeometry(.09,.09,.37,10).rotateX(-.82),'#707672',t,.24,.35)
- }
- const south=churchFrame(x+s*7.68,z+c*7.68,a)
- for(const t of [-4.86,0,4.86])window(south,t)
- for(const t of [-7.36,-2.45,2.45,7.36]){
-  south.box(t,3.41,.05,.67,6.06,.29,trim)
-  for(const y of [.66,6.3])south.box(t,y,.1,.91,.26,.4,trim)
- }
- const west=churchFrame(x-c*7.83,z+s*7.83,a-Math.PI/2)
- for(const t of [-5.3,2.38]){
-  west.arch(t,.06,.02,1.12,2.67,'#322b23')
-  west.rim(t,2.73,.19,1.23,.16,trim)
-  for(const k of [-1,1]){
-   west.box(t+k*.51,1.36,.2,.99,2.58,.13,'#604536')
-   for(let j=0;j<3;j++)west.box(t+k*.51,.52+j*.82,.28,.79,.64,.06,'#47342a')
-   west.box(t+k*1.43,2.11,.16,.44,4.22,.42,trim)
-   west.box(t+k*1.43,4.14,.2,.7,.25,.53,trim)
-   west.box(t+k*.16,1.21,.38,.07,.29,.12,'#ba944a')
-  }
-  west.box(t,4.36,.2,3.94,.19,.66,trim)
- }
- const crest=new T.Shape()
- crest.moveTo(-2,0);crest.bezierCurveTo(-.78,.09,-1.03,1.38,0,1.38)
- crest.bezierCurveTo(1.03,1.38,.78,.09,2,0);crest.closePath()
- west.put(new T.ExtrudeGeometry(crest,{depth:.38,bevelEnabled:false}),trim,-5.3,4.44,.01)
- west.cross(-5.3,5.03,.46,.39)
- const east=churchFrame(x+c*7.83,z-s*7.83,a+Math.PI/2)
- for(const t of [-5.7,-2.38,.94,5.3])window(east,t)
- for(const i of [-1,0,1]){
-  const t=2.38+3.36*i,y=i?8.41:9.94,k=i?.77:1
-  f.drum(6.6,y-.16,t,.73*k,1.83,trim,12)
-  f.drum(6.6,y+.73,t,.82*k,.19,tin,12)
-  const profile=[[.46,0],[.8,.25],[.94,.65],[.83,1.02],[.47,1.36],[.14,1.72],[.04,2]]
-  f.put(new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r*k,h*k)),24),tin,6.6,y+.8,t)
-  f.cross(6.6,y+.8+2.55*k,t,.52*k)
- }
-}
+// St Nicholas mesh and paving are exported by tools/nicholas.py.
+const nicholasEntries=[]
 
 // Fence and split stairs seen in the frontal photographs. Open gate for play.
 function organForecourt(){

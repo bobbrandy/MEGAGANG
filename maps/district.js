@@ -67,9 +67,10 @@ const profiles={
  108637079:[2,'#d9b786','#99928a'],
  95930361:[4,'#d7d2c1','#706f69'],108637777:[3,'#c69879','#724b43'],
  96712877:[5,'#c7ae93','#525053'],288048004:[5,'#d7c6a9','#595556'],
- 154283268:[2,'#ddc9aa','#595751'],154283273:[2,'#d4c5ac','#99958e'],
+ 154283268:[2,'#ddc9aa','#595751'],154283273:[1,'#dfad98','#66655e'],
  154283274:[1,'#e1d6b7','#815f52'],154283275:[1,'#bbad9b','#72695d'],
  154283279:[1,'#c0b9a6','#797d7c'],
+ 96712817:[4,'#b58a6d','#636064'],
  96712812:[4,'#c7b9a2','#827c72'],96712815:[4,'#dacdb6','#656366'],
  96712880:[3,'#e9c879','#625950'],287358256:[5,'#c5bca9','#645f58'],
  96712878:[2,'#d7c6ae','#555658'],96712879:[2,'#efe4cf','#b4b1a6'],
@@ -149,6 +150,7 @@ function design(id,kind,levels,points){
  // Unknown uses are estimates. Small courtyard buildings usually have one storey.
  const footprint=Math.abs(points.slice(1).reduce((a,[x,z],i)=>a+points[i][0]*z-points[i][1]*x,0))/2
  const estimate=footprint<210?1:footprint>=950&&houseNumbers[id]?3:2
+ if(id===96712810)return [3,'#c69879','#534b46']
  if(id===284493413)return [2,'#d7cdb5','#55473f']
  if(id===284493402)return [3,'#d7cbb4','#979993']
  if(id===284291887)return [2,'#e2c9a7','#41454c']
@@ -631,9 +633,8 @@ function details(id,kind,points,h,roof,heights){
  if(id===98662985)return mudroho26()
  if(id===98663061){mudrohoBlock(id,edges,heights);pitchedRoof(id,h,roof,edges);return}
  if(zamWorks[id])return zamWorkshop(id,edges,h,roof)
- if(sotniCourts[id])return addSotniCourt(id,edges)
+ if(sotniCourts[id])return addSotniCourt(id,edges,points[0])
  if(clubRows[id])return clubRow(id,edges,heights,roof)
- if(id>=1058005747&&id<=1058005752)return hotelOutbuilding(id,edges,h)
  if(id===223259307)return theatreShell(edges,heights,roof)
  if(id===132224303)return theatreThree(edges)
  if(id===108643514)return theatreAnnex(edges,h,roof)
@@ -711,7 +712,6 @@ function details(id,kind,points,h,roof,heights){
   return
  }
 
- clubLane(id,edges,h)
  eastSquare(id,edges)
  if(id===96712970||id===287358269)return
  if(id===288011649)squareShops(id,edges,h)
@@ -915,41 +915,6 @@ function squareDetails(){
   for(let n=0;n<3;n++)batch(new T.DodecahedronGeometry(.41+randomTown()*.25,1),['#405724','#6e7c39','#663940'][Math.floor(j*j/12)%3],X-1.6,.49,z+n*.46)
  }
 }
-function landmarks(){
- const white='#f3eee1',blue='#454d56',bronze='#b18b3b'
- function porch(x,z,a,w,h,n){
-  function place(geo,col,dx,dy,dz){
-   batch(geo,col,x+dx*Math.cos(a)+dz*Math.sin(a),dy,z-dx*Math.sin(a)+dz*Math.cos(a),a)
-  }
-  for(let i=0;i<7;i++)place(new T.BoxGeometry(w+1, .16, 8-i*.63),'#9d968e',0,.08+.16*i,1.9)
-  for(let i=0;i<n;i++){
-   const dx=(i/(n-1)-.5)*(w-1.6)
-   const X=x+dx*Math.cos(a)+3.15*Math.sin(a),Z=z-dx*Math.sin(a)+3.15*Math.cos(a)
-   const post=new Path2D();post.arc(X,Z,.76,0,Math.PI*2);indexWall(post,[[X,Z]],.8)
-   place(new T.CylinderGeometry(.51,.68,h-2,16),white,dx,h*.5+.2,3.15)
-   for(const y of [1.32,h-.92])place(new T.CylinderGeometry(.83,.82,.42,16),y<2?blue:white,dx,y,3.15)
-  }
-  const frame=churchFrame(x,z,a)
-  frame.arch(0,1.1,.42,1.69,4.7,'#332821')
-  frame.rim(0,5.8,.52,1.78,.18,white)
-  for(const s of [-1,1]){
-   frame.box(1.81*s,3.45,.52,.33,4.7,.39,white)
-   frame.box(.79*s,3.45,.6,1.51,4.6,.12,'#65432e')
-   for(const y of [2.28,4.56])frame.box(.79*s,y,.68,1.17,1.87,.08,'#503324')
-   frame.box(.17*s,2.52,.79,.07,.55,.09,bronze)
-  }
-  place(new T.BoxGeometry(w+.44,1.2,5),white,0,h-.19,1.97)
-  const tri=new T.Shape()
-  tri.moveTo(-w/2,0);tri.lineTo(w/2,0);tri.lineTo(0,w*.21);tri.closePath()
-  place(new T.ExtrudeGeometry(tri,{depth:4.7,bevelEnabled:false}),white,0,h+.37,-.25)
-  for(const s of [-1,1])place(new T.BoxGeometry(w*.55,.26,5.34).rotateZ(-s*.397),blue,s*w*.25,h+.6+w*.105,2)
- }
- pad=cathedralBase
- for(const [x,z,a,w,n] of cathedralFronts)porch(x,z,a,w,14,n)
- cathedralCrown()
- pad=null
-}
-
 const hotel14Angle=-Math.atan2(19.4,-20.8)
 let hotel14Base
 function cityParkFacade(){

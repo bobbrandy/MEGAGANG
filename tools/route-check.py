@@ -1051,6 +1051,28 @@ test.sixGate=[-1.6,0,1.6].every(s=>Array.from({length:46},(_,j)=>yardClear(...si
 test.sotniArches=[-4.44,0,4.44].map(offset=>[-.35,0,.35].every(s=>
  Array.from({length:81},(_,i)=>yardClear(...sotniArchesFront.at(sotniArchesFront.l/2+s+offset*Math.max(0,1-Math.max(0,i-12)/17),.84+i*.1))).every(Boolean)))
 test.sotniFences=sotniArchesRails.every(([t,d])=>!free(...sotniArchesFront.at(t,d)))
+test.preobWalk=preobFronts.map(({id,front,west})=>
+ (id!==96712813||[1,4,8].every(t=>!free(...west.at(t,.68))))&&
+ [1.73,2.38].every(d=>Array.from({length:75},(_,j)=>yardClear(...front.at(.84+(front.l-1.68)*j/74,d))).every(Boolean)))
+test.cathedralGate=(()=>{
+ const site=parkFrame(...transfigurationPlacement)
+ const x=cathedralRails[0][0]
+ return cathedralRails.every(([u,v])=>!free(...site.at(u,v)))&&
+  [-2,0,2].every(t=>Array.from({length:41},(_,j)=>free(...site.at(x-2+.1*j,t))).every(Boolean))
+})()
+test.cathedral=cathedralFronts.map(([x,z,a,w,columns,run])=>{
+ const f=parkFrame(x,z,a)
+ const clear=[-.39,0,.39].every(t=>Array.from({length:48},(_,j)=>free(...f.at(t,.84+j*(run+.38)/47))).every(Boolean))
+ const posts=columns.every(t=>!free(...f.at(t,3.15)))
+ const steps=Array.from({length:7},(_,i)=>Math.abs(footHeight(...f.at(0,run-.155-.315*i))-cathedralBase-.16*(i+1))<.001).every(Boolean)
+ return [clear,posts,steps]
+})
+test.nicholasEntries=nicholasEntries.map(([f,t])=>[-.34,0,.34].every(s=>
+ Array.from({length:24},(_,j)=>free(...f.at(t+s,-.83-j*.1))).every(Boolean)))
+test.millEightDoors=millEightDoors.map(([e,t,b,d])=>
+ !free(...e.at(t,b*.72))&&[-.39,0,.39].every(s=>Array.from({length:24},(_,j)=>
+ free(...e.at(t+s,b+.63+(d+1.1-b)*j/23))).every(Boolean)))
+test.millBarriers=millBarriers.map(([x,z])=>!free(x,z))
 test.sotniCourts=sotniCourtAccess.map(({e,doors})=>doors.every(t=>[-.28,0,.28].every(s=>
  Array.from({length:36},(_,j)=>yardClear(...e.at(t+s,.93+j*.1))).every(Boolean))))
 test.central15Doors=central15Front.map(e=>[-.35,0,.35].every(s=>
@@ -1195,6 +1217,14 @@ test.northSquareDoors=[[651.91,30.69,636.91,45.30,[-3.68,12.92,5.22]],[677.51,7.
   }).every(Boolean))
  })
 })
+const bayEdge=hotelYardDoors.find(a=>a.id===1058005749).e
+test.hotelParking=kyivBayPlot[1].length===2&&kyivBayPlot[1].every(([t,d])=>
+ !free(...bayEdge.at(t,d))&&[-.8,0,.8].every(s=>[1.6,2.6,3.6,4.6,5.6].every(r=>yardClear(...bayEdge.at(t+s,r)))))
+test.serviceAprons=sotniCourtAccess.filter(a=>[1058013869,1058015868].includes(a.id)).map(({e,doors})=>
+ doors.every(t=>[-1,0,1].every(s=>Array.from({length:36},(_,j)=>{
+  const [x,z]=e.at(t+s,.93+.1*j)
+  return yardClear(x,z)&&bushSites.every(([u,v])=>Math.hypot(u-x,v-z)>.6)
+ }).every(Boolean))))
 test.hotelDoors=hotelYardDoors.map(({id,e})=>[id,[.8,1.1,1.4].every(d=>free(...e.at(e.l/2,d)))])
 test.dachaSite={
  entrance:[-.55,0,.55].every(t=>Array.from({length:41},(_,i)=>{
@@ -1427,6 +1457,10 @@ test.kurbasaFiveSite={
  rails:[-3.26,3.26].every(t=>!free(...k5Frame.at(k5Mid+t,-2))),
  walk:Array.from({length:541},(_,i)=>free(...k5Frame.at(1+.1*i,-4.1))).every(Boolean)
 }
+const pressEntry=sotniCourtAccess.find(a=>a.id===223252124)
+test.pressDock=pressYardPlot[1].every(([t,d])=>!free(...pressEntry.e.at(t,d)))&&
+ pressEntry.doors.every((t,k)=>[-1,0,1].every(s=>Array.from({length:51},(_,j)=>
+ yardClear(...pressEntry.e.at(t+s*(k ? .56:1.55),.95+j*.1))).every(Boolean)))
 test.kurbasaFourSite={
  stairs:[-1.14,0,1.14].every(t=>[1,-1].every(dir=>{
   let prev=null
@@ -1559,7 +1593,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results['start'] and results['reset'] and results['shelter'] and not results['differences']
  assert results["castleGates"]=={"clear":31,"blocked":[]}
  assert results["riverGates"]=={"clear":42,"blocked":[]}
- assert results["clubGates"]=={"clear":11,"blocked":[]}
+ assert results["clubGates"]=={"clear":18,"blocked":[]}
  assert results["shoreEntries"]
  assert results["chaletTerrace"]
  assert all(results["chaletBoundary"]) and all(results["chaletWalks"])
@@ -1578,7 +1612,13 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(clear and step<.19 for clear,step in results["centralPassage"])
  assert results["dormSteps"]==[True,True] and results["dormSix"]==[True,True] and results["sixGate"]
  assert results["sotniArches"]==[True,True,True] and results["sotniFences"]
- assert results["sotniCourts"]==[True]*15
+ assert results["preobWalk"]==[True,True]
+ assert results["cathedralGate"]
+ assert results["cathedral"]==[[True]*3]*3
+ assert results["nicholasEntries"]==[True,True]
+ assert results["millEightDoors"]==[True]*3
+ assert results["millBarriers"]==[True,True]
+ assert results["sotniCourts"]==[True]*48
  assert results["central15Doors"]==[True,True] and results["central15Trees"]
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])
@@ -1599,6 +1639,8 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["squareFive"].values()),results["squareFive"]
  assert all(results["northSquareDoors"])
  assert all(results["dachaSite"].values()),results["dachaSite"]
+ assert results["serviceAprons"]==[True,True]
+ assert results["hotelParking"]
  assert len(results["hotelDoors"])==6 and all(ok for _,ok in results["hotelDoors"]) and all(results["dacha"])
  assert all(results["tradePaths"]) and results["tradeRing"]
  assert all(all(side.values()) for side in results["kurbasaSixSite"]),results["kurbasaSixSite"]
@@ -1614,6 +1656,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(all(side.values()) for side in results["clubDorm"]),results["clubDorm"]
  assert all(results["clubThreeSite"].values()),results["clubThreeSite"]
  assert all(results["kurbasaFiveSite"].values()),results["kurbasaFiveSite"]
+ assert results["pressDock"]
  assert all(results["kurbasaFourSite"].values()),results["kurbasaFourSite"]
  assert all(results["kurbasaThreeSite"].values()),results["kurbasaThreeSite"]
  assert all(results["kurbasaThree"])
@@ -1690,7 +1733,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert sorted(results["smoliana"])==[[i,0,True,True] for i in [1,2,3,4,5,6,7,9]]
  assert results["hotelCourt"]
  assert results["squareShopsOpen"]==[True]*3
- assert results["squareDoors"]==[True]*71
+ assert results["squareDoors"]==[True]*92
  assert all(results["eastStreets"])
  assert all(results["clinicAccess"]) and results["crystalFront"],(results["clinicAccess"],results["crystalFront"])
  assert all(not b and abs(h-3.1)<.01 for _,_,b,h in results["marketBays"]),results["marketBays"]

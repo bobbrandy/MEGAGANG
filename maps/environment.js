@@ -201,6 +201,12 @@ function addTree(x,z){
  plantTree(x,z,type,h,turn)
 }
 function bush(x,z,h,w=h*1.6){
+ // Keep the entire apron clear, including the shoulders of the garage doors.
+ if(x>554&&x<582&&z>148&&z<202&&sotniCourtAccess.some(({id,e})=>{
+  if(id!==1058013869&&id!==1058015868)return false
+  const t=(x-e.x)*e.dx+(z-e.z)*e.dz,d=(x-e.x)*e.dz-(z-e.z)*e.dx
+  return t>-.4&&t<e.l+.4&&d>0&&d<4.9
+ }))return
  if(railClearance(x,z))return
  bushSites.push([x,z,h])
  const tint=new T.Color(.55,.74,.58).multiplyScalar(.83+.19*Math.sin(x*11+z))
@@ -261,6 +267,8 @@ function fitCentreGreen(lawn){
 
 // Estimated trees only. Keep the centre footway axes clear without rerolling species.
 const walkTreeMoves=[
+ [567.03536,163.30436,564.535,165.304],
+ [577.44956,194.79352,575.45,190.794],
  [417.2735,115.3343,415.07,112.52,true],
  [430.1846,112.3242,431.98,110.41,true],
  [618.2,197.48,617.87,197.11,true], // existing tree pit in paving
