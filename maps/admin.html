@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Місто добра · Адміністратор</title>
+<style>
+/*shared*/
+*{box-sizing:border-box}
+body.desk{min-height:100dvh;margin:0;padding:clamp(12px,3vw,44px)}
+main{max-width:1550px;margin:auto}
+header,#login,.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-size:23px;margin-right:auto}
+#login{max-width:340px;margin:12vh auto}
+#login>*{width:100%}
+#board{display:grid;grid-template-columns:235px minmax(0,1.5fr) minmax(320px,1fr);gap:20px;margin-top:24px}
+#players{overflow:auto;max-height:70dvh}
+#players button,#filter{width:100%;text-align:left;margin-bottom:4px;overflow-wrap:anywhere}
+#city{position:relative;aspect-ratio:4/3;background:url(assets/admin-city.png) center/cover;overflow:hidden}
+#city button{position:absolute;font:bold 12px system-ui;transform:translate(-50%,-50%);padding:4px 7px;white-space:nowrap;max-width:100%}
+#city button[aria-pressed=true]{z-index:1;color:#ffdd97}
+#info div{margin:12px 0}
+#notice,[role=alert]{color:#ffb49a}
+[hidden]{display:none!important}
+@media(max-width:980px){#board{grid-template-columns:1fr}#players{max-height:24dvh}}
+</style>
+<body class="desk"><main>
+<header><h1>МІСТО ДОБРА　 /　 Адміністратор</h1><b id="stats"></b><button hidden id="registration"></button><button hidden id="exit">Вийти</button></header>
+<p id="notice" role="alert"></p>
+<form id="login"><h2>Вхід адміністратора</h2><input name="nick" placeholder="Нікнейм" autocomplete="username" required><input name="password" type="password" placeholder="Пароль" autocomplete="current-password" required><button>Увійти</button></form>
+<div id="board" hidden>
+<aside><h2>Гравці та звернення</h2><input id="filter" type="search" placeholder="Пошук за ніком"><div id="players"></div></aside>
+<section><h2>Біла Церква · забіги</h2><div id="city"></div><small>© OpenStreetMap contributors · X / Z у метрах</small><div id="info"></div></section>
+<section><h2 id="who">Обери гравця для листування</h2><div hidden class="support"></div></section>
+</div></main><script>/*code*/</script></body></html>
