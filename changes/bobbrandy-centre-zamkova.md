@@ -25,3 +25,11 @@
 Для воспроизведения запустить tools/nechuy.py для идентификаторов zcY из survey/buildings.csv. Отделка в tools/zamkovi.py, исходники models/zcY*.blend, экспорт maps/assets/zcY*Kit.js. Изменены maps/center.html, maps/club-lane.js, tools/city-inventory.py, tools/route-check.py, survey и CITY_PROGRESS.md. Первоначальный подход к пристройке 284906134 перекрывала стена. Перенесён на свободную сторону, для проверки смотреть из (438,798) на (444,802).
 
 Прошли повторная сверка 29 сцен с экспортом, 116 измерений Chrome, check-js, route-check, пересборка реестра, sector-progress и centre-audit. После переноса двери повторно проверены маршруты и сняты обновлённые ракурсы двух участков.
+
+## Поворот у Млиновой и проспекта · 35 из 35
+
+Автор bobbrandy, ветка `bobbrandy/centre-zamkova`. Шесть сцен замыкают партию. У [округлого корпуса](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.115818%2C49.790590&panorama%5Bdirection%5D=136%2C2&panorama%5Bfull%5D=true) воссозданы пояса облицовки, остекление и вентиляционные решётки, у [двухэтажного дома](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.115818%2C49.790590&panorama%5Bdirection%5D=213%2C2&panorama%5Bfull%5D=true) открытый балкон, дымоходы и светлая штукатурка. У мельницы с улицы видна кирпичная ограда, конфигурация постройки за ней неизвестна. Два участка частично сопоставлены, четыре оценочные. Независимые фото и даты панорам для этих шести участков не подтверждены.
+
+Повторить через tools/nechuy.py для 287953621, 288074904, 288074905, 288074895, 1080793138 и 1080793143. Геометрия в tools/zamkovi.py, модели в models/zc*.blend и maps/assets/zc*Kit.js. Изменены maps/center.html и maps/club-lane.js, tools/city-inventory.py, tools/route-check.py, survey и CITY_PROGRESS.md. Из (836,767) смотреть на (845,777). Контрольный ракурс двора 287953621 приближен из-за листвы.
+
+Все 35 сцен сверены с экспортами. Подтверждены 140 измерений Chrome на Apple M4, 59,94–60,04 FPS, без кадров дольше 50 мс. Прошли check-js, route-check, пересборка инвентаря, sector-progress и centre-audit. Экспорт центра 441/504, полная приёмка 0/504.

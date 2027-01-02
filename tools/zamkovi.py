@@ -163,3 +163,40 @@ def court_bay(key,t,j,w,i,street):
         bar(t,.15,.82,1.64,.35,.095,'d0c8b7')
         if key in ('zcY127','zcY150'):
             bar(t,.12,2.57,1.72,.23,.145,'ebe1ca')
+
+def boulevard(key,L,h,i):
+    from flats_joinery import pane
+    m=L/2
+    if key=='zcCurve':
+        metal='8e979e'
+        for z in (3.32,6.44,9.58):
+            bar(m,.12,z,L,.29,.26,metal)
+        n=max(1,round(L/1.53))
+        for j in range(n):
+            t=(j+.5)*L/n
+            bar(t,.05,h/2,.045,.12,h,'747e85')
+            if i in (0,1,2,3,4,5):
+                bar(t,.115,7.99,L/n-.065,.19,2.84,'39545d')
+                bar(t,.22,8.69,L/n,.09,.063,'c1cbca')
+            if i==7 and j%4==1:
+                for k in range(10):bar(t,.13,4.18+k*.085,1.23,.17,.061,'485053')
+        if i!=7:
+            for j in range(max(1,round(L/3.5))):
+                pane((j+.5)*L/max(1,round(L/3.5)),4.97,1.48,'707a80',1.88)
+        bar(m,.08,h-.11,L,.25,.58,'cdd1ce')
+    if key=='zcWall':
+        for j in range(22):bar(m,.022,.47+.113*j,L,.04,.013,'c6a18b')
+        for x in (.18,L-.18):bar(x,.09,1.48,.33,.2,3.05,'a46d4a')
+        bar(m,.04,h,L+.06,.34,.19,'695f55')
+    if key=='zcCorner':
+        bar(m,.1,h-.24,L,.32,.23,'cec6b6')
+        bar(m,.06,3.12,L,.18,.11,'b3a38d')
+        if i==0:
+            for t in (L*.17,L*.69):
+                bar(t,-1.47,h+1.28,.56,.59,2.63,'ad9173')
+                bar(t,-1.47,h+2.55,.68,.71,.12,'746250')
+    if key=='zcShop' and i in (2,3):
+        bar(m,.18,3.24,L,.42,.46,'934937')
+        bar(m,.24,3.55,L,.59,.11,'ece0c8')
+    if key=='zcBack':
+        for j in range(14):bar(m,.019,.55+j*.18,L,.037,.018,'ba9d7e')

@@ -11,6 +11,12 @@ from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '287953621':('zcBack',3,3.54,'ded4b9','5f6365',2,1,'807764'),
+ '288074904':('zcHip',1,3.25,'dbccb0','6b635b',3,1,'636959'),
+ '288074905':('zcShop',2,3.87,'c48e73','90483e',3,1,None),
+ '288074895':('zcCurve',0,9.84,'afb4b7','62686a',3,1,None),
+ '1080793138':('zcWall',4,3.06,'a5795e','736b61',5,1,None),
+ '1080793143':('zcCorner',0,6.51,'c6b8a6','59544f',4,3,None),
  '284906125':('zcY125', 2, 3.25, 'b68c6d', '73675b', 4, 2, None),
  '284906127':('zcY127', 3, 3.48, 'e3e0d9', '666761', 4, 1, '526b61'),
  '284906128':('zcY128', 3, 3.39, 'ccb997', '878784', 3, 2, '4f6e54'),
@@ -205,7 +211,7 @@ else:
     p=[tuple(map(float,s.split(','))) for s in next(r[1] for r in data if len(r)>4 and r[4]==int(osm))[1:].split()]
 X,Z=p[0]
 positive=sum(x*v-z*u for (x,z),(u,v) in zip(p,p[1:]))>0
-assert positive==(key in ('holubWorks','kot42','dru3','zcFirst10','zcBlue','zcThird10','zcHall','zcWing','zcY150'))
+assert positive==(key in ('holubWorks','kot42','dru3','zcFirst10','zcBlue','zcThird10','zcHall','zcWing','zcY150','zcShop'))
 
 def canopy(t,w,d):
     for j in range(10):
@@ -261,6 +267,8 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         rotate(prev,*axis)
         continue
     if key.startswith(('lane','frank','nadr')):franko_yards.walls(key,i,L,h,street)
+    if key in ('zcCurve','zcCorner','zcWall','zcBack','zcShop'):
+        zamkovi.boulevard(key,L,h,i)
     if key.startswith('zc'):zamkovi.walls(key,L,h,i,street)
     if key.startswith('zal'):zalizniaka.walls(key,L,h,i,street)
     if key.startswith('kot'):kotlia.walls(key,L,street,i)
@@ -364,6 +372,11 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
                 if key not in ('zcM24','zcFirst2','zcRed','zcBlue','simFive','holub26','frank37','kot36','kot32'):canopy(t,2.04,1.29)
         elif street and (key in ('kot32','kot40') or (key=='kot36' and j==1)):continue
         elif key=='zalLane13' and street and j<2:continue
+        elif key=='zcWall':continue
+        elif key=='zcCurve':
+            if i in (0,1,2,3,4,5):pane(t,1.66,L/n-.37,'696f73',2.45,3)
+        elif key=='zcShop' and i in (2,3):
+            pane(t,1.72,L/n-.48,'e4e0d9',2.29,3)
         elif key.startswith('zcY'):
             zamkovi.court_bay(key,t,j,L/n,i,street)
         elif key in ('zcHall','zcWing','zcGarage','zcBrick','zcStore'):
@@ -472,6 +485,10 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         elif not (key=='nechSix' and street and j==0):
             pane(t,1.72,1.02 if key=='nechFive' else 1.38,
                  '7195aa' if key=='nechSix' else white,1.43,3 if key=='nechSeven' else 2)
+        if key=='zcCorner':
+            if street and j==1:
+                balcony(t,3.21,2.38,'827262','4e4740',closed=False,cap=cap,nine=False)
+            else:pane(t,4.76,1.25,'604e43',1.73,2)
         if key=='zcM36':pane(t,4.52,1.28,'846752',1.64,2)
         if key=='simFive':
             pane(t,5.13,1.1,'76432c' if i==1 else white,1.94)
@@ -534,13 +551,13 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     if street:street_details(key,L,h,door,cap,wall)
     rotate(prev,*axis)
 verts,faces,slope,_=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1]).get(osm,([],[],0,None))
-assert verts or border or key=='holubWorks'
+assert verts or border or key in ('holubWorks','zcWall')
 pts=[(x-X,Z-z,h+d*(.21 if key=='nechWorks' else slope)) for x,z,d in verts]
 if key=='holubWorks':
     face([(x-X,Z-z,h-.19) for x,z in reversed(p[:-1])],cap)
 elif key in ('holub19','druShop'):
     pts=[]
-elif key=='holub26':
+elif key in ('holub26','zcWall','zcCurve'):
     # Roof not visible behind parapet, provisional inset slab.
     face([(x-X,Z-z,h-.16) for x,z in p[:-1]],cap)
     pts=[]
