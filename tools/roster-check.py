@@ -12,7 +12,11 @@ with sync_playwright() as pw:
     page.evaluate("""()=>{
       const check=(v,msg)=>{if(!v)throw Error(heroName+' '+msg)}
       const click=q=>document.querySelector(q).click()
-      check(heroIds.length===8 && picker.length===8 && !picker.disabled,'picker')
+      check(heroIds.length===8 && picker.length===8 && picker.disabled && heroName==='Бидло','picker')
+      check([...picker.options].filter(o=>!o.disabled&&!o.hidden).length===1,'visible roster')
+      for(const code of ['ArrowLeft','ArrowRight'])document.body.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true}))
+      check(heroIds[picker.selectedIndex]==='yarik','locked hero')
+      // Exercise the archived profiles directly to protect existing saves.
       const profiles=new Set()
       for(const id of heroIds){
        const hair=new T.Group()
@@ -31,7 +35,7 @@ with sync_playwright() as pw:
       let saved
       career.load({inventory:['peak','shades']},data=>saved=structuredClone(data))
       for(let j=0;j<8;j++){
-       click('#heroNext')
+       picker.selectedIndex=j;selectHero()
        const id=heroIds[picker.selectedIndex],h=career.data.heroes[id]
        check(!h.talents.length&&!h.worn.some(Boolean),'shared choices')
        click('#pickHero');click('#salonOpen')
@@ -47,7 +51,7 @@ with sync_playwright() as pw:
       }
       career.load(saved,()=>{})
       check(Object.values(career.data.heroes).every(h=>h.talents.length===1&&h.worn[0]==='peak'&&h.worn[11]==='shades'),'reload')
-      click('#heroNext');click('#heroNext')
+      picker.selectedIndex=7;selectHero()
       check(classes[0]==='Музикант'&&startingWeapons()[0]==='guitar','starting weapon')
       click('#pickHero');click('#gearOpen')
     }""")

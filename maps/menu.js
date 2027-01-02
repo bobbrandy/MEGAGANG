@@ -82,6 +82,8 @@ function selectHero(){
  }
  choose(slots[0])
 }
+// Keep save and network indices stable while the roster is temporarily closed.
+for(const option of picker.options)option.hidden=option.disabled=!option.defaultSelected
 picker.onchange=selectHero
 selectHero()
 function menu(open,training=tutorial.active){
@@ -112,7 +114,6 @@ lobby.onpointermove=e=>{
 lobby.onpointerleave=()=>menuPortrait.target.set(0,0)
 function preview(t){if(!document.querySelector('#salon[open]'))menuPortrait.draw(t)}
 function prepareRun(ready){
- picker.disabled=ready
  lobby.classList.toggle('ready',ready)
  document.querySelector(ready?'#start':'#pickHero').focus({preventScroll:true})
 }
@@ -123,12 +124,6 @@ document.querySelector('#start').onclick=()=>menu(false,false)
 mode.onclick=()=>pauseRun()
 menu(true)
 
-function cycleHero(delta){
- picker.selectedIndex=(picker.selectedIndex+delta+picker.length)%picker.length
- selectHero()
-}
-document.querySelector('#heroPrev').onclick=()=>cycleHero(-1)
-document.querySelector('#heroNext').onclick=()=>cycleHero(1)
 const menuKeys=document.querySelector('#menuKeys')
 document.querySelector('#showKeys').onclick=()=>menuKeys.showModal()
 document.querySelector('#fullMenu').onclick=async()=>{
@@ -138,9 +133,7 @@ document.querySelector('#fullMenu').onclick=async()=>{
 window.addEventListener('keydown',e=>{
  if(lobby.hidden||document.getElementById('entry')||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
  if(e.target.matches('select'))return
- if(!lobby.classList.contains('ready')&&['ArrowLeft','ArrowRight'].includes(e.code))cycleHero(e.code==='ArrowLeft'?-1:1)
- else if(!lobby.classList.contains('ready')&&['KeyQ','KeyE'].includes(e.code))choose((subclass+(e.code==='KeyQ'?-1:1)+classes.length)%classes.length)
- else if(e.code==='Escape'&&lobby.classList.contains('ready'))prepareRun(false)
+ if(e.code==='Escape'&&lobby.classList.contains('ready'))prepareRun(false)
  else if(e.code==='KeyM'&&lobby.classList.contains('ready')){
   const site=document.querySelector('#spawnSite')
   site.focus()

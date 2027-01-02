@@ -21,7 +21,7 @@ for(const [index,weapons] of expected.entries())for(const [slot,weapon] of weapo
  check(tutorial.active&&!mobs.some(m=>m.body.visible))
  check(battle.items[0].id===weapon)
  if(heroIds[index]==='yarik'){
-  check(heroName==='Ярік'&&classes[slot]==='Стрімер'&&battle.heroId==='yarik')
+  check(heroName==='Бидло'&&classes[slot]==='Стрімер'&&battle.heroId==='yarik')
   check(runRules.boost()===0)
   battle.abilityTime=2;check(runRules.boost()===5)
   battle.abilityTime=18;check(runRules.boost()===40)
