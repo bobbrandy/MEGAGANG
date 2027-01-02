@@ -63,11 +63,14 @@ if num==17:
         face([(*local(*verts[k][:2]),h+verts[k][2]*.74) for k in indices[::-1]],roof)
     for t in [3.1,4.92,6.74]:
         face([(t-.36,-.73,h+.58),(t-.36,-1.7,h+1.30),(t+.36,-1.7,h+1.30),(t+.36,-.73,h+.58)],'829aa9')
+        rim=[(t+s,y,z+h) for s,y,z in [(-.36,-.73,.58),(-.36,-1.7,1.30),(.36,-1.7,1.30),(.36,-.73,.58)]]
+        for j in range(4):rod(rim[j-1],rim[j],.051,'474e51')
 else:
     for s in (1,3):
         A,B,C,D=[plan[(j+s)%4] for j in range(4)]
         def ridge(p,q):return ((p[0]+q[0])/2,(p[1]+q[1])/2,peak)
         face([(*A,h),ridge(A,D),ridge(B,C),(*B,h)],roof)
+        if num==15 and s==1:rod(ridge(A,D),ridge(B,C),.091,'797872')
         for j in range(50):
             t=j/50
             rod((A[0]*(1-t)+B[0]*t,A[1]*(1-t)+B[1]*t,h),tuple(m*(1-t)+n*t for m,n in zip(ridge(A,D),ridge(B,C))),.022,'575863' if num==13 else '797670',n=5)
@@ -77,6 +80,8 @@ if num==13:
         bar(w/2,d,peak+.61,.59,.65,.1,white)
     bar(door,.78,3.22,3.32,1.7,6.46,wall)
     face([(door-1.66,1.63,6.45),(door,1.63,7.87),(door+1.66,1.63,6.45)],wall)
+    bar(door,1.69,6.45,3.42,.19,.14,'ece5d9')
+    for s in (-1,1):bar(door+s*1.66,.82,6.45,.14,1.66,.14,'ece5d9')
     for s in [-1,1]:
         t=door+s*1.82
         face([(t,1.79,6.31),(door,1.79,7.94),(door,-.2,7.94),(t,-.2,6.31)],roof)

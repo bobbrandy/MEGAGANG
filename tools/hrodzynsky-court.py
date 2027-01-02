@@ -104,6 +104,7 @@ def boundary(a,b):
     for t in [a,b]:
         bar(t,depth,.66,.28,.33,2.11,trim)
         bar(t,depth,1.75,.39,.42,.094,stone)
+        if small:rod((t,depth,1.79),(t,depth,1.95),.27,stone,.04,n=4)
 if small:boundary(3.02,w)
 else:
     boundary(0,3.77)

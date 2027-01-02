@@ -41,6 +41,16 @@ for i,(x,y) in enumerate(plan):
         for j in range(22):bar(l/2,.006,.48+j*.137,l,.02,.012,'aca99f')
     bar(l/2,.05,3.43,l+.29,.32,.14,white)
     if l>4:rod((.14,.216,.2),(.14,.216,3.42),.057,iron)
+    if l>4:
+        rod((.14,.216,3.42),(.14,.37,3.55),.057,iron)
+        for z in (.55,2.72):bar(.14,.18,z,.18,.23,.056,white)
+    if not i and num==16:
+        rod((0,.29,2.96),(l,.29,2.96),.04,'cda752')
+        for j in range(10):bar(l-.18,.06,.58+j*.28,.36,.15,.17,white)
+    if not i and num==18:
+        bar(l/2,.067,.44,l,.16,.076,stone)
+    if not i and num==13:
+        rod((0,.23,3.43),(l,.23,3.43),.075,white)
     if i:
         for j in range(int(l/3.82)):window(l*(j+.5)/int(l/3.82),1.25)
     else:

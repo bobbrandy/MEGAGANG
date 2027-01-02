@@ -38,6 +38,9 @@ for i,(x,y) in enumerate(plan):
         face([(0,0,lo),(0,0,hi),(l,0,hi),(l,0,lo)],c)
     bar(l/2,.083,3.42,l+.32,.42,.18,'a45b33' if num==9 else 'e6d9bb')
     rod((.16,.228,.18),(.16,.228,3.39),.057,iron)
+    if num==11:
+        rod((.16,.228,3.39),(.16,.37,3.52),.057,iron)
+        rod((.16,.228,.18),(.16,.45,.11),.057,iron)
     if i:
         for j in range(int(l/3.2)):
             pane((j+.5)*l/int(l/3.2),.82 if num==11 else 1.27,white,num==11)
@@ -102,6 +105,7 @@ def fence(lo,hi):
         else:
             bar(t,d,.78,.36,.38,2.24,brick if num==11 else white)
             bar(t,d,1.94,.52,.52,.139,stone)
+            if num==11:rod((t,d,2.01),(t,d,2.19),.35,stone,.012,n=4)
             for k in range(10):bar(t,d,.63+.126*k,.385,.39,.015,'968472')
         if j==n:break
         width=length/n
