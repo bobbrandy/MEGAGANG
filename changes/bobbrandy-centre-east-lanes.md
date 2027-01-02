@@ -19,3 +19,13 @@
 Blender Python с `tools/nechuy.py 288015049` пересобирает №5. Остальные идентификаторы 288015050–288015052. Сцены models/lebLane*.blend и экспорт maps/assets/lebLane*Kit.js подключены через maps/center.html и maps/club-lane.js. Изменены tools/city-inventory.py, tools/route-check.py, таблицы survey и CITY_PROGRESS.md. В Chrome смотреть из (992,488) в сторону (983,498). Следующему участнику стоит проверить границу с одноимённой улицей. При запросе вида её южного въезда Яндекс показывает [соседнюю улицу Нечуя-Левицкого](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.117698%2C49.792631&panorama%5Bdirection%5D=42%2C2&panorama%5Bfull%5D=true).
 
 Прошли повторное открытие сцен, экспорт, check-js, route-check, сверка реестра, sector-progress и centre-audit. В 16 ракурсах Chrome получено 59,98–60,03 FPS без кадров длиннее 50 мс. Все 22 подхода в группе свободны.
+
+## Улица Петра Лебединцева · 15 из 35
+
+Автор bobbrandy, ветка `bobbrandy/centre-east-lanes`. Четыре жилых участка №4, 5, 7 и 9 и вытянутый корпус без номера получили редактируемые сцены с подходами. Все пять остаются оценочными. На [северном въезде](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116674%2C49.793883&panorama%5Bdirection%5D=145%2C2&panorama%5Bfull%5D=true) обзор закрыт магазинами. На [южном въезде](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.117698%2C49.792631&panorama%5Bdirection%5D=47%2C2&panorama%5Bfull%5D=true) видны ограждения и часть кровель. Панорамы 2011 года использованы для общей стилистики. Отделка, окна, входы, ворота и посадки конкретных домов требуют прямой съёмки и независимых фотографий. Назначение корпуса не подтверждено.
+
+Для №9 запустить Blender Python с `tools/nechuy.py 288015055`. См. models/lebStreet*.blend, maps/assets/lebStreet*Kit.js, maps/center.html и maps/club-lane.js. Проверить от (934,518) в сторону (941,512). Для №4 и №7 контрольные камеры перемещены из-за соседских оград. Обновлены tools/city-inventory.py, tools/route-check.py, таблицы survey и CITY_PROGRESS.md.
+
+Исправлены 18 ссылок survey/building-review.csv для Нечуя-Левицкого и переулка Петра Лебединцева. Угол обзора отделён от координат. В tools/building_review.py добавлена проверка числовых пар, диапазона координат и повторных параметров. Проверены 284 записи и семь некорректных вариантов. Проверка формата не подтверждает соответствие адреса изображению.
+
+Прошли повторное открытие сцен, экспорт, check-js, route-check, сверка реестра, sector-progress и centre-audit. Проверено 20 ракурсов Chrome и 26 проходов группы.

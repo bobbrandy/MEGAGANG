@@ -1,4 +1,4 @@
-"""Нечуя-Левицкого и переулок Петра Лебединцева. Панорамы 2011, дворы и размеры по оценке."""
+"""Нечуя-Левицкого и участки Петра Лебединцева. Панорамы 2011, дворы и размеры по оценке."""
 import json,sys
 from math import hypot,atan2,pi,sin,cos
 from mesh_kit import bar,bm,rod
@@ -8,6 +8,12 @@ from flats_joinery import pane,balcony
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ # Limited sight lines from the two ends of the street. All five are estimates.
+ '288015053':('lebStreetSeven',1,3.54,'c0b49e','746e62',4,1,'8d8272'),
+ '288015054':('lebStreetFive',1,3.87,'c7a290','605853',5,3,'723f36'),
+ '288015055':('lebStreetNine',1,3.42,'ded5c5','776e5f',4,2,'648379'),
+ '288015064':('lebStreetFour',3,3.29,'c79f7a','908a7e',3,1,'888885'),
+ '154283275':('lebStreetStore',3,3.48,'bb9278','71675e',6,2,None),
  '288015049':('lebLaneFive',3,3.55,'c1c2bb','64696c',4,2,'955754'),
  '288015050':('lebLaneSeven',3,3.78,'b79472','664f49',4,3,'76675e'),
  '288015051':('lebLaneNine',3,3.39,'91b7ac','4e5353',3,1,'345247'),
@@ -56,6 +62,21 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     bar(m,.04,-.11,L,.13,1.04,'786960')
     bar(m,.074,h-.12,L+.18,.26,.18,cap)
     rod((.19,.18,.23),(.19,.18,h),.059,'74675e',n=6)
+    if street and key=='lebStreetSeven':
+        for s in (-1,1):
+            t=m+s*(m-.34)
+            bar(t,.14,1.79,.44,.17,3.21,'70685e')
+            for z in (1.03,2.52):
+                for j in range(4):
+                    def diamond(k):return (t+.18*cos(k*pi/2),.24,z+.24*sin(k*pi/2))
+                    rod(diamond(j),diamond(j+1),.019,white,n=4)
+    if street and key=='lebStreetFive':
+        for j in range(3):bar(m,.17+j*.04,h-.48+j*.12,L,.23,.094,'ddc9ae')
+    if street and key=='lebStreetNine':
+        for j in range(12):
+            bar(.19+j*.48,.91,2.86,.043,1.93,.038,white)
+        bar(2.84,.91,2.78,5.69,1.94,.13,cap)
+        for t in (.23,5.39):bar(t,1.79,1.18,.093,.092,3.18,'62615c')
     if street and key=='lebLaneSeven':
         for t in (L*.125,L*.375):
             for side in (-1,1):
@@ -96,6 +117,14 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             if key!='nechWorks':
                 bar(t,.36,1.93,.84,.05,.79,'445761')
                 canopy(t,2.04,1.29)
+        elif key=='lebStreetStore' and street and j in (0,4,5):
+            bar(t,.12,1.38,3.14,.24,2.93,'676259')
+            for side in (-1,1):
+                bar(t+side*.77,.27,1.39,1.49,.08,2.67,'805c48')
+                bar(t+side*.18,.34,1.27,.063,.071,.32,metal)
+        elif key=='lebStreetFour' and street:
+            pane(t,1.77,1.41,'616f75',1.72,3)
+            for s in (-1,1):bar(t+s*.93,.18,1.77,.29,.12,1.88,'536675')
         elif street and key=='nechNine':
             pane(t,1.81,3.07 if j==2 else 1.14,'7d452a',1.57,5 if j==2 else 2)
             for k in range(10):
@@ -190,6 +219,10 @@ if key=='lebLaneFive':
             bar(cx+side*(.81+.28*(j%2)),7.18,2.83+j*.26,.35,.08,.113,'cdc3ad')
     bar(cx,8.32,-.044,4.31,2.44,.11,'a09c91')
     areas.append((cx,8.32,4.31,2.44))
+if key=='lebStreetStore':
+    for t in (1.81,16.3,19.93):
+        bar(t,2.01,-.036,3.41,4.02,.09,'a19b92')
+        areas.append((t,2.01,3.41,4.02))
 if fence:
     for a,b in [(4.4 if key=='lebLaneFive' else 0,door-1.42),(door+1.42,span)]:
         w=b-a
