@@ -319,12 +319,13 @@ function eastHouse(id,edges,h){
  if(wings)for(const [i,...args] of wings)roseWing(edges[i],...args,'#'+eastHomes[id][3])
  const [face,setback,tone,wall,trim,style]=eastHomes[id],front=edges[face]
  const paint='#'+trim,roof='#'+tone,base='#80796e',iron='#434846'
- const street=id===284496634||id===284496632
+ const four=id===284493404
+ const street=four||id===284496634||id===284496632
  if(street){
   const five=id===284496634
-  const [x,z]=five?edges[3].at(0,0):front.at(0,0)
-  Object.assign(cityKit,five?roseFiveKit:roseThreeKit)
-  for(const [name,u,y,v,a] of five?roseFiveKitLayout:roseThreeKitLayout){
+  const [x,z]=four?edges[0].at(edges[0].l,0):five?edges[3].at(0,0):front.at(0,0)
+  Object.assign(cityKit,four?roseFourKit:five?roseFiveKit:roseThreeKit)
+  for(const [name,u,y,v,a] of four?roseFourKitLayout:five?roseFiveKitLayout:roseThreeKitLayout){
    if(name.endsWith('Site'))cityAdditions.push([name,x+u,y,z+v,a,1,1,true])
    else facadePart(name,x+u,y,z+v,a)
   }
@@ -332,7 +333,7 @@ function eastHouse(id,edges,h){
  else if(laneGables.has(id))laneRoof(id,edges,h,roof,"#"+wall)
  else pitchedRoof(id,h,roof,edges)
  const spacing=style===2?3.95:style===3?3.04:id%2?3.14:3.58
- const bays=street?5:Math.max(2,Math.round(front.l/spacing))
+ const bays=four?4:street?5:Math.max(2,Math.round(front.l/spacing))
  let bay=id===287953606||id===287953608?0:id%3===0?0:id%3===1?bays-1:Math.floor(bays/2)
  const clearance=j=>{
   const [x,z]=front.at((j+.5)*front.l/bays,.8)
@@ -452,6 +453,7 @@ function eastHouse(id,edges,h){
     return a>=997||!free(a,b)
    }))continue
    segments.push([mid,w])
+   if(four)continue
    f.box(mid,.15,0,w,.48,.21,base)
    for(const s of [-1,1])f.box(mid+s*(w/2-.05),.66,0,.112,1.56,.16,iron)
    for(const y of [.46,1.18])f.box(mid,y,0,w,.071,.085,iron)
