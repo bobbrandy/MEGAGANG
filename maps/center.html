@@ -755,6 +755,11 @@ function batch(geo,color,x,y,z,angle=0){
 <script src="assets/rosShadeKit.js"></script>
 <script src="assets/mlClinicKit.js"></script>
 <script src="assets/mlStationKit.js"></script>
+<script src="assets/weirRuinsKit.js"></script>
+<script src="assets/weir28Kit.js"></script>
+<script src="assets/weirShopKit.js"></script>
+<script src="assets/weirMillKit.js"></script>
+<script src="assets/weirFrameKit.js"></script>
 <script src="assets/pressYardKit.js"></script>
 <script src="assets/komShedKit.js"></script>
 <script src="assets/komDepotKit.js"></script>
@@ -820,7 +825,7 @@ for(let [k,d,levels,bridge,id,kind] of data){
   details(id,kind,points,h,roof,heights);continue
  }
  if(id===108637775){details(id,kind,points,h,roof,heights);continue}
- if(id===676054240||id===132154153||sotniCourts[id]){details(id,kind,points,h,roof,heights);continue}
+ if(weirLots[id]||id===676054240||id===132154153||sotniCourts[id]){details(id,kind,points,h,roof,heights);continue}
  if(id===284493400){
   details(id,kind,points,h,roof,heights);continue
  }
@@ -918,14 +923,6 @@ for(let [k,d,levels,bridge,id,kind] of data){
   batch(attic.rotateX(-Math.PI/2),wall,0,heights[2],0)
   const cap=new T.ExtrudeGeometry(upper,{depth:.36,bevelEnabled:false})
   batch(cap.rotateX(-Math.PI/2),roof,0,h,0)
-  details(id,kind,points,h,roof,heights);continue
- }
- if(id===284906178||id===284913878){
-  block(-3,3.48,'#79746a')
-  if(id===284913878){
-   block(3.41,.25,'#aba396')
-   block(h-.14,.28,'#aba396')
-  }
   details(id,kind,points,h,roof,heights);continue
  }
  if(id===1576361010){dynastia(points,block,heights);continue}

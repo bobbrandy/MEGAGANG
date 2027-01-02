@@ -629,7 +629,7 @@ function details(id,kind,points,h,roof,heights){
  if(!edges.length)return
  if(id===284493416)return rivieraFront(points,edges,heights)
  const main=id===141244579?edges[2]:id===141244581?edges[3]:edges.reduce((a,b)=>a.l>b.l?a:b)
- if([284906178,284913878,284909389,284909394].includes(id))return millQuarter(id,edges,h,roof)
+ if(weirLots[id])return weirLot(id,edges,points[0])
  if(id===98662985)return mudroho26()
  if(id===98663061){mudrohoBlock(id,edges,heights);pitchedRoof(id,h,roof,edges);return}
  if(sotniCourts[id])return addSotniCourt(id,edges,points[0])
@@ -643,7 +643,6 @@ function details(id,kind,points,h,roof,heights){
  if(mlynovaSites.has(id))return avenueFront(id,edges,h,roof)
  if(id===132197979||id===132197980)return breadWorks(id,edges,heights)
  if([288074895,288074905,287953616].includes(id))return pekarskaShops(id,edges,h,roof)
- if(id===284909396)return oldMill(edges,h,roof)
  if(halOdd[id])return halOddSite(id,edges[eastHomes[id][0]])
  if(id===284291879)return halchusaNine(edges[3])
  if(minNorth[id])return minNorthSite(id,edges[eastHomes[id][0]])

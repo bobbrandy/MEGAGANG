@@ -1,65 +1,43 @@
-// Mlynova, 37. The east wall faces the water. Measurements above the
-// surveyed outline and the extent of the timber infill are estimates.
-function oldMill(edges,h,roof){
- const granite='#796d63',brick='#885848',cap='#514843',iron='#373838'
- millIvy(edges)
- pitchedRoof(284909396,h,roof,edges)
- for(const e of edges){
-  const {boxAt:b,l}=e,river=e.dz>.94,short=l<20
-  const n=short?3:6,w=l/n
-  b(l/2,.095,.46,l+.2,.94,.33,'#544e49')
-  for(const [y,height,depth,col] of [[4.13,.14,.26,brick],[h-.53,.28,.32,brick],[h-.3,.14,.49,cap],[h-.12,.2,.6,brick],[h+.11,.13,.83,cap]])
-   b(l/2,.12,y,l+.3,height,depth,col)
-  for(const t of [.29,l-.29])b(t,.08,h/2,.55,h,.23,brick)
-  for(let i=0;i<n;i++){
-   const t=w*(i+.5)
-   for(let j=0;j<2;j++){
-    const y=j?6.24:2.41,blind=!j&&(river||short||i%3===0)
-    b(t,.08,y,1.96,2.1,.16,brick)
-    b(t,.18,y,1.58,1.83,.08,blind?granite:'#272727')
-    b(t,.18,y-1.01,2.08,.16,.41,cap)
-    for(let k=-5;k<=5;k++){
-     const g=new T.BoxGeometry(.185,.36,.25)
-     g.rotateZ(-k*.05)
-     const [x,z]=e.at(t+.19*k,.15)
-     batch(g,k%2?'#965e45':brick,x,y+1.15-.005*k*k,z,e.A)
-    }
-    if(!blind){
-     const panes=['#354340','#434748','#313a3c','#444d4d','#39454a']
-     for(let row=0;row<3;row++)for(let col=-2;col<=2;col++){
-      const code=17*i+row*5+col+2+(river?8:0)
-      if(code%11===3)continue
-      const frame=new T.BoxGeometry(.265,.574,.018).rotateY(.038*Math.sin(code*11))
-      const [x,z]=e.at(t+.29*col,.236)
-      batch(frame,panes[(code*7+row)%5],x,y+.588*row-.591,z,e.A)
-     }
-     if((i+Number(short))%4===2){
-      for(const sign of [-1,1]){
-       const [x,z]=e.at(t,.344)
-       batch(new T.BoxGeometry(1.91,.158,.052).rotateZ(sign*.24),sign===1?'#594b3d':'#504239',x,y+sign*.31,z,e.A)
-       for(const end of [-1,1])b(t+end*.855,.38,y+sign*(.31+.21*end),.034,.036,.027,iron)
-      }
-     }
-     for(let k=-2;k<=2;k++)b(t+k*.29,.265,y,.048,1.83,.057,iron)
-     for(const v of [-.39,.33])b(t,.28,y+v,1.64,.053,.063,'#665a4d')
-    }
-   }
-   if(!short&&i>0){
-    const u=i*w
-    b(u,.38,3.54,.87,7.08,.94,granite)
-    b(u,.55,.69,1.13,1.4,1.31,granite)
-    b(u,.47,1.57,1.01,.36,1.13,'#6d6053')
-    b(u,.38,7.13,.98,.18,1.09,cap)
-    if(river){
-     const f=parkFrame(...e.at(u,.51),e.A)
-     f.solid(0,0,1.12,1.33)
-    }
-   }
+// Mesh origins follow the first OSM vertex. Keep the existing riverside deck clear.
+const weirLots={
+ 284906178:['weirRuins',weirRuinsKit],
+ 284909389:['weir28',weir28Kit],
+ 284909394:['weirShop',weirShopKit],
+ 284909396:['weirMill',weirMillKit],
+ 284913878:['weirFrame',weirFrameKit]
+}
+function weirLot(id,edges,[x,z]){
+ const [name,kit]=weirLots[id]
+ Object.assign(cityKit,kit)
+ for(const part of ['House','Site'])facadePart(name+part,x,0,z)
+ if(id===284909396){
+  millIvy(edges)
+  const river=edges[2]
+  for(let j=1;j<6;j++){
+   const f=parkFrame(...river.at(j*river.l/6,.51),river.A)
+   f.solid(0,0,1.12,1.33)
   }
-  if(e.dx>.9){
-   b(l/2,.24,1.63,3.12,3.26,.51,brick)
-   for(let i=-6;i<=6;i++)b(l/2+i*.203,.53,1.49,.192,2.98,.14,i%3?'#504239':'#594b3d')
-   for(const v of [.55,2.41])b(l/2,.62,v,2.74,.083,.061,iron)
+  parkFrame(...edges[0].at(0,0),edges[0].A).solid(13.61,-1.44,27.75,.24)
+ }
+ if(id===284909389){
+  const e=edges[2],f=parkFrame(...e.at(0,0),e.A)
+  for(const t of [1.65,5.12,8.59,12.06])if(Math.abs(t-e.l/2)>=2)f.solid(t,-2.8,3.26,.08)
+ }
+ if(id===284909394){
+  const e=edges[2],[u,v]=e.at(e.l*.28,.41)
+  letters('Укр-Пак',5.51,.79,'#32505b',u,3.12,v,e.A+Math.PI)
+ }
+ if(id===284906178){
+  for(const e of edges)for(let t=.9;t<e.l;t+=5.4){
+   const [u,v]=e.at(t,-.6)
+   bush(u,v,2.1+.63*Math.cos(t),3.24)
+  }
+  for(const u of [646,651,657,666,673]){
+   for(let v=862;v<927;v+=8){
+    if(u>657&&v>870&&v<910)continue
+    if((u+v)%3===0)plantTree(u,v,0,6.8+1.21*Math.sin(v),u)
+    else bush(u,v,2.8,4.1)
+   }
   }
  }
 }
@@ -206,76 +184,6 @@ function millStone(){
 }
 
 // Remains on Zamkova and the unfinished L-shaped block north of the mill.
-// The outlines follow the map. Broken parapets and slab heights are estimates.
-function millQuarter(id,edges,h,roof){
- const steel='#645548',cement='#a8a095'
- if(id===284906178){
-  for(const {boxAt:b,l,at} of edges){
-   const n=Math.ceil(l/1.8),w=l/n
-   for(let j=0;j<n;j++){
-    const t=w*(j+.5),[x,z]=at(t,-.6)
-    const high=1.5+1.12*Math.sin(x*.43+z*.26)+.48*Math.sin(j*23)
-    b(t,-.27,high/2+.24,w+.012,high+.48,.53,j%4?'#796d63':'#885848')
-    if(j%5===0)b(t,-.52,1.77,.67,3.54,.99,'#885848')
-    if(j%3===0)bush(x,z,2.1+.63*Math.cos(t),3.24)
-   }
-  }
-  for(const x of [646,651,657,666,673]){
-   for(let z=862;z<927;z+=8){
-    if(x>657&&z>870&&z<910)continue
-    for(const s of [-1,1])batch(new T.BoxGeometry(.37,1.23,.37),'#776e62',x+s*1.12,1.03,z)
-    if((x+z)%3===0)plantTree(x,z,0,6.8+1.21*Math.sin(z),x)
-    else bush(x,z,2.8,4.1)
-   }
-  }
-  return
- }
- if(id===284913878){
-  for(const {boxAt:b,l} of edges){
-   const n=Math.ceil(l/4.7)
-   for(let i=0;i<n;i++){
-    const t=l*i/n
-    b(t,-.32,h*.5,.48,h,.54,cement)
-    b(t,-4.18,h*.5,.44,h,.44,cement)
-    for(const s of [-1,1])b(t+.1*s,-.32,h+.51,.041,1.31,.04,steel)
-    if(i%3===2)b(t+l/n*.5,-.27,1.22,l/n-.48,2.44,.32,'#c69879')
-   }
-   for(const y of [3.53,h])b(l/2,-.18,y,l,.41,.58,cement)
-   b(l/2,.01,1.02,l,2.04,.12,'#637979')
-   for(let j=.24;j<l;j+=2.52)b(j,.11,1.12,.1,2.22,.13,steel)
-  }
-  return
- }
- pitchedRoof(id,h,roof,edges)
- const shop=id===284909394
- for(const e of edges){
-  const {boxAt:b,l}=e
-  b(l/2,.15,.29,l,.58,.32,'#7c7265')
-  b(l/2,.18,h-.23,l,.21,.4,cement)
-  const front=shop?e.dx<-.8:e.dz>.8
-  if(l<6)continue
-  if(!shop){
-   b(l/2,.15,3.54,l,.13,.34,'#e0cba6')
-   for(const t of [.39,l-.39])for(let k=0;k<15;k++)
-    b(t,.1,.79+.41*k,k%2?.52:.83,.36,.25,'#cba582')
-  }
-  const n=Math.round(l/(shop?4.4:3.37))
-  for(let j=0;j<n;j++){
-   const t=l*(j+.5)/n,door=front&&j===Math.floor(n/2)
-   boulevardPane(b,t,.08,door?1.39:1.82,shop?2.45:1.65,door?2.65:1.72,shop?steel:'#f1e8dc',3)
-   if(door){
-    b(t,.71,2.89,3.15,.14,1.61,steel)
-    b(t,.67,.085,2.84,.17,1.38,cement)
-   }
-   if(!shop)boulevardPane(b,t,.08,5.26,1.65,1.81,'#efe6d9',3)
-  }
-  if(shop&&front){
-   const [x,z]=e.at(l*.28,.41)
-   b(l*.28,.25,3.12,5.65,.85,.25,steel)
-   letters('Укр-Пак',5.51,.79,'#32505b',x,3.12,z,e.A+Math.PI)
-  }
- }
-}
 // Climbing stems anchor to the face of the stone rather than the ground.
 // Place the dense patches between openings so the window heads stay visible.
 function millIvy(edges){

@@ -21,3 +21,9 @@ tools/mlynova_station.py экспортирует models/mlStation* и models/ml
 [Вид на клинику](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.115209%2C49.790985&panorama%5Bdirection%5D=76%2C2&panorama%5Bfull%5D=true) показывает белый фасад, закругление и красную крышу. [Клиника](https://beladent.com.ua/stomat/kontaktyi/) подтверждает адрес. У автостанции часть стен закрыта транспортом. Годы, актуальная кровля и тыл требуют независимых снимков. Обе записи частичные.
 
 Проверены check-js, route-check, исходники и сетки, инвентаризация, sector-progress и centre-audit. После переноса вывески и доработки кровли повторены восемь камер Chrome. Всего по шести участкам 24 замера, 59,98–60,04 FPS.
+
+## Пять участков возле плотины
+
+tools/weir_lots.py генерирует models/weir* и maps/assets/weir*Kit.js. В maps/center.html, maps/district.js и maps/mill.js сохранены мост, плющ, материалы и проходы. Обновлены tools/city-inventory.py, survey и CITY_PROGRESS.md. Осмотр с моста у x=717, z=958. У мельницы три верхних проёма на торце, кирпичное обрамление и заложенный низ по [снимку сентября 2021](https://commons.wikimedia.org/wiki/File:Біла_Церква_водяний_млин_вересень_2021_%281%29.jpg). На [панораме у дороги](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.114851%2C49.789187&panorama%5Bdirection%5D=106%2C2&panorama%5Bfull%5D=true) видны бетонное ограждение и повреждения кирпича. Детали крыши и задней стены требуют проверки. У дома 28 сверены кирпич и решётки. Видимость 35 и 37а ограничена, оставлена прежняя трактовка по OSM. Дата панорам не установлена.
+
+После переноса камер в узкие проходы проверены 20 видов Chrome. Проверены check-js, route-check с настилами плотины, сцены и сетки, инвентаризация, sector-progress и centre-audit. В этой ветке 11 экспортов и 44 замера, 59,96–60,04 FPS.
