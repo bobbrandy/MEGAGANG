@@ -265,12 +265,11 @@ const onlineCity=(()=>{
   }
   return rig
  }
- function acquire(slot){
-  const spare=pool.get(slot)?.pop()
+ function acquire(slot,type){
+  const spare=pool.get(type)?.pop()
   if(spare)return spare
   if(slot===-1)return makeRunner()
-  const m=mobs[slot]
-  return m.kind==='dog'?streetDog():hooligan(m.i,!!m.boss,m.kind)
+  return mobs[slot].boss?hooligan(2,true):streetRig(waveKinds[type],slot)
  }
  function release(id,a){
   actors.delete(id)
@@ -278,8 +277,10 @@ const onlineCity=(()=>{
   a.canHit=false
   a.body.visible=false
   a.body.removeFromParent()
-  if(!pool.has(a.slot))pool.set(a.slot,[])
-  pool.get(a.slot).push(a.rig)
+  if(!pool.has(a.type))pool.set(a.type,[])
+  const spare=pool.get(a.type)
+  if(a.slot>=0&&spare.length>=3)retireStreetBody(a.body)
+  else spare.push(a.rig)
   // Projectiles can outlive a snapshot. Never let them follow a reused rig.
   a.body={visible:false,position:a.body.position.clone()}
  }
@@ -308,12 +309,13 @@ const onlineCity=(()=>{
    const runner=slot===-1
    let a=actors.get(uid)
    if(!a){
-    const rig=acquire(slot)
+    const type=runner||mobs[slot].boss?slot:(p.type??slot)
+    const rig=acquire(slot,type)
     rig.guard()
     if(runner)rig.dress(p)
     const body=rig.body
     world.add(body);body.visible=true
-    a={rig,body,slot,id,remote:true,spawn:p.spawn,skin:rig.skin,stain:rig.stain,
+    a={rig,body,slot,type,id,remote:true,spawn:p.spawn,skin:rig.skin,stain:rig.stain,
      boss:!!mobs[slot]?.boss,goal:new V(),flash:0}
     actors.set(uid,a)
    }
@@ -409,7 +411,7 @@ const onlineCity=(()=>{
   const wave=[]
   mobs.forEach((m,slot)=>{
    if(m.body.visible&&m.hp>0&&distance(m.body.position)<64)
-    wave.push({...pose(m.body),slot,spawn:m.spawn,hp:m.hp,elite:m.elite})
+    wave.push({...pose(m.body),slot,type:m.boss?undefined:waveKinds.indexOf(m.kind),spawn:m.spawn,hp:m.hp,elite:m.elite})
   })
   // An upgrade dialog may open on the same tick as a launch. Let it finish.
   launches=launches.filter(e=>performance.now()-e.at<950)

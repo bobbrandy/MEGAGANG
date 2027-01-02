@@ -8,18 +8,18 @@ scene.requestPointerLock=()=>{}
 function check(ok,label){if(!ok)throw Error(label)}
 menu(false)
 const seen=new Set()
-for(let round=0;round<12;round++){
+for(let round=0;round<=waveKinds.length;round++){
+ battle.elapsed=round*runRules.duration
+ battle.update(.01);combat(.01)
  const live=streetCrew.filter(m=>m.body.visible)
- check(live.length===battle.wave.count,'wave population')
- live.forEach(m=>seen.add(m.kind))
+ check(live.length===battle.wave.count,'wave population '+round)
+ check(live.every(m=>m.kind===waveKinds[round%waveKinds.length]),'single type '+round)
  const m=live[0]
- m.collapse();rotateEnemy(m)
- const incoming=streetCrew.find(n=>n.slot<battle.wave.count&&!n.body.visible)
- check(!!incoming,'vacant slot')
- spawn(incoming)
- check(new Set(streetCrew.map(n=>n.slot)).size===streetCrew.length,'unique slots')
+ seen.add(m.kind)
+ m.collapse();spawn(m)
+ check(m.kind===waveKinds[round%waveKinds.length]&&m.body.visible,'same type respawn')
 }
-check(seen.size===streetCrew.length,'all street types')
+check(seen.size===waveKinds.length,'all street types')
 for(let i=0;i<heroIds.length;i++){
  picker.selectedIndex=i;selectHero();menu(false)
  check(battle.hp===battle.maxHp && battle.level===1 && battle.xp===0 && battle.elapsed===0,'restart')

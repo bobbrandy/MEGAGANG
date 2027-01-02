@@ -55,6 +55,9 @@ with sync_playwright() as pw:
     separate(18,2)
     separate(24,3)
     separate(30,4)
+    b.evaluate("battle.elapsed=29.99;combat(.02);combat(.02)")
+    a.wait_for_function("onlineCity.targets.filter(t=>t.slot>=0&&t.rig.kind==='vape').length===4")
+    assert a.evaluate("streetCrew.filter(m=>m.body.visible).every(m=>m.kind==='alt')")
     separate(3,4)  # Existing enemies stay alive.
     for page in [a,b]:
         page.wait_for_function('onlineCity.targets.some(t=>t.slot>=0)')
@@ -196,7 +199,7 @@ with sync_playwright() as pw:
     a.evaluate("""()=>{
       const h=career.data.heroes.guitarist
       h.talents=[0];h.worn[0]='cap'
-      picker.value='Кучер';selectHero();menu(false)
+      picker.selectedIndex=heroIds.indexOf('guitarist');selectHero();menu(false)
     }""")
     b.wait_for_function("onlineCity.peers[0]?.hero===7 && onlineCity.targets.some(t=>t.slot===-1)")
     assert b.evaluate("""()=>{

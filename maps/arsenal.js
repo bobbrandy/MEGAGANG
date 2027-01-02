@@ -131,7 +131,7 @@ const battle=(()=>{
  }
  state.damageAt=damageAt;state.render=render
  function draw(){
-  ui('.level').textContent='РІВ. '+state.level
+  ui('.level').textContent='ДОСВІД'
   ui('.xpTrack i').style.width=Math.min(100,100*state.xp/state.need)+'%'
   ui('.xpTrack span').textContent=state.xp+' / '+state.need
   ui('.healthTrack i').style.width=100*state.hp/state.maxHp+'%'
@@ -155,7 +155,7 @@ const battle=(()=>{
   const boss=leader.body.visible
   const text=transport.locked?'Бій на паузі':boss?
    'Ватажок · '+Math.max(0,Math.ceil(leader.hp))+' / '+leader.maxHp:
-   (state.wave.surge?'Навала ':'Хвиля ')+(state.wave.index+1)
+   'Хвиля '+(state.wave.index+1)+' · '+waveNames[state.wave.index%waveNames.length]+(state.wave.surge?' · Навала':'')
   if(status.textContent!==text)status.textContent=text
   status.classList.toggle('boss',boss)
   if(boss)status.style.setProperty('--life',Math.max(0,leader.hp??leader.maxHp)/leader.maxHp*100+'%')
@@ -212,7 +212,7 @@ const battle=(()=>{
   const pool=(state.items.length<state.capacity?Object.keys(arsenal.weapons):state.items.map(w=>w.id))
    .filter(id=>id!=='crypto'&&personalWeaponAllowed(id,state.heroId)&&!state.banished.includes(id)&&rankOf(id)<limit(id))
   if(!pool.length){resume();return}
-  pause('Вибери зброю','РІВЕНЬ '+state.level+'　 /　 ЗБРОЯ '+state.items.length+'/'+state.capacity,automatic)
+  pause('Вибери зброю','ХВИЛЯ '+(state.wave.index+1)+'　 /　 ЗБРОЯ '+state.items.length+'/'+state.capacity,automatic)
   function pick(list){
    const all=list.filter(id=>pool.includes(id))
    const fresh=all.filter(id=>!exclude.includes(id))
@@ -244,7 +244,7 @@ const battle=(()=>{
    btn.style.setProperty('--accent',color)
    btn.dataset.weapon=id
    btn.innerHTML='<small>'+(index+1)+'　ЗБРОЯ</small>'+icon(id)+
-    '<strong>'+label+'</strong><em>'+quality+' · Рів. '+(rank+gain)+'</em><span>'+desc+'</span><span>'+stats+'</span>'
+    '<strong>'+label+'</strong><em>'+quality+' · Ранг '+(rank+gain)+'</em><span>'+desc+'</span><span>'+stats+'</span>'
    btn.onclick=()=>{
     if(ban){
      state.banished.push(id);state.bans--;choices([id]);return
@@ -290,6 +290,7 @@ const battle=(()=>{
   const index=runRules.phase(state.elapsed)
   if(previous.index!==index){
    state.wave=runRules.waveAt(index)
+   if(state.hp>0)changeStreetWave(state.wave)
    // Wave indices start at zero, so the new index counts fully survived waves.
    const profile=career.data.heroes[state.heroId]
    if(state.hp>0&&!tutorial.active&&index>profile.bestWave){
@@ -326,7 +327,7 @@ const battle=(()=>{
    sfx.stop()
    sfx.play('loss',1.25,.84)
    career.settle(state)
-   pause('Забіг завершено',runRules.format(state.elapsed)+'　 /　 РІВЕНЬ '+state.level+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills)
+   pause('Забіг завершено',runRules.format(state.elapsed)+'　 /　 ХВИЛЯ '+(state.wave.index+1)+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills)
    const report=document.createElement('p')
    report.textContent=districtRun.damageReport()
    dialog.querySelector('h2').after(report)
