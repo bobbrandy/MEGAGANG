@@ -75,12 +75,12 @@ const districtRun=(()=>{
   if(hud.firstChild.textContent!==summary)hud.firstChild.textContent=summary
   const line='Рівень героя '+s.heroLevel
   if(hud.children[1].textContent!==line)hud.children[1].textContent=line
-  const dash=s.dashCd>0?'Ривок '+s.dashCd.toFixed(1)+' с':'Q · Ривок'
+  const dash=s.dashCd>0?'Ривок '+Math.ceil(s.dashCd)+' с':'Q · Ривок'
   if(hud.lastChild.textContent!==dash){
    hud.lastChild.textContent=dash
    if(touchMode){
     const button=document.getElementById('touchDash')
-    if(button)button.textContent=s.dashCd>0?s.dashCd.toFixed(1)+' с':'Ривок'
+    if(button)button.textContent=s.dashCd>0?Math.ceil(s.dashCd)+' с':'Ривок'
    }
   }
  }

@@ -92,6 +92,7 @@ const gameAccount=(()=>{
   }catch{ /* Доступность хранилища проверяется и при входе. */ }
  }
  async function api(action,data={}){
+  if(action==='register'||action==='login')data.remember=true
   if(user)data.session=user.session
   const res=await fetch('/api/'+action,{method:'POST',headers:{'Content-Type':'application/json'},
    body:JSON.stringify(data),signal:AbortSignal.timeout(10000),keepalive:true})
@@ -164,6 +165,7 @@ const gameAccount=(()=>{
    if(action!=='logout'&&(password.length<10||password.length>128))throw 400
    if(action==='register'&&!validHome(home.value))throw 422
    const result=online?await serverAccount(action,name,password):await localAccount(action,name,password,home.value)
+   if(!online)await profileStorage.active(result).catch(err=>{if(action==='logout')throw err})
    enter(action==='logout'?null:result)
   }catch(code){
    error=profileStorage.errors[code]||({412:'Потрібен код власника сервера.',423:'Реєстрацію закрито.',403:'Акаунт заблоковано.',422:'Обери рідний район для реєстрації.',400:'Перевір нікнейм і довжину пароля.',401:'Невірний нікнейм або пароль.',409:'Цей нікнейм уже зайнятий.',428:'Задай пароль і натисни «Реєстрація».',503:'Для захисту профілю відкрий гру через HTTPS у Chrome.',429:'Забагато спроб. Зачекай хвилину.'})[code]||'Не вдалося відкрити профіль. Спробуй ще раз.'
@@ -201,9 +203,17 @@ const gameAccount=(()=>{
   entry.remove()
   document.querySelector('#pickHero,#heroNext')?.focus({preventScroll:true})
  }
- guest.disabled=false
+ async function restore(){
+  let profile
+  try{profile=await (online?api('resume'):profileStorage.resume())}catch{}
+  if(profile){
+   enter(profile)
+   if(entry.isConnected){panel.classList.add('signingIn');panel.showModal()}
+  }
+  guest.disabled=login.disabled=false
+ }
+ restore()
  guest.onclick=()=>{enter(null);finishEntry()}
- login.disabled=false
  panel.onclose=()=>{
   form.reset()
   if(user&&!career.data.home)change('logout')

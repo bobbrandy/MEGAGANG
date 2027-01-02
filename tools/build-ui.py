@@ -72,18 +72,10 @@ for j,(name,m,rim) in enumerate([('key',dark,edge),('go',lime,cream),('gold',hon
     origin=j*10
     slab('Edge '+name,rim,4,1,0)
     slab('Face '+name,m,3.951,.925,.064,.043,y=.006)
-    for s in (-1,1):
-        for i in range(2):
-            o=slab('Grip',rim,.018,.19,.12,.005,x=s*(1.836+i*.054))
-            o.rotation_euler.z=-.31
     render(name,512,128,4)
 origin=50
 slab('Panel frame',edge,4,4,0)
 slab('Panel',black,3.983,3.983,.06,.026)
-for s in (-1,1):
-    for i in range(7):
-        o=slab('Corner grooves',dark,.029,.46,.115,.008,s*(1.83-i*.084),s*1.86)
-        o.rotation_euler.z=-.63
 render('panel',640,640,4)
 for j,(name,base,rim) in enumerate([('socket',dark,brass),('selected',honey,cream),('pad',black,edge)]):
     origin=60+10*j

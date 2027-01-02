@@ -6,9 +6,9 @@ const arsenal={
   guitar:['Електрогітара','Музикант бере акорд і спрямовує звукову хвилю у ворога до 18 м.',4,1.45,18,'#57e5ff'],
   desk:['Робоче місце','Зупинись, щоб сісти за стіл. Аура лікує на 3 од. і завдає 4 шкоди ворогам у секторі 126° перед тобою до 5 м щосекунди. Рух вимикає ауру.',4,1,5,'#55ffd1'],
   crypto:['Крипта','Лише ЙОДА. Ставить 1 од. сміття з поточного етапу. Шанси 50/50, виграш +1 або втрата −1.',0,20,0,'#ffd457'],
-  coffee:['NESCAFÉ 3 в 1','П’є каву й біжить удвічі швидше. Наприкінці на 0,5 с паморочиться голова й швидкість падає до 40%.',0,14,0,'#ffb466'],
+  coffee:['NESCAFÉ 3 в 1','П’є каву й біжить удвічі швидше. Наприкінці на пів секунди паморочиться голова й швидкість падає до 40%.',0,14,0,'#ffb466'],
   iqos:['IQOS ILUMA ONE','Після затяжки спрямовує тонкий струмінь пари в одного ворога попереду до 14 м. Шість ударів.',1.2,4.6,14,'#bbe3f5'],
-  cheburek:['Чебурек','З’їдає чебурек і залишає купку. Через 2 с вона вибухає та оббризкує ворогів у радіусі 3,5 м.',8,7,3.5,'#ffb632'],
+  cheburek:['Чебурек','З’їдає чебурек і залишає купку. Через 2 с вона вибухає та оббризкує ворогів у радіусі 350 см.',8,7,3.5,'#ffb632'],
   revo:['REVO','Випиває банку й червоніє. До 4 с сам біжить до найближчих ворогів і б’є кулаками. Отримує на 50% менше шкоди.',4,14,10,'#ff3344'],
   shawarma:['Шаурма','З’їдає шаурму й випускає гази назад. П’ять ударів у секторі 120° позаду до 5 м.',1.4,6,5,'#eec060'],
   jug:['Львівське 3 л','Випиває пиво й 3 с б’є відрижкою в секторі перед собою. Інші здібності на паузі.',1,13,6,'#ddbe62'],
@@ -98,7 +98,7 @@ const battle=(()=>{
  const numbers=[]
  function damageAt(point,amount,color){
   const node=document.createElement('span')
-  node.textContent=String(Math.round(amount*100)/100).replace('.',',')
+  node.textContent=String(Math.round(amount))
   node.style.color='#'+color.getHexString()
   ui('.hits').append(node)
   const nearby=numbers.filter(n=>n.p.distanceTo(point)<1.5).length
@@ -135,7 +135,7 @@ const battle=(()=>{
   ui('.xpTrack i').style.width=Math.min(100,100*state.xp/state.need)+'%'
   ui('.xpTrack span').textContent=state.xp+' / '+state.need
   ui('.healthTrack i').style.width=100*state.hp/state.maxHp+'%'
-  ui('.healthTrack span').textContent=state.hp+' / '+state.maxHp
+  ui('.healthTrack span').textContent=Math.ceil(state.hp)+' / '+state.maxHp
   ui('.runClock span').textContent=state.kills
   ui('.passive span').textContent=heroName
   ui('.loadout').innerHTML=Array.from({length:state.capacity},(_,i)=>{
@@ -160,7 +160,7 @@ const battle=(()=>{
   status.classList.toggle('boss',boss)
   if(boss)status.style.setProperty('--life',Math.max(0,leader.hp??leader.maxHp)/leader.maxHp*100+'%')
   const action=casting.current
-  const label=deskMode.seated?'Аура · +3 ЗД':revo.active?'REVO · −50% шкоди · '+(action.duration-action.time).toFixed(1)+' с':state.coffee>.5?'Кава ×2 · '+(state.coffee-.5).toFixed(1)+' с':state.coffee>0?'Запаморочення':action?.id==='iqos'?(action.time<action.wind?'Затяжка':'Струмінь пари'):action?.id==='shawarma'?(action.time<action.wind?'Їсть шаурму':'Гази позаду'):action?.id==='jug'?(action.time<action.wind?'П’є пиво':'Відрижка '+(action.duration-action.time).toFixed(1)+' с'):state.call>0?'Захист '+state.call.toFixed(1)+' с':action?name(action.id):'Шкода +'+boost+'%'
+  const label=deskMode.seated?'Аура · +3 ЗД':revo.active?'REVO · −50% шкоди · '+Math.ceil(action.duration-action.time)+' с':state.coffee>.5?'Кава ×2 · '+Math.ceil(state.coffee-.5)+' с':state.coffee>0?'Запаморочення':action?.id==='iqos'?(action.time<action.wind?'Затяжка':'Струмінь пари'):action?.id==='shawarma'?(action.time<action.wind?'Їсть шаурму':'Гази позаду'):action?.id==='jug'?(action.time<action.wind?'П’є пиво':'Відрижка '+Math.ceil(action.duration-action.time)+' с'):state.call>0?'Захист '+Math.ceil(state.call)+' с':action?name(action.id):'Шкода +'+boost+'%'
   if(ui('.passive strong').textContent!==label)ui('.passive strong').textContent=label
   for(const w of state.items)w.bar.style.transform='scaleX('+(1-Math.max(0,w.time)/cooldown(w.id))+')'
  }
@@ -235,10 +235,10 @@ const battle=(()=>{
    const rank=rankOf(id),tier=D.rarity()
    const gain=Math.min(1+tier,limit(id)-rank)
    const [label,desc,damage]=arsenal.weapons[id]
-   const interval=Math.round(cooldown(id)*100)/100
+   const interval=Math.round(cooldown(id))
    const [quality,color]=D.tiers[tier]
-   const stats=id==='coffee'?'Біг ×2 · '+coffeeDuration(rank+gain)+' с / '+interval+' с':id==='phone'?'Захист '+callDuration(rank+gain)+' с':
-     (id==='revo'?'Шкода за удар ':id==='iqos'?'Шкода за 1,2 с ':id==='shawarma'?'Шкода за 1,5 с ':'Шкода ')+Math.round((id==='jug'?12:id==='iqos'?6:id==='shawarma'?5:1)*power(damage,rank+gain)*100)/100+' · '+interval+' с'
+   const stats=id==='coffee'?'Біг ×2 · '+Math.round(coffeeDuration(rank+gain))+' с / '+interval+' с':id==='phone'?'Захист '+Math.round(callDuration(rank+gain))+' с':
+     (id==='revo'?'Шкода за удар ':id==='iqos'?'Шкода за 1200 мс ':id==='shawarma'?'Шкода за 1500 мс ':'Шкода ')+Math.round((id==='jug'?12:id==='iqos'?6:id==='shawarma'?5:1)*power(damage,rank+gain))+' · '+interval+' с'
    const btn=document.createElement('button')
    btn.dataset.weight=gain*10+(short&&arsenal.weapons[id][4]>=16?50:0)+(rank?2:1)
    btn.style.setProperty('--accent',color)
@@ -293,7 +293,7 @@ const battle=(()=>{
   const gained=state.pendingXp
   state.pendingXp=0
   ui('.healthTrack i').style.width=100*state.hp/state.maxHp+'%'
-  const health=state.hp+' / '+state.maxHp
+  const health=Math.ceil(state.hp)+' / '+state.maxHp
   if(ui('.healthTrack span').textContent!==health)ui('.healthTrack span').textContent=health
   state.gainTime-=dt
   ui('.xpGain').hidden=state.gainTime<=0
