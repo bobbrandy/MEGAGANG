@@ -1075,6 +1075,11 @@ test.millEightDoors=millEightDoors.map(([e,t,b,d])=>
 test.millBarriers=millBarriers.map(([x,z])=>!free(x,z))
 test.simGarage=sotniCourtAccess.filter(a=>a.id===288048019).map(({e})=>
  [7.6,10.67,13.7].every(t=>!free(...e.at(t,6.45)))&&free(...e.at(5.3,6.45)))
+test.pekGarages=sotniCourtAccess.filter(a=>[288074889,288074896].includes(a.id)).map(({id,e})=>{
+ const t=id===288074889?-2.47:e.l/2
+ return (id!==288074889||!free(...e.at(t,-2)))&&[-.75,0,.75].every(offset=>
+  Array.from({length:26},(_,j)=>yardClear(...e.at(t+offset,1.42+j*.1))).every(Boolean))
+})
 test.holubWorks=sotniCourtAccess.filter(a=>a.id===132197980).map(({e})=>
  [2.78,5.1,10.33,13.43].every(t=>!free(...e.at(t,.32)))&&
  [6.8,7.7,8.6].every(t=>Array.from({length:30},(_,j)=>yardClear(...e.at(t,.86+j*.1))).every(Boolean)))
@@ -1627,9 +1632,10 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["millEightDoors"]==[True]*3
  assert results["millBarriers"]==[True,True]
  assert results["simGarage"]==[True]
+ assert results["pekGarages"]==[True,True]
  assert results["holubWorks"]==[True]
  assert results["holub19"]==[True]
- assert results["sotniCourts"]==[True]*95
+ assert results["sotniCourts"]==[True]*106
  assert results["central15Doors"]==[True,True] and results["central15Trees"]
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])
@@ -1744,7 +1750,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert sorted(results["smoliana"])==[[i,0,True,True] for i in [1,2,3,4,5,6,7,9]]
  assert results["hotelCourt"]
  assert results["squareShopsOpen"]==[True]*3
- assert results["squareDoors"]==[True]*139
+ assert results["squareDoors"]==[True]*150
  assert all(results["eastStreets"])
  assert all(results["clinicAccess"]) and results["crystalFront"],(results["clinicAccess"],results["crystalFront"])
  assert all(not b and abs(h-3.1)<.01 for _,_,b,h in results["marketBays"]),results["marketBays"]

@@ -6,10 +6,22 @@ from square_kit import rotate,face
 from site_export import root,scene,finish,export
 from flats_joinery import pane,balcony
 from holubyna import meeting_house,balustrade,works_wall,north_wall
+import pekarska
 from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '288074886':('pek3',1,3.39,'dbc7a8','286563',5,0,None),
+ '288074887':('pek5',1,3.48,'cccac2','797366',4,3,'436d58'),
+ '288074888':('pek9',1,3.37,'e4e1d9','514844',3,0,'385d56'),
+ '288074889':('pek11',0,3.24,'e0dcd2','878276',3,1,'536356'),
+ '288074890':('pek13',0,3.63,'d7d4cb','534438',7,1,'786f5e'),
+ '288074891':('pek7',0,6.53,'e5e2d9','535157',3,1,None),
+ '288074892':('pek15',1,3.71,'d8cbb1','795244',5,3,'54745c'),
+ '288074896':('pek10',2,3.55,'dadbd8','697684',3,2,'334f49'),
+ '288074897':('pek8',3,3.1,'d7d9d4','64645f',3,1,'427871'),
+ '288074898':('pek6',2,3.41,'c9beb0','675950',3,0,'69675a'),
+ '288074899':('pek4',2,3.54,'ab7458','42715e',4,2,'a39989'),
  '288048007':('holubCorner',2,9.87,'b1684a','6a5a51',3,1,None),
  '288048011':('holub16',2,3.36,'e5dfce','ac3431',4,1,'294b41'),
  '288048021':('holub18',2,3.49,'ac5345','654038',3,2,'514f4a'),
@@ -104,6 +116,8 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         if street:door=7.7
         rotate(prev,*axis)
         continue
+    if key=='pek15' and i==2:pekarska.dormer(m,h)
+    if key.startswith('pek'):pekarska.walls(key,L,h,street)
     north_wall(key,i,L,h)
     if key=='simFive':
         bar(m,.095,3.52,L+.09,.21,.128,'965d43')
@@ -183,7 +197,8 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             bar(t,.15,1.42,1.38,.26,2.29,metal)
             bar(t,.3,1.45,1.21,.08,2.14,'624834' if not fence else fence)
             bar(t-.43,.39,1.29,.052,.09,.28,'c4b799')
-            if key=='holub16':
+            if key.startswith('pek'):pekarska.porch(key,t)
+            elif key=='holub16':
                 bar(t,.38,1.42,1.19,.07,2.13,'873c27')
                 bar(t,.44,1.93,.79,.07,.87,'536268')
                 bar(t-.43,.45,1.27,.064,.08,.28,'ddbd85')
@@ -194,6 +209,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             elif key!='nechWorks':
                 bar(t,.36,1.93,.84,.05,.79,'445761')
                 if key not in ('simFive','holub26'):canopy(t,2.04,1.29)
+        elif key.startswith('pek') and street:pekarska.window(key,t,j)
         elif key=='holub22' and street:
             pane(t,1.77,1.51,'853731',1.48,2)
             for k in range(11):bar(t+(k-5)*.15,.115,2.71,.132,.18,.27,'e6dbbe')
@@ -340,13 +356,13 @@ elif key=='holub26':
     # Roof not visible behind parapet, provisional inset slab.
     face([(x-X,Z-z,h-.16) for x,z in p[:-1]],cap)
     pts=[]
-elif key in ('nechThirteen','holub17','holub16'):
+elif key in ('nechThirteen','holub17','holub16','pek5','pek7','pek13'):
     # Ridge between the short gable ends. Preserve all four mapped corners.
     corners=[(x-X,Z-z,h) for x,z in p[:-1]]
     a,b,c,d=corners
-    if key=='holub17':a,b,c,d=d,a,b,c
+    if key in ('holub17','pek5'):a,b,c,d=d,a,b,c
     def peak(a,b):
-        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+(3.37 if key=='holub17' else 4.41))
+        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+{'holub17':3.37,'pek5':2.2,'pek7':2.46,'pek13':2.33}.get(key,4.41))
     r,q=peak(b,c),peak(d,a)
     face([a,b,r,q],cap)
     face([r,c,d,q],cap)
@@ -386,6 +402,7 @@ if key=='holubCorner':
 if key=='sim14':rails.append([span*2/3,.5,3.55,1])
 areas=[(door,2.34,2.27,4.68)]
 bar(door,2.34,-.03,2.27,4.68,.083,'a09a90')
+if key=='pek11':pekarska.garage(rails,areas)
 if key=='holub19':
     balustrade(span,door,rails,areas)
 if key=='holub17':
@@ -489,7 +506,13 @@ if key=='lebStreetStore':
         bar(t,2.01,-.036,3.41,4.02,.09,'a19b92')
         areas.append((t,2.01,3.41,4.02))
 if fence:
-    for a,b in [(4.4 if key=='lebLaneFive' else 0,door-1.42),(door+1.42,span)]:
+    fences=[(4.4 if key=='lebLaneFive' else 0,door-1.42),(door+1.42,span)]
+    if key=='pek10':
+        # Leave the garage driveway open beside the pedestrian entrance.
+        fences=[(0,span/2-1.87),(door+1.42,span)]
+        areas.append([span/2,2.38,3.65,4.76])
+        bar(span/2,2.38,-.045,3.65,4.76,.11,'897f75')
+    for a,b in fences:
         w=b-a
         if w<.28:continue
         t=(a+b)/2
