@@ -65,3 +65,11 @@ bobbrandy, ветка bobbrandy/centre-northwest. По [фотографии в 
 Запустить tools/central15.py через bpy, результат в models/central15-284493400.blend и maps/assets/central15Kit.js. Подключение и коллизии в maps/center.html, maps/district.js и maps/mudroho.js. Проверить от (352,222) оба крыла, от (338,212) вход между деревьями, от (329,233) проход к двору. Подоконники скорректированы по уклону земли. В tools/route-check.py проверяются оба входа и две клумбы, сохранена проверка сквозного прохода бегом в обе стороны. Обновлены tools/city-inventory.py, survey и CITY_PROGRESS.md. В партии 17 из 35.
 
 Прошли sh tools/check-js.sh, tools/route-check.py, сравнение реестра, 9 ракурсов Chrome и три замера tools/city-check.py --facades при ширине 1152, от 59,98 до 60,00 FPS.
+
+## Общежитие №1 БНАУ и гаражный корпус
+
+bobbrandy, ветка bobbrandy/centre-northwest. На [панораме 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109895%2C49.796044&panorama%5Bdirection%5D=90%2C7&panorama%5Bfull%5D=true) и снимках 2014 над дверью арочный козырёк. На [фото 2021 и 2022 годов](https://commons.wikimedia.org/wiki/Category:6_Oleksandriiskyi_Boulevard,_Bila_Tserkva) уже два балкона. За основу взят поздний вариант. С [юга](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.109914%2C49.795502&panorama%5Bdirection%5D=31%2C6&panorama%5Bfull%5D=true) видны узкие окна лестницы, белый торец гаража и серые ворота. Независимого фото склада нет. Дворы, восточная сторона и число ворот оценочные.
+
+Запустить tools/brigade-six.py через bpy с аргументом 108637777 или 1057999255. Исходники models/dormSix и sixStore с ID в имени, наборы в maps/assets. Подключены в maps/center.html, maps/district.js и maps/boulevard.js. Для травы в maps/environment.js используются границы экспортированных площадок. В tools/route-check.py проверяются высоты ступеней, подходы и въезд, в Blender отдельно проверена поверхность каждой ступени. Из (363,161) проверить лестницу у улицы, из (391,151) дворовую, из (374,215) ворота. Обновлены tools/city-inventory.py, survey и CITY_PROGRESS.md. В партии 19 из 35.
+
+Прошли sh tools/check-js.sh, tools/route-check.py, сравнение реестра, 13 ракурсов Chrome и шесть замеров tools/city-check.py --facades при ширине 1152, от 59,98 до 60,02 FPS.

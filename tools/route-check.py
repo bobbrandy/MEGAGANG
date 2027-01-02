@@ -1041,6 +1041,13 @@ test.brigadeBankDoors=[4.04,18.08].map(t=>{
  return [path.every(p=>free(...p)),[-1,1].every(s=>!free(...e.at(t+s*1.49,1.46))&&!free(...e.at(t+s*2.35,1.61))),Math.max(...y.slice(1).map((v,i)=>Math.abs(v-y[i])))]
 })
 // From the street through the entire link into the courtyard, both directions.
+test.dormSteps=dormSixEntries.map(e=>{
+ const levels=Array.from({length:6},(_,i)=>footHeight(...e.at(e.l/2,3.89-i*.32)))
+ return levels.every((y,i)=>Math.abs(y-levels[0]-i*.16)<.001)
+})
+test.dormSix=dormSixEntries.map(e=>[-.65,0,.65].every(s=>
+ Array.from({length:47},(_,j)=>yardClear(...e.at(e.l/2+s,2+j*.1))).every(Boolean)))
+test.sixGate=[-1.6,0,1.6].every(s=>Array.from({length:46},(_,j)=>yardClear(...sixStoreGate.at(sixStoreGate.l/2+s,.9+j*.1))).every(Boolean))
 test.central15Doors=central15Front.map(e=>[-.35,0,.35].every(s=>
  Array.from({length:43},(_,j)=>yardClear(...e.at(e.l/2+s,.86+j*.1))).every(Boolean)))
 test.central15Trees=[1.13,central15Front[1].l-1.13].every(t=>!free(...central15Front[1].at(t,2.28)))
@@ -1564,6 +1571,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["brigadeWalks"]==[True,True]
  assert all(clear and solid and step<.19 for clear,solid,step in results["brigadeBankDoors"])
  assert all(clear and step<.19 for clear,step in results["centralPassage"])
+ assert results["dormSteps"]==[True,True] and results["dormSix"]==[True,True] and results["sixGate"]
  assert results["central15Doors"]==[True,True] and results["central15Trees"]
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])

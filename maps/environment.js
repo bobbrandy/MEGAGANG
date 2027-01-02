@@ -326,8 +326,8 @@ function groundCover(){
   if(lawn(x,z)&&free(x,z)&&!treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<2.5))plantTree(x,z,type,h,turn)
  }
  clearWalkTrees(lawn)
- // Rectangles exported with the two apartment sites, in map metres.
- for(const [x,z,dx,dz,w,b] of [...brigadeFlat21Paths,...brigadeFlat25Paths]){
+ // Rectangles exported with the residential and warehouse sites, in map metres.
+ for(const [x,z,dx,dz,w,b] of [...brigadeFlat21Paths,...brigadeFlat25Paths,...dormSixPaths,...sixStorePaths]){
   const X=Math.abs(dx)*w+Math.abs(dz)*b+.5,Z=Math.abs(dz)*w+Math.abs(dx)*b+.5
   for(let i=Math.floor((x-X)*3);i<=(x+X)*3;i++)for(let j=Math.floor((z-Z)*3);j<=(z+Z)*3;j++){
    const u=(i+.5)/3-x,v=(j+.5)/3-z

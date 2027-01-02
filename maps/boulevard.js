@@ -7,63 +7,16 @@ function boulevardPane(b,t,off,y,w,h,frame,bars,glass='#49606b'){
  for(const v of [-.5,.5,.21])b(t,off+.19,y+h*v,w+.095,.073,.072,frame)
  b(t,off+.19,y-h/2-.084,w+.31,.105,.36,'#c5bfaf')
 }
-function instituteHall(edges,levels){
- const h=levels.at(-1),brick='#c69879',metal='#514d47',frame='#ede6d9'
- for(const e of edges){
-  const {boxAt:b,l}=e,m=l/2
-  b(m,.12,.43,l,.86,.27,'#817568')
-  if(l<20){
-   b(m,.08,h+1.54,l+.1,3.21,.36,brick)
-   b(m,.08,h+3.18,l+.29,.12,.53,metal)
-   continue
-  }
-  const front=e.dz<0
-  b(m,.38,h-.05,l,.25,.92,metal)
-  // Two metal slopes meet on a ridge parallel to the street.
-  const [x,z]=e.at(m,-4.04)
-  const roof=new T.BoxGeometry(l-.16,.16,9.79)
-  roof.rotateX(-.275)
-  batch(roof,'#a73535',x,h+1.57,z,e.A)
-  for(let i=1;i<53;i++){
-   const p=e.at(i,-4.04),seam=new T.BoxGeometry(.046,.068,9.79)
-   seam.rotateX(-.275);batch(seam,'#852e2d',p[0],h+1.67,p[1],e.A)
-  }
-  b(m,.24,(h+2.87)/2,11.02,h+2.87,.55,brick)
-  b(m,.26,h+2.91,11.2,.12,.68,metal)
-  for(const s of [-1,1]){
-   for(let j=0;j<6;j++){
-    const t=m+s*(7.63+j*3.4)
-    for(let k=0;k<3;k++)boulevardPane(b,t,0,levels[k+1]-1.46,1.94,1.76,frame,3)
-   }
-   for(let k=0;k<3;k++)boulevardPane(b,m+s*3.51,.52,levels[k+1]-1.46,1.94,1.76,frame,3)
-   b(m+s*5.79,.32,h*.5,.135,h,.16,'#685448')
-  }
-  for(const k of [1,2]){
-   const y=levels[k]
-   boulevardPane(b,m,.52,y+1.39,1.93,2.65,frame,3)
-   if(front&&k===1)continue
-   b(m,1.22,y,4.46,.23,1.94,'#938879')
-   b(m,2.13,y+1.04,4.42,.09,.09,metal)
-   for(let j=-12;j<=12;j++)b(m+j*.18,2.13,y+.55,.043,.96,.045,metal)
-   for(const s of [-1,1])b(m+s*2.15,1.32,y+1.04,.073,.08,1.65,metal)
-  }
-  b(m,1.1,2.38,5.2,3.95,1.38,'#b38973')
-  b(m,1.84,2.35,1.58,2.74,.15,'#543f35')
-  b(m+.5,1.96,2.29,.058,.52,.11,'#b5a68e')
-  squareSteps(e,m,5.96,4.05,6,.16)
-  if(front){
-   const arc=new T.Shape()
-   arc.absarc(0,0,3.62,.79,Math.PI-.79,false)
-   arc.absarc(0,0,3.47,Math.PI-.79,.79,true)
-   arc.closePath()
-   const canopy=new T.ExtrudeGeometry(arc,{depth:2.55,bevelEnabled:false,curveSegments:18})
-   const [cx,cz]=e.at(m,2.91)
-   batch(canopy,frame,cx,1.65,cz,e.A)
-   for(const t of [4.1,13.7,37.5,46.6]){
-    const [x,z]=e.at(t,5.25)
-    if(free(x,z))plantTree(x,z,0,7.8+1.23*Math.sin(t),t)
-   }
-  }
+const dormSixEntries=[]
+let sixStoreGate
+function instituteHall(edges){
+ for(const e of [edges[1],edges[3]]){
+  dormSixEntries.push(e)
+  squareStairs.push({e,centre:e.l/2,width:5.96,d:4.05,n:6,rise:.16,base:pad})
+ }
+ for(const t of [4.1,13.7,37.5,46.6]){
+  const [x,z]=edges[3].at(t,5.25)
+  if(free(x,z))plantTree(x,z,0,7.8+1.23*Math.sin(t),t)
  }
 }
 function exchangeHouse(edges){

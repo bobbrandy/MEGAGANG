@@ -667,7 +667,8 @@ function details(id,kind,points,h,roof,heights){
  if(id===288204930||id===287906999)return brigadeEight(id,edges[0])
  if(id===108637079)return ornateCorner(edges)
  if(id===95930361)return exchangeHouse(edges)
- if(id===108637777)return instituteHall(edges,heights)
+ if(id===1057999255){sixStoreGate=edges[6];return}
+ if(id===108637777)return instituteHall(edges)
  if(id===154283279){
   pitchedRoof(id,h,roof,edges)
   for(const {boxAt:b,l,dx,dz} of edges){

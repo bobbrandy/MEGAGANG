@@ -721,7 +721,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 108637082,566.25,-62.37,49.7980561,30.1129201,0/-1,вулиця Героїв Небесної Сотні,46,yes,3537.45,,,,game,,base,,
 108637774,514.64,131.37,49.7963143,30.1122033,0/0,Клубний провулок,1,civic,2025.47,,,,game,https://skybooking.ua/ru/city/bila-tserkva/,saksahansky,partial,tested
 108637775,422.47,128.71,49.7963382,30.1109232,0/0,вулиця Героїв Небесної Сотні,32,commercial,593.4,2,,,game,,base,,
-108637777,377.48,155.13,49.7961007,30.1102984,0/0,вулиця Героїв 72-ї Бригади,6,dormitory,935.57,,,,game,,base,,
+108637777,377.48,155.13,49.7961007,30.1102984,0/0,вулиця Героїв 72-ї Бригади,6,dormitory,935.57,,,,game,https://commons.wikimedia.org/wiki/Category:6_Oleksandriiskyi_Boulevard%2C_Bila_Tserkva,dormSix,partial,tested
 108637779,478.79,149.35,49.7961527,30.1117054,0/0,Клубний провулок,2/35,dormitory,930.79,,,,game,https://btnau.edu.ua/g2/,clubLane,estimated,tested
 108639469,688.15,250.32,49.7952449,30.1146131,0/0,вулиця Ярослава Мудрого,9-А,apartments,916.3,5,,,game,https://list.in.ua/527002/%D0%9A%D0%B0%D0%B1%D1%96%D0%BD%D0%B5%D1%82%20%D0%B7%D0%B4%D0%BE%D1%80%D0%BE%D0%B2%27%D1%8F%20%D0%9F%D0%BE%D0%BB%D0%BE%D0%BD%D1%81%D1%8C%D0%BA%D0%B8%D1%85,yardNine,estimated,tested
 108639471,657.0,333.05,49.794501,30.1141805,0/0,вулиця Ярослава Мудрого,5/3,retail,1071.68,,,,game,https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-yaroslava-mudrogo-vul-5-13-85299.html,clinic513,partial,tested
@@ -14257,7 +14257,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 1057999252,250.61,132.03,49.7963083,30.1085363,0/0,,,yes,119.8,,,,game,,nwCourt252,estimated,tested
 1057999253,255.99,147.73,49.7961672,30.1086111,0/0,,,yes,61.56,,,,game,,nwCourt253,estimated,tested
 1057999254,243.44,148.04,49.7961644,30.1084368,0/0,,,yes,61.55,,,,game,,nwCourt254,estimated,tested
-1057999255,387.75,190.46,49.795783,30.110441,0/0,,,warehouse,531.59,,,,game,,base,,
+1057999255,387.75,190.46,49.795783,30.110441,0/0,,,warehouse,531.59,,,,game,,sixStore,estimated,tested
 1058002879,639.46,90.18,49.7966846,30.1139369,0/0,,,yes,321.75,,,,game,https://ru.restaurantguru.com/Dacha-Bila-Tserkva,tradeSquare,partial,tested
 1058005747,637.14,79.13,49.7967839,30.1139047,0/0,,,yes,33.87,,,,game,,base,,
 1058005748,620.9,119.03,49.7964253,30.1136792,0/0,,,yes,124.73,,,,game,,base,,
