@@ -14,9 +14,19 @@ const heroDefaults={
 let runWeapon=null
 function startingWeapon(){return runWeapon??heroDefaults[heroIds[picker.selectedIndex]][0]}
 function heroStyle(){return heroDefaults[heroIds[picker.selectedIndex]][2]??0}
+function showHeroStats(){
+ const id=heroIds[picker.selectedIndex],profile=career.data.heroes[id]
+ if(!roles.list[id])return
+ const level=talents.progress(profile.kills).level,gear=equipmentRoom.stats(profile)
+ const [role,stats,record]=document.querySelector('#heroStats').children
+ role.textContent=roles.list[id][1]+' · Рівень '+level
+ stats.textContent='ЗД '+equipmentRoom.maxHealth(level,gear)+'　Шкода +'+gear.power+'%　Захист '+gear.guard+'%'
+ record.textContent='Здолано '+profile.kills+'　Ватажки '+profile.bosses+'　Рекорд рівня '+profile.best
+}
 function selectHero(){
  const id=heroIds[picker.selectedIndex],i=heroStyle()
  const [weapon,color]=heroDefaults[id]
+ showHeroStats()
  menuPortrait.enter()
  lobby.style.setProperty('--tone',color)
  menuPortrait.tint(color)
@@ -55,6 +65,7 @@ function menu(open,training=tutorial.active){
  selecting=open;lobby.hidden=!open;document.body.classList.toggle('selecting',open)
  keys={};hero.rotation.z=0;reset();hero.visible=true;arm.rotation.set(0,0,0,'XYZ');brush.rotation.z=-.42;brush.rotation.x=-.25
  if(open){
+  showHeroStats()
   menuPortrait.enter()
   document.exitPointerLock?.()
   for(const raid of cityRaids)raid.sync(null)
@@ -75,6 +86,7 @@ lobby.onpointermove=e=>{
 lobby.onpointerleave=()=>menuPortrait.target.set(0,0)
 function preview(t){if(!document.querySelector('#salon[open]'))menuPortrait.draw(t)}
 function prepareRun(ready){
+ if(!ready)showHeroStats()
  picker.disabled=ready
  lobby.classList.toggle('ready',ready)
  document.querySelector(ready?'#start':'#pickHero').focus({preventScroll:true})
