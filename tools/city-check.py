@@ -182,7 +182,8 @@ with sync_playwright() as pw:
             if(!free(x,z)||Math.abs(footHeight(x,z)-fourBase-.14*(j+1))>.002)return false
           }
           for(let j=0;j<30;j++)if(!free(...f.at(fourDoor,3.2+j*.25)))return false
-          return !free(...f.at(-4.63,1.74))&&free(...f.at(27,4))
+          for(let t=0;t<=27;t+=.25)if(!free(...f.at(t,5.63)))return false
+          return !free(...f.at(17,4.18))&&!free(...f.at(-4.63,1.74))&&free(...f.at(27,4))
         }'''), '№4 entrance, steps or fence'
     if views and any(row['osm']=='95928823' for row in views):
         assert tab.evaluate('''()=>{
@@ -241,7 +242,8 @@ with sync_playwright() as pw:
             const [x,z]=f.at(52.2+j*.29,1.52)
             if(!free(x,z)||Math.abs(footHeight(x,z)-Math.max(elevation(x,z),m26Base+.56-j*.29*.084))>.002)return false
           }
-          return !free(...f.at(12,9))
+          for(let t=16;t<=68;t+=.25)if(!free(...f.at(t,9.15)))return false
+          return [12,30,43,60].every(t=>!free(...f.at(t,10.3)))&&[23,37,49].every(t=>free(...f.at(t,10.3)))
         }''')
     if views and any(row['osm']=='287358269' for row in views):
         assert tab.evaluate('''()=>{

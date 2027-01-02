@@ -1164,13 +1164,13 @@ function mudrohoFour(){
  cityAdditions.push(['mudroho4Garden',633.81,0,437.19,fourAngle,1,1,true])
  const [x,z]=f.at(fourDoor-1.92,.277)
  letters('4',.66,.59,'#314678',x,2.19,z,fourAngle)
- f.solid(17,6.64,16,.79)
+ f.solid(17,4.18,16,.79)
  f.solid(-4.63,1.74,7.78,.22)
  for(const s of [-1,1])f.solid(fourDoor+s*1.79,2.31,.05,1.66)
  for(const j of [0,1,3,4])f.solid(1.11+j*1.83,6.77,.096,.096)
  cityKit.councilSpruce=councilSite.councilSpruce
  for(const [t,h] of [[11.7,1.12],[22.46,1.2]]){
-  const [u,v]=f.at(t,3.77)
+  const [u,v]=f.at(t,2.77)
   cityAdditions.push(['councilSpruce',u,elevation(u,v),v,t,h,h,false,h])
  }
 }

@@ -93,11 +93,14 @@ finish('mudroho4Stairs','site')
 # Lawn, kerbs, forecourt posts and wrought-iron boundary towards No. 10.
 for j in range(16):
     x=9.5+j
-    box(x,4.03,-.014,1,6.31,.12,'75874e')
-    box(x,7.18,.054,1,.15,.19,'e3ded2')
-    box(x,6.64,.22,.997,.79,.51,['486433','53683b','3f5834'][j%3])
+    box(x,2.81,-.014,1,3.87,.12,'75874e')
+    box(x,4.75,.054,1,.15,.19,'e3ded2')
+    for side in (-1,1):
+        crown=.51+.034*((j+side)%3)
+        box(x+side*.24,4.18,crown-.08,.48,.68,.16,'577541' if j%2 else '476733')
+    box(x,4.18,.22,.997,.79,.51,['486433','53683b','3f5834'][j%3])
 for x in (9,25):
-    box(x,4.03,.05,.15,6.31,.18,'e3ded2')
+    box(x,2.81,.05,.15,3.87,.18,'e3ded2')
 for j in range(5):
     x=-.85-j*1.89
     box(x,1.74,1.01,.22,.22,2.03,'514e4a')
