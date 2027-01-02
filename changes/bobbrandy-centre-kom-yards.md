@@ -106,3 +106,13 @@ bobbrandy, ветка `bobbrandy/centre-kom-yards`. По [панораме 2011 
 bobbrandy, ветка `bobbrandy/centre-kom-yards`. По двум ракурсам [панорамы 2011 года](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116064%2C49.792836&panorama%5Bdirection%5D=90%2C4&panorama%5Bfull%5D=true) заменён типовой фасад. Добавлены два разных балкона, поперечный фронтон, палисадник и подход. Двор, ограда, высота и положение входа требуют проверки. Независимую фотографию подтвердить не удалось.
 
 Blender Python запускает tools/mill-fifteen.py и сохраняет models/millFifteen-154283268.blend и maps/assets/millFifteenKit.js. Изменены maps/center.html, maps/club-lane.js, tools/city-inventory.py, tools/route-check.py, реестры survey и CITY_PROGRESS.md. Проверены открытие сцены, экспорт, check-js, route-check, повторная сборка реестра, sector-progress, centre-audit и четыре вида Chrome 59,99–60,01 FPS. Смотреть с (799,499) на (821,521).
+
+## Нечуя-Левицкого · 35 из 35 построек
+
+Автор bobbrandy, ветка `bobbrandy/centre-kom-yards`. Добавлены №1, 2-А, 3, 4, 5, 6, 7 и 8. Всего в ветке 39 контуров OSM для 35 отдельных построек с учётом пяти частей собора. Это промежуточный экспорт центра.
+
+По панорамам 2011 года сверены [промышленная стена](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116582%2C49.793254&panorama%5Bdirection%5D=80%2C2&panorama%5Bfull%5D=true), [кирпичный дом с балконами](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.117091%2C49.792968&panorama%5Bdirection%5D=275%2C2&panorama%5Bfull%5D=true) и [частные дома](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.117497%2C49.792736&panorama%5Bdirection%5D=34%2C2&panorama%5Bfull%5D=true). Воссозданы навес у №3, двухцветный фасад №5, печные трубы и ограды. У №4 деревья закрывают фасад. Адресные метки панорамы местами расходятся с контурами. Границы дворов, высоты, часть входов и дальние стены оценочные. Независимые фото не подтверждены, полной приёмки нет.
+
+Повторить через Blender Python командой `python tools/nechuy.py 288015062` для №5 или подставить другой OSM из houses. Сцены models/nech*.blend, экспорт maps/assets/nech*Kit.js, подключение maps/center.html и maps/club-lane.js. Реестр и проверки в survey, CITY_PROGRESS.md, tools/city-inventory.py и tools/route-check.py. В Chrome смотреть от (893,520) к (901,512). При проверке отодвинули дерево от прохода №3 и перенесли боковую камеру №2-А из соседней стены. Семь новых жилых подходов увеличили число проверяемых ворот с 11 до 18.
+
+Прошли повторное открытие сцен, экспорт, check-js, route-check, сверка реестра, sector-progress и centre-audit. Проверены 32 ракурса в Chrome.
