@@ -39,6 +39,8 @@ def awning(t):
         face([arc(j,2.74),top(j,2.74),top(j+1,2.74),arc(j+1,2.74)],'4b5355')
         for d in (1,2.74):
             rod(arc(j,d),arc(j+1,d),.047,'444b4c')
+    for k in (0,12):
+        rod(arc(k,-.6),arc(k,2.74),.063,metal)
     for s in (-1,1):
         a=t+2.57*s
         rod((a,-2.36,0),(a,-2.36,3.54),.111,yellow,n=12)
@@ -83,6 +85,18 @@ finish('soborna11aShop','building')
 
 # Timber screen and planting outside the north windows.
 l,mat=edge(4)
+# Fabric awning over the timber enclosure at the north windows.
+for j in range(12):
+    a=1.18+j*.497
+    b=a+.497
+    c='393d56' if j%2 else '41465d'
+    top=[(a,-.54,3.07),(a,-3.56,2.61),(b,-3.56,2.61),(b,-.54,3.07)]
+    face(top,c)
+    face([(x,y,z-.037) for x,y,z in reversed(top)],'393846')
+    box((a+b)/2,3.56,2.48,.496,.046,.265,c)
+for t in (1.38,6.99):
+    rod((t,-3.43,1.2),(t,-3.43,2.64),.034,yellow)
+    rod((t,-3.43,2.58),(t,-.49,3.02),.032,metal)
 for t in (1.38,4.24,6.99):
     box(t,3.43,.62,.13,.14,1.29,'473b30')
 for j in range(28):

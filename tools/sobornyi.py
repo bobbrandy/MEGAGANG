@@ -26,6 +26,7 @@ for i in range(20):
     a=i*pi/10
     rod((3.81*sin(a),3.81*cos(a),13.9),(0,0,17.82),.035,'71392f',n=5)
 for y in (11.77,13.43):drum(y,11.51,.094,cream)
+for z in (11.43,11.52):drum(z,11.31,.046,cream)
 for i in range(52):radial(i*pi/26,11.2,12.6,.074,.11,1.79,cream)
 for i in range(26):
     a=i*pi/13
@@ -37,6 +38,8 @@ for i in range(26):
         for s in (-1,1):
             radial(a,11.31,y+s*1.44,w+.14,.14,.088,cream)
             radial(a+s*w/22.6,11.3,y,.061,.14,2.88,cream)
+        if w<1:
+            radial(a,11.32,y-.34,w,.081,.055,iron)
         radial(a,11.32,y+.66,w,.08,.07,cream)
         if w>1.65:radial(a,11.32,y,.065,.09,2.88,cream)
         radial(a,11.34,y-1.48,w+.21,.37,.09,cream)
@@ -51,7 +54,7 @@ for side in (-1,1):
 bar(5.84,12.22,6.81,.15,2.46,6.61,glass)
 bar(5.98,12.22,6.81,.13,.073,6.57,cream)
 for h in (4.39,6.42,8.48):bar(6,12.22,h,.15,2.49,.085,cream)
-for j in range(16):
+for j in range(14):
     a=j*pi/14
     rod((5.94,12.22+1.54*cos(a),10.75+1.36*sin(a)),
         (5.94,12.22+1.54*cos(a+pi/14),10.75+1.36*sin(a+pi/14)),.081,cream)
@@ -98,6 +101,8 @@ for lo,hi in [(-12,-5.7),(4.65,9.75),(14.64,18.64)]:
     for j in range(n+1):
         d=lo+j*pitch
         bar(16,d,.57,.076,.076,1.14,iron)
+        bar(16,d,1.15,.115,.115,.066,iron)
+        rod((16,d,1.18),(16,d,1.27),.062,iron,.012,n=6)
         if j==n:continue
         for h in (.16,.81,1):bar(16,d+pitch/2,h,.049,pitch,.051,iron)
         for k in range(1,9):
