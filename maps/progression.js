@@ -24,6 +24,6 @@ const runRules=(()=>{
  }
  function format(t){return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')}
  function required(level){return 2*level+1+Math.floor(.16*Math.max(0,level-4)**2)}
- function boost(){return battle.gear?.power||0}
+ function boost(){return (battle.gear?.power||0)+roles.boost()}
  return {waveAt,duration,phase,boost,format,required,bossInterval}
 })()

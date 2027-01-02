@@ -15,7 +15,7 @@ check(picker.length===expected.length)
 for(const [index,weapon] of expected.entries()){
  picker.selectedIndex=index;picker.onchange()
  check(!document.querySelector('#choices'))
- check(document.querySelector('#starter').textContent===arsenal.weapons[weapon][0])
+ check(document.querySelector('#starter').textContent.endsWith(arsenal.weapons[weapon][0]))
  startLesson()
  check(tutorial.active&&!mobs.some(m=>m.body.visible))
  check(battle.items[0].id===weapon&&runRules.boost()===0)

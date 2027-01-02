@@ -245,6 +245,7 @@ const onlineCity=(()=>{
    map.needsUpdate=true
   }
   rig.dress=p=>{
+   roles.shape(rig.body,heroIds[p.hero])
    const worn=p.worn||[],ids=p.cut||[]
    const hat=worn.includes('peak')||worn.includes('cap')
    const parts=talents.base(heroIds[p.hero],p.style,ids,hat,worn.includes('shades'))
@@ -347,14 +348,23 @@ const onlineCity=(()=>{
     }else districtRun.say(event.winner?name+' · Гравець #'+event.winner:'Боса здолано')
     continue
    }
-   if(event.stomp){battle.contact(event.stomp);continue}
+   if(event.stomp){
+    const reflected=battle.contact(event.stomp)
+    const boss=targets.find(a=>a.slot===event.slot&&a.spawn===event.spawn)
+    if(reflected&&boss)outbox.unshift({id:0,slot:event.slot,spawn:event.spawn,weapon:'thorns',damage:reflected})
+    continue
+   }
    if(event.defeated){
     districtRun.say('PvP · '+(++score)+' · Здолано гравця #'+event.defeated)
     continue
    }
    if(event.slot===-1){
     const hp=battle.hp
-    if(hp>0)battle.contact(event.damage)
+    const reflected=hp>0&&battle.contact(event.damage)
+    if(reflected&&!event.reflected){
+     const attacker=targets.find(a=>a.slot===-1&&a.id===event.from)
+     if(attacker)hit(attacker,reflected,'thorns')
+    }
     if(battle.hp<hp){
      districtRun.say('PvP · Атака гравця #'+event.from)
      if(!battle.hp)defeat=event.seq

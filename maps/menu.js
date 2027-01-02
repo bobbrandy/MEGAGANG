@@ -19,6 +19,7 @@ function selectHero(){
  menuPortrait.enter()
  lobby.style.setProperty('--tone',color)
  menuPortrait.tint(color)
+ roles.shape(hero,id)
  heroName=picker.value
  document.querySelector('#caption').firstChild.data=heroName.toUpperCase()
  const footer=document.querySelector('footer')
@@ -26,12 +27,23 @@ function selectHero(){
  outfit(i);bogdanLook(id==='bogdan',i);friendLook(id,i)
  equipmentRoom.wear(career.data.heroes[id])
  lightActor(hero);battle.preview()
- document.querySelector('#starter').textContent=arsenal.weapons[weapon][0]
- document.querySelector('#weaponInfo').textContent=arsenal.weapons[weapon][1]
+ document.querySelector('#starter').textContent=[roles.list[id]?.[1],arsenal.weapons[weapon][0]].filter(Boolean).join(' · ')
+ document.querySelector('#weaponInfo').textContent=roles.list[id]?.[2]||arsenal.weapons[weapon][1]
  document.querySelector('header small').textContent=heroName.toUpperCase()+' · ЦЕНТР'
 }
-// Keep save and network indices stable while the roster is temporarily closed.
-for(const option of picker.options)option.hidden=option.disabled=!option.defaultSelected
+const playable=Object.keys(roles.list)
+for(const [i,option] of [...picker.options].entries()){
+ const role=roles.list[heroIds[i]]
+ option.hidden=option.disabled=!role
+ if(role)option.text=role[0]
+}
+function cycleHero(delta){
+ if(lobby.classList.contains('ready'))return
+ const index=playable.indexOf(heroIds[picker.selectedIndex])
+ picker.selectedIndex=heroIds.indexOf(playable[(index+delta+playable.length)%playable.length])
+ selectHero()
+}
+document.querySelectorAll('.heroes button').forEach((btn,i)=>btn.onclick=()=>cycleHero(i?1:-1))
 picker.onchange=selectHero
 selectHero()
 function menu(open,training=tutorial.active){
@@ -62,6 +74,7 @@ lobby.onpointermove=e=>{
 lobby.onpointerleave=()=>menuPortrait.target.set(0,0)
 function preview(t){if(!document.querySelector('#salon[open]'))menuPortrait.draw(t)}
 function prepareRun(ready){
+ picker.disabled=ready
  lobby.classList.toggle('ready',ready)
  document.querySelector(ready?'#start':'#pickHero').focus({preventScroll:true})
 }
@@ -81,7 +94,8 @@ document.querySelector('#fullMenu').onclick=async()=>{
 window.addEventListener('keydown',e=>{
  if(lobby.hidden||document.getElementById('entry')||e.defaultPrevented||e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]'))return
  if(e.target.matches('select'))return
- if(e.code==='Escape'&&lobby.classList.contains('ready'))prepareRun(false)
+ if(e.code==='ArrowLeft'||e.code==='ArrowRight')cycleHero(e.code==='ArrowLeft'?-1:1)
+ else if(e.code==='Escape'&&lobby.classList.contains('ready'))prepareRun(false)
  else if(e.code==='KeyM'&&lobby.classList.contains('ready')){
   const site=document.querySelector('#spawnSite')
   site.focus()

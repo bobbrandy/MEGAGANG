@@ -9,15 +9,15 @@ const friendLook=(()=>{
   [.62,.56,.47,.29,.965,.025],
   [.52,.485,.391,.391,.976,.015],
   [.508,.38,.32,.32,.908,.01],
-  [.505,.435,.301,.301,.978,.015],
+  [.5,.5,.5,.5,1,0],
   [.509,.464,.32,.32,.963,.014],
   [.509,.47,.304,.304,.965,.018],
   [.5,.5,.34,.34,.94,.045]
  ]
- const faces=[...bogdanchikFaces,yodaFace,evgeniyFace,yarikFace,maksimFace,guitaristModel.face].map((src,i)=>{
+ const faces=[...bogdanchikFaces,yodaFace,mamkaFace,yarikFace,maksimFace,guitaristModel.face].map((src,i)=>{
   const [x,eye,left,right,chin,top]=landmarks[i]
-  const mat=portraitSurface(photo(src),i===5,i===5?'yarik':i>=3?'friend':'blond')
-  mat.customProgramCacheKey=()=> i===5?'yarikFace':i>=3?'friendFace':'blondFace'
+  const mat=portraitSurface(photo(src),i===5,i===5?'yarik':i===4?'blond':i>=3?'friend':'blond')
+  mat.customProgramCacheKey=()=> i===5?'yarikFace':i===4?'blondFace':i>=3?'friendFace':'blondFace'
   if(i===1)mat.color.setRGB(1.65,1.05,.86)
   if(i===2)mat.color.setRGB(1.28,1.55,1.64)
   return sections(model,rings,mat,(y,u,v,j)=>{

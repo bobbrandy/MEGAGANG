@@ -29,7 +29,7 @@ const battle=(()=>{
  const state={paused:false,icon,cooldown,preview,key,reset,update,kill,contact}
  const name=id=>arsenal.weapons[id][0]
  function cooldown(id){
-  return arsenal.weapons[id][3]
+  return arsenal.weapons[id][3]/(roles.is('bogdanchik')?1.3:1)
  }
  function preview(){
   const personal=startingWeapon()
@@ -51,7 +51,9 @@ const battle=(()=>{
   numbers.length=0;ui('.hits').replaceChildren()
   Object.assign(state,{elapsed:0,gainTime:0,gain:0,totalXp:0,items:[],hp:100,level:1,xp:0,need:3,kills:0,call:0,immune:0,paused:false})
   dialog.hidden=true;hud.classList.remove('hurt')
+  roles.reset()
   districtRun.setup(state)
+  state.capacity=state.heroId==='bogdanchik'?2:3
   if(tutorial.active){state.wave={...state.wave,count:0};state.immune=Infinity}
   preview()
   const starter=startingWeapon()
@@ -135,7 +137,7 @@ const battle=(()=>{
   ui('.healthTrack span').textContent=state.hp+' / '+state.maxHp
   ui('.runClock span').textContent=state.kills
   ui('.passive span').textContent=heroName
-  ui('.loadout').innerHTML=Array.from({length:3},(_,i)=>{
+  ui('.loadout').innerHTML=Array.from({length:state.capacity},(_,i)=>{
    const w=state.items[i]
    if(!w)return '<div class="vacant">+</div>'
    return '<div style="--accent:'+arsenal.weapons[w.id][5]+'">'+icon(w.id)+'<strong>'+w.rank+'</strong><i></i><span>'+name(w.id)+'</span></div>'
@@ -163,6 +165,7 @@ const battle=(()=>{
  }
  function kill(m){
   state.kills++
+  roles.summon()
   if(tutorial.active)return
   // The hidden trader still needs a stake for his personal starting weapon.
   if(state.heroId==='yoda'&&(state.kills-state.previousKills)%8===0)state.trash++
@@ -179,10 +182,12 @@ const battle=(()=>{
  }
  function contact(damage=10){
   if(state.godMode||state.immune>0||state.call>0)return
+  const before=state.hp
   const hit=Math.max(1,Math.round(damage*(1-state.gear.guard/100)*100)/100)
   sfx.play('hurt')
   state.hp=Math.max(0,state.hp-(revo.active?hit/2:hit));state.immune=1
   hud.classList.add('hurt');draw()
+  if(roles.is('evgeniy'))return (before-state.hp)*.3
  }
  function pause(title,subtitle,automatic=false){
   if(!automatic){keys={};document.exitPointerLock?.()}
@@ -193,6 +198,7 @@ const battle=(()=>{
  function offer(){
   sfx.play('level')
   state.xp-=state.need;state.level++;state.need=runRules.required(state.level)
+  if(roles.is('bogdan')){state.maxHp+=8;state.hp+=8}
   state.hp=Math.min(state.maxHp,state.hp+7)
   choices()
  }
@@ -201,10 +207,10 @@ const battle=(()=>{
   const automatic=autoChoice.checked&&!state.paused
   const limit=id=>id==='phone'||id==='coffee'?9:12+4*state.stage
   const rankOf=id=>state.items.find(w=>w.id===id)?.rank||0
-  const pool=(state.items.length<3?Object.keys(arsenal.weapons):state.items.map(w=>w.id))
+  const pool=(state.items.length<state.capacity?Object.keys(arsenal.weapons):state.items.map(w=>w.id))
    .filter(id=>id!=='crypto'&&personalWeaponAllowed(id,state.heroId)&&!state.banished.includes(id)&&rankOf(id)<limit(id))
   if(!pool.length){resume();return}
-  pause('Вибери зброю','РІВЕНЬ '+state.level+'　 /　 ЗБРОЯ '+state.items.length+'/3',automatic)
+  pause('Вибери зброю','РІВЕНЬ '+state.level+'　 /　 ЗБРОЯ '+state.items.length+'/'+state.capacity,automatic)
   function pick(list){
    const all=list.filter(id=>pool.includes(id))
    const fresh=all.filter(id=>!exclude.includes(id))
@@ -214,7 +220,7 @@ const battle=(()=>{
    pool.splice(pool.indexOf(id),1);return id
   }
   // A short-range start should always have a way to reach distant opponents.
-  const short=state.items.length<3&&state.items.every(w=>arsenal.weapons[w.id][4]<10)
+  const short=state.items.length<state.capacity&&state.items.every(w=>arsenal.weapons[w.id][4]<10)
   const ids=[]
   if(short){
    const ranged=pick(pool.filter(id=>arsenal.weapons[id][4]>=16))

@@ -12,10 +12,10 @@ with sync_playwright() as pw:
     page.evaluate("""()=>{
       const check=(v,msg)=>{if(!v)throw Error(heroName+' '+msg)}
       const click=q=>document.querySelector(q).click()
-      check(heroIds.length===8 && picker.length===8 && picker.disabled && heroName==='Бидло','picker')
-      check([...picker.options].filter(o=>!o.disabled&&!o.hidden).length===1,'visible roster')
+      check(heroIds.length===8 && picker.length===8 && !picker.disabled && heroName==='Бидло','picker')
+      check([...picker.options].filter(o=>!o.disabled&&!o.hidden).length===6,'visible roster')
       for(const code of ['ArrowLeft','ArrowRight'])document.body.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true}))
-      check(heroIds[picker.selectedIndex]==='yarik','locked hero')
+      check(heroIds[picker.selectedIndex]==='yarik','hero cycle')
       // Exercise the archived profiles directly to protect existing saves.
       const profiles=new Set()
       for(const id of heroIds){

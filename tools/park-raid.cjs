@@ -21,9 +21,15 @@ function createRaid(pose,slot,reward,filename){
    team.set(p.account,p)
    for(const h of hits){
     if(h?.id!==0||h.slot!==slot||h.spawn!==spawn||!(h.damage>0&&Number.isFinite(h.damage)))continue
-    const reach=range.get(h.weapon)
-    if(!reach||distance(p.state,pos)>reach+4||now-(p.raidHit||0)<180)continue
-    p.raidHit=now;p.raidSpawn=spawn;p.raidSlot=slot
+    if(h.weapon==='thorns'){
+     if(p.state.hero!==0||p.stompSlot!==slot||now-p.stomp>2000||h.damage>10.5)continue
+     p.stompSlot=null
+    }else{
+     const reach=range.get(h.weapon)
+     if(!reach||distance(p.state,pos)>reach+4||now-(p.raidHit||0)<180)continue
+     p.raidHit=now
+    }
+    p.raidSpawn=spawn;p.raidSlot=slot
     const fighters=[...team.values()].filter(q=>q.raidSpawn===spawn&&q.raidSlot===slot)
     hp=Math.max(0,hp-Math.min(100,h.damage))
     if(!hp){
@@ -42,7 +48,7 @@ function createRaid(pose,slot,reward,filename){
    }
    // Stomp every four seconds, with a windup visible on all clients.
    if(distance(p.state,pos)<9&&now%4000<550&&now-(p.stomp||0)>2000){
-    p.stomp=now;p.pending.push({seq:++p.seq,stomp:35})
+    p.stomp=now;p.stompSlot=slot;p.pending.push({seq:++p.seq,stomp:35,slot,spawn})
    }
   }
   return {...pos,hp,maxHp,spawn,ready:!!ready,count:team.size,phase:now%4000}

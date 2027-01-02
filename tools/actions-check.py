@@ -12,7 +12,7 @@ document.querySelector('#arsenalOpen').click()
 renderer.setSize(480,300)
 const list=document.querySelector('#weaponList')
 if([...list.options].some(o=>o.value==='crypto'))throw Error('personal weapon leaked')
-if(list.value!=='desk'||heroName!=='Євгеній'||picker.selectedIndex!==0)throw Error('desk selection')
+if(list.value!=='desk'||heroName!=='Мамка'||picker.selectedIndex!==0)throw Error('desk selection')
 for(let k=0;k<36;k++)showroom.advance(k*50,.05)
 if(!deskMode.seated||battle.damageByWeapon.desk!==4)throw Error('desk demo')
 // Target the two sector boundaries and the area immediately outside them.

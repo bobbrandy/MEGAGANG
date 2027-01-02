@@ -134,6 +134,7 @@ const combatFX=(()=>{
   // The flash rewards turning to face the boss at short range.
   if(id==='camera'&&m.boss)damage*=1.5
   const dealt=Math.min(m.hp,damage)
+  if(id!=='thorns')roles.leech(dealt)
   battle.damageByWeapon[id]=(battle.damageByWeapon[id]||0)+dealt
   if(!battle.demo)battle.damageAt(q,dealt,color)
   m.flash=.25
@@ -241,7 +242,8 @@ const combatFX=(()=>{
     m.strike(dist)
     recoil.time=.34
     recoil.direction.set(p.x-q.x,0,p.z-q.z).normalize()
-    battle.contact(m.boss?battle.wave.damage+7:Math.round(battle.wave.damage*(m.elite?1.3:1)))
+    const reflected=battle.contact(m.boss?battle.wave.damage+7:Math.round(battle.wave.damage*(m.elite?1.3:1)))
+    if(reflected){hit(m,reflected,gold,'thorns');if(!m.body.visible)continue}
    }
    const contactIn=visible?Math.max(battle.immune,(dist-1.12)/speed):Infinity
    m.flash-=dt
@@ -263,6 +265,7 @@ const combatFX=(()=>{
   const priority=m=>m.boss?0:1
   targets.sort((a,b)=>priority(a.m)-priority(b.m)||a.dist-b.dist)
   exposure=Math.max(0,exposure-dt)
+  if(!transport.locked)roles.step(dt,targets,hit,gold)
   pastryTrap.step(dt,hit)
   deskMode.step(dt,targets,hit)
   casting.step(dt,targets,({id,target,damage})=>{
