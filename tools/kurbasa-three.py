@@ -108,6 +108,10 @@ for t in (-9.48,-6.12,3.44,7.34):
     bar(t,.551,5.04,2.16,.11,.52,'625d51')
 for t in (-11.6,11.6):
     rod((t,.24,1.04),(t,.24,4.46),.065,iron)
+for side in (-1,1):
+    x=side*2.39
+    bar(x,.8,2.37,.23,.17,.51,dark)
+    bar(x,.907,2.37,.164,.067,.39,'ebdcb8')
 finish('kurbasaThreeHouse','building')
 
 for j in range(6):
@@ -125,5 +129,10 @@ for s in (-1,1):
         bar(t,1.17,.23,.96,1.13,.77,'714e43')
         bar(t,1.17,.64,1.02,1.21,.085,'b2a08a')
         bar(t,1.17,.69,.9,1.07,.052,'554b3c')
+        for k in range(5):
+            u=t+.28*cos(k*2.51)
+            v=1.17+.36*sin(k*2.51)
+            rod((u,v,.7),(u+.05*cos(k),v,.96+.082*sin(t+k)),.147,
+                ('586737','677840','788048')[k%3],r2=.077,n=5)
 finish('kurbasaThreeSite','site')
 export('kurbasa-three-108639482.blend','kurbasaThreeKit')

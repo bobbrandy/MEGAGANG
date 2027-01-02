@@ -74,6 +74,9 @@ for i,(x,y) in enumerate(plan):
         awning=set(bm.verts)
         bar(18.45,1.05,2.52,3.54,2.12,.13,'4d505c')
         for vertex in set(bm.verts)-awning:vertex.co.z-=.21*(vertex.co.y-1)
+        for x0 in (16.71,17.58,18.45,19.32,20.19):
+            rod((x0,.11,2.78),(x0,2.1,2.37),.026,iron,n=5)
+        bar(18.45,2.12,2.27,3.61,.083,.15,iron)
         for t in (17.04,19.86):rod((t,.52,1.8),(t,1.97,2.22),.044,iron)
     rotate(before,atan2(v-y,u-x),x,y)
 for indices in faces:
@@ -97,6 +100,8 @@ for j in range(3):
 for s in (-1,1):
     bar(2.28+s*.89,1.2,.19,.085,.47,.47,iron)
     bar(2.28+s*.89,.84,.59,.074,.08,.71,iron)
+    rod((2.28+s*.89,1.39,.45),(2.28+s*.89,1.39,.69),.033,iron)
+    rod((2.28+s*.89,1.39,.69),(2.28+s*.89,.84,.69),.035,iron)
 # Keep the mapped footway 1.56 m from the wall clear.
 for vertex in set(bm.verts)-before:
     vertex.co.y-=.59

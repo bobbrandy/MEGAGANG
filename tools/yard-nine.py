@@ -35,6 +35,11 @@ for k,(u,v) in enumerate(plan):
             bar(t,.34,1.23,1.34,.06,2.35,'45605c')
             bar(t+.42,.41,1.07,.06,.12,.43,cream)
             bar(t,.82,2.63,2.53,1.78,.18,'827b71')
+            bar(t-.97,.16,1.61,.22,.21,.36,'34383b')
+            for n in range(3):bar(t-.97,.274,1.66-n*.058,.127,.02,.018,cream)
+            bar(t,.55,2.51,.57,.27,.078,'f2e5c4')
+            for side in (-1,1):
+                bar(t+side*1.13,1.68,2.66,.08,.096,.23,iron)
         for floor in range(int(stair),levels):
             z=floor*h/levels
             c=cream if (floor+b+k)%6 else '79614f'
@@ -63,5 +68,8 @@ for t in doors:
     for m in range(6):bar(t,.4+m*.8,.012,2.41,.789,.068,'a69f95')
     for side in (-1,1):
         for m in range(3):bar(t+side*(1.9+m*1.2),2.72,.085,1.18,.16,.21,'958c81')
+        bar(t+side*2.28,1.47,.112,2.01,1.98,.25,'77604c')
+        for m in range(4):
+            bar(t+side*(1.55+m*.48),1.42,.37,.53,1.48,.5+.18*sin(m+t),'60723e')
 finish(key+'Site','site')
 export(f'{key}-{osm}.blend',key+'Kit')
