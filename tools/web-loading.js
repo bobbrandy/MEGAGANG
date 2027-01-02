@@ -1,6 +1,15 @@
 (()=>{
  const view=document.getElementById('waitWeb')
- const total=document.querySelectorAll('link[as=image]').length
+ if(matchMedia('(pointer: coarse)').matches||(navigator.maxTouchPoints>0&&matchMedia('(hover: none)').matches)){
+  window.phoneTextures=webTextures
+ }
+ const urls=new Set(window.phoneTextures?Object.values(webTextures):Object.keys(webTextures))
+ for(const href of urls){
+  const link=document.createElement('link')
+  Object.assign(link,{rel:'preload',as:'image',crossOrigin:'anonymous',href})
+  document.head.append(link)
+ }
+ const total=urls.size
  const loaded=new Set()
  const observer=new PerformanceObserver(list=>{
   if(!view.isConnected){observer.disconnect();return}
