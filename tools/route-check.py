@@ -1664,7 +1664,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["kotTwin"] and results["kotFlight"]
  assert results["kotGarage"]
  assert results["retailFront"]
- assert results["sotniCourts"]==[True]*245
+ assert results["sotniCourts"]==[True]*258
  assert results["central15Doors"]==[True,True] and results["central15Trees"]
  assert len(results["hotelSprint"])==2 and all(24<d<24.15 for d in results["hotelSprint"])
  assert all(clear and step<.19 for clear,step in results["centralHotel"])
@@ -1709,9 +1709,9 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["printDoors"])
  assert all(results["holubynaWalks"])
  assert len(results["laneDoors"])==5 and all(ok for _,ok in results["laneDoors"])
- assert results["westGates"]=={"clear":57,"blocked":[]}
+ assert results["westGates"]=={"clear":58,"blocked":[]}
  assert results["zamkovaEast"]==[284906175,284906177]
- assert results["southEastGates"]=={"clear":72,"blocked":[]}
+ assert results["southEastGates"]=={"clear":73,"blocked":[]}
  assert results["crossingEnds"]==[True]
  assert len(results["millWalks"])==3 and all(not d["blocked"] and d["delta"]<.07 for d in results["millWalks"])
  assert results['palaceGarden']
@@ -1780,7 +1780,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert sorted(results["smoliana"])==[[i,0,True,True] for i in [1,2,3,4,5,6,7,9]]
  assert results["hotelCourt"]
  assert results["squareShopsOpen"]==[True]*3
- assert results["squareDoors"]==[True]*289
+ assert results["squareDoors"]==[True]*302
  assert all(results["eastStreets"])
  assert all(results["clinicAccess"]) and results["crystalFront"],(results["clinicAccess"],results["crystalFront"])
  assert all(not b and abs(h-3.1)<.01 for _,_,b,h in results["marketBays"]),results["marketBays"]

@@ -736,6 +736,19 @@ function batch(geo,color,x,y,z,angle=0){
 <script src="assets/edgeFrank23Kit.js"></script>
 <script src="assets/edgeDiamondKit.js"></script>
 <script src="assets/edgeCourtKit.js"></script>
+<script src="assets/cyHallKit.js"></script>
+<script src="assets/cyEastKit.js"></script>
+<script src="assets/cyWestKit.js"></script>
+<script src="assets/cyNorthKit.js"></script>
+<script src="assets/cyDepotKit.js"></script>
+<script src="assets/cy23Kit.js"></script>
+<script src="assets/cy80Kit.js"></script>
+<script src="assets/cyKioskKit.js"></script>
+<script src="assets/cyShedKit.js"></script>
+<script src="assets/cyLinkKit.js"></script>
+<script src="assets/cyLongKit.js"></script>
+<script src="assets/cy22Kit.js"></script>
+<script src="assets/cy24Kit.js"></script>
 <script src="assets/pressYardKit.js"></script>
 <script src="assets/komShedKit.js"></script>
 <script src="assets/komDepotKit.js"></script>
@@ -968,7 +981,7 @@ for(let [k,d,levels,bridge,id,kind] of data){
  details(id,kind,points,h,roof,heights)
 }
 // These plots use avenue collision rings and the centre's Blender renderer.
-const borderCourts=new Map([[1450768120,3.23],[279437493,3.62],[279437494,6.12],[279382363,3.26],[287755274,3.54],[287755273,3.33],[287755272,6.14],[284913886,3.41]])
+const borderCourts=new Map([[279441852,3.22],[279441854,3.36],[1450768120,3.23],[279437493,3.62],[279437494,6.12],[279382363,3.26],[287755274,3.54],[287755273,3.33],[287755272,6.14],[284913886,3.41]])
 for(const [id,,,,ring] of avenueData.homes){
  if(!borderCourts.has(id))continue
  const points=[]

@@ -325,7 +325,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 98661731,-739.4,-1584.66,49.8117427,30.0947868,-1/-2,,,yes,738.64,,,,game,,base,,
 98662830,714.46,309.64,49.7947115,30.1149785,0/0,вулиця Ярослава Мудрого,7,apartments,718.76,5,,,game,https://ua.m2bomber.com/building/48951725-7/view/bilocerkivskii-raion-aroslava-mudrogo-vulica-7,mint7,disputed,tested
 98662985,998.24,105.17,49.7965499,30.1189198,0/0,вулиця Ярослава Мудрого,26,apartments,939.73,5,,,game,https://ua.m2bomber.com/obj/1398086998/view/flat-sell/bilocerkivskii-raion-11-11913383/prodaz-1k-kvartiri-29-kv-m-na-vul-aroslava-mudrogo-26-id-34757059,mudroho26,partial,tested
-98662986,897.03,252.27,49.7952273,30.117514,0/0,,,yes,214.1,,,,game,,base,,
+98662986,897.03,252.27,49.7952273,30.117514,0/0,,,yes,214.1,,,,game,,cyHall,estimated,tested
 98662987,1095.57,31.62,49.7972111,30.1202715,1/0,вулиця Ярослава Мудрого,36,yes,1200.23,,,,game,,base,,
 98662989,909.31,326.55,49.7945594,30.1176846,0/0,вулиця Шевченка,7,yes,351.33,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118048%2C49.794564&panorama%5Bdirection%5D=318%2C5&panorama%5Bfull%5D=true,lepsza,partial,tested
 98663057,1120.84,-9.72,49.7975828,30.1206225,1/-1,вулиця Ярослава Мудрого,38/14,yes,652.77,,,,game,,base,,
@@ -1104,9 +1104,9 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 132535620,-1109.2,-2032.5,49.8157692,30.0896509,-2/-3,,,yes,333.41,,,,game,,base,,
 132543546,1294.37,835.88,49.7899802,30.1230325,1/0,вулиця Шевченка,58,kindergarten,1612.46,,,,game,,base,,
 132563008,527.36,377.52,49.7941012,30.11238,0/0,,,yes,113.95,,,,game,,pathCafe,estimated,tested
-132564101,669.02,494.64,49.7930482,30.1143474,0/0,,,yes,210.87,,,,game,,base,,
-132564102,656.8,504.79,49.792957,30.1141777,0/0,,,yes,204.16,,,,game,,base,,
-132564103,652.21,486.42,49.7931221,30.114114,0/0,,,yes,160.49,,,,game,,base,,
+132564101,669.02,494.64,49.7930482,30.1143474,0/0,,,yes,210.87,,,,game,,cyEast,estimated,tested
+132564102,656.8,504.79,49.792957,30.1141777,0/0,,,yes,204.16,,,,game,,cyWest,estimated,tested
+132564103,652.21,486.42,49.7931221,30.114114,0/0,,,yes,160.49,,,,game,,cyNorth,estimated,tested
 132570064,-1436.09,-2339.58,49.81853,30.0851109,-2/-3,вулиця Миру,10-А,yes,890.19,,,,game,,base,,
 132571006,6696.67,216.52,49.7955487,30.1980613,6/0,,,yes,629.81,,,,game,,base,,
 132571398,-2279.09,-5003.61,49.8424818,30.0734032,-3/-6,,,yes,976.9,,,,game,,base,,
@@ -1345,7 +1345,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 140987238,5770.33,1924.92,49.7801888,30.185196,5/1,,,yes,72.14,1,,,game,,base,,
 141198975,-4143.7,-1230.01,49.8085542,30.0475069,-5/-2,вулиця Гайок,3,apartments,1106.88,4,,,game,,lowrise,,
 141244579,576.84,621.85,49.7919045,30.1130671,0/0,,,yes,436.8,,,,game,,base,,
-141244581,590.09,653.15,49.7916231,30.1132512,0/0,,,yes,305.73,,,,game,,base,,
+141244581,590.09,653.15,49.7916231,30.1132512,0/0,,,yes,305.73,,,,game,,cyDepot,estimated,tested
 141253196,5598.99,1738.54,49.7818646,30.1828164,5/1,,,industrial,1631.97,,,,game,,base,,
 141326386,2731.08,49.66,49.7970489,30.142986,2/0,Рибна вулиця,2,yes,922.42,,,,game,,base,,
 141334160,-2550.66,-2873.81,49.8233332,30.0696315,-3/-3,,,dormitory,1118.18,,,,game,,base,,
@@ -1412,7 +1412,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 154269160,3172.42,1824.21,49.7810944,30.1491153,3/1,вулиця Марії Примаченко,84,kindergarten,741.2,,,,game,,base,,
 154283268,820.87,520.98,49.7928114,30.1164563,0/0,Млинова вулиця,15,apartments,336.15,2,,,game,,millFifteen,partial,tested
 154283269,774.25,660.31,49.7915587,30.1158089,0/0,Млинова вулиця,21/2,yes,156.75,,,,game,,mlSalon,partial,tested
-154283270,771.17,679.75,49.7913839,30.1157661,0/0,Млинова вулиця,23,house,206.24,,,,game,,base,,
+154283270,771.17,679.75,49.7913839,30.1157661,0/0,Млинова вулиця,23,house,206.24,,,,game,,cy23,partial,tested
 154283273,844.23,419.58,49.793723,30.1167808,0/0,Млинова вулиця,7,apartments,179.94,2,,,game,,millSeven,partial,tested
 154283274,835.63,439.46,49.7935443,30.1166613,0/0,Млинова вулиця,9,yes,208.82,,,,game,,millNine,partial,tested
 154283275,861.26,432.29,49.7936087,30.1170172,0/0,вулиця Петра Лебединцева,,yes,209.9,,,,game,,lebStreetStore,estimated,tested
@@ -3096,8 +3096,8 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 279441845,20.4,1031.13,49.7882247,30.1053391,0/1,вулиця Степана Бандери,16,detached,84.56,,,,game,,bandery,estimated,
 279441847,31.29,1013.86,49.78838,30.1054904,0/1,вулиця Степана Бандери,18,detached,43.5,,,,game,,bandery,estimated,
 279441849,38.53,1006.05,49.7884502,30.1055909,0/1,вулиця Степана Бандери,20,detached,40.87,,,,game,,bandery,estimated,
-279441852,51.65,997.38,49.7885282,30.1057732,0/0,вулиця Степана Бандери,22,detached,59.91,,,,game,,bandery,estimated,
-279441854,63.35,986.57,49.7886254,30.1059356,0/0,вулиця Степана Бандери,24,detached,65.65,,,,game,,bandery,estimated,
+279441852,51.65,997.38,49.7885282,30.1057732,0/0,вулиця Степана Бандери,22,detached,59.91,,,,game,,cy22,estimated,tested
+279441854,63.35,986.57,49.7886254,30.1059356,0/0,вулиця Степана Бандери,24,detached,65.65,,,,game,,cy24,estimated,tested
 279441856,80.23,978.67,49.7886964,30.10617,0/0,вулиця Степана Бандери,26,detached,89.58,,,,game,,bandery,estimated,
 279441858,92.69,968.01,49.7887922,30.1063432,0/0,вулиця Степана Бандери,28,detached,107.11,,,,game,,edgeBand,estimated,tested
 279441860,-10.48,989.7,49.7885972,30.1049103,-1/0,вулиця Дружби,7/30,detached,123.66,,,,game,,base,,
@@ -12001,7 +12001,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 430788971,2679.19,-547.05,49.8024138,30.1422652,2/-1,вулиця Луки Долинського,1-Б,apartments,299.97,2,,,game,,lowrise,,
 431283796,595.51,99.55,49.7966004,30.1133265,0/0,Комендантська вулиця,7,detached,53.21,,,,game,,komSeven,estimated,tested
 431502463,-1881.09,-376.5,49.8008805,30.0789307,-2/-1,вулиця Героїв УПА,124,detached,71.48,,,,game,,base,,
-431573712,226.55,53.25,49.7970167,30.1082022,0/0,вулиця Героїв Небесної Сотні,80,detached,91.61,,,,game,,base,,
+431573712,226.55,53.25,49.7970167,30.1082022,0/0,вулиця Героїв Небесної Сотні,80,detached,91.61,,,,game,,cy80,estimated,tested
 431573713,166.1,13.85,49.7973709,30.1073627,0/0,Гетьманська вулиця,16,detached,97.07,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107413%2C49.797188&panorama%5Bdirection%5D=19.780146%2C4&panorama%5Bfull%5D=true,hetman16,estimated,tested
 431573714,-23.88,-217.34,49.7994494,30.1047243,-1/-1,Гетьманська вулиця,122,detached,119.84,,,,game,,base,,
 434519910,-1867.26,412.36,49.7937879,30.0791228,-2/0,Абрикосовий провулок,,detached,141.91,,,,game,,base,,
@@ -14280,11 +14280,11 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 1058019869,532.72,295.36,49.7948399,30.1124544,0/0,,,yes,41.1,,,,game,https://commons.wikimedia.org/wiki/File:Парк_імені_Тараса_Шевченка_(Біла_Церква)._Вхід.jpg,parkArches,partial,tested
 1058021519,529.66,458.42,49.7933738,30.1124119,0/0,,,yes,94.52,,,,game,,roundRide,estimated,tested
 1058021521,609.09,244.44,49.7952976,30.1135151,0/0,,,yes,123.47,,,,game,,kurbasa,estimated,tested
-1058021522,636.76,273.47,49.7950367,30.1138994,0/0,,,yes,41.49,,,,game,,base,,
+1058021522,636.76,273.47,49.7950367,30.1138994,0/0,,,yes,41.49,,,,game,,cyKiosk,estimated,tested
 1058021525,717.85,247.88,49.7952668,30.1150256,0/0,,,garages,873.57,,,,game,,marketLong,estimated,tested
 1058021526,754.23,270.29,49.7950653,30.1155309,0/0,,,yes,143.39,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.115919%2C49.795009&panorama%5Bdirection%5D=268%2C4&panorama%5Bfull%5D=true,cupWing,partial,tested
 1058021527,729.65,238.61,49.7953501,30.1151895,0/0,,,garages,190.61,,,,game,,marketShort,estimated,tested
-1058021528,715.28,216.06,49.7955528,30.1149898,0/0,,,yes,64.94,,,,game,,base,,
+1058021528,715.28,216.06,49.7955528,30.1149898,0/0,,,yes,64.94,,,,game,,cyShed,estimated,tested
 1058023684,404.76,545.65,49.7925895,30.1106773,0/0,,,garages,449.29,,,,game,,garageRow,estimated,tested
 1058023685,367.61,567.86,49.7923898,30.1101613,0/0,,,garages,257.09,,,,game,,garageRow,estimated,tested
 1058024646,899.31,310.91,49.7947001,30.1175457,0/0,,,yes,185.06,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.116938%2C49.794716&panorama%5Bdirection%5D=125%2C4&panorama%5Bfull%5D=true,radonWing,partial,tested
@@ -15373,8 +15373,8 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 1074775575,3897.21,1335.47,49.7854884,30.1591815,3/1,,,retail,1099.2,,,,game,,base,,
 1074775576,3710.22,1301.9,49.7857903,30.1565845,3/1,,,retail,1138.24,,,,game,,base,,
 1075301898,5038.92,1673.27,49.7824514,30.1750379,5/1,,,industrial,2142.27,,,,game,,base,,
-1075662273,510.47,662.35,49.7915404,30.1121455,0/0,,,yes,45.25,,,,game,,base,,
-1075662276,527.84,776.7,49.7905122,30.1123866,0/0,,,yes,520.68,,,,game,,base,,
+1075662273,510.47,662.35,49.7915404,30.1121455,0/0,,,yes,45.25,,,,game,,cyLink,estimated,tested
+1075662276,527.84,776.7,49.7905122,30.1123866,0/0,,,yes,520.68,,,,game,,cyLong,estimated,tested
 1075662279,614.84,648.93,49.791661,30.113595,0/0,,,yes,135.08,,,,game,,mlYard,estimated,tested
 1075662280,621.03,674.24,49.7914335,30.1136809,0/0,,,retail,361.26,,,,game,,mlRetail,estimated,tested
 1075662281,647.02,683.83,49.7913472,30.1140419,0/0,,,yes,222.24,,,,game,,mlPawn,partial,tested

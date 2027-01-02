@@ -5,6 +5,19 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 98662986:['cyHall',cyHallKit,cyHallPlot,1],
+ 132564101:['cyEast',cyEastKit,cyEastPlot,1],
+ 132564102:['cyWest',cyWestKit,cyWestPlot,0],
+ 132564103:['cyNorth',cyNorthKit,cyNorthPlot,3],
+ 141244581:['cyDepot',cyDepotKit,cyDepotPlot,3],
+ 154283270:['cy23',cy23Kit,cy23Plot,0],
+ 431573712:['cy80',cy80Kit,cy80Plot,0],
+ 1058021522:['cyKiosk',cyKioskKit,cyKioskPlot,0],
+ 1058021528:['cyShed',cyShedKit,cyShedPlot,1],
+ 1075662273:['cyLink',cyLinkKit,cyLinkPlot,2],
+ 1075662276:['cyLong',cyLongKit,cyLongPlot,2],
+ 279441852:['cy22',cy22Kit,cy22Plot,3],
+ 279441854:['cy24',cy24Kit,cy24Plot,3],
  279382366:['edgeKot26',edgeKot26Kit,edgeKot26Plot,1,edgeKot26Height],
  279382367:['edgeKot28',edgeKot28Kit,edgeKot28Plot,1,edgeKot28Height],
  279441858:['edgeBand',edgeBandKit,edgeBandPlot,3,edgeBandHeight],
@@ -280,7 +293,7 @@ function addSotniCourt(id,edges,[x,z]){
  if(name==='holubWorks'){
   facadePart(name+'Stairs',x,0,z)
   squareStairs.push({e,centre:doors[0],width:4.01,d:3.55,n:7,rise:.16,base:pad})
- }else if(name.startsWith('nech')||name.startsWith('lebLane')||name.startsWith('lebStreet')||/^(lane|frank|nadr|kot|zal|dru|zc|ml|edge)/.test(name)||name.startsWith('pek')||name.startsWith('holub')||name.startsWith('sim')){
+ }else if(name.startsWith('nech')||name.startsWith('lebLane')||name.startsWith('lebStreet')||/^(lane|frank|nadr|kot|zal|dru|zc|ml|edge|cy)/.test(name)||name.startsWith('pek')||name.startsWith('holub')||name.startsWith('sim')){
   for(const t of ({frank4:[2.2,11.8],lane3:[5.6],nadr40:[6.5],pek7:[1.07],pek9:[8.95],pek13:[12.3,18.3],pek6:[4.8],pek15:[2.5],holub15:[4.2],simFive:[1.37],simSeven:[3.8,18.1],simNine:[2.17],simEight:[10.23],lebStreetFive:[1.9],lebStreetSeven:[9.5],lebStreetFour:[1.6],lebLaneSeven:[2.15,6.8],lebLaneEleven:[8.4],nechFour:[1.24,9.89],nechSix:[1.42],nechThree:[1.65],nechFive:[10.7]})[name]||[]){
    const [u,v]=e.at(t,2.24)
    if(free(u,v))plantTree(u,v,1,6.11+t*.22,t)
