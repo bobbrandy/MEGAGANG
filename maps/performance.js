@@ -140,6 +140,7 @@ async function warmWebScene(){
   updateGrass(p)
   try{
    for(const index of roster.keys()){
+    if(picker.options[index].disabled)continue
     picker.selectedIndex=index;selectHero()
     for(let i=0;i<classes.length;i++){
      choose(i)

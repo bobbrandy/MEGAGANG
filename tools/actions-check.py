@@ -6,7 +6,7 @@ chrome=os.environ.get('CHROME') or shutil.which('chromium') or '/Applications/Go
 code="""
 scene.requestPointerLock=()=>{}
 document.querySelector('#enterGuest').click()
-if(heroName!=='Ярік'||startingWeapons()[0]!=='beer')throw Error('first hero')
+if(heroName!=='Бидло'||startingWeapons()[0]!=='beer')throw Error('first hero')
 picker.selectedIndex=heroIds.indexOf('evgeniy');picker.onchange()
 document.querySelector('#arsenalOpen').click()
 renderer.setSize(480,300)

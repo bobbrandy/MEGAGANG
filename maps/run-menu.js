@@ -101,7 +101,7 @@ function pauseRun(action=null){
   'Рівень '+battle.level+'　·　'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'　·　Здоров’я '+battle.hp
  resumeButton.textContent=action?'Скасувати':'Продовжити'
  confirmButton.hidden=!action
- confirmButton.textContent=action==='restart'?'Почати новий забіг':'До вибору героя'
+ confirmButton.textContent=action==='restart'?'Почати новий забіг':'До меню'
  runMenu.querySelector('div').hidden=!!action
  if(!runMenu.open){pausedAt=performance.now();runMenu.showModal()}
  if(tutorial.active){
@@ -111,9 +111,9 @@ function pauseRun(action=null){
   if(!action)runMenu.querySelector('p').textContent='Тренування можна повторити будь-коли.'
   if(tutorial.complete){
    runMenu.querySelector('h2').textContent='Навчання завершено!'
-   runMenu.querySelector('p').textContent='Ти здолав обох суперників. Тепер вибери героя та місце старту для першого забігу.'
+   runMenu.querySelector('p').textContent='Ти здолав обох суперників. Тепер вибери місце старту для першого забігу.'
    runMenu.querySelector('div').hidden=true
-   resumeButton.textContent='До вибору героя'
+   resumeButton.textContent='До меню'
   }
  }
  resumeButton.focus()
