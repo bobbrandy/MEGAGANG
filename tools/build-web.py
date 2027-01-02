@@ -1,7 +1,7 @@
 """Build the browser edition with Python 3.12 and Pillow."""
 from pathlib import Path
 from menu_fonts import embed_menu_fonts, web_menu_fonts
-import base64, gzip, hashlib, io, re
+import json, base64, gzip, hashlib, io, re
 from PIL import Image
 root=Path(__file__).resolve().parents[1]
 src=root/'maps'
@@ -14,7 +14,7 @@ def asset(data,ext):
         (out/(name+'.gz')).write_bytes(gzip.compress(data,mtime=0))
     return name
 
-images=[]
+images={}
 def texture(m):
     im=Image.open(io.BytesIO(base64.b64decode(m[1])))
     limit=2048 if path.endswith('skyPhoto.js') else 768 if 'Diffuse' in path or 'nor_gl' in path or 'masonry' in path else 1024
@@ -22,7 +22,13 @@ def texture(m):
     buf=io.BytesIO()
     im.save(buf,'WEBP',quality=76,method=4)
     name=asset(buf.getvalue(),'webp')
-    images.append(name)
+    if max(im.size)>512:
+        im.thumbnail((512,512),Image.Resampling.LANCZOS)
+        buf=io.BytesIO()
+        im.save(buf,'WEBP',quality=76,method=4)
+        images[name]=asset(buf.getvalue(),'webp')
+    else:
+        images[name]=name
     return name
 
 # Freeze dependencies before encoding images while other editors update the map.
@@ -54,14 +60,18 @@ code=code.replace('loop(0)',"""THREE.DefaultLoadingManager.onLoad=()=>{
 }""")
 for hook in ['webPreview(t);','webFrame(t-pausedDuration-last)','onresize=webResize','combat(dt);webRadar(t)','waitWeb']:
     if hook not in code: raise RuntimeError('Missing browser adaptation: '+hook)
-game=asset((web_menu_fonts(src)+code).encode(),'js')
+adapter="""if(window.phoneTextures){
+ THREE.DefaultLoadingManager.setURLModifier(url=>window.phoneTextures[url]||url)
+}
+"""
+game=asset((adapter+web_menu_fonts(src)+code).encode(),'js')
 sources["street.css"]=re.sub(rb"@font-face\{[^}]*\}",b"",sources["street.css"])
 page=page.split('<script')[0].replace('<title>', '<link rel="icon" href="data:,"><title>')
 page=re.sub(r'<link rel="stylesheet" href="([^"]+)">',lambda m:'<style>'+sources[m[1]].decode()+'</style>',page)
 preloads=''.join(f'<link rel="preload" as="script" href="{script}">' for script in [three,game])
-page=page.replace('<body', preloads+''.join(f'<link rel="preload" as="image" crossorigin="anonymous" href="{img}">' for img in images)+'<body')
+page=page.replace('<body', preloads+'<body')
 page+='<div id="waitWeb" style="position:fixed;inset:0;display:grid;place-items:center;background:#171428;color:#ffdc43;font:bold 22px system-ui;z-index:9999">МІСТО ДОБРА · Загрузка города…</div>'
-loading=asset((root/'tools/web-loading.js').read_bytes(),'js')
+loading=asset(('const webTextures='+json.dumps(images)+';\n').encode()+(root/'tools/web-loading.js').read_bytes(),'js')
 page+=f'<script src="{loading}"></script><script defer src="{three}"></script><script defer src="{game}"></script>'
 page=embed_menu_fonts(page,src)
 page+='<!--\n'+(src/'LICENSE-three.txt').read_text()+'\n-->'

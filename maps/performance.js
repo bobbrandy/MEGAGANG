@@ -79,7 +79,11 @@ async function startScene(){
   wait.style.cssText='position:fixed;inset:0;display:grid;place-items:center;background:#171428;color:#ffdc43;font:bold 22px system-ui;z-index:9999'
   document.body.append(wait)
  }
- try{await warmWebScene()}
+ // On phones upload only the models visible in the first frame.
+ if(touchMode&&webLight.checked){
+  webWarming=false
+  webResize()
+ }else try{await warmWebScene()}
  catch(error){console.warn('Пропущено підготовку сцени',error)}
  requestAnimationFrame(t=>{
   last=t
