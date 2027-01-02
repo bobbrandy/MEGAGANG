@@ -11,6 +11,10 @@ from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '287755274':('nadr39',0,3.54,'bc856b','524847',3,2,'385d43'),
+ '287755273':('nadr41',0,3.33,'d7d2c7','515963',4,1,'4c6056'),
+ '287755272':('frank37',0,6.14,'eee9dd','993b35',3,1,'392e31'),
+ '284913886':('frank10',0,3.41,'e5dcc9','746657',3,0,'666155'),
  '287953603':('nadr38',1,3.21,'eeeae2','9a9181',4,3,None),
  '287953594':('nadr48',2,3.46,'edeadf','257153',3,2,'514138'),
  '287953591':('nadr50',2,3.26,'d98269','817565',3,1,'397352'),
@@ -100,7 +104,14 @@ osm=scene['osm']=sys.argv[1]
 key,index,h,wall,cap,count,entrance,fence=houses[osm]
 white,metal='ece7db','443f39'
 data=json.loads((root/'maps/center.html').read_text().split('const data=\n')[1].splitlines()[0])
-p=[tuple(map(float,s.split(','))) for s in next(r[1] for r in data if len(r)>4 and r[4]==int(osm))[1:].split()]
+border=key in ('nadr39','nadr41','frank37','frank10')
+if border:
+    homes=json.loads((root/'maps/avenue-data.js').read_text().split('avenueData=')[1])['homes']
+    ring=next(r[4] for r in homes if r[0]==int(osm))
+    p=list(zip(ring[::2],ring[1::2]))
+    p.append(p[0])
+else:
+    p=[tuple(map(float,s.split(','))) for s in next(r[1] for r in data if len(r)>4 and r[4]==int(osm))[1:].split()]
 X,Z=p[0]
 positive=sum(x*v-z*u for (x,z),(u,v) in zip(p,p[1:]))>0
 assert positive==(key=='holubWorks')
@@ -225,7 +236,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
                 bar(t,.22,2.61,1.56,.52,.11,'e6e9ea')
             elif key!='nechWorks':
                 bar(t,.36,1.93,.84,.05,.79,'445761')
-                if key not in ('simFive','holub26'):canopy(t,2.04,1.29)
+                if key not in ('simFive','holub26','frank37'):canopy(t,2.04,1.29)
         elif key.startswith(('lane','frank','nadr')) and street:franko_yards.window(key,t,j)
         elif key.startswith('pek') and street:pekarska.window(key,t,j)
         elif key=='holub22' and street:
@@ -364,7 +375,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     if street:street_details(key,L,h,door,cap,wall)
     rotate(prev,*axis)
 verts,faces,slope,_=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1]).get(osm,([],[],0,None))
-assert verts or key=='holubWorks'
+assert verts or border or key=='holubWorks'
 pts=[(x-X,Z-z,h+d*(.21 if key=='nechWorks' else slope)) for x,z,d in verts]
 if key=='holubWorks':
     face([(x-X,Z-z,h-.19) for x,z in reversed(p[:-1])],cap)
@@ -374,13 +385,13 @@ elif key=='holub26':
     # Roof not visible behind parapet, provisional inset slab.
     face([(x-X,Z-z,h-.16) for x,z in p[:-1]],cap)
     pts=[]
-elif key in ('nechThirteen','holub17','holub16','pek5','pek7','pek13'):
+elif border or key in ('nechThirteen','holub17','holub16','pek5','pek7','pek13'):
     # Ridge between the short gable ends. Preserve all four mapped corners.
     corners=[(x-X,Z-z,h) for x,z in p[:-1]]
     a,b,c,d=corners
-    if key in ('holub17','pek5'):a,b,c,d=d,a,b,c
+    if key in ('holub17','pek5','nadr39'):a,b,c,d=d,a,b,c
     def peak(a,b):
-        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+{'holub17':3.37,'pek5':2.2,'pek7':2.46,'pek13':2.33}.get(key,4.41))
+        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+{'frank37':2.14,'nadr39':3.11,'nadr41':2.08,'frank10':2.37,'holub17':3.37,'pek5':2.2,'pek7':2.46,'pek13':2.33}.get(key,4.41))
     r,q=peak(b,c),peak(d,a)
     face([a,b,r,q],cap)
     face([r,c,d,q],cap)

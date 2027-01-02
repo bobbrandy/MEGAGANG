@@ -613,6 +613,10 @@ function batch(geo,color,x,y,z,angle=0){
 <script src="assets/nadr48Kit.js"></script>
 <script src="assets/nadr50Kit.js"></script>
 <script src="assets/nadr52Kit.js"></script>
+<script src="assets/nadr39Kit.js"></script>
+<script src="assets/nadr41Kit.js"></script>
+<script src="assets/frank37Kit.js"></script>
+<script src="assets/frank10Kit.js"></script>
 <script src="assets/pressYardKit.js"></script>
 <script src="assets/komShedKit.js"></script>
 <script src="assets/komDepotKit.js"></script>
@@ -843,6 +847,18 @@ for(let [k,d,levels,bridge,id,kind] of data){
   if(id!==98662985&&id!==98663061&&!zamWorks[id]&&!clubRows[id]&&!mlynovaSites.has(id)&&!westBlocks.has(id)&&!eastHomes[id]&&![1070812859,223259307,681590079,223250925,132197979,132197980,288074895,288074905,287953616,284909389,284909394,284909396,95930361,108637777,154283279,98645515,98662989,1571745906,95928822,1058017112,1058017110,491969485,132563008].includes(id)&&!westSheds.has(id)&&!courtServices.has(id)&&kind!=='university'&&id!==108643516&&id!==96712970&&id!==287358269&&!['garages','toilets','shed','roof','ruins'].includes(kind))cityWall(points,h,id,heights,kind)
  }
  details(id,kind,points,h,roof,heights)
+}
+// These plots use avenue collision rings and the centre's Blender renderer.
+const borderCourts=new Map([[287755274,3.54],[287755273,3.33],[287755272,6.14],[284913886,3.41]])
+for(const [id,,,,ring] of avenueData.homes){
+ if(!borderCourts.has(id))continue
+ const points=[]
+ for(let j=0;j<ring.length;j+=2)points.push([ring[j],ring[j+1]])
+ pad=points.reduce((sum,[x,z])=>sum+terrainHeight(x,z),0)/points.length
+ points.push(points[0])
+ const h=borderCourts.get(id)
+ shadowBlocks.push([[points],h])
+ details(id,'detached',points,h,null,[0,h])
 }
 pad=null
 const turnWheel=parkWheel()

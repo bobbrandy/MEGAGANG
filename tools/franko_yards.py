@@ -24,6 +24,27 @@ def walls(key,i,L,h,street):
     if key=='nadr48':
         for row in range(16):
             bar(m,.06,.37+row*.185,L,.065,.016,'c3c4b8')
+    if key=='frank37':
+        bar(m,.12,h-.23,L+.24,.32,.19,'f7f3e7')
+        if street:
+            # Glazed upper bay above the recessed entrance.
+            bar(m,.7,3.24,3.62,1.52,.23,'c9c6bb')
+            bar(m,.69,4.52,3.45,1.34,2.38,'51616d')
+            for j in range(6):bar(m-1.72+j*.688,1.38,4.52,.074,.1,2.4,'e7e8e4')
+            for z in (3.4,4.61,5.63):bar(m,1.38,z,3.54,.12,.08,'ededeb')
+            for t in (m-1.74,m+1.74):
+                for b in (.1,.69,1.35):bar(t,b,4.51,.08,.08,2.34,'ecece4')
+                bar(t,.7,4.61,.08,1.37,.08,'ecece4')
+            bar(m,.71,5.97,3.89,1.71,.56,'903933')
+            bar(m,.72,5.7,3.98,1.78,.09,'faf7ec')
+        else:
+            for t in (m-1.31,m+1.31):pane(t,4.61,1.1,'f6f5eb',1.72)
+    if key=='nadr39':
+        for j in range(21):bar(m,.013,.46+j*.14,L,.014,.013,'dfbc9e')
+        if street:pane(m,4.58,1.22,'e9e3da',1.37)
+    if key=='nadr41' and street:
+        bar(m,.35,2.91,L+.22,.86,.12,'435461')
+        for t in (.26,L-.26):bar(t,.72,1.43,.09,.09,2.97,'eee5db')
     if key=='frank6':
         bar(m,.04,4.33,L,.09,2.38,'dedbd4')
         if not street or i==3:
