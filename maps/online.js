@@ -1,7 +1,7 @@
 // The accounts server also hosts the city. File and static builds remain playable.
 const onlineCity=(()=>{
  let enabled=false
- const available=!!document.querySelector('meta[name="megagang-accounts"],meta[name="megagang-world"]')
+ const available=!!document.querySelector('meta[name="megagang-accounts"]')
  const badge=document.getElementById('online')
  const actors=new Map(),pool=new Map()
  let key=null,ack=0,generation=0,timer,controller,safe=false
@@ -428,8 +428,8 @@ const onlineCity=(()=>{
  }
  function setProfile(profile){
   leave()
-  enabled=available&&!!profile
-  if(!profile)badge.textContent='PvE'
+  enabled=available&&!!profile?.session
+  if(!enabled)badge.textContent='PvE'
   else if(enabled)timer=setTimeout(exchange,0)
  }
  function restart(){
@@ -455,7 +455,7 @@ const onlineCity=(()=>{
      restart()
      battle.hp=0
      battle.update(0)
-    }else location.reload()
+    }else gameAccount.expire(reason==='ban')
     return
    }
    if(response.status===410){key=null;ack=0;inbox=[]}

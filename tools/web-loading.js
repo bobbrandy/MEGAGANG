@@ -23,3 +23,32 @@
   view.textContent=e.message?.includes('WebGL')?'Для гри увімкни апаратне прискорення та WebGL у браузері.':'Не вдалося завантажити гру. Онови сторінку.'
  },true)
 })()
+
+;(()=>{
+ const game=document.currentScript.dataset.game
+ const queue=Array.from(document.querySelectorAll('meta[name="city-pack"]'),m=>m.content)
+ const total=queue.length
+ const view=document.getElementById('waitWeb')
+ const ready=new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}))
+ window.cityPayload=Object.create(null)
+ let count=0
+ async function worker(){
+  while(queue.length){
+   const url=queue.shift()
+   const response=await fetch(url)
+   if(!response.ok)throw Error('City data '+response.status)
+   Object.assign(window.cityPayload,await response.json())
+   view.textContent='МІСТО ДОБРА · Дані міста '+(++count)+' / '+total
+  }
+ }
+ Promise.all([ready,worker(),worker()]).then(()=>{
+  if(!window.THREE)throw Error('Missing renderer')
+  const script=document.createElement('script')
+  script.src=game
+  document.body.append(script)
+ }).catch(error=>{
+  queue.length=0
+  console.error(error)
+  view.textContent='Не вдалося завантажити місто. Перевір з’єднання й онови сторінку.'
+ })
+})()

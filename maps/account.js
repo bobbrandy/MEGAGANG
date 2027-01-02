@@ -33,16 +33,38 @@ const gameAccount=(()=>{
   thread(chat.hidden?null:user.name)
   if(!chat.hidden){write.textContent=caption;chat.querySelector('input').focus()}
  }
+ let rejected=null,reauth=false
+ function expire(blocked=false){
+  if(!user)return
+  const name=user.name
+  if(expanded)toggleMap(false)
+  if(runMenu.open)closeRunMenu()
+  if(!selecting)menu(true)
+  if(weaponPicker.open)weaponPicker.close()
+  dirty=false
+  enter(null)
+  error=blocked?'Акаунт заблоковано.':'Сеанс завершився. Увійди знову. Незбережені зміни втрачено.'
+  reauth=true
+  form.elements.nick.value=name
+  label()
+  if(!panel.open)panel.showModal()
+ }
  async function presence(){
   if(!online||!user)return
   const current=user
   try{
    const {unread}=await api('support',{action:'ping'})
    if(user!==current)return
+   rejected=null
    write.textContent=caption+(unread?' · '+unread:'')
    open.title=unread?'Нових повідомлень · '+unread:''
    if(unread!==waiting){waiting=unread;label()}
-  }catch(code){if(code===401&&current===user)location.reload()}
+  }catch(code){
+   if(code!==401||current!==user)return
+   // One failed notification poll must not interrupt hero selection.
+   if(rejected===current)expire()
+   else rejected=current
+  }
  }
  let waiting=0
  if(online)setInterval(presence,5000)
@@ -100,15 +122,18 @@ const gameAccount=(()=>{
  }
  async function flush(){
   if(saving||!dirty)return
+  const current=user
   saving=true;error=''
   try{
    while(dirty){
     dirty=false
     if(!online){await persist(user,career.data);continue}
     const result=await api('save',{name:user.name,version:user.version,progress:career.data})
+    if(current!==user)return
     user.version=result.version
    }
   }catch(code){
+   if(current!==user)return
    dirty=true
    error=code===409?'Інший сеанс уже зберіг прогрес. Онови сторінку, щоб завантажити його. Поточні зміни не записано.':
     code===401?'Сеанс завершився. Увійди в цей акаунт після оновлення сторінки. Зміни не збережено.':'Не вдалося зберегти. Перевір з’єднання.'
@@ -120,7 +145,7 @@ const gameAccount=(()=>{
   if(dirty||saving){event.preventDefault();event.returnValue=true}
  })
  function enter(profile){
-  user=profile;error=''
+  rejected=null;user=profile;error=''
   waiting=0;chat.hidden=true;thread(null);write.textContent=caption;open.title=''
   presence()
   onlineCity.setProfile(user)
@@ -128,7 +153,10 @@ const gameAccount=(()=>{
   else career.load(user.progress,save)
   form.reset();label()
   choice.value=''
-  if(user&&entry.isConnected&&career.data.home)finishEntry()
+  if(user&&career.data.home){
+   if(entry.isConnected)finishEntry()
+   else if(reauth)panel.close()
+  }
  }
  async function serverAccount(action,name,password){
   if(action==='logout')return api(action)
@@ -205,6 +233,7 @@ const gameAccount=(()=>{
  guest.onclick=()=>{enter(null);finishEntry()}
  login.disabled=false
  panel.onclose=()=>{
+  reauth=false
   form.reset()
   if(user&&!career.data.home)change('logout')
  }
@@ -215,5 +244,5 @@ const gameAccount=(()=>{
   panel.showModal()
   form.elements.nick.focus()
  }
- return {get session(){return user?.session}}
+ return {expire,get session(){return user?.session}}
 })()

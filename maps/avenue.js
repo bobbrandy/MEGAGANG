@@ -49,7 +49,9 @@ function createAvenue(){
  }
  indexStreets(each,at)
  const atlas=document.createElement('canvas'),p=atlas.getContext('2d')
- atlas.width=(east-west)/4;atlas.height=(south-north)/4;p.setTransform(.25,0,0,.25,-west/4,-north/4)
+ const pixelsPerMetre=atlasScale/4
+ atlas.width=(east-west)*pixelsPerMetre;atlas.height=(south-north)*pixelsPerMetre
+ p.scale(pixelsPerMetre,pixelsPerMetre);p.translate(-west,-north)
  p.fillStyle='#efece5'
  p.beginPath()
  for(const [x,z,u,v] of zones)p.rect(x,z,u-x,v-z)

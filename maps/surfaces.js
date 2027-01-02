@@ -10,7 +10,8 @@ const surfaces={wear:laneWear(),flags:photo(pavingPhoto),duff:photo(woodlandPhot
 // Keep the map used by navigation and collision checks untouched.
 function wallContact(){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
- canvas.width=canvas.height=2048
+ canvas.width=canvas.height=2048*atlasScale
+ ctx.scale(atlasScale,atlasScale)
  ctx.fillStyle='#fff';ctx.fillRect(0,0,2048,2048)
  ctx.scale(2.048,2.048);ctx.lineJoin='round'
  for(const [width,tone] of [[6,246],[4,232],[2.5,212],[1.5,183],[.8,145]]){
@@ -60,7 +61,8 @@ surfaces.drain=drainage()
 // independent of contact shading, which also controls ground material masks.
 function distantShadows(){
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d')
- canvas.width=canvas.height=2048
+ canvas.width=canvas.height=2048*atlasScale
+ ctx.scale(atlasScale,atlasScale)
  ctx.fillStyle='#fff';ctx.fillRect(0,0,2048,2048)
  ctx.scale(2.048,2.048)
  ctx.fillStyle='#151515'
@@ -600,7 +602,8 @@ function windowGraphics(){
 function shopInteriors(){
  windowGraphics()
  const canvas=document.createElement('canvas'),g=canvas.getContext('2d')
- canvas.width=2048;canvas.height=256*shopRows
+ canvas.width=2048*atlasScale;canvas.height=256*shopRows*atlasScale
+ g.scale(atlasScale,atlasScale)
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)}
  const oval=(x,y,w,h,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,6.284);g.fill()}
  let seed=829
