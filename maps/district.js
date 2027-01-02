@@ -1113,8 +1113,10 @@ function clinicCorner(points){
   displayedBusinesses.push([name,X,Z])
  }
 }
+let crystalEntrance
 function crystalPassage(h){
  const x=647.26,z=373.07,a=Math.atan2(12.8,14.1),r=3.38
+ crystalEntrance={x,z,a,y:pad}
  const f=parkFrame(x,z,a)
  for(const s of [-1,1])f.solid(s*2.3,2.71,.08,3.54)
  Object.assign(cityKit,crystal3Kit)
@@ -1123,7 +1125,7 @@ function crystalPassage(h){
  const mat=new T.MeshStandardMaterial({color:0x70858d,transparent:true,opacity:.36,roughness:.27,depthWrite:false,side:T.DoubleSide})
  mat.userData.hotelGlass=true
  const shape=new T.Shape()
- shape.moveTo(-r,0);shape.lineTo(r,0);shape.lineTo(r,h);shape.absarc(0,h,r,0,Math.PI,false);shape.closePath()
+ shape.moveTo(-r,4);shape.lineTo(r,4);shape.lineTo(r,h);shape.absarc(0,h,r,0,Math.PI,false);shape.closePath()
  const portal=new T.Mesh(new T.ShapeGeometry(shape),mat)
  portal.position.set(x,pad,z);portal.rotation.y=a;world.add(portal)
  const canvas=document.createElement('canvas');canvas.width=512;canvas.height=192

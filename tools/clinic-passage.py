@@ -117,7 +117,7 @@ else:
     bar(0,d/2,-.97,19.04,d,2,stone)
     for s in (-1,1):
         t=s*6.445
-        bar(t,d/2,h/2,6.13,d,h,'858887')
+        bar(s*9.44,d/2,h/2,.14,d,h,'858887')
         bar(t,d/2,h,6.31,d+.21,.24,metal)
         bar(t,0,h/2,6.13,.22,h,'344a55')
         for q in range(5):bar(s*(r+q*1.5325),-.15,h/2,.075,.09,h,metal)
@@ -126,14 +126,14 @@ else:
             y=(j+.5)*d/20
             for z in (2.26,6.85):
                 bar(s*9.54,y,z,.09,2.77,3.54,glass if j<4 else '777e7f')
-                bar(s*(r-.04),y,z,.12,2.72,3.86,glass)
+
             bar(s*9.62,y-1.39,h/2,.18,.092,h,metal)
         bar(s*2.67,d/2,4.52,1.51,d,.22,stone)
         for z in (4.94,5.54):bar(s*1.98,d/2,z,.06,d,.06,iron)
         for j in range(19):
             y=d*j/18
             bar(s*1.98,y,5.06,.075,.08,1.04,iron)
-            bar(s*r,y,h/2,.16,.16,h,iron)
+            bar(s*r,y,h/2+2.2,.16,.16,h-4.4,iron)
     for j in range(16):
         a=(j+.5)*pi/16-pi/2
         bar(r*sin(a),d/2,h+r*cos(a),.674,d,.083,glass,a)
@@ -146,29 +146,22 @@ else:
     for j in range(8):
         a=(j+.5)*pi/8-pi/2
         bar(2.07*sin(a),-.17,h+2.07*cos(a),.85,.18,.13,iron,a)
-    for sign in (-1,1):
-        for j in range(3):
-            bar(sign*(.71+j*1.23),-.16,1.31,.088,.12,2.62,metal)
-        bar(sign*1.82,-.15,1.31,2.42,.09,2.59,'30414a')
-    # Suspended entry canopy and a pair of sliding panels across the portal.
-    bar(0,-.99,2.8,6.52,2.04,.12,'677e86')
-    bar(0,-2.01,2.78,6.56,.11,.21,metal)
+    # Open ground floor beneath the steel arch.
     for s in (-1,1):
-        for x in (1.12,2.94):
-            bar(s*x,-.99,2.71,.075,2.04,.085,iron)
-            rod((s*x,-.09,4.45),(s*x,-1.92,2.87),.034,metal)
-        bar(s*.66,-.13,1.3,1.25,.049,2.55,'3e535c')
-        bar(s*.63,-.2,1.04,1.24,.05,.06,metal)
-        bar(s*.03,-.21,1.29,.055,.05,2.56,metal)
+        bar(s*2.7,-.15,2,1.34,.09,4,'30414a')
+        bar(s*2,-.18,2,.1,.14,4,metal)
+        bar(s*2.94,-.99,4.05,.075,2.04,.085,iron)
+        rod((s*2.94,-.09,5.75),(s*2.94,-1.92,4.2),.034,metal)
         for j in range(20):
             y=(j+.5)*d/20
             for z in (2.26,6.85):bar(s*9.62,y,z,.086,2.76,.065,metal)
             bar(s*9.62,y,h/2,.089,.073,h,metal)
 
+    bar(0,-.99,4.15,6.52,2.04,.12,'677e86')
+    bar(0,-2.01,4.15,6.56,.11,.21,metal)
     bar(0,d,h/2,19,.23,h,glass)
-    for j in range(-3,4):bar(j*r/3,-.05,h/2,.06,.07,h,iron)
-    for z in (2.58,4.45,6.21,8.05,h):bar(0,-.06,z,r*2,.07,.075,iron)
-    for s in (-1,1):bar(s*.21,-.17,1.15,.047,.09,.55,metal)
+    for j in range(-3,4):bar(j*r/3,-.05,h/2+2,.06,.07,h-4,iron)
+    for z in (4,4.45,6.21,8.05,h):bar(0,-.06,z,r*2,.07,.075,iron)
     finish(key+'House','building')
     for j in range(6):bar(0,-.45-j*.9,.014,18.97,.89,.06,'aca598')
     for s in (-1,1):

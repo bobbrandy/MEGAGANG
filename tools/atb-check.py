@@ -18,13 +18,24 @@ with sync_playwright() as pw:
       atb.show()
     }""")
     page.keyboard.down('w')
-    page.evaluate('()=>{yaw=-Math.atan2(12.8,14.1);for(let i=0;i<24&&!atb.active;i++)simulateRun(i*50,.05,false,true)}')
-    page.keyboard.up('w')
     page.evaluate("""()=>{
-      if(!atb.active)throw Error('entry failed')
-      hero.position.set(1,0,45)
-      atb.frame(100,.01)
+      yaw=-crystalEntrance.a
+      for(let i=0;i<85;i++){
+        const before=hero.position.clone()
+        simulateRun(i*50,.05,false,true)
+        if(before.distanceTo(hero.position)>.3||hero.parent!==world||yaw!==-crystalEntrance.a)
+          throw Error('discontinuous movement')
+        if(i===23||i===50){
+          loop(last+10)
+          if(!atb.active||firstPerson||cameraReach<5)throw Error('camera switched')
+        }
+      }
+      keys.KeyW=0;keys.KeyD=1
+      for(let i=0;i<16;i++)simulateRun(4500+i*50,.05,false,true)
+      keys.KeyD=0
+      loop(last+10)
     }""")
+    page.keyboard.up('w')
     page.screenshot(path='/tmp/atb.png')
     page.keyboard.press('e')
     page.keyboard.press('e')
@@ -35,7 +46,11 @@ with sync_playwright() as pw:
       battle.immune=0;battle.contact(40)
       loop(last+50)
       check(battle.hp===hp&&battle.elapsed===elapsed,'safe zone')
-      const buy=i=>{hero.position.set(1+6*i,0,45);atb.act()}
+      const position=(u,v)=>{
+        const {x,z,a}=crystalEntrance,c=Math.cos(a),r=Math.sin(a)
+        hero.position.set(x+c*u+r*v,1.69,z-r*u+c*v)
+      }
+      const buy=i=>{position(i%2?-2:2,-12-8*Math.floor(i/2));atb.act()}
       career.data.kopecks=34;buy(1)
       check(battle.reloadFactor===1&&career.data.kopecks===34,'insufficient balance')
       career.data.kopecks=175
@@ -43,9 +58,12 @@ with sync_playwright() as pw:
       for(let i=1;i<6;i++)buy(i)
       check(career.data.kopecks===0&&battle.cooldown('beer')===cd*.85,'balance or cooldown')
       check(battle.hp===hp+20&&battle.gear.power===power+10&&battle.gear.guard===guard+5&&battle.dashInterval===2.25,'stats')
-      hero.position.set(0,0,57.9)
-      keys.KeyS=1;atb.frame(500,.1)
-      check(!atb.active&&hero.position.x===650&&hero.parent===world,'return')
+      position(0,-3)
+      if(!firstPerson)toggleView()
+      keys.KeyS=1
+      for(let i=0;i<20;i++)simulateRun(6000+i*50,.05,true,true)
+      keys.KeyS=0
+      check(!atb.active&&firstPerson&&hero.parent===world,'return')
       loop(last+50)
       check(battle.elapsed>elapsed&&battle.stride===1.15,'resume')
       menu(true);menu(false)
