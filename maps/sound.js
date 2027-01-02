@@ -4,6 +4,8 @@ const sfx=(()=>{
  const key='megagang.effects'
  try{slider.value=localStorage.getItem(key)??slider.value}catch{}
  const music=document.querySelector('#musicVolume')
+ const muted=true
+ if(muted)slider.disabled=music.disabled=true
  try{music.value=localStorage.getItem('megagang.music')??music.value}catch{}
  let bed,mix
  function musicLevel(){
@@ -17,6 +19,7 @@ const sfx=(()=>{
  let ctx,master,stride=0,motor=0
  const bank={},playing=new Set()
  function init(){
+  if(muted)return
   if(!ctx){
    const Audio=window.AudioContext||window.webkitAudioContext
    if(!Audio)return
