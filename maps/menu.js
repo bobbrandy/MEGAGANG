@@ -87,6 +87,7 @@ for(const option of picker.options)option.hidden=option.disabled=!option.default
 picker.onchange=selectHero
 selectHero()
 function menu(open,training=tutorial.active){
+ career.flushKills()
  if(open&&career.isGuest)career.guest()
  onlineCity.restart()
  tutorial.reset(!open&&training)

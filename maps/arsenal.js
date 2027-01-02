@@ -136,10 +136,14 @@ const battle=(()=>{
   }
  }
  state.damageAt=damageAt;state.render=render
+ function drawHeroProgress(){
+  const {level,xp,goal}=state.heroProgress
+  ui('.level').textContent='ГЕРОЙ '+level
+  ui('.xpTrack i').style.width=(goal?100*xp/goal:100)+'%'
+  ui('.xpTrack span').textContent=goal?xp+' / '+goal+' XP':'МАКС.'
+ }
  function draw(){
-  ui('.level').textContent='РІВ. '+state.level
-  ui('.xpTrack i').style.width=Math.min(100,100*state.xp/state.need)+'%'
-  ui('.xpTrack span').textContent=state.xp+' / '+state.need
+  drawHeroProgress()
   ui('.healthTrack i').style.width=100*state.hp/state.maxHp+'%'
   ui('.healthTrack span').textContent=state.hp+' / '+state.maxHp
   ui('.runClock span').textContent=state.kills
@@ -173,6 +177,8 @@ const battle=(()=>{
  function kill(m){
   state.kills++
   if(tutorial.active)return
+  career.credit(state)
+  drawHeroProgress()
   // The hidden trader still needs a stake for his personal starting weapon.
   if(state.heroId==='yoda'&&(state.kills-state.previousKills)%8===0)state.trash++
   if(m.boss){
@@ -214,7 +220,7 @@ const battle=(()=>{
   const pool=(state.items.length<3?Object.keys(arsenal.weapons):state.items.map(w=>w.id))
    .filter(id=>id!=='crypto'&&personalWeaponAllowed(id,state.heroId)&&!state.banished.includes(id)&&rankOf(id)<limit(id))
   if(!pool.length){resume();return}
-  pause('Вибери зброю','РІВЕНЬ '+state.level+'　 /　 ЗБРОЯ '+state.items.length+'/3',automatic)
+  pause('Вибери зброю','РІВЕНЬ ЗБРОЇ '+state.level+'　 /　 ЗБРОЯ '+state.items.length+'/3',automatic)
   function pick(list){
    const all=list.filter(id=>pool.includes(id))
    const fresh=all.filter(id=>!exclude.includes(id))
@@ -304,10 +310,8 @@ const battle=(()=>{
    state.gain=(state.gainTime>0?state.gain:0)+gained
    state.gainTime=1.2
    ui('.xpGain').hidden=false
-   ui('.xpGain').textContent='+'+state.gain+' ДОСВІДУ'
+   ui('.xpGain').textContent='+'+state.gain+' ДОСВІДУ ЗБРОЇ'
    state.totalXp+=gained;state.xp+=gained
-   ui('.xpTrack i').style.width=Math.min(100,100*state.xp/state.need)+'%'
-   ui('.xpTrack span').textContent=state.xp+' / '+state.need
   }
   tick()
   state.immune-=dt
@@ -317,7 +321,7 @@ const battle=(()=>{
    sfx.stop()
    sfx.play('loss',1.25,.84)
    career.settle(state)
-   pause('Забіг завершено',runRules.format(state.elapsed)+'　 /　 РІВЕНЬ '+state.level+'　 /　 ДОСВІД '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills)
+   pause('Забіг завершено',runRules.format(state.elapsed)+'　 /　 ГЕРОЙ '+state.heroLevel+'　 /　 ДОСВІД ЗБРОЇ '+state.totalXp+'　 /　 ЗДОЛАНО '+state.kills)
    const report=document.createElement('p')
    report.textContent=districtRun.damageReport()
    dialog.querySelector('h2').after(report)

@@ -1,10 +1,11 @@
-// Save character progress at each boss and on death.
+// Permanent hero XP comes from lifetime kills, independently of weapon XP.
 const heroIds=['evgeniy','nikita','bogdan','bogdanchik','yoda','yarik','maksim','guitarist']
 const career=(()=>{
  try{localStorage.removeItem('megagang.career.1')}catch{}
  const count=n=>Number.isSafeInteger(n)&&n>=0?n:0
- let data,saved,store
+ let data,saved,store,pendingSave
  function load(prior,write,initial=false){
+  clearTimeout(pendingSave);pendingSave=null
   store=write
   // Retain legacy purchase fields so loading a profile does not erase its history.
   data={inventory:accountInventory(prior),home:validHome(prior?.home)?prior.home:null,silver:count(prior?.silver),kills:count(prior?.kills),bosses:count(prior?.bosses),best:count(prior?.best),
@@ -24,21 +25,44 @@ const career=(()=>{
  }
  function guest(){load(null,null)}
  function save(){
+  clearTimeout(pendingSave);pendingSave=null
   try{store?.(data);saved=true}catch{saved=false}
+ }
+ function flushKills(){if(pendingSave)save()}
+ addEventListener('pagehide',flushKills)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushKills()})
+ function credit(s){
+  if(tutorial.active||s.settled||s.kills<=s.creditedKills)return
+  const hero=data.heroes[s.heroId],delta=s.kills-s.creditedKills
+  s.creditedKills=s.kills
+  hero.kills+=delta
+  data.kills+=delta
+  const progress=talents.progress(hero.kills)
+  const promoted=progress.level>s.heroLevel
+  s.heroLevel=progress.level
+  s.heroProgress=progress
+  if(promoted){
+   const max=equipmentRoom.maxHealth(s.heroLevel,s.gear)
+   if(s.hp>0)s.hp+=max-s.maxHp
+   s.maxHp=max
+   districtRun.say('Рівень героя '+s.heroLevel)
+  }
+  // Batch ordinary kills. Level-ups, bosses and leaving the run save immediately.
+  if(promoted||s.kills===1)save()
+  else if(store&&!pendingSave)pendingSave=setTimeout(save,2000)
  }
  function settle(s,won=false){
   if(tutorial.active||s.settled)return
+  credit(s)
   s.settled=true
-  data.kills+=s.kills-s.previousKills
   data.best=Math.max(s.level,data.best);if(won)data.bosses++
-  const hero=data.heroes[s.heroId],kills=s.kills-s.previousKills
-  hero.kills+=kills
+  const hero=data.heroes[s.heroId]
   hero.best=Math.max(s.level,hero.best)
   if(won)hero.bosses++
   save()
  }
  load(null,null,true)
- return {save,settle,load,guest,get isGuest(){return !store},get data(){return data},get saved(){return saved}}
+ return {save,credit,flushKills,settle,load,guest,get isGuest(){return !store},get data(){return data},get saved(){return saved}}
 })()
 
 const districtRun=(()=>{
@@ -54,11 +78,12 @@ const districtRun=(()=>{
  function setup(s){
   s.heroId=heroIds[picker.selectedIndex]
   const hero=career.data.heroes[s.heroId]
-  s.heroLevel=tutorial.active?1:talents.progress(hero.kills).level
+  s.heroProgress=talents.progress(tutorial.active?0:hero.kills)
+  s.heroLevel=s.heroProgress.level
   s.gear=tutorial.active?{hp:0,power:0,guard:0}:equipmentRoom.stats(hero)
   const hp=equipmentRoom.maxHealth(s.heroLevel,s.gear)
   Object.assign(s,{stage:1,bosses:0,nextBoss:runRules.bossInterval,damageByWeapon:{},maxHp:hp,hp,
-   banished:[],rerolls:2,skips:1,bans:1,previousKills:0,
+   banished:[],rerolls:2,skips:1,bans:1,previousKills:0,creditedKills:0,
    running:false,coffee:0,pendingXp:0,blockReady:0,settled:false,notice:'',noticeTime:0,dash:0,dashCd:0,air:0,jumps:0,vy:0})
   s.trash=0
   s.wave=runRules.waveAt(0)
@@ -73,7 +98,7 @@ const districtRun=(()=>{
  function display(s){
   const summary='Ватажки '+s.bosses+(s.heroId==='yoda'?'　·　Сміття '+s.trash:'')
   if(hud.firstChild.textContent!==summary)hud.firstChild.textContent=summary
-  const line='Рівень героя '+s.heroLevel
+  const line='Зброя забігу · '+s.level+'　'+s.xp+' / '+s.need
   if(hud.children[1].textContent!==line)hud.children[1].textContent=line
   const dash=s.dashCd>0?'Ривок '+s.dashCd.toFixed(1)+' с':'Q · Ривок'
   if(hud.lastChild.textContent!==dash){
