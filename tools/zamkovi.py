@@ -39,6 +39,7 @@ def walls(key,L,h,i,street):
         bar(m,.16,h-.18,L+.2,.26,.15,'f1f0eb')
     if key=='zcM36':bar(m,.1,3.12,L,.23,.17,'dbc9b1')
     if not street:return
+    if key in lane_details:lane_front(key,L,h)
     if key=='zcFirst2':heritage(L,h)
     if key=='zcM24':
         # The 2012 photo shows a folded blue entrance canopy under the white fascia.
@@ -66,6 +67,7 @@ def walls(key,L,h,i,street):
         rod((.27,.25,.35),(.27,.62,.18),.069,'817b71',n=8)
 
 def site(key,L,t,areas):
+    if key in lane_details:lane_site(key,L,t)
     if key in ('zcHall','zcWing'):
         # Weathered grass verge stops short of the entrance.
         for j in range(1,int(L)):
@@ -230,3 +232,117 @@ def boulevard(key,L,h,i):
         bar(m,.24,3.55,L,.59,.11,'ece0c8')
     if key=='zcBack':
         for j in range(14):bar(m,.019,.55+j*.18,L,.037,.018,'ba9d7e')
+
+# Street observations by lot. Depths, materials and back yards are estimates.
+lane_details={
+    'zcY134':('496742','d4d7cf'),'zcSecond2':('814933','d9d4c7'),
+    'zcSecond4':('436960','f1eee5'),'zcRed':('984f3c','ece6d8'),
+    'zcWest':('815943','e3dac7'),'zcBlue':('335887','e3ded3'),
+    'zcMain4':('737568','efe4c8'),'zcMain6':('99715b','b68869'),
+    'zcThird8':('56715a','bc8665'),'zcThird10':('69717a','e7e4dc'),
+    'zcMain12':('939592','e3dfd1'),'zcGarage':('61534c','bfaa8e'),
+    'zcBrick':('784c38','be896f'),'zcAnnex':('536653','eae5da'),
+    'zcM24':('416996','dbd9cd')
+}
+
+def lane_front(key,L,h):
+    trim,light=lane_details[key]
+    if key in ('zcSecond2','zcY134','zcBlue','zcBrick'):
+        # Raised service pipe and brackets.
+        rod((.14,.36,h-.47),(L-.15,.36,h-.47),.043,'b69042' if key!='zcBrick' else '825440')
+        rod((.19,.36,h-.47),(.19,.36,.48),.045,'a78945')
+        for j in range(int(L/2)):
+            bar(.4+2*j,.22,h-.47,.055,.34,.15,'665f59')
+    if key in ('zcWest','zcMain4','zcMain6','zcThird8','zcThird10'):
+        for t in ((L*.24,L*.71) if key=='zcWest' else (L*.34,)):
+            bar(t,-1.37,h+.51,.68,.77,2.4,light)
+            for k in range(3):bar(t,-1.37,h+1.54+k*.115,.73+.05*k,.81+.05*k,.1,trim)
+            rod((t,-1.37,h+1.83),(t,-1.37,h+2.35),.12,'64605d')
+            rod((t,-1.37,h+2.35),(t,-1.37,h+2.51),.26,'464442',.02,6)
+    if key=='zcRed':
+        m=L/2
+        for sign in (-1,1):
+            bar(m+sign*1.04,.28,1.31,.27,.39,2.56,'ac4b31')
+            for k in range(5):
+                bar(m+sign*(.82+.125*k),.26,3.55-.115*k,.15,.29,.21,light)
+        for k in range(3):
+            bar(m+(k-1)*.39,.244,4.36,.129,.19,.53,'69362b')
+            bar(m+(k-1)*.39,.267,4.02,.198,.22,.11,light)
+        bar(m,.39,1.56,1.44,.095,2.33,'443930')
+        bar(m,.46,2.79,1.37,.094,.72,'3c4748')
+        for s in (-1,1):
+            rod((m,.54,2.45),(m+s*.61,.54,3.1),.029,light)
+            for k in range(3):
+                bar(m+s*(.64+.24*k),.24,4.52,.144,.24,.46,'f0d7b6')
+            for k in range(4):bar(m+s*L/3+(k-1.5)*.32,.19,.64,.18,.1,.19,'823721')
+        bar(m,.52,1.76,.055,.08,2.71,trim)
+        bar(m-1.46,.2,2.15,.62,.18,.51,'4c5354')
+        rod((m,.23,3.92),(m,.49,3.92),.121,'f1eee0')
+    if key=='zcWest':
+        for t in (.53,L-.52):
+            rod((t,.35,.29),(t,.35,h),.063,'665747')
+            for z in (.6,2.3,4):bar(t,.24,z,.19,.27,.046,'594d45')
+    if key=='zcBlue':
+        for s in (-1,1):
+            rod((L*.75+s*1.13,.14,2.07),(L*.75+s*1.13,1.5,2.53),.046,trim)
+        bar(L*.75,1.53,2.48,2.44,.12,.19,'25477a')
+    if key in ('zcY134','zcSecond2'):
+        # Short staggered courses of pale facing brick. Keep the door and sashes clear.
+        for k in range(17):
+            z=.18+k*.159
+            for j in range(3):
+                x=(j+.5)*L/3
+                gap=.86 if j==1 else (.68 if key=='zcY134' else .85)
+                for side in (-1,1):
+                    w=L/6-gap
+                    u=x+side*(gap+w/2)
+                    bar(u,.028,z,w,.049,.014,'999a95')
+                    for n in range(2):
+                        bar(u+(.32*n-.22+.12*(k%2)),.029,z+.078,.012,.048,.144,'a7a7a1')
+    if key in ('zcMain4','zcMain6','zcThird8','zcBrick'):
+        for j in range(int(L*2)):
+            for k in range(3):
+                bar(.16+j*.49+.11*(k%2),.063,.31+.112*k,.43,.112,.094,light if j%3 else trim)
+    if key=='zcThird10':
+        for j in range(12):
+            rod((L*.64,-.91,h+.19*j),(L*.64,-.91,h+.19*j+.18),.18,'b8bdbe',n=10)
+        rod((L*.64,-.91,h+2.26),(L*.64,-.91,h+2.37),.28,'585852',.04)
+    if key in ('zcMain12','zcAnnex','zcSecond4'):
+        bar(L/2,.165,.29,L,.21,.56,'9a958a' if key!='zcSecond4' else 'd8d6ca')
+        for j in range(int(L/.72)):bar(.35+j*.72,.278,.27,.018,.024,.52,'786f64')
+    if key=='zcGarage':
+        for j in range(12):
+            bar((j+.5)*L/12,.23,2.81,.38,.16,.13,'e0d9c8')
+            bar((j+.5)*L/12,.32,2.88,.45,.25,.053,'544c47')
+    if key=='zcM24':
+        t=L*.54
+        bar(t,.43,2.67,.97,.62,.64,'d5d4cb')
+        rod((t-.18,.75,2.67),(t-.18,.79,2.67),.237,'716f66',n=12)
+        for k in range(6):bar(t+.27,.76,2.49+.071*k,.25,.043,.018,'87847e')
+        for j in range(int(L/.52)):bar(.19+j*.52,.184,.29,.024,.036,.51,'625e58')
+
+def lane_site(key,L,t):
+    trim,light=lane_details[key]
+    # A strip drain at the threshold. Keep the existing walk and gate widths.
+    for k in range(12):
+        bar(t+(k-5.5)*.105,2.04,.057,.079,.263,.03,'645e55')
+    for s in (-1,1):
+        bar(t,2.04+s*.142,.056,1.34,.036,.046,trim)
+    if key in ('zcMain4','zcMain6','zcThird8','zcMain12','zcAnnex'):
+        for a,b in ((0,t-1.42),(t+1.42,L)):
+            if b-a<.3:continue
+            for j in range(5):bar((a+b)/2,3.203,.35+j*.27,b-a,.074,.223,'aaa69f' if key!='zcAnnex' else trim)
+            for u in (a,b):
+                bar(u,3.1,1.86,.26,.29,.13,light)
+                rod((u,3.1,1.93),(u,3.1,2.07),.215,trim,.03,4)
+    if key in ('zcSecond4','zcSecond2','zcY134','zcBlue'):
+        x=.72 if t>L/2 else L-.72
+        for j in range(4):
+            u=x-.45+j*.3
+            bar(u,2.61,.48,.28,.072,.91,trim)
+            if key in ('zcSecond4','zcSecond2'):
+                for k in range(12):
+                    def pt(i):return (u+.144*cos(i*pi/6),2.61,1.08+.132*sin(i*pi/6))
+                    rod(pt(k),pt(k+1),.015,light,n=4)
+        for y in (.12,.93,1.22):bar(x,2.61,y,1.21,.081,.05,trim)
+        for u in (x-.59,x+.59):bar(u,2.61,.61,.062,.086,1.29,trim)

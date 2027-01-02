@@ -257,7 +257,7 @@ with (out/'photo-references.csv').open() as f:
     for r in csv.DictReader(f):
         if r['osm']=='96712957':
             sources[r['osm']]=dict(url='https://commons.wikimedia.org/wiki/Category:Bila_Tserkva_City_Council')
-        elif r['osm'] in square or r['osm'] in ('98649984','132151437','95850098','96712880','108643516','98645515','287358269','96712814'):sources[r['osm']]=dict(url=r['source'])
+        elif r['osm'] in square or r['osm'] in ('284906159','98649984','132151437','95850098','96712880','108643516','98645515','287358269','96712814'):sources[r['osm']]=dict(url=r['source'])
 sources['96712970']=dict(url='https://yesyes.ua/catalog/u-26975')
 sources['132373552']=dict(url='https://new.bc-rada.gov.ua/miska_rada/protokoly/obie_dnannia_spivvla_snykiv_bahatokvarty_rnoho_budy_nku/m_bila_tserkva__vulytsia_melnyka__45.html')
 sources['98453330']=dict(url='https://new.bc-rada.gov.ua/zhyteliam/bezpeka/tsyvilnyi_zakhyst_ta_bezpeka_zhyttiediialnosti/perelik_skhovyshch_ta_naiprostishykh_ukryttiv_na_terytorii_bilotserkivskoi_miskoi_terytorialnoi_hromady/perelik_naiprostishykh_ukryttiv_bahatopoverkhovykh_zhytlovykh_budynkiv_na_terytorii_bilotserkivskoi_miskoi_terytorialnoi_hromady_Text.html')

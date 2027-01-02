@@ -6154,7 +6154,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284906156,500.43,926.45,49.7891659,30.112006,0/0,Замкова вулиця,12,detached,96.28,,,,game,,zcMain12,estimated,tested
 284906157,584.84,945.79,49.788992,30.1131783,0/0,Замкова вулиця,25,yes,373.72,,,,game,,zcBrick,partial,tested
 284906158,561.4,911.33,49.7893018,30.1128527,0/0,,,yes,121.24,,,,game,,zcAnnex,estimated,tested
-284906159,532.94,911.53,49.7893001,30.1124575,0/0,Замкова вулиця,24,yes,211.58,,,,game,,zcM24,disputed,tested
+284906159,532.94,911.53,49.7893001,30.1124575,0/0,Замкова вулиця,24,yes,211.58,,,,game,https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-zamkova-vul-24-85294.html,zcM24,disputed,tested
 284906160,470.67,929.46,49.7891388,30.1115926,0/0,Замкова вулиця,10,yes,761.91,,,,game,,zcStore,estimated,tested
 284906162,536.9,838.59,49.7899558,30.1125125,0/0,Замкова вулиця,30,detached,154.34,,,,game,,zcM30,estimated,tested
 284906163,498.09,953.84,49.7889196,30.1119734,0/0,Замкова вулиця,14,detached,95.38,,,,game,,edgeZ14,partial,tested
