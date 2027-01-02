@@ -28,7 +28,6 @@ function selectHero(){
  outfit(i);bogdanLook(id==='bogdan',i);friendLook(id,i)
  equipmentRoom.wear(career.data.heroes[id])
  lightActor(hero);battle.preview()
- document.querySelector('#starter').textContent=id==='evgeniy'?'':roles.list[id]?.[1]||''
  document.querySelector('#weaponInfo').textContent=roles.list[id]?.[2]||arsenal.weapons[weapon][1]
  document.querySelector('header small').textContent=heroName.toUpperCase()+' · ЦЕНТР'
 }
