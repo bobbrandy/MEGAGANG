@@ -47,6 +47,9 @@ def window(t,z,b=1.38,ornate=True):
     if not ornate:return
     arc(t,z+1.14,b/2+.088,.241,.205,.101,cream)
     bar(t,.214,z-1.26,b+.39,.25,.128,cream)
+    if z<5 and ornate:
+        for j in range(-4,5):bar(t+j*b*.098,.294,z-.34,.018,.026,1.58,'786f62')
+        for d in (-.91,.37):bar(t,.301,z+d,b,.035,.038,'817765')
     if z<5:
         for j in range(5):bar(t,.171,z-1.39-.113*j,b+.29-.26*j,.267,.114,cream)
         bar(t,.189,z+1.4,.29,.215,.34,cream)
@@ -118,7 +121,7 @@ for i,(x,y) in enumerate(plan):
             path([(m+s*2.46,3.94),(m+s*2.04,4.04),(m+s*1.81,4.52),(m+s*1.42,4.63),(m,4.63)],.488,.127,cream)
         for k in range(32):
             a,b=2*pi*k/32,2*pi*(k+1)/32
-            face([(m,.202,7.63),(m+1.36*cos(b),.202,7.63+1.36*sin(b)),(m+1.36*cos(orientation),.202,7.63+1.36*sin(orientation))],glass)
+            face([(m,.202,7.63),(m+1.36*cos(b),.202,7.63+1.36*sin(b)),(m+1.36*cos(a),.202,7.63+1.36*sin(a))],glass)
         for r in (1.36,1.52):arc(m,7.63,r,r,.26,.091 if r<1.4 else .046,cream,True)
         for j in (-1,0,1):bar(m+j*.63,.263,7.63,.068,.071,2.69-.32*abs(j),cream)
     elif i==1:
@@ -176,5 +179,6 @@ for i in [0,2]:
 for t in (4.29,16.58):
     bar(t,1.39,-.051,4.39,1.59,.18,'6d7847')
     for s in (-1,1):bar(t,1.39+s*.82,.038,4.53,.094,.141,'b4a996')
+    for s in (-1,1):bar(t+s*2.21,1.39,.038,.104,1.59,.141,'b4a996')
 finish('sotni68Site','site')
 export('sotni-68-108637079.blend','sotni68Kit')

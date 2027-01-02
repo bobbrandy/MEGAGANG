@@ -28,6 +28,14 @@ for i,(x,y) in enumerate(plan):
         face([(0,0,low),(0,0,high),(l,0,high),(l,0,low)],c)
     for z,b,h,c in ((.66,.25,.13,stone),(15.36,.42,.3,'b0d7c6'),(15.56,.54,.11,dark)):
         bar(l/2,0,z,l+.18,b,h,c)
+    if i in (0,1):
+        # The two street segments meet at a shallow angle. Follow both planes.
+        for j in range(1,round(l/.45)):
+            t=l*j/round(l/.45)
+            face([(t,.009,3.49),(t,.009,15.2),(t+.012,.009,15.2),(t+.012,.009,3.49)],'76b2a1')
+        for j in range(26):
+            z=3.55+j*.45
+            face([(0,.01,z),(0,.01,z+.012),(l,.01,z+.012),(l,.01,z)],'76b2a1')
     if i in (2,5):
         for j in range(5):
             for t in (l*.31,l*.74):
@@ -55,6 +63,10 @@ for j in range(8):
         if j==5 and k==0:cladding='733b49'
         bar(t,.72,z,3.54,1.56,.15,'887f75')
         bar(t,.7,z+.58,3.39,1.39,1.04,cladding)
+        if cladding in ('80505b','733b49','72555a'):
+            for q in range(-10,11):
+                x=t+q*.155
+                face([(x,1.402,z+.11),(x,1.402,z+1.07),(x+.034,1.402,z+1.07),(x+.034,1.402,z+.11)],'623d46')
         bar(t,.69,z+1.91,3.33,1.36,1.65,('546375','465560','75818a')[(k+j)%3])
         for a in range(5):
             bar(t+(a-2)*.829,1.4,z+1.92,.066,.094,1.72,frame)
@@ -93,6 +105,7 @@ for j in range(12):
     pts=[arch(p,.95),arch(p,2.43),arch(q,2.43),arch(q,.95)]
     face(pts,'385c95')
     face(pts[::-1],'304670')
+    if j%3==0:rod(arch(p,.95),arch(p,2.43),.029,dark,n=5)
     rod(arch(p,2.43),arch(q,2.43),.034,dark,n=6)
 
 # Courtyard layout inferred from the four equal stairwell sections.

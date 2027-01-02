@@ -58,6 +58,9 @@ for i,(x,y) in enumerate(plan):
     else:
         for j in range(int(l/3.3)):
             window(l*(j+.5)/int(l/3.3),1.81,1.09 if villa else 1.44,1.53)
+    if villa and l>6:
+        rod((.22,.21,3.44),(.22,.48,3.69),.067,white)
+        rod((.22,.21,.23),(.22,.39,.14),.067,white)
     if l>6:rod((.22,.21,.23),(.22,.21,3.44),.067,white)
     rotate(prior,atan2(v-y,u-x),x,y)
 verts,faces,pitch,_=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1])[str(osm)]
@@ -107,6 +110,9 @@ else:
         for j in range(n):
             bar(lo+(hi-lo)*(j+.5)/n,3.04,.68,(hi-lo)/n*(.76 if lo>=12 else .99),.11,2.19,c)
         for z in [.26,1.51]:bar((lo+hi)/2,3.04,z,hi-lo,.158,.062,iron)
+    bar(5.09,3.04,1.81,2.71,.23,.09,'a48a78')
+    for j in range(15):bar(5.09,3.098,.09+j*.11,2.66,.018,.012,'cf9980')
+    bar(12.21,3.04,1.79,11.58,.16,.045,'40665a')
     for j in range(6):bar(-7,-7.96+j*2,.68,.15,1.99,2.19,'aaa79c')
     bar(door,2.38,-.085,2.17,1.73,.19,'9c968d')
 finish(name+'Site','site')

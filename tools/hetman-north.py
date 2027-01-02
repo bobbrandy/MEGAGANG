@@ -94,6 +94,11 @@ for i,(x,y) in enumerate(plan):
                 window(t,2.03,['42657a','42657a','42657a',white,'695042'][j%5])
             for j,t in enumerate([1.95,4.99,7.36,8.86,11.67,14.52,17.33,18.83,21.2,24.24]):
                 window(t,5.63,[white,'714b3e','714b3e','714b3e',white][j%5])
+            if not i:
+                pipe=[(.37,.21,3.49),(l-1,.21,3.49),(l-.75,.21,3.21),(l-.75,.21,1.14)]
+                for start,end in zip(pipe,pipe[1:]):rod(start,end,.044,'bf953c')
+                bar(l-.75,.21,1.44,.15,.15,.18,'816e44')
+                bar(l-.75,.32,1.44,.29,.06,.045,'954437')
             if i==2:entrance(11.67)
         else:
             for t in [l*.245,l*.755]:
@@ -109,6 +114,7 @@ for i,(x,y) in enumerate(plan):
             porch(10.39)
             for t in (1.91,2.83,3.18):
                 z=2.14 if t<2 else 1.99
+                bar(t,.105,z+.19,.35,.19,.04,white)
                 bar(t,.066,z,.29,.101,.34,white)
                 for k in range(6):
                     bar(t,.124,z-.12+k*.048,.24,.022,.024,'575655')

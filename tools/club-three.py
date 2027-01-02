@@ -122,5 +122,23 @@ for t in [9.07,20.44]:
     bar(t,1.3,.114,3.65,1.95,.49,stone)
     bar(t,1.3,.37,3.42,1.76,.09,'564034')
     for j in range(6):bar(t-1.37+.55*j,1.25,.62,.62,1.42,.58+.21*cos(j+t),'574d30')
+# Open scrolls below the porch gable and side braces.
+for s in (-1,1):
+    x=door+s*1.63
+    rod((x,.28,3.04),(x,1.22,3.83),.038,metal,n=5)
+    rod((x,2.21,3.04),(x,1.27,3.83),.038,metal,n=5)
+    for j in range(3):
+        t=door+s*(.24+j*.46)
+        r=.207-.042*j
+        for k in range(15):
+            def curl(q):
+                angle=q*pi/5-pi/2
+                radius=r*(1-.047*q)
+                return (t+s*radius*cos(angle),2.27,4.33+r+radius*sin(angle))
+            rod(curl(k),curl(k+1),.019,metal,n=4)
+    for j in range(5):
+        y=.32+.27*j
+        for k in (-1,1):
+            rod((x,y-.122*k,1.12),(x,y+.122*k,1.88),.016,metal,n=4)
 finish('clubThreePorch','site')
 export('club-three-288092137.blend','clubThreeKit')

@@ -118,6 +118,14 @@ for x,z in ((-5.8,7.56),(-1.06,7.54),(3.79,7.56),(0,4.11),(8.42,4.13)):
     bar(x,.51,z,.84,.42,.55,'bcb8ae')
     disc(x-.08,.74,z,.216,'514f4b')
     for j in range(-2,3):bar(x-.08,.85,z+.072*j,.37,.036,.02,white)
+# Facade service pipes, AC grilles and the flag bracket above the shop.
+for x in (-2.46,2.46):
+    rod((x+.99,.489,3.91),(x+.99,.489,7.34),.043,'32597a',n=6)
+    for h in (4.72,6.88):bar(x+.99,.51,h,.138,.08,.046,white)
+for x,z in ((-5.8,7.56),(-1.06,7.54),(3.79,7.56),(0,4.11),(8.42,4.13)):
+    for j in range(-2,3):bar(x-.08,.846,z+.069*j,.33,.027,.02,'c7c4be')
+    for s in (-1,1):bar(x+s*.29,.44,z-.31,.05,.79,.07,iron)
+rod((-2.46,.56,3.82),(-1.8,1.83,5.35),.032,iron,n=5)
 finish('squareFiveHouse','building')
 
 # Open courtyard passage. Gate piers follow the gap to the adjacent ochre house.
@@ -150,5 +158,8 @@ rod((.18,4.24,-.41),(.18,4.24,1.12),.205,'e3ded2',r2=.17)
 rod((.18,4.24,1.11),(.16,4.21,3.54),.17,'635144',r2=.122)
 for u,v,z in ((-.86,.2,4.35),(.89,.22,4.28),(.11,-.68,4.53)):
     rod((.16,4.21,2.72),(.18+u,4.24+v,z),.136,'5b4b42',r2=.094)
+for x in (-8.01,.18,5.25):
+    for s in (-1,1):
+        for k in (-1,0,1):bar(x+.402*k,4.24+s*.49,.084,.39,.116,.22,'d5cdba')
 finish('squareFiveYard','site')
 export('square-five-146485666.blend','squareFiveKit')

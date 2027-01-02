@@ -54,6 +54,7 @@ for i,(x,y) in enumerate(plan):
                 for z in [2.08,5.47]:
                     window(mid+s*1.14,z,1.27,2.24,'aaa798',.29)
                     bar(mid+s*2.35,.49,z-.68,.71,.44,.49,'cdcfc9')
+                    for k in range(-2,3):bar(mid+s*2.35,.74,z-.68+k*.07,.36,.025,.02,white)
                     rod((mid+s*2.35,.69,z-.68),(mid+s*2.35,.73,z-.68),.2,'818888')
     if corner:
         bar(l/2,.033,3.96,l,.2,.17,'ead4b5')
@@ -83,6 +84,8 @@ for i,(x,y) in enumerate(plan):
             for k in range(17):bar(14.65+k*.219,.24,1.59,.028,.04,2.38,iron)
             bar(15.1,.2,3.54,8.95,.43,.84,wood)
             bar(15.1,.54,3.06,9.12,1.17,.119,'643e38')
+            rod((8,.61,2.72),(8,.65,2.72),.2,iron,n=12)
+            for k in range(-2,3):bar(8,.657,2.72+k*.07,.38,.021,.018,white)
             bar(8,.32,2.72,.84,.59,.56,white)
             for t in [1,20,42]:rod((t,.2,.26),(t,.2,h),.081,'847d75')
         if bank:bar(w-3.99,.24,1.5,.74,.5,1.54,iron)
@@ -125,6 +128,9 @@ for x1,x2 in ([(1,9),(21,41)] if corner else [(4.6,8)] if bank else [(0,7),(11,w
             rod((x,2.94,.25),(x,2.94,1.03),.028,c)
             rod((x,2.94,.31),(x+length/n,2.94,.98),.019,c)
             if not bank:
+                for f in (1/3,2/3):
+                    a=x+length*f/n
+                    rod((a,2.94,.25),(a,2.94,1.17),.016,c,n=5)
                 for k in range(5):
                     def arc(m):return (x+length/n*(1-cos(m*pi/5))/2,2.94,1+.21*sin(m*pi/5))
                     rod(arc(k),arc(k+1),.023,c,n=5)
