@@ -19,7 +19,7 @@ function showHeroStats(){
  if(!roles.list[id])return
  const level=talents.progress(profile.kills).level,gear=equipmentRoom.stats(profile)
  const [role,stats,record]=document.querySelector('#heroStats').children
- role.textContent=roles.list[id][1]+' · Рівень '+level
+ role.textContent=roles.list[id][1]+' · Рівень '+level+' · '+career.balance()
  stats.textContent='ЗД '+equipmentRoom.maxHealth(level,gear)+'　Шкода +'+gear.power+'%　Захист '+gear.guard+'%'
  record.textContent='Здолано '+profile.kills+'　Ватажки '+profile.bosses+'　Рекорд хвиль '+profile.bestWave
 }
