@@ -2,8 +2,10 @@
 const clubFronts=new Map([
  [288154271,[439,31,'ДЕРЖАВНА НОТАРІАЛЬНА КОНТОРА','#193757']],
 ])
+const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 95929665:['millEight',millEightKit,millEightPlot,0],
  96712817:['millSix',millSixKit,millSixPlot,4],
  154283273:['millSeven',millSevenKit,millSevenPlot,3],
  154283274:['millNine',millNineKit,millNinePlot,0],
@@ -47,6 +49,25 @@ const sotniCourtPaths=[],sotniCourtAccess=[]
 function addSotniCourt(id,edges,[x,z]){
  const [name,kit,[doors,rails,areas],index=1]=sotniCourts[id],e=edges[index]
  openParkKit(name,kit,x,z,0)
+ if(id===95929665){
+  facadePart('millEightStairs',x,0,z)
+  for(const [i,t,offset,w,d,n] of millEightEntries){
+   const side=edges[i],f=parkFrame(side.x,side.z,side.A)
+   f.solid(t,-offset/2,w,offset)
+   squareStairs.push({e:side,centre:t,width:w+.21,d,n,rise:.142,base:pad})
+   millEightDoors.push([side,t,offset,d])
+   sotniCourtPaths.push([...side.at(t,d/2),side.dx,side.dz,w/2,d/2])
+  }
+  for(const [i,t,title,w,y,c] of [[2,3.43,'ПриватБанк',6.41,3.44,'#338551'],[3,6.78,'Буквоїд',2.73,3.24,'#285447']]){
+   const [u,v]=edges[i].at(t,.32)
+   letters(title,w,.47,c,u,y,v,edges[i].A+Math.PI)
+   displayedBusinesses.push([title,u,v])
+  }
+  for(const t of [4.6,18.3,22.94]){
+   const [u,v]=e.at(t,5.23)
+   if(free(u,v))plantTree(u,v,1,6.5+t*.12,t)
+  }
+ }
  if(id===96712817||id===154283273||id===154283274){
   const [steps,titles,solids]=id===96712817?millSixShops:id===154283273?millSevenShops:millNineShops
   facadePart(name+'Stairs',x,0,z)
