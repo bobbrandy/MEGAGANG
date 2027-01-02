@@ -35,6 +35,17 @@ for i,((x,z),(u,v)) in enumerate(zip(p,p[1:])):
         rod((t,.22,.21),(t,.22,h-.08),.058,'736e67')
         rod((t,.22,.21),(t,.43,.13),.06,'736e67')
     n=count if front else max(1,round(L/3.82))
+    if front and no!=9:
+        # Projecting mortar courses and staggered vertical joints on the street face.
+        joint={11:'b08b78',13:'8c8987',15:'bc9884'}[no]
+        step=.34
+        for row in range(1,int((h-.76)/.125)):
+            level=.56+row*.125
+            bar(L/2,.006,level,L,.009,.012,joint)
+            for k in range(int(L/step)):
+                t=(k+.25+.5*(row%2))*step
+                if level<2.52 and abs(t-(int(t*n/L)+.5)*L/n)<.65:continue
+                bar(t,.006,level+.062,.012,.009,.115,joint)
     for j in range(n):
         t=L*(j+.5)/n
         if front and j==door:
@@ -51,7 +62,13 @@ for i,((x,z),(u,v)) in enumerate(zip(p,p[1:])):
             H=2.14 if no==9 else 1.51
             y=.89+H/2
             bar(t,.048,y,w+.19,.12,H+.17,trim)
-            bar(t,.13,y,w,.053,H,'475764')
+            glass='405f60' if no==11 else '544f49' if no==13 else '475764'
+            bar(t,.13,y,w,.053,H,glass)
+            if front and no==15:
+                for side in (-1,1):bar(t+side*w*.25,.174,y,.042,.05,H,trim)
+            if front and no==11:
+                for slat in range(13):
+                    bar(t-.25*w,.16,y+.62-slat*.095,w*.43,.016,.027,'71948a')
             bar(t,.17,y,.063,.043,H,trim)
             if no!=11:bar(t,.171,y+.23*H,w,.05,.061,trim)
             bar(t,.15,.8,w+.32,.37,.11,trim)
@@ -75,6 +92,18 @@ prior=set(bm.verts)
 n=ceil(walk/.68)
 for j in range(n):
     for k in (-1,1):bar(entrance+k*.37,(j+.5)*walk/n,.018,.72,walk/n-.016,.055,'a9937e' if j%2 else 'b2a08c')
+if no==9:
+    # Gate leaves folded into the yard, clear of the pedestrian path.
+    for side in (-1,1):
+        tx=entrance+side*1.35
+        blue='294b79'
+        for y in (.16,.65,1.46,1.94):bar(tx,depth-.64,y,.066,1.29,.063,blue)
+        for k in range(9):
+            b=depth-.08-k*.145
+            bar(tx,b,1.06,.034,.034,1.87,blue)
+            if k%2:
+                for sign in (-1,1):bar(tx,b+sign*.063,.84,.042,.037,.19,blue,0)
+        bar(tx,depth-.66,1.69,.079,.88,.34,'ddd9cb')
 if no==15:
     # Narrow paved verge between the masonry fence and street, flush at the gate.
     for j in range(24):
@@ -90,6 +119,7 @@ for lo,hi in [(0,entrance-1.42),(entrance+1.42,frontage)]:
         t=lo+j*w
         if no==15:
             bar(t,depth,.85,.38,.38,1.98,'ad7354')
+            for course in range(1,17):bar(t,depth+.19,course*.108,.38,.011,.012,'c0957a')
             for s in (-1,1):bar(t+s*.132,depth,1.95,.36,.57,.07,'908e86',s*.49)
         else:bar(t,depth,.82,.13,.18,1.89,'394e70' if no==9 else '675f54')
         if j==n:break
