@@ -113,14 +113,16 @@ const bogdanLook=(()=>{
  hairGeo.setAttribute('position',new T.Float32BufferAttribute(whiskers,3))
  hairGeo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
  model.add(new T.LineSegments(hairGeo,new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.32,depthWrite:false})))
- return function(active,i){
+ return function(active,i,customSuit=false){
   original.visible=locks.visible=!active
-  body.visible=model.visible=active
+  model.visible=active
+  body.visible=active&&!customSuit
   cap.visible=i===0;hat.visible=i===1
-  trims.forEach((g,j)=>g.visible=active&&j===i)
+  trims.forEach((g,j)=>g.visible=body.visible&&j===i)
   if(!active)return
   glasses.visible=false
   wardrobe[i].coat.visible=wardrobe[i].collar.visible=false
+  if(customSuit)return
   body.material=materials[i]
   for(let j=0;j<uv.count;j++)uv.setX(j,baseUV[j*2]+i/3)
   uv.needsUpdate=true

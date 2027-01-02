@@ -111,15 +111,24 @@ const friendLook=(()=>{
  const collar=group(spine,0,-.889,0)
  sections(collar,[[1.452,.117,.103],[1.493,.089,.08],[1.505,.071,.066]],dark)
  // Blender front/back panels follow the same shoulder and waist bones.
+ const suits={}
+ for(const [id,images] of Object.entries(classSkins)){
+  const suit=suits[id]={}
+  for(const [part,src] of Object.entries(images)){
+   suit[part]=cloth(0xffffff,photo(src))
+   suit[part].name='suit/'+id+'/'+part
+  }
+  suit.peer=peerMaterial(suit)
+ }
  const jacket=['front','back'].map(side=>{
-  const panel=sections(hero,garmentRows,cloth(0xffffff,photo(tracksuit[side])),
+  const panel=sections(hero,garmentRows,suits.yarik[side],
    (y,u)=>[.5-.499*u,(y-.805)/.694],null,.5)
   if(side==='front')panel.geometry.rotateY(Math.PI)
   panel.position.y=-.889
   return drapeTorso(skinTorso(panel,pelvis,spine))
  })
- const tape=cloth(0xffffff,photo(tracksuit.stripe))
- function stripe(mesh,arm){
+ function stripe(mesh,arm,suit){
+  const tape=arm?suit.arm:suit.leg
   const {columns,side}=mesh.userData
   const {position,uv}=mesh.geometry.attributes
   for(let k=0;k<uv.count;k++){
@@ -130,26 +139,30 @@ const friendLook=(()=>{
   mesh.material=[tape,tape]
  }
  // The network rig faces +Z. Project the same two Blender panels in bind space.
- const peerTop=cloth(0xffffff,jacket[0].material.map)
- peerTop.customProgramCacheKey=()=> 'bydloPanels'
- peerTop.onBeforeCompile=shader=>{
-  shader.uniforms.backPanel={value:jacket[1].material.map}
-  shader.vertexShader='varying vec3 panelPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-   #include <begin_vertex>
-   panelPos=position;`)
-  shader.fragmentShader='varying vec3 panelPos; uniform sampler2D backPanel;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
-   vec2 panelUV=clamp(vec2(.5+2.42*panelPos.x,(panelPos.y+.055)/.649),.001,.999);
-   diffuseColor*=panelPos.z>0.?texture2D(map,panelUV):texture2D(backPanel,vec2(1.-panelUV.x,panelUV.y));`)
+ function peerMaterial(suit){
+  const peerTop=cloth(0xffffff,suit.front.map)
+  peerTop.customProgramCacheKey=()=> 'bydloPanels'
+  peerTop.onBeforeCompile=shader=>{
+   shader.uniforms.backPanel={value:suit.back.map}
+   shader.vertexShader='varying vec3 panelPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    panelPos=position;`)
+   shader.fragmentShader='varying vec3 panelPos; uniform sampler2D backPanel;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+    vec2 panelUV=clamp(vec2(.5+2.42*panelPos.x,(panelPos.y+.055)/.649),.001,.999);
+    diffuseColor*=panelPos.z>0.?texture2D(map,panelUV):texture2D(backPanel,vec2(1.-panelUV.x,panelUV.y));`)
+  }
+  return peerTop
  }
- runnerFaces.tracksuit=(rig,active)=>{
-  rig.skin.material=active?peerTop:rig.jacket
+ runnerFaces.dressSuit=(rig,id)=>{
+  const suit=suits[id]
+  rig.skin.material=suit?suit.peer:rig.jacket
   for(const root of [...rig.arms,...rig.feet.map(f=>f.hip)]){
    const limb=root.children.find(o=>o.isSkinnedMesh)
    if(!limb)continue
    const uv=limb.geometry.attributes.uv
-   if(active){
+   if(suit){
     limb.userData.original??={material:limb.material,uv:uv.clone()}
-    stripe(limb,rig.arms.includes(root))
+    stripe(limb,rig.arms.includes(root),suit)
    }else if(limb.userData.original){
     limb.material=limb.userData.original.material
     uv.copy(limb.userData.original.uv);uv.needsUpdate=true
@@ -174,22 +187,27 @@ const friendLook=(()=>{
  return function(id,i){
   const look=lookFor(id,i)
   model.visible=look>=0
-  body.visible=model.visible&&look!==5
+  const suit=suits[id]
+  body.visible=model.visible&&!suit
   shortCurls.visible=look===7
   curls.visible=look===6
-  for(const panel of jacket)panel.visible=look===5
-  collar.visible=model.visible
+  for(const panel of jacket)panel.visible=!!suit
+  collar.visible=model.visible||!!suit
+  if(suit){
+   jacket[0].material=suit.front
+   jacket[1].material=suit.back
+   kit.bag.visible=kit.belt.visible=false
+   wardrobe[i].coat.visible=wardrobe[i].collar.visible=false
+   for(const sleeve of sleeves)stripe(sleeve,true,suit)
+   for(const leg of limbs)stripe(leg,false,suit)
+  }
   if(!model.visible)return
   original.visible=locks.visible=glasses.visible=kit.bag.visible=kit.belt.visible=false
   wardrobe[i].coat.visible=wardrobe[i].collar.visible=false
   faces.forEach((face,j)=>face.visible=j===look)
   bandana.visible=look===0||look===2
   cap.visible=look===1;blond.visible=id==='bogdanchik'
-  if(look===5){
-   for(const sleeve of sleeves)stripe(sleeve,true)
-   for(const leg of limbs)stripe(leg,false)
-   return
-  }
+  if(suit)return
   body.material=shirts[look]
   for(const sleeve of sleeves){
    if(look===7){sleeve.material=[flesh,flesh];continue}

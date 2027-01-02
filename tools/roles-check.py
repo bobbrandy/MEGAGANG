@@ -20,6 +20,24 @@ with sync_playwright() as pw:
        for(const m of mobs){m.body.visible=false;m.delay=999}
        battle.immune=0
       }
+      const peer=hooligan(0)
+      for(const id of Object.keys(roles.list)){
+       start(roles.list[id][0])
+       keys.KeyW=1
+       for(let n=0;n<12;n++)simulateRun(n*50,.05,false,false)
+       const panels=[]
+       hero.traverseVisible(o=>{if(o.material?.name?.startsWith('suit/'))panels.push(o.material)})
+       check(panels.length===2&&panels.every(mat=>mat.name.startsWith('suit/'+id+'/')),'torso')
+       for(const limb of [...limbs,...sleeves]){
+        const part=sleeves.includes(limb)?'arm':'leg'
+        check(limb.material.every(mat=>mat.name==='suit/'+id+'/'+part),'limbs')
+       }
+       runnerFaces.dressSuit(peer,id)
+       check(peer.skin.material.map===panels.find(mat=>mat.name.endsWith('/front')).map,'peer')
+       runnerFaces.dressSuit(peer,'yoda')
+       check(peer.skin.material===peer.jacket,'archived outfit')
+      }
+      peer.body.removeFromParent()
       const m=mobs[0],p=hero.position
       function near(){m.body.visible=true;m.hp=100;m.body.position.copy(p);m.body.position.z-=.8}
       start('Бидло');near();check(runRules.boost()===10,'crowd')
