@@ -94,7 +94,7 @@ def hair(key,n):
         if key=='guitarist':
             coords[0]=(x,.104*r,.052*r+.005*cos(i))
             coords[-1]=(x,-.118*r,-.134+.014*cos(i))
-        for p,(x,y,z),width in zip(path.bezier_points,coords,[.05,1,1,1,.58 if long else .1]):
+        for p,(x,y,z),width in zip(path.bezier_points,coords,[.05,1,1,1,.58 if long or key=='guitarist' else .1]):
             p.co=(x,y,z)
             p.handle_left_type=p.handle_right_type='AUTO'
             p.radius=width
