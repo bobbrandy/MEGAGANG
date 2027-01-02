@@ -19,3 +19,11 @@
 Повторить через Blender Python с tools/nechuy.py и ID 287755274, 287755273, 287755272, 284913886. Детали в tools/franko_yards.py, исходники models, экспорт maps/assets, подключение maps/club-lane.js, реестры survey, tools/city-inventory.py и CITY_PROGRESS.md. В Chrome из (982,996) смотреть на (991,998). Проверки маршрутов в tools/route-check.py.
 
 Прошли повторное открытие сцен, экспорт, 16 ракурсов Chrome, check-js, route-check (126 дворов и 170 входов), пересборка реестра, sector-progress и centre-audit.
+
+## Котляревского, чётная сторона
+
+Автор bobbrandy, ветка `bobbrandy/centre-nadrichna`. Добавлены пять сцен с участками. По [панораме у №36 и 34](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107363%2C49.789150&panorama%5Bdirection%5D=52%2C2&panorama%5Bfull%5D=true) сделаны высокое окно, арка и балкон у №36, открытые пролёты кирпичной стройки у №34. Это исторический вид. Год съёмки и нынешнее состояние стройки неизвестны. В игре нет спуска в подвал. [№32](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107363%2C49.789150&panorama%5Bdirection%5D=119%2C2&panorama%5Bfull%5D=true) получил гараж с синей крышей, тёмную угловую отделку и подъезд. [№30](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107756%2C49.788843&panorama%5Bdirection%5D=345%2C2&panorama%5Bfull%5D=true) и [№40](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.106730%2C49.789581&panorama%5Bdirection%5D=114%2C2&panorama%5Bfull%5D=true) оценочные из-за неопределённой нумерации. Остальные три сверены частично. Независимые фото, границы участков и скрытые стороны остаются на проверке.
+
+Blender Python с tools/nechuy.py и ID от 279382368 до 279382372, детализация в tools/kotlia.py. Сцены models/kot*.blend, экспорт maps/assets/kot*Kit.js, подключение maps/center.html и maps/club-lane.js. Реестры survey, tools/city-inventory.py и CITY_PROGRESS.md. В Chrome из (175,941) смотреть на (183,934). В tools/route-check.py добавлена проверка ворот и проезда №32.
+
+Прошли повторное открытие сцен, экспорт, проверка 20 ракурсов в Chrome, check-js, route-check с проверкой гаражного въезда, пересборка реестра, sector-progress и centre-audit. Всего 13 из 35 новых экспортов в ветке.

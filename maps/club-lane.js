@@ -5,6 +5,11 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 279382368:['kot30',kot30Kit,kot30Plot,1],
+ 279382369:['kot32',kot32Kit,kot32Plot,1],
+ 279382370:['kot34',kot34Kit,kot34Plot,1],
+ 279382371:['kot36',kot36Kit,kot36Plot,1],
+ 279382372:['kot40',kot40Kit,kot40Plot,1],
  287755274:['nadr39',nadr39Kit,nadr39Plot,0],
  287755273:['nadr41',nadr41Kit,nadr41Plot,0],
  287755272:['frank37',frank37Kit,frank37Plot,0],
@@ -160,7 +165,7 @@ function addSotniCourt(id,edges,[x,z]){
  if(name==='holubWorks'){
   facadePart(name+'Stairs',x,0,z)
   squareStairs.push({e,centre:doors[0],width:4.01,d:3.55,n:7,rise:.16,base:pad})
- }else if(name.startsWith('nech')||name.startsWith('lebLane')||name.startsWith('lebStreet')||/^(lane|frank|nadr)/.test(name)||name.startsWith('pek')||name.startsWith('holub')||name.startsWith('sim')){
+ }else if(name.startsWith('nech')||name.startsWith('lebLane')||name.startsWith('lebStreet')||/^(lane|frank|nadr|kot)/.test(name)||name.startsWith('pek')||name.startsWith('holub')||name.startsWith('sim')){
   for(const t of ({frank4:[2.2,11.8],lane3:[5.6],nadr40:[6.5],pek7:[1.07],pek9:[8.95],pek13:[12.3,18.3],pek6:[4.8],pek15:[2.5],holub15:[4.2],simFive:[1.37],simSeven:[3.8,18.1],simNine:[2.17],simEight:[10.23],lebStreetFive:[1.9],lebStreetSeven:[9.5],lebStreetFour:[1.6],lebLaneSeven:[2.15,6.8],lebLaneEleven:[8.4],nechFour:[1.24,9.89],nechSix:[1.42],nechThree:[1.65],nechFive:[10.7]})[name]||[]){
    const [u,v]=e.at(t,2.24)
    if(free(u,v))plantTree(u,v,1,6.11+t*.22,t)

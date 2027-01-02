@@ -6,11 +6,16 @@ from square_kit import rotate,face
 from site_export import root,scene,finish,export
 from flats_joinery import pane,balcony
 from holubyna import meeting_house,balustrade,works_wall,north_wall
-import pekarska,franko_yards
+import pekarska,franko_yards,kotlia
 from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '279382368':('kot30',1,3.64,'e2cbbf','b33825',4,1,'473835'),
+ '279382369':('kot32',1,6.18,'dededa','224576',3,0,None),
+ '279382370':('kot34',1,6.31,'ae6547','484647',3,0,None),
+ '279382371':('kot36',1,6.37,'dfded8','4b4945',3,2,'78726d'),
+ '279382372':('kot40',1,3.17,'e6e8df','843830',3,1,'536453'),
  '287755274':('nadr39',0,3.54,'bc856b','524847',3,2,'385d43'),
  '287755273':('nadr41',0,3.33,'d7d2c7','515963',4,1,'4c6056'),
  '287755272':('frank37',0,6.14,'eee9dd','993b35',3,1,'392e31'),
@@ -134,6 +139,11 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
     m=L/2
     street=i==index
     if street:front=axis;span=L
+    if key=='kot34' and street:
+        door=L/4
+        kotlia.shell(L)
+        rotate(prev,*axis)
+        continue
     bar(m,-.13,h/2-.65,L,.27,h+1.3,'dedfdc' if key=='holub17' and i==1 else wall)
     bar(m,.04,-.11,L,.13,1.04,'786960')
     if key!='holub19':bar(m,.074,h-.12,L+.18,.26,.18,cap)
@@ -144,6 +154,7 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         rotate(prev,*axis)
         continue
     if key.startswith(('lane','frank','nadr')):franko_yards.walls(key,i,L,h,street)
+    if key.startswith('kot'):kotlia.walls(key,L,street)
     if key=='pek15' and i==2:pekarska.dormer(m,h)
     if key.startswith('pek'):pekarska.walls(key,L,h,street)
     north_wall(key,i,L,h)
@@ -236,7 +247,12 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
                 bar(t,.22,2.61,1.56,.52,.11,'e6e9ea')
             elif key!='nechWorks':
                 bar(t,.36,1.93,.84,.05,.79,'445761')
-                if key not in ('simFive','holub26','frank37'):canopy(t,2.04,1.29)
+                if key not in ('simFive','holub26','frank37','kot36','kot32'):canopy(t,2.04,1.29)
+        elif street and (key in ('kot32','kot40') or (key=='kot36' and j==1)):continue
+        elif key=='kot34':
+            for z in (1.66,4.73):
+                bar(t,.025,z,1.34,.08,1.72,'45332c')
+                bar(t,.088,z+.94,1.66,.19,.15,'988d83')
         elif key.startswith(('lane','frank','nadr')) and street:franko_yards.window(key,t,j)
         elif key.startswith('pek') and street:pekarska.window(key,t,j)
         elif key=='holub22' and street:
@@ -385,13 +401,13 @@ elif key=='holub26':
     # Roof not visible behind parapet, provisional inset slab.
     face([(x-X,Z-z,h-.16) for x,z in p[:-1]],cap)
     pts=[]
-elif border or key in ('nechThirteen','holub17','holub16','pek5','pek7','pek13'):
+elif border or key in ('kot30','kot34','nechThirteen','holub17','holub16','pek5','pek7','pek13'):
     # Ridge between the short gable ends. Preserve all four mapped corners.
     corners=[(x-X,Z-z,h) for x,z in p[:-1]]
     a,b,c,d=corners
     if key in ('holub17','pek5','nadr39'):a,b,c,d=d,a,b,c
     def peak(a,b):
-        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+{'frank37':2.14,'nadr39':3.11,'nadr41':2.08,'frank10':2.37,'holub17':3.37,'pek5':2.2,'pek7':2.46,'pek13':2.33}.get(key,4.41))
+        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+{'kot30':3.51,'kot34':3.69,'frank37':2.14,'nadr39':3.11,'nadr41':2.08,'frank10':2.37,'holub17':3.37,'pek5':2.2,'pek7':2.46,'pek13':2.33}.get(key,4.41))
     r,q=peak(b,c),peak(d,a)
     face([a,b,r,q],cap)
     face([r,c,d,q],cap)
@@ -432,6 +448,7 @@ if key=='sim14':rails.append([span*2/3,.5,3.55,1])
 areas=[(door,2.34,2.27,4.68)]
 bar(door,2.34,-.03,2.27,4.68,.083,'a09a90')
 if key.startswith(('lane','frank','nadr')):franko_yards.site(key,span,door,rails,areas)
+if key.startswith('kot'):kotlia.site(key,span,door,rails,areas)
 if key=='pek11':pekarska.garage(rails,areas)
 if key=='holub19':
     balustrade(span,door,rails,areas)
