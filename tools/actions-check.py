@@ -72,9 +72,10 @@ if(list.value!=='guitar')throw Error('guitar selection')
 document.querySelector('#closeArsenal').click()
 picker.selectedIndex=heroIds.indexOf('yoda');picker.onchange()
 document.querySelector('#arsenalOpen').click()
-if([...list.options].some(o=>o.value==='desk'||o.value==='guitar'))throw Error('desk leaked')
+if(!list.querySelector('[value=desk]')||list.querySelector('[value=guitar]'))throw Error('weapon access')
 if(list.value!=='crypto')throw Error('wrong Yoda preview')
 for(const {value:id} of list.options){
+ if(id==="desk")continue // Tested above with its own aura and furniture.
  list.value=id;list.onchange()
  if(id!=="revo"){
  const asset=weaponModels.items[id]
