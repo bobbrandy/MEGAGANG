@@ -128,7 +128,7 @@ const equipmentRoom=(()=>{
   // Keep the chest, belt and hands visible in the fitting room.
   for(const prop of [guitar.instrument,bottle,phone,brush,handCamera])prop.visible=false
  }
- panel.addEventListener('close',()=>{if(selecting&&!panel.open)battle.preview(subclass)})
+ panel.addEventListener('close',()=>{if(selecting&&!panel.open)battle.preview()})
  // Reuse the game's rig and lighting, including animation and the current haircut.
  function draw(stage,eye,p){
   const w=scene.width,height=scene.height

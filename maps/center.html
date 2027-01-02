@@ -27,7 +27,7 @@ header,button,footer,a{border-radius:3px;border:2px solid #181328;background:#25
 <p>Гість грає лише проти ботів (PvE). Прогрес не зберігається.</p>
 </div>
 <label for="character">Персонаж</label><select id="character" disabled autocomplete="off"><option>Євгеній</option><option>Микита</option><option>Богдан Борода</option><option>Богданчик</option><option>ЙОДА</option><option selected>Бидло</option><option>Максім</option><option>Кучер</option></select>
-<h2>Підклас</h2><div id="choices"></div><p id="skill"></p>
+<strong id="starter"></strong><p id="weaponInfo"></p>
 <svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><label for="spawnSite">Місце старту</label><select id="spawnSite" autocomplete="off"><option value="market" selected>Центр · Біля БРУМу</option><option value="churchBridge">Центр · Біля мосту коло церкви</option><option value="cityRandom">Усе місто · Випадкове місце</option><option value="random">Центр · Випадкова вулиця</option><option value="vokzalna">Вокзальна · Зупинка</option><option value="stationSquare">Вокзальна · Залізничний вокзал</option><option value="dns">ДНС · Критий ринок</option><option value="levan">Леван · БК Росава</option><option value="rotok">Леван · Станція Роток</option><option value="terminal">Леван · Шинний завод</option><option value="alex">Олександрійський</option><option value="selection">Селекція</option><option value="sand">Піщаний</option><option value="river">Заріччя</option><option value="grove">Гайок</option><option value="farm">Хуторок</option><option value="yarm">Ярмоли</option><option value="tar">Таращанський</option><option value="letra">Летра</option><option value="royal">Царське Село</option><option value="train">Залізничний</option><option value="four">4-й мікрорайон</option><option value="fish">Рибгосп</option></select>
 
 <button id="pickHero">Продовжити　»</button>
@@ -1143,7 +1143,7 @@ let hero=new T.Group();world.add(hero);hero.scale.setScalar(1)
 function box(w,h,d,col,x,y,z){return mesh(new T.BoxGeometry(w,h,d),col,x,y,z,hero)}
 </script><script src="atmosphere.js"></script><script src="assets/wardrobe.js"></script><script src="rig.js"></script><script src="assets/strands.js"></script><script src="portrait.js"></script><script src="assets/musician.js"></script><script src="style.js"></script><script>
 let yaw,pitch,keys={},last=0,firstPerson=false
-function reset(){cameraReach=Infinity;resetFacing();period=attacks=0;bonus=1;const [x,z,heading]=selecting||tutorial.active||document.getElementById('spawnSite').value==='market'?[794,106,-.06]:avenue.starts[document.getElementById("spawnSite").value]??nextStart(document.getElementById("spawnSite").value==="cityRandom");avenue.update(x,z);hero.position.set(x,footHeight(x,z),z);yaw=heading;hero.rotation.y=-yaw;pitch=firstPerson?0:-.125;resetCombat()}
+function reset(){cameraReach=Infinity;resetFacing();const [x,z,heading]=selecting||tutorial.active||document.getElementById('spawnSite').value==='market'?[794,106,-.06]:avenue.starts[document.getElementById("spawnSite").value]??nextStart(document.getElementById("spawnSite").value==="cityRandom");avenue.update(x,z);hero.position.set(x,footHeight(x,z),z);yaw=heading;hero.rotation.y=-yaw;pitch=firstPerson?0:-.125;resetCombat()}
 </script><script src="assets/faces.js"></script><script src="assets/crowd.js"></script><script src="assets/altFace.js"></script><script src="assets/shepherd.js"></script><script src="crowd.js"></script><script src="shepherd.js"></script><script src="hooligans.js"></script><script src="progression.js"></script><script src="assets/effectSamples.js"></script><script src="assets/cityAudio.js"></script><script src="shawarma-sound.js"></script><script src="sound.js"></script><script src="arsenal.js"></script><script src="assets/weaponModels.js"></script><script src="equipment.js"></script><script src="brush.js"></script><script src="bogdan.js"></script><script src="trading.js"></script><script src="assets/revo.js"></script><script src="revo.js"></script><script src="actions.js"></script><script src="transport.js"></script><script src="minibus-data.js"></script><script src="minibus.js"></script><script>
 </script><script>
 dress()
@@ -1184,18 +1184,9 @@ function simulateRun(t,dt,eyes,finalStep){
   a=0;b=v>0?1:0
   s=Math.sin(yaw);c=Math.cos(yaw)
  }
- const drunk=!revo.active&&classes[subclass]==='Синій'&&!transport.locked&&!casting.drinking
- const gait=stagger(battle.abilityTime)
  const dizzy=battle.coffee>0&&battle.coffee<=.5
- hero.rotation.z=(drunk?gait.sway*.24:0)+(dizzy?.105*Math.sin(battle.coffee*Math.PI*4):0)
+ hero.rotation.z=(dizzy?.105*Math.sin(battle.coffee*Math.PI*4):0)
  if(!revo.active)v*=battle.dash&&!dizzy?1:caffeine
- if(drunk){
-  const turn=gait.sway
-  const forward=b
-  b=b*Math.cos(turn)-a*Math.sin(turn)
-  a=a*Math.cos(turn)+forward*Math.sin(turn)
-  v*=gait.speed
- }
  const oldX=p.x,oldZ=p.z
  const dx=(a*c+b*s)*v,dz=(a*s-b*c)*v
  const slices=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.3))

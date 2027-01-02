@@ -40,9 +40,9 @@ const showroom=(()=>{
   if(eyes)toggle()
   list.replaceChildren()
   for(const [id,[name]] of Object.entries(arsenal.weapons)){
-   if((id!=='crypto'||startingWeapons()===arsenal.yoda)&&personalWeaponAllowed(id,heroIds[picker.selectedIndex]))list.add(new Option(name,id))
+   if((id!=='crypto'||startingWeapon()==='crypto')&&personalWeaponAllowed(id,heroIds[picker.selectedIndex]))list.add(new Option(name,id))
   }
-  list.value=startingWeapons()[subclass]
+  list.value=startingWeapon()
   lobby.hidden=true;panel.hidden=false
   load()
   panel.querySelector('#nextWeapon').focus()

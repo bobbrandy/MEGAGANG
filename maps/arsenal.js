@@ -1,16 +1,7 @@
 function personalWeaponAllowed(id,heroId){
  return (id!=='desk'||heroId==='evgeniy')&&(id!=='guitar'||heroId==='maksim'||heroId==='guitarist')
 }
-// The order of starting weapons matches the subclass slots.
 const arsenal={
- evgeniy:['desk'],
- nikita:['voice','camera','paint'],
- bogdan:['beer','camera','phone'],
- bogdanchik:['voice','paint','mud'],
- yoda:['crypto'],
- yarik:['beer'],
- maksim:['guitar'],
- guitarist:['guitar'],
  weapons:{
   guitar:['Електрогітара','Музикант бере акорд і спрямовує звукову хвилю у ворога до 18 м.',4,1.45,18,'#57e5ff'],
   desk:['Робоче місце','Зупинись, щоб сісти за стіл. Аура лікує на 3 од. і завдає 4 шкоди ворогам у секторі 126° перед тобою до 5 м щосекунди. Рух вимикає ауру.',4,1,5,'#55ffd1'],
@@ -36,19 +27,18 @@ const battle=(()=>{
  hud.id='combatHud';dialog.id='reward';dialog.hidden=true
  document.body.append(hud,dialog)
  const state={paused:false,icon,cooldown,preview,key,reset,update,kill,contact}
- let personal=arsenal.nikita
  const name=id=>arsenal.weapons[id][0]
  function cooldown(id){
   return arsenal.weapons[id][3]
  }
- function preview(i){
-  personal=startingWeapons()
-  guitar.instrument.visible=personal[i]==='guitar'
-  bottle.visible=personal[i]==='beer'
-  phone.visible=personal[i]==='phone'
-  document.querySelector('#caption small').textContent=name(personal[i]).toUpperCase()
-  brush.visible=personal[i]==='paint'
-  handCamera.visible=personal[i]==='camera'
+ function preview(){
+  const personal=startingWeapon()
+  guitar.instrument.visible=personal==='guitar'
+  bottle.visible=personal==='beer'
+  phone.visible=personal==='phone'
+  document.querySelector('#caption small').textContent=name(personal).toUpperCase()
+  brush.visible=personal==='paint'
+  handCamera.visible=personal==='camera'
  }
  function equip(id){
   const w=state.items.find(x=>x.id===id)
@@ -59,13 +49,14 @@ const battle=(()=>{
   ui('.bossMarker').hidden=true
   ui('.xpGain').hidden=true
   numbers.length=0;ui('.hits').replaceChildren()
-  Object.assign(state,{elapsed:0,abilityTime:0,lastDamageAt:0,gainTime:0,gain:0,totalXp:0,items:[],hp:100,level:1,xp:0,need:3,kills:0,call:0,immune:0,paused:false})
+  Object.assign(state,{elapsed:0,gainTime:0,gain:0,totalXp:0,items:[],hp:100,level:1,xp:0,need:3,kills:0,call:0,immune:0,paused:false})
   dialog.hidden=true;hud.classList.remove('hurt')
   districtRun.setup(state)
   if(tutorial.active){state.wave={...state.wave,count:0};state.immune=Infinity}
-  preview(subclass);equip(personal[subclass])
-  if(personal[subclass]==='phone'||personal[subclass]==='crypto')equip('camera')
-  if(personal[subclass]==='crypto')equip('spit')
+  preview()
+  const starter=startingWeapon()
+  equip(starter)
+  if(starter==='crypto'){equip('camera');equip('spit')}
   draw()
  }
  const icons={
@@ -143,7 +134,7 @@ const battle=(()=>{
   ui('.healthTrack i').style.width=100*state.hp/state.maxHp+'%'
   ui('.healthTrack span').textContent=state.hp+' / '+state.maxHp
   ui('.runClock span').textContent=state.kills
-  ui('.passive span').textContent=heroName+' · '+classes[subclass]
+  ui('.passive span').textContent=heroName
   ui('.loadout').innerHTML=Array.from({length:3},(_,i)=>{
    const w=state.items[i]
    if(!w)return '<div class="vacant">+</div>'
@@ -166,7 +157,7 @@ const battle=(()=>{
   status.classList.toggle('boss',boss)
   if(boss)status.style.setProperty('--life',Math.max(0,leader.hp??leader.maxHp)/leader.maxHp*100+'%')
   const action=casting.current
-  const label=deskMode.seated?'Аура · +3 ЗД':revo.active?'REVO · −50% шкоди · '+(action.duration-action.time).toFixed(1)+' с':state.coffee>.5?'Кава ×2 · '+(state.coffee-.5).toFixed(1)+' с':state.coffee>0?'Запаморочення':action?.id==='iqos'?(action.time<action.wind?'Затяжка':'Струмінь пари'):action?.id==='shawarma'?(action.time<action.wind?'Їсть шаурму':'Гази позаду'):action?.id==='jug'?(action.time<action.wind?'П’є пиво':'Відрижка '+(action.duration-action.time).toFixed(1)+' с'):state.call>0?'Захист '+state.call.toFixed(1)+' с':action?name(action.id):classes[subclass]==='Синій'?'Швидкість '+Math.round(stagger(state.abilityTime).speed*100)+'%':'Шкода +'+boost+'%'
+  const label=deskMode.seated?'Аура · +3 ЗД':revo.active?'REVO · −50% шкоди · '+(action.duration-action.time).toFixed(1)+' с':state.coffee>.5?'Кава ×2 · '+(state.coffee-.5).toFixed(1)+' с':state.coffee>0?'Запаморочення':action?.id==='iqos'?(action.time<action.wind?'Затяжка':'Струмінь пари'):action?.id==='shawarma'?(action.time<action.wind?'Їсть шаурму':'Гази позаду'):action?.id==='jug'?(action.time<action.wind?'П’є пиво':'Відрижка '+(action.duration-action.time).toFixed(1)+' с'):state.call>0?'Захист '+state.call.toFixed(1)+' с':action?name(action.id):'Шкода +'+boost+'%'
   if(ui('.passive strong').textContent!==label)ui('.passive strong').textContent=label
   for(const w of state.items)w.bar.style.transform='scaleX('+(1-Math.max(0,w.time)/cooldown(w.id))+')'
  }
@@ -190,7 +181,6 @@ const battle=(()=>{
   if(state.godMode||state.immune>0||state.call>0)return
   const hit=Math.max(1,Math.round(damage*(1-state.gear.guard/100)*100)/100)
   sfx.play('hurt')
-  state.lastDamageAt=state.abilityTime
   state.hp=Math.max(0,state.hp-(revo.active?hit/2:hit));state.immune=1
   hud.classList.add('hurt');draw()
  }

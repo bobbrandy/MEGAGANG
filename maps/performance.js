@@ -133,23 +133,20 @@ async function warmWebScene(){
   }
   // The chase camera and the lobby see different material variants.
   wait.textContent='МІСТО ДОБРА · Підготовка персонажів…'
-  const originalPicker=picker.selectedIndex,originalClass=subclass
+  const originalPicker=picker.selectedIndex
   camera.position.set(p.x+.32,p.y+1.48,p.z+5.3)
   camera.lookAt(p.x,p.y+1.04,p.z)
   sky.position.copy(camera.position)
   updateGrass(p)
   try{
-   for(const index of roster.keys()){
+   for(const index of heroIds.keys()){
     if(picker.options[index].disabled)continue
     picker.selectedIndex=index;selectHero()
-    for(let i=0;i<classes.length;i++){
-     choose(i)
-     renderView()
-     await frame()
-    }
+    renderView()
+    await frame()
    }
   }finally{
-   picker.selectedIndex=originalPicker;selectHero();choose(originalClass)
+   picker.selectedIndex=originalPicker;selectHero()
   }
   wait.textContent='МІСТО ДОБРА · Підготовка зброї…'
   drawHand=createViewHand()

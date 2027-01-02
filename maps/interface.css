@@ -16,7 +16,7 @@ body button,body select:not(#character),#account input,#stick{
  background-image:var(--go)!important;color:var(--black)
 }
 #lobby #salonOpen,#salon #saveCut{background-image:var(--goldKey)!important}
-#lobby #choices button[aria-pressed=true],body button:enabled:is(:hover,:focus-visible){
+body button:enabled:is(:hover,:focus-visible){
  background-image:var(--lightKey)!important;color:var(--black)!important
 }
 #lobby #backHero{padding:.32em 1em}

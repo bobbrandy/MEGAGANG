@@ -46,7 +46,6 @@ const casting=(()=>{
     if(id==='jug')sfx.play('drink',.85,.9)
     if(id==='shawarma'||id==='cheburek')sfx.play('bite',1,1,.28)
     if(id==='mud')sfx.play('scoop',.8,1,.36)
-    if(id!=='phone'&&id!=='coffee'&&id!=='crypto')attacks++
     break
    }
   }

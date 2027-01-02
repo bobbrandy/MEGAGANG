@@ -55,7 +55,7 @@ const talents=(()=>{
  }
  function equip(h){
   const id=heroIds[picker.selectedIndex]
-  const slot=subclass
+  const slot=heroStyle()
   const visible=base(id,slot,h.talents,h.worn[0],h.worn.includes('shades'))
   for(const part of sources(id,slot))if(runnerFaces.hair.has(part)||part===glasses)part.visible=visible.includes(part)
   style(hair,h.talents,id)

@@ -95,7 +95,7 @@ function pauseRun(action=null){
  webSetting.style.display=action?"none":"flex";autoLabel.hidden=!!action
  pendingRunAction=action;districtRun.describe()
  const t=Math.floor(battle.elapsed)
- runMenu.querySelector('small').textContent=heroName+' · '+classes[subclass]
+ runMenu.querySelector('small').textContent=heroName
  runMenu.querySelector('h2').textContent=action==='restart'?'Почати заново?':action==='leave'?'Вийти із забігу?':'Пауза'
  runMenu.querySelector('p').textContent=action?'Ти втратиш прогрес цього забігу.':
   'Рівень '+battle.level+'　·　'+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+'　·　Здоров’я '+battle.hp

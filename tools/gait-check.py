@@ -7,7 +7,7 @@ maps=root/'maps'
 code="""
 window.addEventListener('load',()=>{
  window.requestAnimationFrame=()=>{}
- selecting=false;choose(0);reset()
+ selecting=false;reset()
  const p=hero.position,results=[]
 for(let j=0;j<8;j++){
  const actor=j===7?leader:mobs[j%5],speed=[1.35,1.65,1.95,2.25,2.55,2.85,3.6,3.65][j]
