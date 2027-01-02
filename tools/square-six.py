@@ -111,6 +111,15 @@ for s in (-1,1):
     x=door+s*1.79
     rod((x,.2,2.99),(x,1.8,3.79),.035,iron)
     rod((x,.2,3.79),(x,1.8,3.79),.035,iron)
+# Pendant under the canopy and the offset vertical flagstaff.
+rod((door,1.42,4.14),(door,1.42,3.82),.019,iron,n=5)
+rod((door,1.42,3.82),(door,1.42,3.71),.082,'b3a68a',r2=.124,n=8)
+rod((door,1.42,3.7),(door,1.42,3.65),.075,'efe0b9',n=8)
+rod((door-1.83,.34,2.44),(door-2.37,1.13,4.83),.032,iron,n=6)
+for s in (-1,1):
+    x=door+s*1.79
+    for j in range(1,8):
+        rod((x,.2+j*.2,3.79),(x,.2+j*.2,2.99+j*.1),.016,iron,n=4)
 finish('squareSixHouse','building')
 
 for j in range(3):

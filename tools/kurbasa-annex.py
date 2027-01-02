@@ -66,6 +66,13 @@ for h,c in [(.28,'5e554d'),(3.25,'73685d'),(6.01,'514a43')]:
 # Recesses keep the unfinished openings dark at street level.
 bar(3.57,-1.94,3.16,6.69,.2,5.69,'382f2a')
 bar(.98,-8.32,4.94,.18,2.94,2.39,'42342e')
+# Stair flight visible in the unglazed right opening, behind the facade.
+for j in range(7):
+    bar(1.24,-.17-.26*j,.35+.166*j,1.41,.27,.173,'645a50')
+    bar(1.24,-.052-.26*j,.426+.166*j,1.43,.052,.044,'897b69')
+for x in (2.12,3.42):
+    for z in (3.53,5.63):bar(x,.155,z,.18,.059,.127,'706458')
+for z in (3.48,5.72):bar(2.77,.115,z,1.46,.112,.097,'aa896b')
 finish('kurbasaAnnexShell','building')
 for k in range(2):
     bar(1.24,.65-.16*k,.07+.14*k,1.63,1.3-.32*k,.14,stone)

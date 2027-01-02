@@ -140,6 +140,18 @@ bar(0,.59,3.97,.45,.35,.15,'605846')
 bar(0,.59,3.848,.32,.28,.092,'e7c983')
 # A narrow corner sign and facade service conduit seen from Kurbasa.
 bar(22.36,.27,3.96,5.86,.23,.72,'4d7337')
+# Plaque on the inner pier and the salon lightbox above the left window.
+bar(2.04,1.82,2.14,.59,.075,.85,'32764a')
+for h,w in ((2.34,.19),(2.18,.43),(2.06,.35)):
+    bar(2.04,1.865,h,w,.02,.042,'d7bc79')
+bar(3.59,.36,3.74,2.49,.22,.52,'285d39')
+bar(3.59,.48,3.74,2.29,.033,.36,'479456')
+for s in (-1,1):
+    for t in (2.04,5.78):
+        for j in (-1,0,1):
+            x=s*t+j*.215
+            rod((x,1.822,6.83),(x,1.869,7.1),.033,'d9d3c7',r2=.091,n=6)
+    rod((s*3.59,.24,4.29),(s*3.86,1.54,5.29),.032,'54524c',n=6)
 finish('kyivHotel','building')
 
 for j in range(3):
