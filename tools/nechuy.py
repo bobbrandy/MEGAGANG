@@ -399,6 +399,10 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         bar(m,.19,h-.38,L+.16,.39,.21,'935d40')
         for j in range(17):bar(.22+j*.58,.18,h-.6,.21,.33,.31,'c2976d')
     n=count if street else max(1,round(L/(5 if key=='nechWorks' else 3.55)))
+    if key=='zcM20' and street:
+        door=m
+        zamkovi.steel_gate(m)
+        n=0
     for j in range(n):
         t=L*(j+.5)/n
         if street and j==entrance:
@@ -658,6 +662,8 @@ if key=='holubWorks':
     for j in range(7):
         d=3.55-.32*j
         bar(door,d/2,.16*(j+1)-.74,4.01,d,1.48,'888a90')
+elif key=='zcM20':
+    bar(door,.22,-.047,3.55,.44,.17,'676969')
 else:
     for j,d in enumerate((1.69,1.37)):bar(door,d/2,.14*(j+1)-.5,2.04,d,1,'92877c')
 rotate(set(),*front)
@@ -670,8 +676,9 @@ if key=='holubCorner':
     for t in (.35,span-.35):rails.append([t,.71,.29,.29])
 if key=='sim14':rails.append([span*2/3,.5,3.55,1])
 walk_length={'zcMain2':31.625,'zcFirst2':24.598,'zal81':2.09,'zal83':1.91,'zal87':1.72}.get(key,4.68)
-areas=[(door,walk_length/2,2.27,walk_length)]
-bar(door,walk_length/2,-.03,2.27,walk_length,.083,'a09a90')
+walk_width=3.62 if key=='zcM20' else 2.27
+areas=[(door,walk_length/2,walk_width,walk_length)]
+bar(door,walk_length/2,-.03,walk_width,walk_length,.083,'a09a90')
 if key.startswith(('lane','frank','nadr')):franko_yards.site(key,span,door,rails,areas)
 if key in ('zcGarage','zcStore'):
     depth=4.32 if key=='zcGarage' else 6.18
@@ -799,7 +806,8 @@ if key=='lebStreetStore':
         bar(t,2.01,-.036,3.41,4.02,.09,'a19b92')
         areas.append((t,2.01,3.41,4.02))
 if fence:
-    fences=[(4.4 if key=='lebLaneFive' else 0,door-1.42),(door+1.42,span)]
+    gap=1.94 if key=='zcM20' else 1.42
+    fences=[(4.4 if key=='lebLaneFive' else 0,door-gap),(door+gap,span)]
     if key=='kot21':
         fences=[(0,.39),(span*.65,door-1.42),(door+1.42,span)]
         areas.append([span/3,2.52,span*.57,5.04])
@@ -827,7 +835,7 @@ if fence:
         for k in range(n):bar(a+(k+.5)*w/n,3.17,.82,.026,.032,1.54,'5a5951')
         for k in range(1+round(w/2.5)):
             bar(a+k*w/max(1,round(w/2.5)),3.1,.85,.14,.19,1.94,'827664')
-    for s in (-1,1):bar(door+s*1.41,3.1,.9,.18,.21,2.04,metal)
+    for s in (-1,1):bar(door+s*(gap-.01),3.1,.9,.18,.21,2.04,metal)
     if key in ('simFive','simEleven','simBarn'):
         for a,b in [(0,door-1.42),(door+1.42,span)]:
             if b-a<.3:continue
