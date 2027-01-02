@@ -19,3 +19,9 @@
 Для воспроизведения запустить tools/theatre-three.py и tools/trade-eighteen.py в Python с bpy. Генераторы переоткрывают models/teatralna-132224303.blend и models/trade-129649728.blend, проверяют вершины и грани перед экспортом в maps/assets/teatralnaThree.js и maps/assets/tradeEighteen.js. Сравнить в Chrome с противоположного тротуара, затем с торцов и из двора по survey/facade-views.csv.
 
 Оба экспорта проверены. Пройдены check-js, route-check, centre-audit и sector-progress. В Chrome все десять точек доступны, у Театральной камера сдвинута из-за соседней стены. В survey/facade-performance.csv десять совпадающих замеров при ширине 1152, минимум 60 FPS после округления, худший p95 18,2 мс, кадров дольше 50 мс нет.
+
+## Ярослава Мудрого 17 · 4/35
+
+По панораме 2011 года исправлена ограда перед зданием, восстановлены обрамление входа, замковый камень, цокольная витрина с решёткой и полочки над окнами. В tools/mudroho-seventeen.py использованы плоские кольца с общими вершинами. Запустить генератор в Blender Python и сравнить models/mudroho-108642984.blend с maps/assets/mudrohoSouth.js. Все 768 треугольников внешних сторон колец и столько же внутренних обращены в соответствующие стороны. [Страница отделения](https://credit-agricole.ua/offices/druge-viddilennya-v-m-bila-cerkva-48) подтверждает адрес. Двор и современное состояние фасада требуют фото, см. survey/centre-panorama-notes.csv.
+
+Chrome, tools/city-check.py --facades --osm 108642984. Все 8 точек доступны, минимум 59,98 FPS при ширине 1152, максимум p95 19,1 мс в survey/facade-performance.csv. Проверены три линии движения через западный проход, боковые стены и 33 точки на ступенях. Пройдены check-js, route-check, centre-audit и sector-progress.
