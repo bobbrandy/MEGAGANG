@@ -57,6 +57,21 @@ for i,((x,z),(u,v)) in enumerate(zip(p,p[1:])):
             if shop and front:
                 bar(t,.21,2.66,1.96,.28,.29,'4e4744')
                 for k in (-1,1):bar(t+k*.92,.17,1.79,.065,.09,1.45,'645957')
+    if front and not four:
+        if shop:
+            bar(L/2,.095,h-.31,L,.22,.16,'e5ded2')
+            for k in range(1,18):
+                bar(L/2,.012,.59+.14*k,L,.018,.012,'935442')
+        else:
+            for k in range(19):
+                bar(L/2,.013,.61+.15*k,L,.02,.017,'aa9789')
+            bar(L/2,.59,2.93,L-.15,1.32,.08,'bfc4c1')
+            for k in range(6):
+                t=.23+(L-.46)*k/5
+                rod((t,.11,2.38),(t,1.16,2.9),.026,'383b39')
+    if four and front:
+        rod((.08,.27,h-.23),(L-.08,.27,h-.23),.064,'744734')
+        bar(L/2,.09,h-.38,L,.19,.09,'dbccae')
     if front:
         for t in ([4,12] if shop else [3.7] if four else [12.6]):
             bar(t,-3.3,h+1.36,.71,.83,2.73,'975a44')
@@ -94,6 +109,9 @@ if four:
                 bar(t+w*(k/9-.5),4.56,.91,.032,.06,1.29,'743f30')
             for level in (.33,1.53):
                 bar(t,4.56,level,w,.1,.066,'554032')
+    for k in (-1,1):
+        for level in (.46,1.35):
+            bar(entrance+k*1.63,4.63,level,.35,.04,.075,'483d35')
     bar(entrance-1.58,4.62,1.23,.51,.21,.36,'685a4b')
     bar(entrance-1.58,4.74,1.31,.37,.025,.037,'292728')
 rotate(prior,*origin)

@@ -76,12 +76,25 @@ if key=='shoreHall':
             bar(t,.18,2.32,.08,.08,1.95,cream)
         rotate(prev,a,x,y)
     for x in (.25,L-.25):rod((x,.34,.19),(x,.34,5.25),.09,stone)
+    # Window hoods and returns on the orange side wing.
+    for y in (-3.4,-10.1,-16.9,-23.7):
+        bar(L+.18,y,3.43,.67,2.31,.089,cream)
+        for s in (-1,1):
+            rod((L+.09,y+s*.84,3.04),(L+.46,y+s*.84,3.38),.029,wood)
+    for t in (L*.23,L*.76):
+        bar(t,.42,4.78,L*.4,.47,.12,'4a3834')
+    for s in (-1,1):
+        rod((L/2,.7,6.18),(L/2+s*2.13,.7,4.22),.056,wood,n=6)
+        bar(L/2+s*.82,.71,4.82,.061,.084,1.14,wood)
     finish(key+'House','building')
     path(L/2,.18)
     for t in (3.8,9.3,14.4,25.4,30.3,35.8):
         rod((t,2.08,-.09),(t,2.08,.64),.075,'624934')
         for k,c in enumerate(('354c36','405d42','547051')):
             rod((t,2.08,.29+k*.46),(t,2.08,1.51+k*.43),.78-.145*k,c,.036,10)
+    for x in (4.2,12.3,26.8,34.4):
+        for j in range(5):
+            rod((x,2.85,.025),(x+(j-2)*.1,2.85,.22+.095*(j%3)),.046,'9e915e',.007,5)
     for j in range(32):
         bar((j+.5)*L/32,.72,.012,L/32-.022,1.45,.063,'ada496')
 else:
@@ -101,13 +114,38 @@ else:
                 bar(t+.42,.18,1.19,.06,.07,.29,'ceb590')
             else:pane(t,.06,1.91,1.54,1.65,j)
             bar(j*w/n+.11,-.11,4.95,.21,.21,3.21,wood)
-            for k in range(10):
-                bar((j+(k+.5)/10)*w/n,.015,3.99,.052,.054,.99,'59443a')
+            # The waterside dining gallery has a white lattice and
+            # tied drapes. Other elevations are seen only from a distance.
+            if a in (pi,pi/2):
+                for k in range(3):
+                    a0=(j+k/3)*w/n
+                    a1=(j+(k+1)/3)*w/n
+                    bar(a0,.036,4.02,.067,.08,.91,cream)
+                    for lo,hi in ((3.62,4.45),(4.45,3.62)):
+                        rod((a0,.054,lo),(a1,.054,hi),.033,cream,n=4)
+                for z in (3.61,4.46):bar(t,.062,z,w/n,.091,.081,cream)
+                for k in range(3):
+                    x0=j*w/n+.19+k*.052
+                    rod((x0,.071,4.53),(x0,.071,6.37),.042,'b08a54',.135,6)
+                bar(t,.048,6.32,w/n,.19,.28,'57332d')
+            else:
+                for k in range(10):
+                    bar((j+(k+.5)/10)*w/n,.015,3.99,.052,.054,.99,'59443a')
         for z in (3.56,4.52,6.51):bar(w/2,0,z,w+.28,.19,.16,wood)
         rotate(prev,a,x,y)
     bar(L/2,-d/2,6.54,L+.88,d+.88,.18,'463a36')
+    # Tables and dark bench backs behind the balustrade.
+    for k in range(5):
+        t=2.19+k*(L-4.38)/4
+        bar(t,-d+1.58,4.29,1.67,.88,.083,'725441')
+        for sign in (-1,1):
+            bar(t+.59*sign,-d+1.58,3.91,.094,.54,.73,wood)
+            bar(t,-d+1.58+sign*.75,3.98,1.66,.47,.11,'453531')
+            bar(t,-d+1.58+sign*.94,4.17,1.66,.09,.54,'503936')
     finish(key+'House','building')
     path(L/2,0)
+    for t in (L/14,L*5/14,L*9/14,L*13/14):
+        bar(L-t,-d-.27,.072,1.37,.51,.146,stone)
     for j in range(20):bar((j+.5)*L/20,-d-.77,.013,L/20-.014,1.54,.06,'a49987')
 finish(key+'Site','site')
 export(f'{key}-{osm}.blend',key+'Kit')

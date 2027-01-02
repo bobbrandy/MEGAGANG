@@ -43,6 +43,12 @@ def entry(t,y,w):
     for s in (-1,1):
         u=t+s*(w/2+.1)
         rod((u,y+.19,2.24),(u,y+1.03,2.8),.044,'4d5557')
+    if twin:
+        for s in (-1,1):
+            bar(t+s*w/4,y+.4,.49,w/2-.11,.048,.55,'514638')
+    else:
+        bar(t,y+.44,2.33,w-.11,.05,.082,cream)
+        for s in (-1,1):bar(t+s*(w/2+.13),y+.21,1.35,.17,.27,2.77,'d4e0e1')
     doors.append((x+t*cos(a)-y*sin(a),z+t*sin(a)+y*cos(a),a,w))
 
 for i in range(4):

@@ -42,10 +42,18 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             window(t,1.8,1.32 if two else 1.48,1.54)
         if two and not(front and j in (1,5,6)):
             window(t,4.92,1.17 if front else .94,1.59)
+    if front and not two:
+        for j in range(1,19):
+            bar(L/2,.014,.56+j*.135,L,.018,.012,'986249')
+        bar(L/2,.116,h-.26,L,.23,.095,'845a43')
     if two and front:
         for t,w,c,n in [(L*.22,3.54,'805735',5),(L*.825,4.83,white,6)]:
             bar(t,.62,3.55,w+.21,1.33,.18,'aba397')
             bar(t,.61,4.21,w,1.19,1.28,c)
+            if c!=white:
+                for q in range(13):
+                    bar(t+(q-6)*w/13,1.245,4.18,.051,.103,1.16,'5b3e2d')
+                for level in (3.77,4.63):bar(t,1.29,level,w,.072,.077,'583c2e')
             bar(t,.65,5.49,w,1.18,1.32,'52616a')
             for j in range(n+1):bar(t+w*(j/n-.5),1.27,5.46,.092,.13,1.51,c)
             for s in (-1,1):

@@ -27,6 +27,14 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:]+p[:1])):
                 for n in range(3):bar(t,.212,y-.68+n*.44,1.08,.03,.021,iron)
     if i==1:
         origin=(a,x-X,Z-z)
+        # Square tile joints and projecting plaque on the 2011 elevation.
+        for j in range(1,int(L/.308)):
+            t=j*.308
+            face([(t,.016,.69),(t,.016,10.32),(t+.014,.016,10.32),(t+.014,.016,.69)],'aaa599')
+        bar(.23,.48,3.54,.12,.91,.65,trim)
+        bar(.23,.48,3.27,.14,.93,.1,'318568')
+        bar(5.14,.11,2.04,.76,.13,1.05,'3c937f')
+        for k in range(6):bar(5.14,.19,2.38-k*.13,.56,.02,.025,trim)
         for k in range(1,32):
             y=.64+k*.308
             # Recessed mortar bands between the three window rows.

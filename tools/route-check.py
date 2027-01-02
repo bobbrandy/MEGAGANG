@@ -883,6 +883,8 @@ test.palaceDrive=[-1,0,1].map(side=>{
 })
 test.palaceGarden=[[2.7,28.1],[10.7,25.7],[9.6,11.91]].every(([t,d])=>
  !free(...palaceFront.at(t,d))&&free(...palaceFront.at(t,d+1.9)))
+// A late addition can have collisions even though its geometry was never batched.
+test.palaceGlass=palaceGlass
 test.palaceLights=[-1,1].map(s=>!free(...palaceFront.at(6.62+s*2.35,31.2-s*.39)))
 test.palaceRear=[[6.48,-8.57],[0,-8.57],[-12.96,-8.57],[18.34,-5.24]].map(([t,d],j)=>{
  const route=Array.from({length:44},(_,i)=>{
@@ -966,6 +968,8 @@ test.shoreEntries=[[201.39,493.7,30.8,24.31],[251.09,518.2,19.1,13.7]].every(([x
   Array.from({length:34},(_,i)=>free(...f.at(m+t,-.86-i*.1))).every(Boolean))
 })
 const chaletFrame=parkFrame(229.04,430.89,Math.atan2(13.71,19.7))
+test.chaletBench=!free(...chaletFrame.at(-18.7,1.5))&&
+ [-1,0,1].every(d=>free(...chaletFrame.at(-17.23,1.5+d)))
 test.chaletTerrace=[-3,0,3].every(d=>!free(...chaletFrame.at(-13,d))&&free(...chaletFrame.at(-15.2,d)))&&
  !free(...chaletFrame.at(-13.13,-5.62))&&[-5.35,5.35].every(t=>!free(...chaletFrame.at(t,10.04)))&&
  [-1,0,1].every(t=>Array.from({length:51},(_,j)=>free(...chaletFrame.at(t,10.14+j*.15))).every(Boolean))
@@ -1615,6 +1619,22 @@ test.avgPaths=+(test.candidates/test.positions).toFixed(2)
 document.body.setAttribute('data-audit',JSON.stringify(test))
 """
 source=(root/'maps/center.html').read_text()
+flush='for(const args of cityAdditions)cityPart(...args)'
+assert source.count(flush)==1
+source=source.replace(flush,flush+'''
+const palaceGlass=[-1,1].map(side=>{
+ const [x,z]=parkFrame(palace.x,palace.z,palace.a).at(6.62+side*2.35,31.2-side*.39)
+ const glass=batches.get('#e5d9bb')
+ let vertices=0
+ for(let i=0;i<(glass?.length||0);i+=3){
+  const u=glass.array[i],v=glass.array[i+2]
+  if(Math.abs(x-u)>.84||Math.abs(z-v)>.84)continue
+  const h=glass.array[i+1]-elevation(u,v)
+  if(h>2.75&&h<3.48)vertices++
+ }
+ return vertices
+})
+''')
 with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',suffix='.html',dir=root/'maps') as f:
  f.write(source.replace('<meta charset=utf-8>', '<meta charset=utf-8><script>window.onerror=(msg,url,line)=>document.body?.setAttribute("data-error",msg+" @ "+url+" "+line)</script>').replace('loop(0)','try{'+code+'}catch(err){document.body.setAttribute("data-error",err.stack)}'));f.flush()
  dom=subprocess.check_output([chrome,'--headless','--enable-unsafe-swiftshader','--user-data-dir='+prof,'--virtual-time-budget=1000','--dump-dom',Path(f.name).as_uri()],stderr=subprocess.DEVNULL,timeout=300)
@@ -1655,7 +1675,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["riverGates"]=={"clear":42,"blocked":[]}
  assert results["clubGates"]=={"clear":26,"blocked":[]}
  assert results["shoreEntries"]
- assert results["chaletTerrace"]
+ assert results['chaletBench'] and results["chaletTerrace"]
  assert all(results["chaletBoundary"]) and all(results["chaletWalks"])
  assert results["chaletPath"] and results["boothWalk"] and len(results["chaletDoors"])==8 and all(ok for _,ok in results["chaletDoors"])
  assert results["zamAccess"]==[True,True]
@@ -1740,6 +1760,8 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["crossingEnds"]==[True]
  assert len(results["millWalks"])==3 and all(not d["blocked"] and d["delta"]<.07 for d in results["millWalks"])
  assert results['palaceGarden']
+ # Three lanterns, each with four glass quads expanded to six vertices.
+ assert results['palaceGlass']==[72,72],results['palaceGlass']
  assert results['palaceDrive']==[0,0,0] and results['palaceLights']==[True,True]
  assert len(results['palaceRear'])==4 and all(ok and abs(y+3.61)<.04 and step<.06 for ok,y,step in results['palaceRear'])
  assert len(results['palacePaths'])==3 and all(ok and step<.16 for ok,step,_,_ in results['palacePaths'])
