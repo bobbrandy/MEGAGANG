@@ -96,11 +96,24 @@ bar(42,2.13,6.88,6.13,4.61,.12,iron)
 # Small service door near the red gate.
 bar(4.87,.125,2.4,1.42,.27,2.78,'5d3d34')
 bar(4.87,.86,3.96,2.58,1.87,.112,'684f42')
+# Mullions on the forward glazing, drainpipes at the corners and the red wall plaques.
+for k in range(6):
+    bar(39.45+k*1.02,4.228,3.18,.084,.093,4.01,wine)
+for z in (2.03,3.96):bar(42,4.235,z,5.08,.087,.079,wine)
+for s in (-1,1):
+    t=42+s*2.85
+    rod((t,4.29,1.08),(t,4.29,5.21),.056,'514541',n=6)
+    bar(42+s*4.86,.13,3.18,.54,.078,.86,'7e302c')
+    for j in range(4):bar(42+s*4.86,.177,3.31-.092*j,.31,.024,.021,'c39b66')
 finish('saksahanskyHall','building')
 bar(42,2.15,.12,10,4.3,1.94,base)
 for s in [-1,1]:
     for j in range(7):
         bar(42+s*(5.17+.34*j),3.12,.934-.156*j-.57,.345,2.36,1.14,'a45843')
+    for j in range(5):
+        t=42+s*(3.02+.421*j)
+        for k in (-1,1):
+            rod((t-k*.168,4.291,1.24),(t+k*.168,4.291,2.07),.016,iron,n=4)
     for j in range(11):
         bar(42+s*(2.92+.19*j),4.27,1.57,.045,.052,.96,iron)
     for z in [1.23,2.09]:bar(42+s*3.94,4.27,z,2.18,.076,.068,iron)

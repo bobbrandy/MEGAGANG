@@ -19,13 +19,27 @@ trim='b3b8bd'
 metal='3a4253'
 w=hypot(14.7,14.4)
 entry=8.37
-def pane(t):
+def pane(t,street=False):
     bar(t,.079,2.52,1.42,.16,2.44,trim)
     bar(t,.176,2.52,1.28,.071,2.29,'425469')
     bar(t,.24,2.52,.07,.07,2.28,white)
     bar(t,.25,2.91,1.29,.073,.072,white)
     bar(t,.2,1.28,1.58,.33,.109,trim)
     for k in range(7):bar(t+(k-3)*.188,.31,2.52,.024,.036,2.29,white)
+    if street:
+        # Rounded grille on the public side only.
+        for z in (1.87,2.55,3.22):
+            bar(t,.33,z,1.26,.033,.026,white)
+            for i in (-1,0,1):
+                # Shared inner and outer vertices for a thin strip facing the street.
+                rings=[]
+                for k in range(10):
+                    a=k*pi/5
+                    rings.append([bm.verts.new((t+i*.38+(.164+r)*cos(a),.35,z+(.247+r)*sin(a)))
+                                  for r in (-.014,.014)])
+                for (u,v),(x,y) in zip(rings,rings[1:]+rings[:1]):
+                    bm.faces.new([u,x,y,v]).material_index=slot_for(white)
+        return
     for k in range(4):
         for s in [-1,1]:
             rod((t+s*.57,.33,1.42+k*.54),(t-s*.57,.33,1.92+k*.54),.017,white,n=4)
@@ -43,7 +57,7 @@ for i,(x,y) in enumerate(plan):
         for j in range(170):
             t=.055+.12*j
             if abs(t-entry)>1.18:bar(t,.074,2.5,.025,.048,2.28,'506da2')
-        for t in [1.61,4.61,6.17,11.86,13.43,16.47,18.05]:pane(t)
+        for t in [1.61,4.61,6.17,11.86,13.43,16.47,18.05]:pane(t,street=True)
         bar(entry,.152,1.77,2.19,.33,2.93,metal)
         for s in [-1,1]:
             bar(entry+s*.507,.351,1.8,.948,.12,2.74,white)
@@ -78,6 +92,9 @@ for s in [-1,1]:
         bar(x,d,1.49,.032,.039,2.71,white)
         for k in range(6):
             bar(x,d+.176,.34+k*.425,.35,.035,.038,white)
+    for j in range(7):
+        d=.706+j*.353
+        for k in range(5):bar(x,d,.55+k*.425,.033,.342,.032,white)
     pts=[(entry,.23,3.63),(x,.23,2.91),(x,3.21,2.91),(entry,3.21,3.63)][::s]
     face(pts,'315aaa')
     face([(u,v,z-.037) for u,v,z in reversed(pts)],'4279bb')

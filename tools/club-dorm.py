@@ -21,8 +21,16 @@ def balcony(t,z):
     bar(t,.95,z,4.08,2.01,.22,'74665e')
     for s in [-1,1]:
         bar(t+s*1.93,1,z+.96,.054,1.91,.068,iron)
+        # Deep stepped concrete corbels under the slab, with a projecting end cap.
+        x=t+s*1.62
+        for j in range(4):
+            d=1.79-.38*j
+            bar(x,d/2,z-.18-.151*j,.32,d,.16,'797069')
+        bar(x,1.76,z-.193,.39,.33,.204,'908279')
+        bar(t+s*1.93,1.91,z+.55,.062,.064,1.03,'713b36')
         rod((t+s*1.62,.08,z-.84),(t+s*1.62,1.75,z-.14),.106,'655a54',n=6)
         for k in range(10):bar(t+s*1.93,.19+k*.187,z+.53,.033,.036,.89,iron)
+    bar(t,1.929,z+.74,3.92,.045,.043,'733b38')
     for k in range(23):bar(t+(k-11)*.174,1.92,z+.53,.034,.041,.89,iron)
     for h in [.18,.98]:bar(t,1.92,z+h,3.98,.058,.068,iron)
 def gable(t,z,w,h):
