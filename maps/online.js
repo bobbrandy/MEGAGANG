@@ -258,7 +258,8 @@ const onlineCity=(()=>{
    hair.rotation.y=Math.PI
    talents.style(hair,hat?ids.filter(n=>n<5):ids,heroIds[p.hero])
    equipmentRoom.dressPeer(rig,worn)
-   rig.jacket.color.setHex([0xe5ddd4,0x356479,0x793537,0x41465e,0x26282a,0xffcf08,0xe3d3b9,0x15151a][p.hero])
+   rig.jacket.color.setHex([0xe5ddd4,0x356479,0x793537,0x41465e,0x26282a,0x171922,0xe3d3b9,0x15151a][p.hero])
+   runnerFaces.tracksuit(rig,heroIds[p.hero]==='yarik')
    lightActor(rig.body)
   }
   return rig

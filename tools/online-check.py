@@ -35,7 +35,7 @@ with sync_playwright() as pw:
     a=visit('Євгеній')
     a.wait_for_function('onlineCity.peers.length===0 && document.querySelector("#online").textContent==="Онлайн · 1"')
     b=visit()
-    a.wait_for_function("onlineCity.peers[0]?.hero===5 && onlineCity.targets.some(t=>t.slot===-1 && t.rig.jacket.color.getHex()===0xffcf08)")
+    a.wait_for_function("onlineCity.peers[0]?.hero===5 && onlineCity.targets.some(t=>t.slot===-1 && t.rig.skin.material.customProgramCacheKey().startsWith('bydloPanels'))")
     for page in [a,b]:
         page.wait_for_function('onlineCity.targets.some(t=>t.slot===-1)')
         assert page.text_content('#online')=='Онлайн · 2'

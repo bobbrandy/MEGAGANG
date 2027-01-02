@@ -71,6 +71,7 @@ const friendLook=(()=>{
  oval(cap,dark,0,.161,0,.009,.005,.009)
  // A single skinned garment with a continuous print across the chest.
  function shirt(i){
+  if(i===5)return null
   if(i===7)return fabric(0x15151a)
   const c=document.createElement('canvas');c.width=c.height=512
   const ctx=c.getContext('2d')
@@ -88,19 +89,6 @@ const friendLook=(()=>{
    ctx.fillStyle='#c5242f';ctx.fillRect(180,149,152,8)
   }else if(i===6){
    ctx.fillStyle='#252636';ctx.font='bold 34px serif';ctx.fillText('♫',321,144)
-  }else if(i===5){
-   // Small branching tattoo on the right ribs, above the black waistband.
-   ctx.fillStyle='#18191c';ctx.fillRect(0,438,512,74)
-   const shade=ctx.createLinearGradient(0,0,0,424)
-   shade.addColorStop(0,'#aa745b');shade.addColorStop(.24,'#d0997d')
-   shade.addColorStop(.55,'#c38b6d');shade.addColorStop(1,'#af795e')
-   ctx.fillStyle=shade;ctx.fillRect(0,0,512,438)
-   ctx.strokeStyle='#8c5a485e';ctx.lineWidth=4
-   ctx.stroke(new Path2D('M155 45 Q220 48 245 61 M357 45 Q292 48 267 61 M256 67 L256 152 M247 378 q9 5 18 2'))
-   ctx.save();ctx.translate(24,0)
-   ctx.strokeStyle='#483638';ctx.lineWidth=3
-   ctx.stroke(new Path2D('M143 239l19 -11 18 5 16 -9 12 4 13 -7M165 231l-6 14 9 10m12 -22 5 15 14 8m-7 -30-6 -15 12 -5m-35 22-6 -16'))
-   ctx.fillStyle='#812b33';ctx.beginPath();ctx.ellipse(181,230,9,4,0,0,Math.PI*2);ctx.fill();ctx.restore()
   }else if(i===4){
    ctx.fillStyle='#11151c';ctx.beginPath()
    ctx.moveTo(145,0);ctx.lineTo(367,0);ctx.lineTo(316,512);ctx.lineTo(196,512);ctx.fill()
@@ -122,55 +110,52 @@ const friendLook=(()=>{
  const body=drapeTorso(skinTorso(torso,pelvis,spine))
  const collar=group(spine,0,-.889,0)
  sections(collar,[[1.452,.117,.103],[1.493,.089,.08],[1.505,.071,.066]],dark)
- // Shade the fabric in its rest pose. No moving specular highlights,
- // shadow-map shimmer or high-frequency bump texture on the yellow panels.
- function raincoat(color,map=null){
-  const mat=new T.MeshBasicMaterial({color,map,side:T.DoubleSide})
-  mat.onBeforeCompile=shader=>{
-   shader.vertexShader='varying float fabricShade;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
-    #include <begin_vertex>
-    fabricShade=.61+.28*normal.y+.105*normal.x+.17*abs(normal.z);
-   `)
-   shader.fragmentShader='varying float fabricShade;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
-    #include <color_fragment>
-    diffuseColor.rgb*=fabricShade;
-   `)
+ // Blender front/back panels follow the same shoulder and waist bones.
+ const jacket=['front','back'].map(side=>{
+  const panel=sections(hero,garmentRows,cloth(0xffffff,photo(tracksuit[side])),
+   (y,u)=>[.5-.499*u,(y-.805)/.694],null,.5)
+  if(side==='front')panel.geometry.rotateY(Math.PI)
+  panel.position.y=-.889
+  return drapeTorso(skinTorso(panel,pelvis,spine))
+ })
+ const tape=cloth(0xffffff,photo(tracksuit.stripe))
+ function stripe(mesh,arm){
+  const {columns,side}=mesh.userData
+  const {position,uv}=mesh.geometry.attributes
+  for(let k=0;k<uv.count;k++){
+   const t=k%(columns+1)/columns
+   uv.setXY(k,t+.25*side,1-T.MathUtils.clamp((arm?.065-position.getY(k):-position.getY(k))/(arm?.634:.807),0,1))
   }
-  return mat
+  uv.needsUpdate=true
+  mesh.material=[tape,tape]
  }
- const yellow=raincoat(0xffcc00)
- const print=document.createElement('canvas')
- print.width=print.height=512
- const ink=print.getContext('2d')
- ink.fillStyle='#ffcb04';ink.fillRect(0,0,512,512)
- ink.fillStyle='#e7ae09'
- for(const x of [0,494])ink.fillRect(x,0,18,512)
- for(let y=42;y<512;y+=71){
-  ink.fillStyle='#fff4c9'
-  ink.beginPath();ink.arc(9,y,5,0,2*Math.PI);ink.fill()
+ // The network rig faces +Z. Project the same two Blender panels in bind space.
+ const peerTop=cloth(0xffffff,jacket[0].material.map)
+ peerTop.customProgramCacheKey=()=> 'bydloPanels'
+ peerTop.onBeforeCompile=shader=>{
+  shader.uniforms.backPanel={value:jacket[1].material.map}
+  shader.vertexShader='varying vec3 panelPos;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   panelPos=position;`)
+  shader.fragmentShader='varying vec3 panelPos; uniform sampler2D backPanel;\n'+shader.fragmentShader.replace('#include <map_fragment>',`
+   vec2 panelUV=clamp(vec2(.5+2.42*panelPos.x,(panelPos.y+.055)/.649),.001,.999);
+   diffuseColor*=panelPos.z>0.?texture2D(map,panelUV):texture2D(backPanel,vec2(1.-panelUV.x,panelUV.y));`)
  }
- ink.fillStyle='#191920';ink.fillRect(190,122,132,46)
- ink.fillStyle='#ff314a';ink.beginPath();ink.arc(211,145,10,0,2*Math.PI);ink.fill()
- ink.fillStyle='#ffffff';ink.font='900 36px Arial';ink.fillText('LIVE',229,158,84)
- const printMap=new T.CanvasTexture(print)
- printMap.colorSpace=T.SRGBColorSpace;printMap.anisotropy=4
- const vinyl=raincoat(0xffffff,printMap)
- const rows=[[.61,.251,.211,.041],[.67,.244,.203,.033],[.73,.233,.192,.022],[.77,.224,.19,.011],
-  ...garmentRows.map(([y,w,d])=>[y,w+.019,d+.023+.018*(1-T.MathUtils.smoothstep(y,.82,1.04))])]
- const shell=sections(hero,rows,vinyl,(y,u,v)=>[.5-Math.atan2(u,-v)/(1.62*Math.PI),(y-.61)/.888],
-  (y,u,v,z)=>z+.006*Math.sin(16*u+3*y)*v,.81)
- // Flare the open front around the thighs, leaving the back continuous.
- const pos=shell.geometry.attributes.position
- for(let i=0;i<pos.count;i++){
-  const flare=1-T.MathUtils.smoothstep(pos.getY(i),.61,.94)
-  const front=1-T.MathUtils.smoothstep(pos.getZ(i),-.13,.015)
-  pos.setX(i,pos.getX(i)*(1+.52*flare*front))
+ runnerFaces.tracksuit=(rig,active)=>{
+  rig.skin.material=active?peerTop:rig.jacket
+  for(const root of [...rig.arms,...rig.feet.map(f=>f.hip)]){
+   const limb=root.children.find(o=>o.isSkinnedMesh)
+   if(!limb)continue
+   const uv=limb.geometry.attributes.uv
+   if(active){
+    limb.userData.original??={material:limb.material,uv:uv.clone()}
+    stripe(limb,rig.arms.includes(root))
+   }else if(limb.userData.original){
+    limb.material=limb.userData.original.material
+    uv.copy(limb.userData.original.uv);uv.needsUpdate=true
+   }
+  }
  }
- shell.geometry.computeVertexNormals()
- shell.position.y=-.889
- const coat=drapeTorso(skinTorso(shell,pelvis,spine))
- const hood=group(spine,0,-.889,0)
- sections(hood,[[1.287,.078,.042,.127],[1.395,.16,.09,.095],[1.482,.146,.119,.047],[1.532,.111,.095,.03],[1.51,.092,.087,.021]],yellow,null,null,.73)
  const curls=guitar.mesh(model,musicianModel.curls)
  make(curls,new T.TorusGeometry(.014,.003,6,20),dark,.1,-.047,-.019)
  const shortCurls=guitar.mesh(model,guitaristModel.locks)
@@ -188,21 +173,26 @@ const friendLook=(()=>{
  }
  return function(id,i){
   const look=lookFor(id,i)
-  model.visible=body.visible=look>=0
+  model.visible=look>=0
+  body.visible=model.visible&&look!==5
   shortCurls.visible=look===7
   curls.visible=look===6
-  coat.visible=hood.visible=look===5
-  collar.visible=model.visible&&!coat.visible
+  for(const panel of jacket)panel.visible=look===5
+  collar.visible=model.visible
   if(!model.visible)return
   original.visible=locks.visible=glasses.visible=kit.bag.visible=kit.belt.visible=false
   wardrobe[i].coat.visible=wardrobe[i].collar.visible=false
   faces.forEach((face,j)=>face.visible=j===look)
   bandana.visible=look===0||look===2
   cap.visible=look===1;blond.visible=id==='bogdanchik'
+  if(look===5){
+   for(const sleeve of sleeves)stripe(sleeve,true)
+   for(const leg of limbs)stripe(leg,false)
+   return
+  }
   body.material=shirts[look]
   for(const sleeve of sleeves){
    if(look===7){sleeve.material=[flesh,flesh];continue}
-   if(look===5){sleeve.material=[yellow,yellow];continue}
    sleeve.material=[shirts[look],look===0||look===2||look===6?flesh:shirts[look]]
    const {position,uv}=sleeve.geometry.attributes
    for(let j=0;j<uv.count;j++)uv.setXY(j,.01,.9+position.getY(j)/.7)
