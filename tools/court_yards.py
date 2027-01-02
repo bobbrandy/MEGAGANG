@@ -3,7 +3,7 @@ from mesh_kit import bar,rod
 from flats_joinery import pane
 
 garages=('cyEast','cyWest','cyNorth')
-homes=('cy22','cy24','cy23','cy80')
+homes=('cy26','cyLane1','cy30a','cy22','cy24','cy23','cy80')
 
 def wall(key,L,h,i,street,count,entrance,metal):
     m=L/2
@@ -18,6 +18,19 @@ def wall(key,L,h,i,street,count,entrance,metal):
         bar(m,.095,3.34,L,.25,.19,'9e9584')
         for j in range(round(L/.55)):
             bar((j+.5)*L/round(L/.55),.04,4.84,.045,.095,2.77,'948d80')
+    if key=='cy26' and street:
+        pane(m,h+.81,.72,'e8e4de',.88,2)
+        bar(m,.13,h-.24,L,.28,.13,'807b73')
+    if key=='cy30a':
+        bar(m,.11,3.27,L,.23,.15,'915741')
+        for x in (.22,L-.22):
+            for j in range(13):bar(x,.13,.61+.41*j,.42,.19,.16,'e4c097')
+    if key=='cyLane1':
+        for x in (.13,L-.13):
+            rod((x,.27,.39),(x,.27,h),.063,'787b75')
+            rod((x,.27,.39),(x,.55,.18),.064,'787b75')
+        if street:
+            for j in range(36):bar((j+.5)*L/36,.16,h-.31,.21,.31,.16,'ece3cd')
     if key=='cy23':
         for j in range(13):bar(m,.022,.7+j*.19,L,.05,.024,'a77f59')
     if key=='cyLong':
@@ -54,6 +67,7 @@ def wall(key,L,h,i,street,count,entrance,metal):
         else:
             retail=street and key in ('cyKiosk','cyHall')
             pane(t,1.65,min(w-.49,2.48 if retail else 1.43),'73907c' if key=='cyHall' else 'eee5d7',2.24 if retail else 1.57,3 if retail else 2)
+        if key=='cy30a':pane(t,4.61,1.31,'e6dfd1',1.45,2)
         if key=='cyDepot':pane(t,4.87,1.68,'dcd5c7',1.57,3)
 
 def site(key,L,t,areas):
