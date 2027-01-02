@@ -1,3 +1,4 @@
+const runnerFaces={hats:[]}
 // Additional heroes share the game's skeleton, but have their own face UVs.
 const friendLook=(()=>{
  const original=head.children.find(o=>o.material===portrait)
@@ -10,14 +11,14 @@ const friendLook=(()=>{
   [.52,.485,.391,.391,.976,.015],
   [.508,.38,.32,.32,.908,.01],
   [.5,.5,.5,.5,1,0],
-  [.509,.464,.32,.32,.963,.014],
+  [.5,.5,.5,.5,1,0],
   [.509,.47,.304,.304,.965,.018],
-  [.5,.5,.34,.34,.94,.045]
+  ...Array.from({length:3},()=>[.5,.5,.5,.5,1,0])
  ]
- const faces=[malyiModel.face,...bogdanchikFaces.slice(1),yodaFace,mamkaFace,yarikFace,maksimFace,guitaristModel.face].map((src,i)=>{
+ const faces=[malyiModel.face,...bogdanchikFaces.slice(1),yodaFace,mamkaFace,rolePhotos.yarik.face,maksimFace,rolePhotos.guitarist.face,rolePhotos.nikita.face,rolePhotos.bogdan.face].map((src,i)=>{
   const [x,eye,left,right,chin,top]=landmarks[i]
-  const actor=i===5?'yarik':[1,2,4].includes(i)?'blond':'friend'
-  const mat=portraitSurface(photo(src),i===5,actor)
+  const actor=i===9?'yarik':[1,2,4].includes(i)?'blond':'friend'
+  const mat=portraitSurface(photo(src),i===9,actor)
   mat.customProgramCacheKey=()=>actor+'Face'
   if(i===1)mat.color.setRGB(1.65,1.05,.86)
   if(i===2)mat.color.setRGB(1.28,1.55,1.64)
@@ -105,7 +106,7 @@ const friendLook=(()=>{
   const map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
   return cloth(0xffffff,map)
  }
- const shirts=landmarks.map((_,i)=>shirt(i))
+ const shirts=landmarks.slice(0,8).map((_,i)=>shirt(i))
  const torso=sections(hero,garmentRows,shirts[0],(y,u,v)=>[v>0?.5+.49*u*Math.min(1,(1.498-y)*15):.01,1-(1.498-y)/.7])
  torso.position.y=-.889
  const body=drapeTorso(skinTorso(torso,pelvis,spine))
@@ -173,17 +174,16 @@ const friendLook=(()=>{
  const curls=guitar.mesh(model,musicianModel.curls)
  make(curls,new T.TorusGeometry(.014,.003,6,20),dark,.1,-.047,-.019)
  const parted=guitar.mesh(model,malyiModel.hair)
- const shortCurls=guitar.mesh(model,guitaristModel.locks)
+ const cuts={0:parted,5:guitar.mesh(model,rolePhotos.yarik.hair),6:curls,
+  7:guitar.mesh(model,rolePhotos.guitarist.hair),8:guitar.mesh(model,rolePhotos.nikita.hair)}
  runnerFaces.hats.push(cap,bandana)
- runnerFaces.hair=new Set([parted,locks,cap,bandana,blond,curls,shortCurls,...runnerFaces.hats])
- const portraits={yoda:3,evgeniy:4,yarik:5,maksim:6,guitarist:7}
+ runnerFaces.hair=new Set([...Object.values(cuts),locks,cap,bandana,blond,...runnerFaces.hats])
+ const portraits={yoda:3,evgeniy:4,yarik:5,maksim:6,guitarist:7,nikita:8,bogdan:9}
  const lookFor=(id,i)=>id==='bogdanchik'?i:portraits[id]??-1
  runnerFaces.friend=(id,i)=>{
   const look=lookFor(id,i)
   const parts=[faces[look]]
-  if(look===7)parts.push(shortCurls)
-  if(look===6)parts.push(curls)
-  if(look===0)parts.push(parted)
+  if(cuts[look])parts.push(cuts[look])
   else if(look<3)parts.push(blond,look===1?cap:bandana)
   return parts
  }
@@ -192,8 +192,7 @@ const friendLook=(()=>{
   model.visible=look>=0
   const suit=suits[id]
   body.visible=model.visible&&!suit
-  shortCurls.visible=look===7
-  curls.visible=look===6
+  for(const cut of Object.values(cuts))cut.visible=cut===cuts[look]
   for(const panel of jacket)panel.visible=!!suit
   collar.visible=model.visible||!!suit
   if(suit){
@@ -208,7 +207,6 @@ const friendLook=(()=>{
   original.visible=locks.visible=glasses.visible=kit.bag.visible=kit.belt.visible=false
   wardrobe[i].coat.visible=wardrobe[i].collar.visible=false
   faces.forEach((face,j)=>face.visible=j===look)
-  parted.visible=look===0
   bandana.visible=look===2
   cap.visible=look===1;blond.visible=look===1||look===2
   if(suit)return

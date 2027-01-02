@@ -25,6 +25,11 @@ with sync_playwright() as pw:
        start(roles.list[id][0])
        keys.KeyW=1
        for(let n=0;n<12;n++)simulateRun(n*50,.05,false,false)
+       if(rolePhotos[id]){
+        const face=talents.base(id,heroStyle(),[],false,false)[0]
+        check(face.visible&&face.material.map.image.src.endsWith(rolePhotos[id].face),'class portrait')
+        check(talents.base(id,heroStyle(),[],true,false).length===1,'covered hair')
+       }
        const panels=[]
        hero.traverseVisible(o=>{if(o.material?.name?.startsWith('suit/'))panels.push(o.material)})
        check(panels.length===2&&panels.every(mat=>mat.name.startsWith('suit/'+id+'/')),'torso')

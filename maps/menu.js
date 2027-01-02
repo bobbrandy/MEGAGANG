@@ -25,7 +25,7 @@ function selectHero(){
  document.querySelector('#caption').firstChild.data=heroName.toUpperCase()
  const footer=document.querySelector('footer')
  footer.textContent=heroName+footer.textContent.slice(footer.textContent.indexOf('　'))
- outfit(i);bogdanLook(id==='bogdan',i,!!classSkins[id]);friendLook(id,i)
+ outfit(i);friendLook(id,i)
  equipmentRoom.wear(career.data.heroes[id])
  lightActor(hero);battle.preview()
  document.querySelector('#weaponInfo').textContent=roles.list[id]?.[2]||arsenal.weapons[weapon][1]

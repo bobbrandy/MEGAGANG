@@ -102,7 +102,7 @@ const menuPortrait=(()=>{
   legs.forEach(l=>l.rotation.x=0)
   arm.rotation.x=.12;brush.rotation.set(-2.26,0,-.2)
   animateStyle(t,false)
-  head.rotation.y+=(id==='nikita'?-.29:id==='bogdan'?-.05:.23)-.103*x+.026*Math.sin(t*.0015)
+  head.rotation.y+=.23-.103*x+.026*Math.sin(t*.0015)
   head.rotation.x+=.053*y+.02*Math.sin(t*.002)
   if(equipmentRoom.open){equipmentRoom.draw(stage,eye,p);return}
   // Frame every portrait from the same head-relative position, including hats.
