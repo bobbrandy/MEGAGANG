@@ -523,6 +523,7 @@ function batch(geo,color,x,y,z,angle=0){
 <script src="assets/millSevenKit.js"></script>
 <script src="assets/millNineKit.js"></script>
 <script src="assets/millEightKit.js"></script>
+<script src="assets/nicholasKit.js"></script>
 <script src="assets/pressYardKit.js"></script>
 <script src="assets/komShedKit.js"></script>
 <script src="assets/komDepotKit.js"></script>
@@ -697,7 +698,13 @@ for(let [k,d,levels,bridge,id,kind] of data){
   details(id,kind,points,h,roof,heights);continue
  }
  if(id===1576361010){dynastia(points,block,heights);continue}
- if(id===95929666){nicholasChurch(block);continue}
+ if(id===95929666){
+  openParkKit('nicholas',nicholasKit,...points[0],0)
+  const [[u,v],[x,z]]=points,L=Math.hypot(u-x,v-z)
+  const f=parkFrame(x,z,-Math.atan2(v-z,u-x))
+  for(const t of [L/2-4.11,L/2+5.23])nicholasEntries.push([f,t])
+  continue
+ }
  if(id===95928875||[154284455,154284456,154284457,154284460].includes(id)){
   cathedralBody(id,points,block);continue
  }

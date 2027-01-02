@@ -1054,6 +1054,8 @@ test.sotniFences=sotniArchesRails.every(([t,d])=>!free(...sotniArchesFront.at(t,
 test.preobWalk=preobFronts.map(({id,front,west})=>
  (id!==96712813||[1,4,8].every(t=>!free(...west.at(t,.68))))&&
  [1.73,2.38].every(d=>Array.from({length:75},(_,j)=>yardClear(...front.at(.84+(front.l-1.68)*j/74,d))).every(Boolean)))
+test.nicholasEntries=nicholasEntries.map(([f,t])=>[-.34,0,.34].every(s=>
+ Array.from({length:24},(_,j)=>free(...f.at(t+s,-.83-j*.1))).every(Boolean)))
 test.millEightDoors=millEightDoors.map(([e,t,b,d])=>
  !free(...e.at(t,b*.72))&&[-.39,0,.39].every(s=>Array.from({length:24},(_,j)=>
  free(...e.at(t+s,b+.63+(d+1.1-b)*j/23))).every(Boolean)))
@@ -1598,6 +1600,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["dormSteps"]==[True,True] and results["dormSix"]==[True,True] and results["sixGate"]
  assert results["sotniArches"]==[True,True,True] and results["sotniFences"]
  assert results["preobWalk"]==[True,True]
+ assert results["nicholasEntries"]==[True,True]
  assert results["millEightDoors"]==[True]*3
  assert results["millBarriers"]==[True,True]
  assert results["sotniCourts"]==[True]*38

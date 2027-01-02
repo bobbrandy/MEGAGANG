@@ -365,87 +365,8 @@ function cathedralCrown(){
  cross(0,38.8,0,1)
 }
 
-// St Nicholas. The OSM rectangle covers both surviving rooms.
-// Division, colours and vertical dimensions are estimates.
-function nicholasChurch(block){
- const a=.473,x=757.6,z=477.7,c=Math.cos(a),s=Math.sin(a)
- const lime='#faf4e1',trim='#fff4dc',tin='#48695f',base='#938776'
- const f=churchFrame(x,z,a)
- block(-1.6,2.1,base);block(.5,5.1,lime)
- function room(d,depth,h){
-  f.box(0,(5.6+h)/2,d,15.65,h-5.6,depth,lime)
-  for(const [dy,w,b] of [[-.51,.14,.27],[-.21,.19,.47],[0,.16,.69]])f.box(0,h+dy,d,15.65+b,w,depth+b,trim)
-  const half=depth/2+.39,rise=half*.46,len=Math.hypot(half,rise)
-  const g=new T.Shape()
-  g.moveTo(-half,0);g.lineTo(half,0);g.lineTo(0,rise);g.closePath()
-  f.put(new T.ExtrudeGeometry(g,{bevelEnabled:false,depth:15.65}),lime,-7.825,h,d,Math.PI/2)
-  for(const side of [-1,1]){
-   const y=h+rise/2+.1,t=d+half*.5*side
-   const slope=-side*Math.atan(.46)
-   f.put(new T.BoxGeometry(16.63,.18,len+.1).rotateX(-slope),tin,0,y,t)
-   for(let i=-13;i<=13;i++)f.put(new T.BoxGeometry(.035,.058,len).rotateX(-slope),'#719083',i*.617,y+.107,t)
-  }
-  f.put(new T.CylinderGeometry(.13,.13,16.75,10).rotateZ(Math.PI/2),tin,0,h+rise+.12,d)
- }
- room(-5.3,4.76,5.84);room(2.38,10.6,7.13)
- function window(q,t){
-  q.arch(t,1.58,.025,.91,2.86,'#354c5a')
-  q.rim(t,4.44,.15,1.02,.16,trim)
-  for(const k of [-1,1])q.box(t+k*1.03,3,.14,.28,2.88,.32,trim)
-  for(let i=-2;i<=2;i++)q.box(t+i*.32,3.21,.195,.044,3.3,.055,'#55584f')
-  for(let j=0;j<5;j++)q.box(t,1.96+j*.62,.2,1.8,.046,.057,'#565b58')
-  q.box(t,1.49,.21,2.56,.19,.54,trim)
- }
- const north=churchFrame(x-s*7.68,z-c*7.68,a+Math.PI)
- for(const t of [-7.36,-2.45,2.45,7.36]){
-  north.box(t,2.88,.055,.59,4.87,.28,trim)
-  north.box(t,.66,.09,.8,.25,.4,trim)
- }
- for(const [q,w] of [[north,15.65],[churchFrame(x-c*7.83,z+s*7.83,a-Math.PI/2),15.36]]){
-  q.box(0,.49,.055,w,.11,.23,base)
-  q.box(0,.035,.21,w+.32,.105,.52,'#807c73')
- }
- north.put(new T.CylinderGeometry(.094,.094,16.56,10).rotateZ(Math.PI/2),'#606662',0,5.84,.44)
- for(const t of [-6.91,6.91]){
-  north.drum(t,3.04,.23,.087,5.44,'#707672',10)
-  for(const y of [.48,2.92,5.47])north.drum(t,y,.23,.109,.074,'#474e4c',10)
-  north.put(new T.CylinderGeometry(.09,.09,.37,10).rotateX(-.82),'#707672',t,.24,.35)
- }
- const south=churchFrame(x+s*7.68,z+c*7.68,a)
- for(const t of [-4.86,0,4.86])window(south,t)
- for(const t of [-7.36,-2.45,2.45,7.36]){
-  south.box(t,3.41,.05,.67,6.06,.29,trim)
-  for(const y of [.66,6.3])south.box(t,y,.1,.91,.26,.4,trim)
- }
- const west=churchFrame(x-c*7.83,z+s*7.83,a-Math.PI/2)
- for(const t of [-5.3,2.38]){
-  west.arch(t,.06,.02,1.12,2.67,'#322b23')
-  west.rim(t,2.73,.19,1.23,.16,trim)
-  for(const k of [-1,1]){
-   west.box(t+k*.51,1.36,.2,.99,2.58,.13,'#604536')
-   for(let j=0;j<3;j++)west.box(t+k*.51,.52+j*.82,.28,.79,.64,.06,'#47342a')
-   west.box(t+k*1.43,2.11,.16,.44,4.22,.42,trim)
-   west.box(t+k*1.43,4.14,.2,.7,.25,.53,trim)
-   west.box(t+k*.16,1.21,.38,.07,.29,.12,'#ba944a')
-  }
-  west.box(t,4.36,.2,3.94,.19,.66,trim)
- }
- const crest=new T.Shape()
- crest.moveTo(-2,0);crest.bezierCurveTo(-.78,.09,-1.03,1.38,0,1.38)
- crest.bezierCurveTo(1.03,1.38,.78,.09,2,0);crest.closePath()
- west.put(new T.ExtrudeGeometry(crest,{depth:.38,bevelEnabled:false}),trim,-5.3,4.44,.01)
- west.cross(-5.3,5.03,.46,.39)
- const east=churchFrame(x+c*7.83,z-s*7.83,a+Math.PI/2)
- for(const t of [-5.7,-2.38,.94,5.3])window(east,t)
- for(const i of [-1,0,1]){
-  const t=2.38+3.36*i,y=i?8.41:9.94,k=i?.77:1
-  f.drum(6.6,y-.16,t,.73*k,1.83,trim,12)
-  f.drum(6.6,y+.73,t,.82*k,.19,tin,12)
-  const profile=[[.46,0],[.8,.25],[.94,.65],[.83,1.02],[.47,1.36],[.14,1.72],[.04,2]]
-  f.put(new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r*k,h*k)),24),tin,6.6,y+.8,t)
-  f.cross(6.6,y+.8+2.55*k,t,.52*k)
- }
-}
+// St Nicholas mesh and paving are exported by tools/nicholas.py.
+const nicholasEntries=[]
 
 // Fence and split stairs seen in the frontal photographs. Open gate for play.
 function organForecourt(){

@@ -86,7 +86,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 95928875,722.93,500.06,49.7929994,30.1150961,0/0,Млинова вулиця,10,yes,1141.63,3,,,game,,base,,
 95928944,708.31,441.95,49.7935219,30.1148931,0/0,вулиця Ярослава Мудрого,8,apartments,327.36,5,,,game,,mudryi,estimated,tested
 95929665,791.11,461.01,49.7933505,30.116043,0/0,Млинова вулиця,8,apartments,418.18,2,,,game,https://dom.ria.com/uk/realty-prodaja-kvartira-belaya-tserkov-tsentr-melnichnaya-gagarina-ulitsa-33449105.html,millEight,partial,tested
-95929666,757.6,477.68,49.7932007,30.1155777,0/0,Млинова вулиця,10,church,241.39,1,,,game,,base,,
+95929666,757.6,477.68,49.7932007,30.1155777,0/0,Млинова вулиця,10,church,241.39,1,,,game,,nicholas,partial,tested
 95929867,662.63,583.59,49.7922485,30.1142587,0/0,Соборна площа,11,commercial,495.59,2,,,game,https://robota.ua/company0/vacancy9839258,soborna11,partial,tested
 95929873,705.52,642.51,49.7917187,30.1148543,0/0,,,yes,350.85,1,,,game,,base,,
 95930361,294.73,169.39,49.7959725,30.1091491,0/0,вулиця Героїв 72-ї Бригади,23/1,office,1969.76,,,,game,,exchange,partial,tested
