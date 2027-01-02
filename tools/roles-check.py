@@ -74,6 +74,23 @@ with sync_playwright() as pw:
       check(roles.bow.visible&&talents.base('evgeniy',0,[],false,false)[0].material.map.image.src.endsWith(rolePhotos.evgeniyHit.face),'portrait')
       check(!talents.base('evgeniy',0,[],true,false).includes(roles.bow),'hat')
       check(Math.abs(battle.damageByWeapon.thorns-(battle.maxHp-battle.hp)*.3)<1e-5,'thorns')
+      for(const [id,[name]] of Object.entries(roles.list)){
+       menu(true);picker.value=name;selectHero()
+       document.querySelector('#start').click()
+       const desk=weaponPicker.querySelector('[data-weapon=desk]')
+       check(desk&&desk.textContent.includes('Комп’ютерний стіл'),'desk option')
+       desk.click()
+       check(battle.heroId===id&&battle.items.length===1&&battle.items[0].id==='desk','desk start')
+       battle.hp-=10
+       const hp=battle.hp
+       const target={body:{position:hero.position.clone()}}
+       let damage=0
+       for(let n=0;n<36;n++)deskMode.step(.05,[{m:target}],(_,amount)=>damage+=amount)
+       check(deskMode.seated&&battle.hp>hp&&damage>0,'desk aura')
+       battle.running=true;deskMode.step(.05,[],()=>{})
+       check(!deskMode.active,'desk movement')
+       battle.running=false
+      }
     }""")
     assert not errors,errors
     browser.close()
