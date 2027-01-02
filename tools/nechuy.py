@@ -9,6 +9,7 @@ from sim_details import street_details,window_detail,posts
 
 # street edge in original OSM order, eaves, masonry, roof, bays, entrance, fence
 houses={
+ '287953615':('holub17',1,3.98,'bb6949','474343',3,1,None),
  '287953614':('holub15',0,3.37,'e2dfd8','625f58',4,3,'38695e'),
  '288068003':('holub26',3,3.82,'908b80','736d60',5,4,None),
  # South of the junction only distant rooflines were visible.
@@ -138,6 +139,18 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
         for k in range(35):
             t=4.21+(k%7)*.33+(k//7%2)*.14
             bar(t,.05,1.2+(k//7)*.127,.312,.08,.113,('ab7056','bb8366','9d6956')[k%3])
+    if key=='holub17':
+        bar(m,.08,.23,L,.19,1.14,'5e5853')
+        if i==0:
+            # Exposed red brick gable with an attic light above the barred window.
+            for row in range(45):
+                width=L if row<22 else L*(45-row)/23
+                bar(m,.028,.84+row*.146,width,.039,.013,'97593f')
+            for j in range(26):
+                t=(j+.5)*L/26
+                bar(t,.19,.55+.085*sin(j*6.7),L/26-.02,.055,.31,'746961' if j%3 else '524f49')
+            pane(m,5.13,1.42,'e3dcd1',1.17,2)
+            bar(m,.15,3.85,L,.3,.12,'9a523a')
     n=count if street else max(1,round(L/(5 if key=='nechWorks' else 3.55)))
     for j in range(n):
         t=L*(j+.5)/n
@@ -149,6 +162,14 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             if key!='nechWorks':
                 bar(t,.36,1.93,.84,.05,.79,'445761')
                 if key not in ('simFive','holub26'):canopy(t,2.04,1.29)
+        elif key=='holub17' and i==0:
+            if j==1:
+                pane(m,2.1,2.06,'643d32',1.69,3)
+                for k in range(13):
+                    t=m+(k-6)*.16
+                    rod((t,.37,1.3),(t,.37,2.93),.019,'302d2c',n=5)
+                for z in (1.32,1.65,2.64,2.94):
+                    bar(m,.37,z,2.09,.053,.04,'302d2c')
         elif key=='holub26':
             # Recessed infill below the raw lintel.
             bar(t,.05,1.96,1.31,.13,2.38,'393833')
@@ -267,12 +288,13 @@ if key=='holub26':
     # Roof not visible behind parapet, provisional inset slab.
     face([(x-X,Z-z,h-.16) for x,z in p[:-1]],cap)
     pts=[]
-elif key=='nechThirteen':
+elif key in ('nechThirteen','holub17'):
     # Ridge between the short gable ends. Preserve all four mapped corners.
     corners=[(x-X,Z-z,h) for x,z in p[:-1]]
     a,b,c,d=corners
+    if key=='holub17':a,b,c,d=d,a,b,c
     def peak(a,b):
-        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+4.41)
+        return ((a[0]+b[0])/2,(a[1]+b[1])/2,h+(3.37 if key=='holub17' else 4.41))
     r,q=peak(b,c),peak(d,a)
     face([a,b,r,q],cap)
     face([r,c,d,q],cap)
@@ -293,6 +315,25 @@ rails=[]
 if key=='sim14':rails.append([span*2/3,.5,3.55,1])
 areas=[(door,2.34,2.27,4.68)]
 bar(door,2.34,-.03,2.27,4.68,.083,'a09a90')
+if key=='holub17':
+    # Gate continues the building line down the street.
+    gate_before=set(bm.verts)
+    rails.append([span+.21,2.54,.46,5.12])
+    areas.append([span+1.1,2.54,2.2,5.12])
+    bar(-2.54,1.1,-.03,5.12,2.2,.09,'918982')
+    for t in (-4.94,-3.48,-.22):
+        bar(t,.21,1.13,.42,.49,2.33,wall)
+        for k in range(15):bar(t,.21,.15*k,.43,.5,.015,'97593f')
+        bar(t,.21,2.34,.54,.56,.14,'5d504a')
+    for a,b in ((-4.74,-3.68),(-3.28,-1.86),(-1.84,-.42)):
+        bar((a+b)/2,.23,1.01,b-a,.16,2.08,'403638')
+        for k in range(7):
+            bar(a+(b-a)*(k+.5)/7,.33,1.04,.032,.05,1.96,'554446')
+        for z in (.19,1.96):bar((a+b)/2,.35,z,b-a,.06,.062,'241f22')
+    # Rotate the gate from the street frame into the side entry frame.
+    rotate(gate_before,-pi/2,span,0)
+    bar(span-2.42,3.47,-.032,4.87,1.91,.083,'968e83')
+    areas.append([span-2.42,3.47,4.87,1.91])
 if key=='holub26':
     # Stone footing and block wall, leave the approach clear.
     width=door-1.6

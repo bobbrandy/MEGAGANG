@@ -5,6 +5,7 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 287953615:['holub17',holub17Kit,holub17Plot,1],
  287953614:['holub15',holub15Kit,holub15Plot,0],
  288068003:['holub26',holub26Kit,holub26Plot,3],
  287951108:['sim21',sim21Kit,sim21Plot,1],
