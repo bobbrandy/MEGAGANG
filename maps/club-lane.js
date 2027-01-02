@@ -332,7 +332,7 @@ function addSotniCourt(id,edges,[x,z]){
    millBarriers.push([u+t*Math.cos(a)+b*Math.sin(a),v-t*Math.sin(a)+b*Math.cos(a)])
   }
   if(id===154283274){
-   const [u,v]=e.at(5.3,4.63)
+   const [u,v]=e.at(4.28,2.79)
    if(free(u,v))plantTree(u,v,1,9.3,5.3)
   }
   for(const [centre,width,d,n,rise] of steps)squareStairs.push({e,centre,width,d,n,rise,base:pad})

@@ -111,6 +111,11 @@ for i,((u,v),(x,z)) in enumerate(zip(p,p[1:])):
             stairs.append([t,2.49,2.18,4,.15])
         vault(7.94,3.1,1.21,1.95,'475e54')
         signs.append(['Кіт і пес',7.94,2.02,3.26,2.15,.42,'#4c7565'])
+        for t in (6.82,9.06):
+            rod((t,1.88,.5),(t,1.88,3.15),.041,'7d827b',n=6)
+        for t in (7.5,8.38):
+            bar(t,.36,1.88,.34,.03,.87,'e1d9bf')
+            for j in range(5):bar(t,.38,2.14-.13*j,.27,.021,.027,metal)
         bar(2.68,.37,3.29,2.97,.94,.18,'834942')
     elif L>4.8:
         n=max(2,round(L/3.82))
@@ -163,6 +168,13 @@ elif not six:
     for t in (5.22,10.45):
         bar(t,2.62,.21,1.03,.62,.49,white)
         bar(t,2.62,.47,.86,.46,.04,'70513c')
+        for side in (-1,1):
+            bar(t,2.62+.274*side,.49,1.06,.08,.08,white)
+            bar(t+.48*side,2.62,.49,.09,.49,.08,white)
+            for k in range(5):
+                bar(t+(k-2)*.184,2.62+.318*side,.24,.086,.051,.23,'c6c3b9')
+    # Whitewashed trunk base by the central planter, on the shop side of the footway.
+    rod((4.28,2.79,-.08),(4.28,2.79,1.08),.26,'dedbd1',.21,12)
 else:
     for j in range(7):bar(8.27,.16+j*.181,.1,.18,.18,.24,'766356')
 rotate(set(),*front)
