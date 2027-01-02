@@ -81,9 +81,29 @@ def hotel():
             bar(t,b,min(.96,.16*(1+int((3.75-b)/.32)))+.48,.047,.047,.96,dark)
         rod((t,1,1.92),(t,1.94,1.92),.054,dark)
         rod((t,1.94,1.92),(t,3.74,1.05),.054,dark)
-        bar(m+s*1.17,1.09,4.33,2.64,1.96,.14,roof,s*.32)
-    rim(m,1.84,3.52,2.46,.13,dark)
-    rim(m,1.86,3.52,2.24,.058,gold)
+        bar(m+s*1.17,.96,4.33,2.64,1.7,.14,roof,s*.32)
+        # Paired lancets follow the pitch of the stair handrail.
+        for i in range(8):
+            b=1.1+i*.29
+            def tip(y):return (t,y,1.89-max(0,y-1.94)*.87/1.8)
+            for y in (b,b+.29):
+                rod((t,y,tip(y)[2]-.33),tip(b+.145),.018,dark,n=5)
+        for z in (2.47,5.62):
+            x=m+s*(5.65 if z>4 else 2.67)
+            bar(x,.14,z,.14,.29,.26,dark)
+            rod((x,.31,z),(x,.31,z+.3),.084,'ffe6aa',.144,n=6)
+            rod((x,.31,z+.3),(x,.31,z+.41),.17,dark,.026,n=6)
+        for x in (m+s*.81,m+s*1.58):
+            bar(x,1.18,3.56,.058,.084,.61,dark)
+        bar(m+s*.85,1.165,3.57,1.52,.045,.58,glass)
+        bar(m+s*.85,1.21,3.57,1.52,.045,.038,dark)
+        # Keep the gold edging behind the shop sign at 2.12 m.
+        a,b,c=(m,1.82,4.76),(m+s*2.39,1.82,3.99),(m+s*2.65,1.82,3.58)
+        for p,q in ((a,b),(b,c)):
+            rod(p,q,.096,dark)
+            rod((p[0],1.91,p[2]),(q[0],1.91,q[2]),.028,gold)
+        face([(m,1.78,3.98),a,b][::s],cream)
+    bar(m,1.82,3.96,4.86,.13,.11,dark)
     for i in range(6):
         depth=3.75-i*.32
         bar(m,depth/2,.16*(i+1)-.39,5.14,depth,.78,'867f76')
@@ -107,6 +127,8 @@ def yard():
     for i in range(len(plan)):
         face([(*plan[(i+1)%len(plan)],3.51),(*plan[i],3.51),(7,-5,5.16)],'a3a5a1')
     for t in (4,10.22):rod((t,-3,4),(t,-3,5.87),.12,'949b9d')
+    for t in (4,10.22):
+        rod((t,-3,5.87),(t,-3,5.99),.24,'747674',.028)
     finish('serviceYardHouse','building')
     for x,y,a,l in [(0,4.2,0,15.63),(15.63,4.2,-pi/2,4.2),(0,0,pi/2,4.2)]:
         before=set(bm.verts)
@@ -118,6 +140,10 @@ def yard():
         bar(t,4.33,1.01,2.16,.11,2.31,'42744b')
         for z in (.14,2.13):bar(t,4.41,z,2.19,.07,.07,'273c2c')
         for s in (-1,1):bar(t+s*1.06,4.41,1.04,.07,.07,2.23,'273c2c')
+        for s in (-1,1):
+            for z in (.14,2.13):
+                rod((t+s*1.02,4.41,z),(t+s*.78,4.41,z+(.25 if z<1 else -.25)),.027,'273c2c')
+    bar(9.09,4.47,1.17,.43,.105,.086,'293931')
     # Side lane beside the hotel. Conform these parts to the sloping terrain.
     bar(17.99,3.55,.97,4.72,.15,2.77,'305c38')
     for j in range(19):bar(15.74+j*.25,3.65,1.08,.04,.063,2.45,'43794c')
