@@ -1,5 +1,5 @@
 """Blender -b -P tools/build-bro.py -- --create. Omit --create to re-export."""
-import bpy,sys,json,math
+import bpy,sys,json,math,base64,tempfile
 from pathlib import Path
 root=Path(__file__).resolve().parents[1]
 scene=root/'models/little-bro.blend'
@@ -24,7 +24,7 @@ if '--create' in sys.argv:
         mat=bpy.data.materials.get(color) or bpy.data.materials.new(color)
         mat.diffuse_color=[(n/255)**2.2 for n in bytes.fromhex(color)]+[1]
         obj.data.materials.append(mat)
-    ink,glass,skin,cream,gold='191426','111426','ed995e','fffadd','ffba16'
+    ink,skin,cream,gold='191426','ed995e','fffadd','ffba16'
     red='e92238'
     part('Track top',red,0,0,.35,.167,.113,.15)
     part('Waistband',ink,0,0,.236,.163,.114,.036)
@@ -33,10 +33,29 @@ if '--create' in sys.argv:
     part('Back badge',cream,0,-.114,.35,.025,.006,.072,.44)
     part('Back badge',cream,.053,-.114,.35,.012,.006,.072,.44)
     part('Jaw',skin,0,0,.644,.196,.165,.167)
-    part('Bridge',ink,0,.17,.67,.07,.017,.015)
-    part('Nose','e5774c',0,.19,.624,.044,.036,.035,oval=True)
-    part('Grin',ink,.009,.158,.542,.061,.013,.024,-.1)
-    part('Teeth',cream,.009,.17,.548,.052,.006,.012,-.1)
+    jaw=bpy.context.object
+    # Use the same Blender-exported portrait as the schoolboy in the roster.
+    portraits=(root/'maps/assets/meme-portraits.js').read_text().split('=',1)[1]
+    src=json.JSONDecoder().raw_decode(portraits)[0]['bogdanchik']['face']
+    with tempfile.TemporaryDirectory() as tmp:
+        path=Path(tmp)/'Malyi.jpg'
+        path.write_bytes(base64.b64decode(src.split(',')[1]))
+        image=bpy.data.images.load(str(path))
+        image.pack()
+        image.filepath='//Malyi.jpg'
+    mat=bpy.data.materials.new('Malyi')
+    mat.use_nodes=True
+    tex=mat.node_tree.nodes.new('ShaderNodeTexImage')
+    tex.image=image
+    mat.node_tree.links.new(tex.outputs['Color'],mat.node_tree.nodes.get('Principled BSDF').inputs['Base Color'])
+    jaw.data.materials.append(mat)
+    uv=jaw.data.uv_layers.active
+    for polygon in jaw.data.polygons:
+        if polygon.normal.y<.1:continue
+        polygon.material_index=1
+        for index in polygon.loop_indices:
+            x,y,z=jaw.data.vertices[jaw.data.loops[index].vertex_index].co
+            uv.data[index].uv=(.5-x*2.47,max(.01,.39+z*2.85))
     part('Cap',ink,0,-.009,.798,.227,.211,.14,oval=True)
     part('Peak',red,0,.129,.774,.226,.173,.027,oval=True)
     part('Cap button',gold,0,-.01,.935,.032,.03,.015,oval=True)
@@ -46,10 +65,6 @@ if '--create' in sys.argv:
     for side in (-1,1):
         part('Ear',skin,side*.195,0,.62,.037,.03,.049,oval=True)
         part('Fade',ink,side*.18,-.021,.705,.022,.107,.051)
-        part('Temple',glass,side*.185,.087,.686,.015,.098,.014)
-        part('Lens',glass,side*.099,.166,.68,.092,.032,.058,-side*.14)
-        part('Reflection','609cba',side*.096-.019,.199,.694,.029,.003,.006,-side*.14)
-        part('Stache','442125',side*.046,.177,.592,.059,.022,.024,side*.27,True)
         part('Chain',gold,side*.065,.124,.403,.012,.011,.078,-side*.88)
     part('Medallion',gold,0,.135,.342,.033,.011,.034,oval=True)
     for side in (-1,1):
@@ -103,7 +118,7 @@ if '--create' in sys.argv:
     bpy.ops.wm.save_as_mainfile(filepath=str(scene))
 else:
     bpy.ops.wm.open_mainfile(filepath=str(scene))
-assets={}
+assets={'face':[[],[]]}
 s=bpy.context.scene
 s.frame_set(0)
 # Index vertices per piece. The runtime computes flat normals in the shader.
@@ -118,7 +133,13 @@ for obj in s.objects:
         v.extend(round(t,4) for t in (x,z,-y))
         c.append(obj.active_material.name)
     for tri in obj.data.loop_triangles:
-        indices.extend(offset+i for i in tri.vertices)
+        if obj.material_slots[tri.material_index].material.name=='Malyi':
+            positions,uv=assets['face']
+            for i,loop in zip(tri.vertices,tri.loops):
+                positions.extend(v[3*(offset+i):3*(offset+i+1)])
+                uv.extend(round(t,5) for t in obj.data.uv_layers.active.data[loop].uv)
+        else:
+            indices.extend(offset+i for i in tri.vertices)
 assets['motion']={}
 for key in list(assets):
     if not key.startswith(('leg','arm')):continue

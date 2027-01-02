@@ -65,7 +65,8 @@ with sync_playwright() as pw:
       const squad=()=>world.children.filter(o=>o.visible&&o.children.some(c=>c.punch))
       check(squad().length===1&&squad()[0].children.find(c=>c.punch).position.z<-.15,'punch pose')
       try{Math.random=()=>.01;for(let i=0;i<3;i++)roles.summon()}finally{Math.random=random}
-      check(squad().length===3&&squad().every(o=>o.children.length===4),'squad')
+      check(squad().length===3&&squad().every(o=>o.children.filter(c=>c.frames).length===4),'squad')
+      check(squad().every(o=>o.children.some(c=>c.geometry.attributes.uv&&c.material.map?.image.src.endsWith(rolePhotos.bogdanchik.face))),'bro portrait')
       start('Малий');check(squad().length===0,'squad reset');check(battle.capacity===2&&battle.cooldown('voice')===1.1/1.3,'attack speed')
       const parts=talents.base('bogdanchik',0,[],false,false)
       check(parts[0].material.map.image.src===rolePhotos.bogdanchik.face&&parts[1].visible,'schoolboy')

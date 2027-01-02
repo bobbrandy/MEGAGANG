@@ -46,8 +46,16 @@ const roles=(()=>{
   g.setIndex(indices)
   return new T.Mesh(g,fabric)
  }
+ const [facePositions,faceUV]=littleBroMesh.face
+ const faceGeometry=new T.BufferGeometry()
+ faceGeometry.setAttribute('position',new T.Float32BufferAttribute(facePositions,3))
+ faceGeometry.setAttribute('uv',new T.Float32BufferAttribute(faceUV,2))
+ faceGeometry.computeVertexNormals()
+ const faceMap=photo(rolePhotos.bogdanchik.face)
+ const faceMaterial=new T.MeshStandardMaterial({map:faceMap,emissiveMap:faceMap,emissive:0xffffff,emissiveIntensity:.46,roughness:1})
  function brother(kit){
   const body=mesh('body',kit)
+  body.add(new T.Mesh(faceGeometry,faceMaterial))
   for(const [key,[height,frames]] of Object.entries(littleBroMesh.motion)){
    const limb=mesh(key,kit)
    limb.position.y=height
@@ -102,6 +110,7 @@ const roles=(()=>{
    }
    b.stride=running?(b.stride+dt*44)%16:0
    for(const limb of b.children){
+    if(!limb.frames)continue
     let frame=Math.floor(b.stride)
     // Blender frame 24 is contact. Wind up only when another hit is in range.
     if(limb.punch){
