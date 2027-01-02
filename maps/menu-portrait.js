@@ -1,6 +1,7 @@
 // One city exposure per layout. Only the actor and a full-screen print pass move.
 const menuPortrait=(()=>{
  const stage=new T.Scene(),eye=new T.PerspectiveCamera(15,1,.05,12)
+ const focus=new T.Vector3()
  const key=new T.DirectionalLight(0xffead2,3.8)
  key.position.set(-4,5,4)
  stage.add(key,new T.HemisphereLight(0xfffaff,0xe3bcb0,1.58))
@@ -89,7 +90,7 @@ const menuPortrait=(()=>{
    hero.visible=true;dirty=false
   }
   const id=heroIds[picker.selectedIndex]
-  u.keepGold.value=id==='bogdanchik'||id==='yarik'
+  u.keepGold.value=id==='nikita'
   u.pointer.value.lerp(target,.09)
   const {x,y}=u.pointer.value
   u.shape.value.set(narrow?1:1.44,aspect)
@@ -101,15 +102,17 @@ const menuPortrait=(()=>{
   legs.forEach(l=>l.rotation.x=0)
   arm.rotation.x=.12;brush.rotation.set(-2.26,0,-.2)
   animateStyle(t,false)
-  head.rotation.y+=(id==='nikita'?-.29:id==='bogdan'?-.05:.23)-.103*x+.026*Math.sin(t*.0015)
+  head.rotation.y+=.23-.103*x+.026*Math.sin(t*.0015)
   head.rotation.x+=.053*y+.02*Math.sin(t*.002)
   if(equipmentRoom.open){equipmentRoom.draw(stage,eye,p);return}
-  const hat=career.data.heroes[id].worn[0]
-  eye.aspect=w/h;eye.updateProjectionMatrix()
-  eye.position.set(p.x,p.y+1.625,p.z+(narrow?3.7:(id==='maksim'||id==='guitarist')?3.81:hat?2.45:id==='nikita'?1.46:id==='yarik'?2.17:1.64))
-  eye.lookAt(p.x,p.y+(narrow?1.407:(id==='maksim'||id==='guitarist')?(hat?1.41:1.35):hat?1.59:id==='bogdan'?1.637:id==='yarik'?1.56:1.632),p.z)
-  eye.position.y+=1.62*(hero.scale.y-1)
-  if(narrow)eye.setViewOffset(w,h,0,h*.217,w,h)
+  // Frame every portrait from the same head-relative position, including hats.
+  head.getWorldPosition(focus)
+  eye.aspect=w/h
+  eye.position.copy(focus)
+  eye.position.z+=narrow?4.9:2.35
+  if(!narrow)focus.y-=.06
+  eye.lookAt(focus)
+  if(narrow)eye.setViewOffset(w,h,0,h*.305,w,h)
   else eye.clearViewOffset()
   stage.add(hero)
   const alpha=renderer.getClearAlpha()

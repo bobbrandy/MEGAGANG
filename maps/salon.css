@@ -1,5 +1,5 @@
 #lobby:not(.ready) #panel :is(#backHero,#services,#spawnSite,.pin,label[for=spawnSite],#start,#trainingStart,.shortcuts),
-#lobby:not(.ready) #panel:after,#lobby.ready #panel :is(#pickHero,#starter,#weaponInfo,.heroes){display:none}
+#lobby:not(.ready) #panel:after,#lobby.ready #panel :is(#pickHero,#weaponInfo,.heroes){display:none}
 #lobby #panel #pickHero{top:74%;padding:.4em 1em;color:var(--black);background:var(--lime);font:700 1.85em var(--display);transform:skew(-6deg);box-shadow:.17em .18em var(--purple);text-transform:uppercase}
 #lobby #panel #backHero{top:45%;left:auto;right:0;font-size:.94em}
 #lobby #panel #services{display:flex;top:54%;width:100%;height:11%;gap:4%}

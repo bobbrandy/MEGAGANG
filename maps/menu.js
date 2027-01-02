@@ -25,10 +25,9 @@ function selectHero(){
  document.querySelector('#caption').firstChild.data=heroName.toUpperCase()
  const footer=document.querySelector('footer')
  footer.textContent=heroName+footer.textContent.slice(footer.textContent.indexOf('　'))
- outfit(i);bogdanLook(id==='bogdan',i);friendLook(id,i)
+ outfit(i);friendLook(id,i)
  equipmentRoom.wear(career.data.heroes[id])
  lightActor(hero);battle.preview()
- document.querySelector('#starter').textContent=id==='evgeniy'?'':roles.list[id]?.[1]||''
  document.querySelector('#weaponInfo').textContent=roles.list[id]?.[2]||arsenal.weapons[weapon][1]
  document.querySelector('header small').textContent=heroName.toUpperCase()+' · ЦЕНТР'
 }

@@ -15,8 +15,7 @@ check(picker.length===expected.length)
 for(const [index,weapon] of expected.entries()){
  picker.selectedIndex=index;picker.onchange()
  check(!document.querySelector('#choices'))
- const title=document.querySelector('#starter').textContent
- check(title===(heroIds[index]==='evgeniy'?'':roles.list[heroIds[index]]?.[1]||''))
+ check(!document.querySelector('#starter')&&document.querySelector('#weaponInfo').textContent.length>0)
  startLesson()
  check(tutorial.active&&!mobs.some(m=>m.body.visible))
  check(battle.items[0].id===weapon&&runRules.boost()===0)

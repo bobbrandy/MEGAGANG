@@ -260,7 +260,7 @@ const onlineCity=(()=>{
    talents.style(hair,hat?ids.filter(n=>n<5):ids,heroIds[p.hero])
    equipmentRoom.dressPeer(rig,worn)
    rig.jacket.color.setHex([0xe5ddd4,0x356479,0x793537,0x41465e,0x26282a,0x171922,0xe3d3b9,0x15151a][p.hero])
-   runnerFaces.tracksuit(rig,heroIds[p.hero]==='yarik')
+   runnerFaces.dressSuit(rig,heroIds[p.hero])
    lightActor(rig.body)
   }
   return rig
@@ -321,6 +321,10 @@ const onlineCity=(()=>{
    a.angle=p.angle+(runner?Math.PI:0)
    if(!a.ready||a.body.position.distanceToSquared(a.goal)>36){
     a.body.position.copy(a.goal);a.body.rotation.y=a.angle;a.ready=true
+   }
+   if(runner){
+    if(a.hp>p.life*100)a.reactionUntil=performance.now()+300
+    runnerFaces.react(heroIds[p.hero],performance.now()<a.reactionUntil,a.rig.head.children[0])
    }
    a.hp=runner?p.life*100:p.hp
    a.elite=p.elite

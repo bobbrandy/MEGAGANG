@@ -44,17 +44,15 @@ body.selecting a{z-index:3;background:none;box-shadow:none;border:0;opacity:.72;
 #lobby button:active{scale:.95;translate:1px 2px}
 #lobby :focus-visible{outline:2px solid var(--lime);outline-offset:3px}
 #lobby :is(label[for=character],#panel h2,#caption){display:none}
-#lobby #panel> :is(select,button,div,p,label,svg,strong){position:absolute;left:0;right:auto;animation:menuIn .36s .13s backwards}
+#lobby #panel> :is(select,button,div,p,label,svg){position:absolute;left:0;right:auto;animation:menuIn .36s .13s backwards}
 #lobby #character{
  top:42.4%;width:79%;font:700 2.83em/1.3 StreetOswald,sans-serif;text-transform:uppercase;appearance:none
 }
 #lobby select option{background:#1b1924;color:white;font:16px system-ui}
 #lobby .heroes{top:44.4%;left:auto!important;right:0!important;display:flex;gap:.45em}
 #lobby .heroes button{border:1px solid #fff5;width:1.44em;height:1.44em;font:normal 1.8em/1 Arial}
-#lobby #starter{top:52%;font:700 1.55em StreetOswald,sans-serif;text-transform:uppercase;color:var(--tone)}
 #lobby button svg,#lobby .pin{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
-#lobby #starter:empty+#weaponInfo{top:53%;height:15.5%}
-#lobby #weaponInfo{top:59.5%;height:9%;width:100%;margin:0;font:500 1em/1.33 system-ui;color:#dedbe6;border-bottom:1px solid #ffffff36;animation-delay:.22s!important}
+#lobby #weaponInfo{top:53%;height:15.5%;width:100%;margin:0;font:500 1em/1.33 system-ui;color:#dedbe6;border-bottom:1px solid #ffffff36;animation-delay:.22s!important}
 #lobby label[for=spawnSite]{top:70.3%;font:bold .73em system-ui;text-transform:uppercase;letter-spacing:.18em;margin-left:3.75em;color:#c1bcca}
 #lobby #panel .pin{top:71%;color:var(--lime);width:1.85em;height:1.85em}
 #lobby #panel #spawnSite{top:72.4%;left:8.7%;width:91%;font-size:1.24em;appearance:none;animation-delay:.25s}

@@ -45,8 +45,6 @@ const talents=(()=>{
  head.add(hair)
  // The same face sources are used in the mirror and on remote players.
  function sources(id,i){
-  if(id==='bogdan')return runnerFaces.bogdan(i)
-  if(id==='nikita')return [head.children.find(o=>o.material===portrait),locks,...(i===1?[glasses]:[])]
   return runnerFaces.friend(id,i)
  }
  const haircut=ids=>ids.some(n=>n>=10)
