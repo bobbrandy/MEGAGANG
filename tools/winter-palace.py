@@ -180,4 +180,47 @@ box(10.7,1.94,26.01,.18,.27,.11,wood)
 rod((10.7,-26.025,1.07),(10.7,-26.045,1.07),.085,'392b21',n=10)
 for k in range(4):box(10.66+.025*k,1.29,26.059,.009,1.27,.009,'d6b387')
 finish('winterGarden','garden')
+# March 2020, two three-light standards flank the paved approach. The short
+# curved arms return below the lanterns. Tapered panes sit inside dark ribs.
+def standard(t,d):
+    metal='292c2c'
+    gilding='a67b45'
+    def point(u,y,v=0):
+        return (t+u*cos(.168)-v*sin(.168),-d-u*sin(.168)-v*cos(.168),y)
+    def shaft(lo,hi,r,top,c):
+        rod(point(0,lo),point(0,hi),r,c,top,12)
+    shaft(-.09,.39,.163,.117,metal)
+    shaft(.39,2.77,.081,.047,metal)
+    for h,r in ((.09,.16),(.38,.119),(.48,.094),(2.39,.075),(2.68,.083)):
+        shaft(h,h+.037,r,r,gilding)
+    for s in (-1,1):
+        for j in range(10):
+            def curl(i):
+                a=pi*.83-i*pi*.144
+                return point(s*(.29+.17*cos(a)),2.55+.124*sin(a))
+            rod(curl(j),curl(j+1),.018,metal,n=5)
+        rod(point(0,2.68),point(.57*s,2.68),.028,metal,n=6)
+        rod(point(0,2.39),point(.45*s,2.66),.023,metal,n=6)
+    for j in (-1,0,1):
+        u=j*.56
+        base=2.79 if j else 3.08
+        rod(point(u,2.65),point(u,base),.039,metal,n=6)
+        def square(h,r):
+            return [point(u+a*r,base+h,b*r) for a,b in ((-1,-1),(-1,1),(1,1),(1,-1))]
+        low,high=square(.025,.083),square(.34,.136)
+        roof=square(.36,.178)
+        peak=point(u,base+.49)
+        for k in range(4):
+            q=(k+1)%4
+            panel([low[k],low[q],high[q],high[k]],'e5d9bb')
+            panel([roof[k],roof[q],peak],metal)
+            rod(low[k],high[k],.014,metal,n=4)
+            rod(high[k],high[q],.019,metal,n=4)
+        rod(point(u,base-.023),point(u,base+.029),.116,metal,n=8)
+        rod(peak,point(u,base+.595),.036,gilding,.008,6)
+
+
+for side in (-1,1):
+    standard(6.62+side*2.35,31.2-side*.39)
+finish('winterStandards','garden')
 export('winter-palace-132151437.blend','winterPalaceSite')

@@ -21,6 +21,7 @@ function winterPalace(){
  const {x,z,a}=palace,base=pad,f=parkFrame(x,z,a),at=f.at
  Object.assign(cityKit,winterPalaceSite)
  cityAdditions.push(['winterGarden',x,0,z,a,1,1,true])
+ cityAdditions.push(['winterStandards',palace.x,0,palace.z,palace.a,1,1,true])
  f.solid(2.7,28.1,.42,.15)
  f.solid(10.7,25.7,.68,.68)
  f.solid(9.6,11.91,.64,.12)
@@ -54,28 +55,10 @@ function winterPalace(){
 // mapped approach from the circular garden, not a measured lighting plan.
 function palaceWalk(){
  const f=parkFrame(palace.x,palace.z,palace.a)
- const saved=pad,metal='#292c2c',brass='#a67b45'
  for(const side of [-1,1]){
-  const t=6.62+side*2.35,d=31.2-side*.39
-  const [x,z]=f.at(t,d)
-  pad=elevation(x,z)
-  const post=parkFrame(x,z,palace.a-.168)
-  const shaft=(r,R,h,y,c=metal)=>post.put(new T.CylinderGeometry(r,R,h,12),0,y,0,c)
-  shaft(.157,.2,.45,.18);shaft(.064,.102,2.52,1.66)
-  for(const height of [.13,.43,2.49,2.77])shaft(.116,.12,.044,height,brass)
-  for(const j of [-1,0,1]){
-   const u=j*.56,y=j?2.91:3.26
-   if(j)post.put(new T.BoxGeometry(.76,.064,.066).rotateZ(j*.55),u/2,2.65,0,metal)
-   post.box(u,y-.13,0,.066,.32,.066,metal)
-   post.box(u,y,0,.25,.063,.25,metal)
-   post.box(u,y+.19,0,.212,.36,.212,'#f2dfb6')
-   for(const a of [-1,1])for(const b of [-1,1])post.box(u+a*.113,y+.19,b*.113,.027,.39,.027,metal)
-   post.put(new T.CylinderGeometry(.052,.265,.15,4).rotateY(Math.PI/4),u,y+.45,0,metal)
-   post.put(new T.SphereGeometry(.044,8,5),u,y+.555,0,brass)
-  }
-  post.solid(0,0,.36,.36)
+  const [x,z]=f.at(6.62+side*2.35,31.2-side*.39)
+  parkFrame(x,z,palace.a-.168).solid(0,0,.36,.36)
  }
- pad=saved
  for(const [t,d,h] of [[-12,15.2,12],[-16.4,16.3,14],[-9.2,25,11],[1.7,30,9.5],[12.2,28,8.6],[15.4,30.5,11]]){
   const [x,z]=f.at(t,d)
   if(free(x,z)&&!treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<3.8))plantTree(x,z,t<0?2:1,h,d)
