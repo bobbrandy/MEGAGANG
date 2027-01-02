@@ -27,9 +27,10 @@ function webShadowUpdate(){
 }
 let webScale=1, webTime=0, webFrames=0, webNav=-100, webFast=0
 function webResize(){
+ renderer.shadowMap.enabled=!(touchMode&&webLight.checked)
  camera.aspect=innerWidth/innerHeight
  camera.updateProjectionMatrix()
- const ratio=Math.min(devicePixelRatio,1.25,Math.sqrt((webLight.checked?660000:1300000)/(innerWidth*innerHeight)))
+ const ratio=Math.min(devicePixelRatio,1.25,Math.sqrt((webLight.checked?(touchMode?320000:660000):1300000)/(innerWidth*innerHeight)))
  renderer.setSize(Math.round(innerWidth*ratio*webScale),Math.round(innerHeight*ratio*webScale),false)
 }
 function webFrame(ms){

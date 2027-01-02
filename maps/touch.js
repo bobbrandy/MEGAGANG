@@ -2,6 +2,8 @@
 const touchMode=matchMedia('(pointer: coarse)').matches||
  (navigator.maxTouchPoints>0&&matchMedia('(hover: none)').matches)
 document.body.classList.toggle('touch',touchMode)
+// Keep world coordinates unchanged while reducing canvas backing stores.
+const atlasScale=touchMode ? .5 : 1
 
 function lockCamera(){
  if(!touchMode)scene.requestPointerLock?.()?.catch(()=>{})

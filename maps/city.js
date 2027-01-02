@@ -1,6 +1,7 @@
 // Repeated storefront and residential bays. One texture and one draw call for the district.
 const sheet=document.createElement('canvas'),ink2=sheet.getContext('2d')
-sheet.width=sheet.height=2304
+sheet.width=sheet.height=2304*atlasScale
+ink2.scale(atlasScale,atlasScale)
 let state=317
 function randomTown(){state=(state*16807)%2147483647;return state/2147483647}
 function rect(x,y,w,h,c){ink2.fillStyle=c;ink2.fillRect(x,y,w,h)}

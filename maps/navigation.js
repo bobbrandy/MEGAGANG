@@ -1,7 +1,7 @@
 // North is negative Z. Both views use the same metre grid as the simulation.
 const atlas=document.createElement('canvas'),pen=atlas.getContext('2d')
-atlas.width=atlas.height=2400
-pen.scale(2.4,2.4);pen.fillStyle='#f0eee7';pen.fillRect(0,0,1000,1000)
+atlas.width=atlas.height=2400*atlasScale
+pen.scale(2.4*atlasScale,2.4*atlasScale);pen.fillStyle='#f0eee7';pen.fillRect(0,0,1000,1000)
 pen.lineCap=pen.lineJoin='round'
 for(const [kind,d,,,way] of data){
  if(way===95850098){

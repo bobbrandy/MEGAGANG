@@ -34,7 +34,8 @@ const renderView=(()=>{
  // blue the local terrain datum so roofs and upper floors stay bright.
  const skyMask=(()=>{
   const c=document.createElement('canvas'),g=c.getContext('2d')
-  c.width=c.height=2048
+  c.width=c.height=2048*atlasScale
+  g.scale(atlasScale,atlasScale)
   const base=document.createElement('canvas');base.width=base.height=501
   const ctx=base.getContext('2d'),img=ctx.createImageData(501,501)
   let low=Infinity,high=-Infinity
@@ -374,6 +375,12 @@ const renderView=(()=>{
  screen.add(spray)
  return ()=>{
   playerFocus.value.copy(hero.position)
+  // Avoid the floating-point framebuffer and depth pass on mobile GPUs.
+  if(touchMode&&webLight.checked){
+   renderer.setRenderTarget(null)
+   renderer.render(world,camera)
+   return
+  }
   renderer.getDrawingBufferSize(size)
   if(buffer.width!==size.x||buffer.height!==size.y)buffer.setSize(size.x,size.y)
   uniforms.lensScale.value=size.y*.5*camera.projectionMatrix.elements[5]

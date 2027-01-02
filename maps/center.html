@@ -441,7 +441,7 @@ for(let i=0;i<180000;i++){
  g.fillStyle=i%2?'#ffffa51c':'#5a681316';g.fillRect(x,z,.4+Math.random()*1.7,.4+Math.random()*.55)
 }
 g.resetTransform()
-const T=THREE,world=new T.Scene(),camera=new T.PerspectiveCamera(63,1,.15,820),renderer=new T.WebGLRenderer({canvas:scene,antialias:false,powerPreference:"high-performance"})
+const T=THREE,world=new T.Scene(),camera=new T.PerspectiveCamera(63,1,.15,820),renderer=new T.WebGLRenderer({canvas:scene,antialias:false,powerPreference:touchMode?"default":"high-performance"})
 world.background=new T.Color(0x9bdafa);world.fog=new T.FogExp2(0xb0c3ce,.0105)
 // Clear the middle distance without pushing sector culling farther out.
 // At 240 m the original density is fully restored before the visibility limit.
@@ -454,7 +454,7 @@ function mesh(geo,color,x,y,z,parent=world){
 }
 let tex=new T.CanvasTexture(map);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=8
 let ground=new T.Mesh(terrainGeometry(),new T.MeshLambertMaterial({map:tex}));ground.rotation.x=-Math.PI/2;ground.position.set(500,0,500);world.add(ground)
-renderer.shadowMap.enabled=true
+renderer.shadowMap.enabled=!touchMode
 renderer.shadowMap.type=T.PCFShadowMap
 sun.castShadow=true;world.add(sun.target)
 Object.assign(sun.shadow.camera,{left:-27,right:27,top:27,bottom:-27,near:1,far:180})
