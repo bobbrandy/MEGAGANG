@@ -42,14 +42,31 @@ def historic(l,front):
         for j in range(10):bar(t,.09,.65+j*.34,.68,.26,.27,cream)
         for s in (-1,1):bar(t+s*.21,.11,5.92,.17,.31,3.31,cream)
     count=6 if front else 5
-    for b in range(count):
-        t=l*(b+.5)/count
+    # Six axes including the entrance. The canopy replaces the lower opening.
+    centres=[l*(b+.5)/count for b in range(count)]
+    if front:
+        centres=[1.57,3.98,6.42,door,12.92,15.14]
+        assert min(b-a for a,b in zip(centres,centres[1:]))>2
+        for t in (2.78,8.52,14.04):
+            for j in range(9):bar(t,.134,.78+j*.365,.62,.31,.294,cream)
+            for s in (-1,1):
+                bar(t+s*.21,.122,5.92,.109,.29,3.25,cream)
+                bar(t+s*.135,.12,7.19,.102,.28,.61,cream)
+            bar(t,.128,7.37,.55,.3,.19,cream)
+        for t in (door-1.08,door+1.08):
+            bar(t,.137,2.1,.19,.3,3.29,cream)
+    for t in centres:
         for floor in range(2):
             z=2.15+floor*3.76
-            if front and not floor and abs(t-door)<1:continue
+            if front and not floor and t==door:continue
             pane(t,z,1.33,1.99,c='a69881' if floor else 'd5d0bc')
             for side in (-1,1):bar(t+side*.78,.081,z,.16,.22,2.14,cream)
             bar(t,.11,z+1.14,1.74,.26,.24,cream)
+            if floor:
+                bar(t,.151,z-1.36,1.31,.17,.34,'af614c')
+                bar(t,.149,z-1.135,1.61,.26,.073,cream)
+            for side in (-1,1):
+                rod((t+side*.88,.251,z+1.25),(t,.251,z+1.46),.053,cream,n=4)
             face([(t-.87,.19,z+1.25),(t,.19,z+1.46),(t+.87,.19,z+1.25)],cream)
             for s in (-1,1):bar(t+s*.74,.08,z-1.36,.1,.18,.43,cream)
             bar(t,.08,z-1.58,1.58,.18,.09,cream)
@@ -81,12 +98,17 @@ for k,(u,v) in enumerate(plan):
     elif n==6:
         for j in range(24):bar(l/2,.015,.59+j*.115,l,.039,.012,'c5866b')
         for t in (1.66,4.78,8.52,12.58):pane(t,1.95,1.27,1.62,c=trim if t<6 else '5d6260')
+        rod((1.14,.24,2.91),(9.51,.24,2.91),.036,'735642')
+        rod((6.82,.24,2.91),(6.82,.24,.63),.036,'735642')
+        for t in (1.66,4.78,8.52,12.58):bar(t,.143,.996,1.62,.31,.09,'685d51')
         bar(door,.61,2.76,3.58,1.47,.16,'756c66')
         bar(door+1.27,.47,1.37,1.03,.96,2.77,'985842')
     elif n==7:
         bar(3.43,.34,1.55,6.74,.76,3.54,wall)
         for t,y0 in [(3.4,.74),(10.2,0),(13,0)]:
             pane(t,1.9,1.34,1.65,y0)
+            for j in range(3):bar(t,y0+.129,2.76+j*.083,1.48+j*.164,.26,.085,'4986ad')
+            for side in (-1,1):bar(t+side*.782,y0+.1,1.92,.105,.23,1.83,'5282a5')
             bar(t,y0+.11,2.91,1.89,.28,.18,'477fb3')
         face([(0,.91,3.38),(3.4,-1.7,4.99),(6.9,.91,3.38)],roof)
         for t in [0,6.9]:face([(t,.91,3.38),(3.4,-1.7,4.99),(t,-2,3.38)],roof)
@@ -111,12 +133,28 @@ if n==4:
 else:
     for poly in [[B,A,P,Q],[C,B,Q],[E,C,Q,P],[A,E,P]]:face(poly,roof)
     rod(P,Q,.078,roof)
+    if n in (6,7,10):
+        count=round(L/.245)
+        for k in range(count):
+            f=(k+.5)/count
+            rod((A[0]+f*(B[0]-A[0]),A[1],h),(P[0]+f*(Q[0]-P[0]),P[1],h+rise),.029,roof,n=5)
+        rod(A,B,.079,'878783')
+        for t in (.15,L-.15):
+            rod((t,.33,h),(t,.19,h-.23),.065,trim)
+            rod((t,.19,h-.23),(t,.19,.29),.065,trim)
+            for z in (.54,2.41):bar(t,.14,z,.17,.25,.056,stone)
 bar(L*.54,-D*.48,h+rise,.56,.63,1.55,'875a4b')
 bar(L*.54,-D*.48,h+rise+.76,.69,.76,.14,'5a4f49')
 bar(door,.16,1.29,1.46,.34,2.65,'35688a' if n==7 else '56382c')
 bar(door,.36,1.86,1.08,.06,1.15,glass)
 bar(door-.49,.4,1.13,.06,.09,.33,'b39968')
-if n in (8,10):
+if n==8:
+    bar(door,.27,2.99,1.41,.13,.58,'664235')
+    bar(door,.363,2.98,1.24,.08,.42,glass)
+    for s in (-1,1):bar(door+s*.21,.415,2.98,.049,.043,.43,'65453b')
+    bar(door,.68,3.42,2.42,1.49,.12,roof)
+    for s in (-1,1):rod((door+s,.16,2.76),(door+s,1.21,3.36),.041,'48403c')
+if n==10:
     bar(door,.65,2.87,2.42,1.49,.12,roof)
     for s in (-1,1):rod((door+s,.16,2.29),(door+s,1.21,2.86),.036,'48403c')
 finish(key+'House','building')
@@ -124,6 +162,10 @@ if n==4:
     # Separate garage to the left of the house
     bar(19.8,1,1.27,5.6,6,3.08,'e0d9c9')
     bar(19.8,4.05,1.23,4.62,.15,2.58,'63585d')
+    for t in (17.43,22.17):
+        bar(t,4.09,1.31,.12,.19,2.62,'544c4f')
+        for k in range(8):bar(t,4.21,.23+k*.289,.137,.076,.065,stone)
+    bar(19.8,4.13,2.62,4.91,.27,.15,'66565b')
     for b in range(13):bar(19.8,4.14,.14+b*.19,4.58,.05,.024,'918481')
     for side in (-1,1):
         bar(19.8+side*1.48,1,3.41,3.29,6.53,.17,'35554b',side*.39)
@@ -159,6 +201,10 @@ elif d:
         bays=max(1,round(w/2.5))
         for k in range(bays+1):
             t=lo+w*k/bays
+            if n==8:
+                bar(t,d,.695,.28,.28,1.65,'797370')
+                for j in range(7):bar(t,d,.23+j*.17,.292,.294,.023,'948d85')
+                bar(t,d,1.57,.35,.34,.087,stone)
             bar(t,d,height/2,.12,.15,height+.15,trim if n==6 else fence)
         for z in (.19,height-.1):bar((lo+hi)/2,d,z,w,.078,.073,fence)
         pitch={6:.29,7:.155,8:.17}[n]
@@ -182,6 +228,8 @@ if n==8:
 
 if n==10:
     bar(4.29,.49,.81,2.96,.14,1.79,fence)
+    for z in (.18,1.61):bar(4.29,.588,z,2.96,.07,.095,'334a43')
+    for j in range(16):bar(2.94+j*.18,.58,1.74,.033,.039,.41,'435f59')
     for t in (2.86,4.29,5.72):bar(t,.61,.82,.076,.084,1.85,'32453e')
 finish(key+'Site','site')
 export(f'{key}-{osm}.blend',key+'Kit')

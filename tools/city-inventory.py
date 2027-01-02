@@ -187,7 +187,7 @@ sources['287358224']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panor
 sholom_models['287129647']='sholomRow7'
 sources['287129647']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118807%2C49.794942&panorama%5Bdirection%5D=42%2C3&panorama%5Bfull%5D=true')
 sholom_models['287358227']='sholomRow8'
-sources['287358227']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118807%2C49.794942&panorama%5Bdirection%5D=222%2C3&panorama%5Bfull%5D=true')
+sources['287358227']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118995%2C49.794808&panorama%5Bdirection%5D=260.296545%2C3&panorama%5Bfull%5D=true')
 sholom_models['287358235']='sholomRow10'
 sources['287358235']=dict(url='https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.118995%2C49.794808&panorama%5Bdirection%5D=225%2C3&panorama%5Bfull%5D=true')
 shevRow_models={}
