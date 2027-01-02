@@ -121,7 +121,7 @@ for j in range(6):bar(centre,2.85+j*1.13,.026,6.12,1.115,.049,'a39e93')
 rails=[]
 for s in (-1,1):
     t=centre+s*9.02
-    bar(t,5.82,.028,11.15,3.35,.055,'706747')
+    bar(t,5.52,.028,11.15,2.75,.055,'706747')
     if s==1:
         for post in (t-1.08,t+1.08):bar(post,5.75,1.93,.074,.074,3.8,iron)
         bar(t,5.75,2.14,2.48,.13,2.64,trim)
@@ -131,14 +131,14 @@ for s in (-1,1):
         for k in range(12):
             def hoop(a):return t+1.21*cos(a),5.75,3.43+1.21*sin(a)
             rod(hoop(k*pi/12),hoop((k+1)*pi/12),.036,iron,n=5)
-    for u,v,dx,dy in [(t,4.14,11.2,0),(t,7.5,11.2,0),(t-5.6,5.82,0,3.36),(t+5.6,5.82,0,3.36)]:
+    for u,v,dx,dy in [(t,4.14,11.2,0),(t,6.9,11.2,0),(t-5.6,5.52,0,2.76),(t+5.6,5.52,0,2.76)]:
         rails.append([u,v,dx or .08,dy or .08])
         bar(u,v,.09,dx or .16,dy or .16,.17,'938b79')
         for z in (.23,.49):bar(u,v,z,dx or .04,dy or .04,.038,iron)
-        n=round((dx+dy)/.34)
+        n=round((dx+dy)/.22)
         for k in range(n+1):
             f=k/n-.5
-            bar(u+dx*f,v+dy*f,.36,.032,.032,.44,iron)
+            bar(u+dx*f,v+dy*f,.36,.032,.032,.44,'bbb6a9')
 rotate(prev,*front)
 finish('sotniArchesSite','site')
 export('sotniArches-108637775.blend','sotniArchesKit',layout=True)

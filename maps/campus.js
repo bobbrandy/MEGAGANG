@@ -8,11 +8,26 @@ const universityKits={
  131542631:['uniSouth',uniSouthKit],
  141244579:['uniLane',uniLaneKit]
 }
-function universityLot(id,[x0,z0]){
+function universityLot(id,points){
+ const [x0,z0]=points[0]
  const [key,kit]=universityKits[id]
  Object.assign(cityKit,kit)
  for(const part of ['House','Site'])facadePart(key+part,x0,0,z0)
- if(id!==98649984)return
+ if(id!==98649984){
+  const edge={uniCourt:9,uniNorth:2,uniSouth:5,uniLane:2}[key]
+  const frame=i=>{
+   const [[x,z],[u,v]]=points.slice(i,i+2)
+   const reverse=key==='uniNorth'||key==='uniLane'
+   return parkFrame((x+u)/2,(z+v)/2,reverse?Math.atan2(v-z,x-u):Math.atan2(z-v,u-x))
+  }
+  const door=frame(edge)
+  for(const s of [-1,1]){
+   door.solid(s*2.52,-2.52,.27,.27)
+   door.solid(s*2.7,key==='uniCourt'?-1.57:-3.77,.96,1.31)
+  }
+  if(key==='uniLane')frame(4).solid(1.6+14.5*1.27-Math.hypot(17.7,31.01)/2,-2.15,27.94,.49)
+  return
+ }
  const x=466.52,z=698.03,a=-1.689,w=.82,base=pad
  const at=(theta,r)=>[x+r*Math.sin(theta),z+r*Math.cos(theta)]
  const arc=new Path2D()

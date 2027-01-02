@@ -92,6 +92,26 @@ with sync_playwright() as pw:
           }
           return free(...f.at(15.3,8.5))
         }'''), 'Museum neighbour entrances and fence'
+    if views and any(row['osm'] in ('131542628','131542630','131542631','141244579') for row in views):
+        assert tab.evaluate("""()=>{
+          for(const [x,z,a,b] of [[552.3,715.25,-.876216,.481919],[529.15,674.69,-.684586,.728932],
+                                  [578.25,764.605,-.973128,.230265],[583.6,631.58,-.869956,.49313]]){
+            const clear=(t,d)=>free(x+a*d-b*t,z+b*d+a*t)
+            for(const t of [-1,0,1])for(let j=9;j<=65;j++)if(!clear(t,j/10))return false
+            for(const s of [-1,1])if(clear(s*2.52,2.52)||clear(s*2.7,x===552.3?1.57:3.77))return false
+          }
+          return true
+        }"""), 'University entrances and planters'
+    if views and any(row['osm']=='98649984' for row in views):
+        assert tab.evaluate("""()=>{
+          const point=(a,r)=>[466.52+r*Math.sin(a),698.03+r*Math.cos(a)]
+          for(let i=0;i<10;i++)if(free(...point(-1.689+(i-4.5)*.177,20.44)))return false
+          for(let i=0;i<=200;i++){
+            const p=point(-1.689-.81+1.62*i/200,23.45)
+            if(!free(...p))return false
+          }
+          return true
+        }"""), 'University portico and outer walk'
     if views and any(row['osm']=='98649867' for row in views):
         assert tab.evaluate('''()=>{
           for(const t of [27.24,28.74,30.24]){
@@ -100,6 +120,13 @@ with sync_playwright() as pw:
           for(let i=0;i<14;i++){
             const t=(i+.5)/14,x=389.22-32.92*t,z=636.05+26.62*t
             if(free(x,z)||treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<1.1))return false
+          }
+          for(let t=14.77;t<=47;t+=.1){
+            if(!free(...museumFrame.at(t,12.44+(t-14.77)*.06867)))return false
+          }
+          for(let i=0;i<5;i++){
+            const t=33.65+i*2.9
+            if(free(...museumFrame.at(t,11.86+(t-33)*.08)))return false
           }
           return free(355.1,663.65)&&!free(...museumFrame.at(24.5,5.1))
         }'''), 'Museum gate, lighting or street railings'
@@ -110,7 +137,8 @@ with sync_playwright() as pw:
             for(let d=t===l/2?2.1:1.15;d<=6.5;d+=.2)
               if(!free(...f.at(t,-d)))return false
           }
-          return !free(...f.at(l/2,-1))&&[3.5,55.8].every(t=>!free(...f.at(t,-4.65)))
+          for(let t=51;t<60;t+=.1)if(!free(...f.at(t,-5.36+.037*(t-55))))return false
+          return !free(...f.at(l/2,-1))&&!free(...f.at(3.5,-4.665))&&!free(...f.at(55.8,-3.825))
             &&[[461,594],[479,530],[425,549]].every(([x,z])=>free(x,z))
         }'''), 'Soborna 1/1 doors, bollards or camera points'
     if views and any(row['osm']=='284503441' for row in views):
@@ -182,7 +210,8 @@ with sync_playwright() as pw:
             if(!free(x,z)||Math.abs(footHeight(x,z)-fourBase-.14*(j+1))>.002)return false
           }
           for(let j=0;j<30;j++)if(!free(...f.at(fourDoor,3.2+j*.25)))return false
-          return !free(...f.at(-4.63,1.74))&&free(...f.at(27,4))
+          for(let t=0;t<=27;t+=.25)if(!free(...f.at(t,5.63)))return false
+          return !free(...f.at(17,4.18))&&!free(...f.at(-4.63,1.74))&&free(...f.at(27,4))
         }'''), '№4 entrance, steps or fence'
     if views and any(row['osm']=='95928823' for row in views):
         assert tab.evaluate('''()=>{
@@ -241,7 +270,8 @@ with sync_playwright() as pw:
             const [x,z]=f.at(52.2+j*.29,1.52)
             if(!free(x,z)||Math.abs(footHeight(x,z)-Math.max(elevation(x,z),m26Base+.56-j*.29*.084))>.002)return false
           }
-          return !free(...f.at(12,9))
+          for(let t=16;t<=68;t+=.25)if(!free(...f.at(t,9.15)))return false
+          return [12,30,43,60].every(t=>!free(...f.at(t,10.3)))&&[23,37,49].every(t=>free(...f.at(t,10.3)))
         }''')
     if views and any(row['osm']=='287358269' for row in views):
         assert tab.evaluate('''()=>{
@@ -300,8 +330,13 @@ with sync_playwright() as pw:
           geo.dispose()
           stairs.material.dispose()
           if(councilSpruces.length!==8)throw Error('Council planting count')
-          for(const [x,z] of [[-18.91,-5.24],[-24.51,-13.98],[-27.66,-13.98],[-30.81,-13.98]]){
+          for(const [x,z] of [[-20.915,-6.77],[-24.51,-13.98],[-27.66,-13.98],[-30.81,-13.98]]){
             if(free(...frame.at(x,z)))throw Error('Missing council obstacle '+x)
+          }
+          for(let i=0;i<=100;i++){
+            const k=i/100
+            if(!free(...frame.at(-17.78-.08*k,-.07-20*k))||
+               !free(...frame.at(-26.18+13*k,2.24+.59*k)))throw Error('Council lawn blocks walk '+i)
           }
           for(const x of [-26.085,-29.235]){
             if(!free(...frame.at(x,-13.98)))throw Error('Blocked path between stops')

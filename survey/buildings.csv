@@ -292,7 +292,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 98649724,92.97,824.6,49.7900816,30.1063471,0/0,вулиця Котляревського,42,yes,869.47,,,,game,,kot42,estimated,tested
 98649867,340.61,619.87,49.7919222,30.1097863,0/0,Соборна площа,4,yes,1284.69,,,,game,https://ua.igotoworld.com/ua/poi_object/1863_belocerkovskiy-kraevedcheskiy-muzey.htm,hillMuseum,partial,tested
 98649872,382.74,586.96,49.7922181,30.1103714,0/0,,,yes,421.7,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110682%2C49.791967&panorama%5Bdirection%5D=324%2C4&panorama%5Bfull%5D=true,museumHome,partial,tested
-98649984,474.32,696.95,49.7912293,30.1116434,0/0,проспект Князя Володимира,2/1,university,2018.88,3,,,game,,uniArc,partial,tested
+98649984,474.32,696.95,49.7912293,30.1116434,0/0,проспект Князя Володимира,2/1,university,2018.88,3,,,game,https://commons.wikimedia.org/wiki/File:Agricultural_University.jpg,uniArc,partial,tested
 98651904,2284.15,1248.93,49.7862666,30.1367788,2/1,,,yes,550.15,,,,game,,base,,
 98651907,2335.99,1217.43,49.7865497,30.1374988,2/1,,,garages,987.01,,,,game,,garageRow,estimated,
 98652697,1717.84,935.17,49.7890874,30.1289138,1/0,вулиця Людмили Павличенко,37,apartments,1151.81,5,hipped,,game,,lowrise,,
@@ -843,7 +843,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 131542628,565.87,706.91,49.7911397,30.1129149,0/0,,,university,1409.04,,,,game,,uniCourt,estimated,tested
 131542629,719.84,755.96,49.7906988,30.1150532,0/0,Млинова вулиця,24,apartments,400.85,6,,,game,,ctTwentyFour,partial,tested
 131542630,531.06,662.04,49.7915431,30.1124314,0/0,,,university,924.3,,,,game,,uniNorth,estimated,tested
-131542631,589.5,764.3,49.7906237,30.113243,0/0,,,university,1021.72,,,,game,,uniSouth,partial,tested
+131542631,589.5,764.3,49.7906237,30.113243,0/0,,,university,1021.72,,,,game,,uniSouth,estimated,tested
 131542632,549.49,805.08,49.7902571,30.1126874,0/0,,,yes,939.93,,,,game,,zcWing,partial,tested
 131542633,599.28,798.72,49.7903143,30.1133788,0/0,,,yes,250.12,,,,game,,zcHall,partial,tested
 132077998,2568.12,-547.39,49.8024168,30.1407227,2/-1,Північна вулиця,1,apartments,1250.2,9,,,game,,prospect,,
@@ -1344,7 +1344,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 140987237,5885.44,1937.97,49.7800715,30.1867946,5/1,,,yes,66.64,1,,,game,,base,,
 140987238,5770.33,1924.92,49.7801888,30.185196,5/1,,,yes,72.14,1,,,game,,base,,
 141198975,-4143.7,-1230.01,49.8085542,30.0475069,-5/-2,вулиця Гайок,3,apartments,1106.88,4,,,game,,lowrise,,
-141244579,576.84,621.85,49.7919045,30.1130671,0/0,,,yes,436.8,,,,game,,uniLane,estimated,tested
+141244579,576.84,621.85,49.7919045,30.1130671,0/0,,,yes,436.8,,,,game,,uniLane,partial,tested
 141244581,590.09,653.15,49.7916231,30.1132512,0/0,,,yes,305.73,,,,game,,cyDepot,estimated,tested
 141253196,5598.99,1738.54,49.7818646,30.1828164,5/1,,,industrial,1631.97,,,,game,,base,,
 141326386,2731.08,49.66,49.7970489,30.142986,2/0,Рибна вулиця,2,yes,922.42,,,,game,,base,,
@@ -6154,7 +6154,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 284906156,500.43,926.45,49.7891659,30.112006,0/0,Замкова вулиця,12,detached,96.28,,,,game,,zcMain12,estimated,tested
 284906157,584.84,945.79,49.788992,30.1131783,0/0,Замкова вулиця,25,yes,373.72,,,,game,,zcBrick,partial,tested
 284906158,561.4,911.33,49.7893018,30.1128527,0/0,,,yes,121.24,,,,game,,zcAnnex,estimated,tested
-284906159,532.94,911.53,49.7893001,30.1124575,0/0,Замкова вулиця,24,yes,211.58,,,,game,,zcM24,disputed,tested
+284906159,532.94,911.53,49.7893001,30.1124575,0/0,Замкова вулиця,24,yes,211.58,,,,game,https://domik.ua/uk/korysne/photoalbum/m-bila-cerkva-zamkova-vul-24-85294.html,zcM24,disputed,tested
 284906160,470.67,929.46,49.7891388,30.1115926,0/0,Замкова вулиця,10,yes,761.91,,,,game,,zcStore,estimated,tested
 284906162,536.9,838.59,49.7899558,30.1125125,0/0,Замкова вулиця,30,detached,154.34,,,,game,,zcM30,estimated,tested
 284906163,498.09,953.84,49.7889196,30.1119734,0/0,Замкова вулиця,14,detached,95.38,,,,game,,edgeZ14,partial,tested

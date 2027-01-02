@@ -142,18 +142,27 @@ for d in (.9,2.14):
     rod((52.2,-d,1.46),(58.2,-d,.956),.035,metal)
 finish('mudroho26Entries','site')
 # Terrain-conforming sections use ground-relative heights.
-grid=[[bm.verts.new((t,-d,.036)) for d in range(10)] for t in range(69)]
+rail=10.3
+grid=[[bm.verts.new((t,-d,.036)) for d in [*range(10),rail]] for t in range(69)]
 for t in range(68):
-    for j in range(9):
+    for j in range(10):
         face=bm.faces.new([grid[t][j],grid[t][j+1],grid[t+1][j+1],grid[t+1][j]])
         face.material_index=slot_for('a29c93' if j!=5 else '948a7e')
     if t in range(19,26) or t in range(34,40) or t in range(46,54):continue
     for y in (.16,.84):
-        box(t+.5,9,y,1,.044,.048,'923e39')
-    box(t,9,.48,.061,.061,.97,cream)
-    pts=[(t+.5+.35*cos(j*tau/10),-9,.5+.33*sin(j*tau/10)) for j in range(10)]
+        box(t+.5,rail,y,1,.044,.048,'923e39')
+    box(t,rail,.48,.061,.061,.97,'923e39')
+    pts=[(t+.5+.46*cos(j*tau/10),-rail,.5+.33*sin(j*tau/10)) for j in range(10)]
     for a,b in zip(pts,pts[1:]+pts[:1]):
         rod(a,b,.017,cream,n=4)
+for end in (19,34,46,68):
+    box(end,rail,.48,.061,.061,.97,'923e39')
+for x in (9,16,30,43,60):
+    # Tree surrounds between the windows and the clear walking line.
+    box(x,7.7,.053,1.52,1.32,.066,'685746')
+    for s in (-1,1):
+        box(x,7.7+s*.68,.096,1.64,.083,.086,'b4a897')
+        box(x+s*.78,7.7,.096,.083,1.3,.086,'b4a897')
 finish('mudroho26Walk','paving')
 # Blue press booth at the north-east end, approximate size and setback.
 box(1.7,2.27,1.24,2.76,2.26,2.5,'deded9')

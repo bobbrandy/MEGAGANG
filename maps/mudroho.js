@@ -435,7 +435,7 @@ function mudroho26(){
  letters('ПРЕСА',1.62,.35,'#235a9e',kx,2.55,kz,m26Angle)
  cityAdditions.push(['mudroho26Walk',1018.92,0,77,m26Angle,1,1,true])
  for(const d of [1.65,4.86,7.65])pavedEntrances.push([...f.at(34,d),Math.cos(m26Angle),-Math.sin(m26Angle),34])
- for(const [a,b] of [[0,19],[26,34],[40,46],[54,68]])f.solid((a+b)/2,9,b-a,.08)
+ for(const [a,b] of [[0,19],[26,34],[40,46],[54,68]])f.solid((a+b)/2,10.3,b-a,.08)
  for(const t of [9,16,30,43,60])plantTree(...f.at(t,7.7),1,7.9,t)
  for(const [t,w,label] of [[22,9,'АПТЕКА'],[36,6,'ОПТИКА']]){
   const [x,z]=f.at(t,1.54)

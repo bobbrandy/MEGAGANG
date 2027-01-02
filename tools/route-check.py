@@ -253,7 +253,7 @@ test.museumStreet=[11.86,12.3,12.91].map(d=>{
  const y=p.map(q=>footHeight(...q))
  return {clear:p.every(q=>free(...q)),step:Math.max(...y.slice(1).map((v,i)=>Math.abs(v-y[i])))}
 })
-test.museumWalls=[[12.28,10.5],[33.65,12.85],[35.19,1.48]].every(q=>!free(...museumFrame.at(...q)))
+test.museumWalls=[[12.28,10.5],[33.65,11.912],[35.19,1.48]].every(q=>!free(...museumFrame.at(...q)))
 test.organApproach=[-1,1].map(side=>{
  const way=[[.34+side*4.8,22],[.34+side*4.8,12.2],[0,6],[0,-7],[-.65,-11.8]]
  let step=0,last=null,clear=true
@@ -826,6 +826,8 @@ test.danceBoundary=!free(326.34,404.18)&&!free(311.34,402.18)
 const roseDoor=parkFrame(235.998,297.339,-Math.atan2(3.4,-10.7))
 test.exchangeAccess=[-4.55,4.55].every(offset=>
  Array.from({length:84},(_,j)=>free(301.7+j*.5,169.5+offset-j*.0097)).every(Boolean))
+test.exchangeWalk=[[316.74,160.61,316.78,163.78],[316.89,174.54,317.92,176.73]].every(([x,z,u,v])=>
+ Array.from({length:21},(_,j)=>free(x+(u-x)*j/20,z+(v-z)*j/20)).every(Boolean))
 test.exchangePosts=[-3,0,3].every(s=>!free(340.68,168.75+s))
 const eastLanding=roseEvenAccess.find(row=>row.id===284493410)
 test.nwLink=[3.15,3.5,3.85].every(d=>Array.from({length:51},(_,j)=>free(...eastLanding.front.at(eastLanding.uDoor+j*.1,d))).every(Boolean))
@@ -1576,6 +1578,12 @@ test.millWalks=millDecks.map(d=>{
  }
  return {blocked,delta}
 })
+{
+ const frame=parkFrame(772.31,610.62,Math.atan2(25.70,8.7))
+ const length=Math.hypot(25.70,8.7)
+ test.mlynovaFence=[.22,.78].every(f=>!free(...frame.at(f*length,-1.56)))
+ test.mlynovaGap=Array.from({length:10},(_,i)=>free(...frame.at(length/2,-.81-i*.3))).every(Boolean)
+}
 test.stationGaps=[5.495,11.105].map(t=>Array.from({length:22},(_,j)=>free(...stationEdge.at(t,.85+j*.17))).every(Boolean))
 test.stationRails=[2.69,8.30,13.91].map(t=>!free(...stationEdge.at(t,2.36)))
 test.shelter=Array.from({length:61},(_,i)=>{
@@ -1741,7 +1749,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
   assert all(not blocked and step<.05 for blocked,step in r['doors'])
   assert all(all(w) for w in r['wings'])
  assert results["nwLink"]
- assert results["exchangeAccess"] and results["exchangePosts"]
+ assert results["exchangeAccess"] and results["exchangePosts"] and results["exchangeWalk"]
  assert len(results["roseEvenAccess"])==21 and {1057999252,1057999253,1057999254,284255044,284255045,284135118,284135119,284135120,132151445,132151676,284493410,284493418}.issubset({row[0] for row in results["roseEvenAccess"]}) and all(not any(row[1:]) for row in results["roseEvenAccess"])
  assert len(results["roseOddAccess"])==4 and all(access and clear for _,access,clear in results["roseOddAccess"])
  assert results["roseRails"] and all(abs(start-.865)<.01 for _,_,start,_ in results["roseva"])
@@ -1749,6 +1757,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["stageEntries"]
  assert results["danceFloor"] and results["danceBoundary"] and results["stageArc"]
  assert all(results["arches"]) and results["gatePosts"] and results["gateBins"]
+ assert results["mlynovaFence"] and results["mlynovaGap"]
  assert results["stationGaps"]==[True,True] and results["stationRails"]==[True]*3
  assert all(a["free"] and a["step"]<.045 for a in results["dynCourtEntry"])
  assert results["dynMat"] and results["dynFixtures"]

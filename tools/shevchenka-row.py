@@ -134,6 +134,7 @@ elif n==13:
             bar(t+.95*sin(a),.18,3.79+.96*cos(a),.15,.22,.33,cream,a)
     for j in range(36):bar((j+.5)*L/36,.16,5.1,.19,.3,.28,cream)
 elif n==14:
+    rod((.27,.29,3.18),(L-.27,.29,3.18),.047,'ad9854',n=6)
     for t in (1.3,3.68,6.12,8.45):pane(t,2.15,.97,1.71)
     for t in (.22,L-.22):bar(t,.13,1.98,.37,.31,3.9,'c5bda9')
 elif n==15:
@@ -175,6 +176,13 @@ if d:
     for lo,hi in [(0,door-1.11),(door+1.11,L)]:
         w=hi-lo
         if w<.31:continue
+        if n==8 and lo>0:
+            # Only the short railing by the recessed opening reaches the pavement.
+            for t in (lo,lo+1.94):
+                bar(t,d,.52,.064,.068,1.07,'494b45')
+            for z0 in (.21,.93):bar(lo+.97,d,z0,1.94,.056,.049,'494b45')
+            for k in range(10):bar(lo+.105+k*.19,d,.55,.038,.045,.78,'55534b')
+            continue
         bays=max(1,round(w/2.5))
         bar((lo+hi)/2,d,.072,w,.23,.49,stone)
         for k in range(bays+1):
@@ -183,8 +191,13 @@ if d:
             size=.12 if n==16 else .26
             bar(t,d,.81,size,size,1.76,c)
             bar(t,d,1.71,size+.11,size+.11,.12,stone)
+            if n==14:
+                for r in range(13):bar(t,d+.133,.17+r*.116,.26,.014,.014,'b5907c')
+                for side in (-1,1):
+                    face([(t-.19,d+.19*side,1.77),(t+.19,d+.19*side,1.77),(t,d,1.94)][::side],stone)
+                    face([(t+.19*side,d-.19,1.77),(t+.19*side,d+.19,1.77),(t,d,1.94)][::-side],stone)
         if n in (15,16):
-            for k in range(round(w/.17)):bar(lo+.08+k*.17,d,.92,.043,.061,1.33,fence)
+            for k in range(round(w/.17)):bar(lo+.08+k*.17,d,.92,.094 if n==16 else .043,.061,1.33,fence)
             for z in (.36,1.49):bar((lo+hi)/2,d,z,w,.093,.076,fence)
         else:
             bar((lo+hi)/2,d,.88,w,.097,1.37,fence)
