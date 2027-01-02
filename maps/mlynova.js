@@ -1,91 +1,20 @@
 // Mlynova at the avenue. Dimensions are inferred from the mapped footprint.
 // The clinic's upper street bays follow the oblique entrance photograph.
 const mlynovaSites=new Set([132154153,676054240,95929873,154283269,288074903,200224272,284909392,284909393,1075662280,1075662281,1080793143])
-function clinicFront(edges,h){
- const gray='#555b62',silver='#c3c6c6',frame='#e5e3dd'
- for(const [i,e] of edges.entries()){
-  const {boxAt:b,l}=e,m=l/2,street=i<=12
-  b(m,.08,1.79,l+.09,3.58,.22,gray)
-  b(m,.23,3.73,l+.19,.85,.58,silver)
-  b(m,.14,h+.25,l+.2,.19,.44,gray)
-  if(l<1.65)continue
-  if(i===5){
-   boulevardPane(b,m,.17,1.96,l-.51,2.52,frame,5)
-   for(const s of [-1,1]){
-    const [x,z]=e.at(m+s*2.88,.69)
-    batch(new T.CylinderGeometry(.24,.24,3.34,16),gray,x,1.69,z)
-   }
-   squareSteps(e,m,6.17,2.53,4,.162)
-   const [x,z]=e.at(m,.78)
-   b(m,.42,3.77,l+.18,.9,.64,'#dddeda')
-   displayedBusinesses.push(['BELADENT',x,z])
-   letters('BELADENT',4.92,.68,'#53575d',x,3.75,z,e.A+Math.PI)
-  }else if(i===0||i===12||i===14){
-   const n=Math.floor(l/3.5)
-   for(let j=0;j<n;j++)boulevardPane(b,(j+.5)*l/n,.14,1.87,l/n-.57,2.28,gray,3)
-  }
-  if(i>=6&&i<=11){
-   if(l>2.2){
-    boulevardPane(b,m,.035,6.29,1.02,2.46,gray,1)
-    boulevardPane(b,m,.14,1.97,1.11,1.65,gray,1)
-   }
-   continue
-  }
-  for(const y of [5.59,8.85]){
-   if(!street&&l<6)continue
-   const n=Math.max(1,Math.round(l/(street?5.15:3.85)))
-   for(let j=0;j<n;j++){
-    const w=l/n,t=w*(j+.5)
-    boulevardPane(b,t,.025,y,Math.min(w-.52,street?3.7:1.88),street?1.98:1.72,frame,w>3?3:2)
-   }
-  }
-  if(street&&l>6){
-   for(const t of [m-.72,m+.72]){
-    b(t,.41,7.23,1.08,.64,.65,silver)
-    const [x,z]=e.at(t,.76)
-    batch(new T.CircleGeometry(.24,14).rotateY(Math.PI),gray,x,7.24,z,e.A)
-   }
-  }
- }
- // Set-back roof storey above the west wing only.
- const e=edges[0],b=e.boxAt
- b(6,-6.11,h+1.43,10.36,2.41,10.31,'#454e59')
- b(6,-6.11,h+2.69,10.71,.19,10.64,gray)
- for(let j=0;j<3;j++)boulevardPane(b,2.84+j*3.12,-.93,h+1.37,2.65,1.36,gray,3)
-}
 let stationEdge
-function busOffice(edges,h){
- const steel='#50565c',rail='#777b7b'
- for(const [i,e] of edges.entries()){
-  const {boxAt:b,l}=e,m=l/2
-  b(m,.15,.25,l,.5,.32,'#746a60')
-  b(m,.18,h+.26,l+.2,.27,.39,steel)
-  if(l<4)continue
-  const n=Math.floor(l/3.1)
-  for(let j=0;j<n;j++){
-   const t=l*(j+.5)/n
-   boulevardPane(b,t,.08,1.64,l/n-.45,1.57,steel,3)
-   if(i===4||i===3)b(t,.39,.91,l/n-.31,.14,.68,'#9b9088')
-  }
-  if(i!==4&&i!==3)continue
-  b(m,.98,h-.38,l+.12,.14,2.02,'#653b30')
-  b(m,1.95,h-.48,l+.14,.26,.12,'#844738')
-  for(let j=0;j<n;j++)b(l*(j+.5)/n,.9,h-.57,.085,.12,1.93,steel)
-  if(i!==4)continue
-  const [x,z]=e.at(m,2.06)
-  letters('АВТОСТАНЦІЯ',6.33,.52,'#53463a',x,h-.43,z,e.A+Math.PI)
-  stationEdge=e
-  const f=parkFrame(...e.at(0,0),e.A)
-  for(let j=0;j<3;j++){
-   const t=2.69+j*5.61
-   for(const s of [-1,1])b(t+s*1.53,2.36,.52,.082,1.05,.08,steel)
-   for(const y of [.39,.97])b(t,2.36,y,3.14,.074,.08,rail)
-   f.solid(t,-2.36,3.14,.09)
-   b(t,2.36,1.39,.082,2.78,.08,steel)
-   b(t,2.36,2.68,.79,.69,.1,'#655536')
-   const [u,v]=e.at(t,2.43)
-   letters(String(j+2),.73,.63,'#947217',u,2.68,v,e.A+Math.PI)
-  }
+function mlynovaEntrance(id,edges,origin){
+ const station=id===676054240
+ const key=station?'mlStation':'mlClinic'
+ Object.assign(cityKit,station?mlStationKit:mlClinicKit)
+ for(const part of ['House','Site'])facadePart(key+part,origin[0],0,origin[1])
+ if(station){
+  stationEdge=edges[4]
+  const f=parkFrame(...stationEdge.at(0,0),stationEdge.A)
+  for(const t of [2.69,8.30,13.91])f.solid(t,-2.36,3.14,.09)
+ }else{
+  const e=edges[5],centre=e.l/2
+  displayedBusinesses.push(['BELADENT',...e.at(centre,.91)])
+  squareStairs.push({e,centre,width:6.17,d:2.53,n:4,rise:.162,base:pad})
  }
 }
 

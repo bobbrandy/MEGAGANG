@@ -753,6 +753,8 @@ function batch(geo,color,x,y,z,angle=0){
 <script src="assets/cyLane1Kit.js"></script>
 <script src="assets/cy30aKit.js"></script>
 <script src="assets/rosShadeKit.js"></script>
+<script src="assets/mlClinicKit.js"></script>
+<script src="assets/mlStationKit.js"></script>
 <script src="assets/pressYardKit.js"></script>
 <script src="assets/komShedKit.js"></script>
 <script src="assets/komDepotKit.js"></script>
@@ -818,7 +820,7 @@ for(let [k,d,levels,bridge,id,kind] of data){
   details(id,kind,points,h,roof,heights);continue
  }
  if(id===108637775){details(id,kind,points,h,roof,heights);continue}
- if(sotniCourts[id]){details(id,kind,points,h,roof,heights);continue}
+ if(id===676054240||id===132154153||sotniCourts[id]){details(id,kind,points,h,roof,heights);continue}
  if(id===284493400){
   details(id,kind,points,h,roof,heights);continue
  }
