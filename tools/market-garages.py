@@ -49,6 +49,12 @@ for site in (False,True):
             if j%3==1:
                 bar(t+.59,.19,1.09,.93,.055,1.99,iron)
                 bar(t+.59,.22,1.09,.85,.047,1.91,colour)
+            # Estimated hardware, the street view stops at the perimeter wall.
+            for sign in (-1,1):
+                bar(t+sign*(w/2-.055),.235,1.27,.048,.045,2.32,iron)
+            bar(t-.115,.226,1.26,.043,.053,2.28,'575650')
+            bar(t,.262,1.025,.105,.055,.13,'998366')
+            if j%3==1:bar(t+.87,.28,1.09,.13,.06,.048,iron)
             bar(t,.22,1.11,.29,.07,.095,iron)
             bar(t,.08,2.79,.46,.07,.15,'464646')
             bar(t,.14,2.57,w+.32,.37,.075,'666663')

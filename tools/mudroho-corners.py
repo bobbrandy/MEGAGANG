@@ -77,6 +77,25 @@ for i in range(1,len(p)):
         bar(l/2,.24,h+.06,l+.64,.82,.16,white)
         for z in (.52,.97):bar(l/2,-.12,h+z,l,.052,.049,iron)
         for j in range(round(l/.38)):bar(.19+.38*j,-.12,h+.65,.032,.039,.71,iron)
+    if (corner and i==5) or (not corner and i==1):
+        for t in (1.14,l-1.14):
+            rod((t,.29,.45),(t,.29,h-.82),.076,'777977')
+            rod((t,.29,h-.82),(t,.68,h-.24),.076,'777977')
+            rod((t,.29,.45),(t,.49,.28),.076,'777977')
+            for j in range(1,int(h),3):bar(t,.21,j,.19,.36,.065,iron)
+        if corner:
+            for k in (0,2,6,8,13,15):
+                t=(k+.5)*l/count
+                for j in range(5):
+                    x0=t+(j-2)*.49
+                    for s in (-1,1):
+                        rod((x0-s*.24,.32,.71),(x0+s*.24,.32,1.39),.014,iron,n=5)
+                        rod((x0+s*.24,.32,1.39),(x0-s*.24,.32,2.07),.014,iron,n=5)
+        else:
+            for k in range(1,count):
+                t=k*l/count
+                for s in (-1,1):bar(t+s*.29,.046,6.65,.083,.12,5.25,white)
+                for z in (4.06,9.24):bar(t,.046,z,.64,.12,.08,white)
     rotate(prior,a,x,y)
 
 verts,polys,slope,tone=json.loads((root/'maps/roof-data.js').read_text().split('=',1)[1].splitlines()[0].rstrip(';'))[osm]
