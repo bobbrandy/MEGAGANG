@@ -853,6 +853,11 @@ for(let [k,d,levels,bridge,id,kind] of data){
  if(id===108637775){details(id,kind,points,h,roof,heights);continue}
  if(universityKits[id]){universityLot(id,points[0]);continue}
  if(centreFlats[id]){
+  if(id===98616297){
+   const [u,v]=points[4],[tx,tz]=points[5],span=Math.hypot(tx-u,tz-v)
+   const fence=parkFrame(u,v,Math.atan2(v-tz,tx-u))
+   for(const f of [.22,.78])fence.solid(f*span,-1.56,span*.39+.095,.19)
+  }
   const [name,kit]=centreFlats[id],[x,z]=points[0]
   Object.assign(cityKit,kit)
   facadePart(name+'House',x,0,z)
@@ -1083,6 +1088,14 @@ for(const [x,z,h] of [[856,256,7.5],[862,255,6.2],[865,261,8.6],[871,259,5.3]]){
 tradeEastGarden();tradeCourt();squarePlanters();bankPromenade();squareGarden();squareMemorial();plantCampus();courtyardTrees();marketWalk()
 for(const [x,z,h] of [[945.47,260.9,7.8],[978,186,10.4],[980,192,8.5],[976,197,11.3]]){
  if(free(x,z)&&!treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<4))plantTree(x,z,1,h,x*.32)
+}
+// Mudroho 8. Two deciduous trees along the street, away from the courtyard door.
+{
+ const verge=parkFrame(706.01,428.68,Math.atan2(-16.81,15.3))
+ for(const [t,h] of [[3.5,8.6],[18.9,9.3]]){
+  const [x,z]=verge.at(t,-4.1)
+  if(free(x,z)&&!treeSites.some(([u,v])=>Math.hypot(x-u,z-v)<4))plantTree(x,z,1,h,t*.31)
+ }
 }
 // Trees across the green as seen from Heroiv 72-yi Bryhady. Keep the door axis clear.
 {

@@ -1576,6 +1576,12 @@ test.millWalks=millDecks.map(d=>{
  }
  return {blocked,delta}
 })
+{
+ const frame=parkFrame(772.31,610.62,Math.atan2(25.70,8.7))
+ const length=Math.hypot(25.70,8.7)
+ test.mlynovaFence=[.22,.78].every(f=>!free(...frame.at(f*length,-1.56)))
+ test.mlynovaGap=Array.from({length:10},(_,i)=>free(...frame.at(length/2,-.81-i*.3))).every(Boolean)
+}
 test.stationGaps=[5.495,11.105].map(t=>Array.from({length:22},(_,j)=>free(...stationEdge.at(t,.85+j*.17))).every(Boolean))
 test.stationRails=[2.69,8.30,13.91].map(t=>!free(...stationEdge.at(t,2.36)))
 test.shelter=Array.from({length:61},(_,i)=>{
@@ -1749,6 +1755,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results["stageEntries"]
  assert results["danceFloor"] and results["danceBoundary"] and results["stageArc"]
  assert all(results["arches"]) and results["gatePosts"] and results["gateBins"]
+ assert results["mlynovaFence"] and results["mlynovaGap"]
  assert results["stationGaps"]==[True,True] and results["stationRails"]==[True]*3
  assert all(a["free"] and a["step"]<.045 for a in results["dynCourtEntry"])
  assert results["dynMat"] and results["dynFixtures"]
