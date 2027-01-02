@@ -149,6 +149,7 @@ function design(id,kind,levels,points){
  // Unknown uses are estimates. Small courtyard buildings usually have one storey.
  const footprint=Math.abs(points.slice(1).reduce((a,[x,z],i)=>a+points[i][0]*z-points[i][1]*x,0))/2
  const estimate=footprint<210?1:footprint>=950&&houseNumbers[id]?3:2
+ if(id===284493413)return [2,'#d7cdb5','#55473f']
  if(id===284493402)return [3,'#d7cbb4','#979993']
  if(id===284291887)return [2,'#e2c9a7','#41454c']
  if(halOdd[id])return [1,'#'+halOdd[id][3],'#'+halOdd[id][4]]

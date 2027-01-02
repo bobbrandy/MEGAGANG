@@ -79,3 +79,11 @@
 Запуск tools/rose-street.py с bpy и аргументом 284493404 сохраняет модели в models и maps/assets. Корпус, дорожка, секции забора и почтовый ящик экспортируются из Blender, две боковые пристройки и контроль проходов сохранены в игре. Подключение в maps/center.html и maps/east-houses.js. Реестр в survey и tools/city-inventory.py. Смотреть из (257,295) на (253,285), затем пройти вдоль пристроек к (267,273).
 
 Прошли sh tools/check-js.sh, tools/route-check.py, сравнение реестра и три ракурса Chrome в tools/city-check.py --facades. На M4 при ширине 1152 получено 60–60,01 FPS. В партии 20 из 35 новых экспортов, порог для PR — 195 по городу при неизменной базе 160. Полная приёмка учитывается отдельно.
+
+## Росевая, 8 и 16
+
+Автор bobbrandy, ветка `bobbrandy/brigade-west`. На панораме Яндекса 2011 года [№ 16](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107335%2C49.794819&panorama%5Bdirection%5D=103%2C3&panorama%5Bfull%5D=true) имеет два этажа, светлые стены, две разные закрытые лоджии, наружные блоки кондиционеров и секционную ограду с арками. Вход и задняя часть требуют уточнения. [Проезд к № 8](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.107335%2C49.794819&panorama%5Bdirection%5D=43%2C0&panorama%5Bfull%5D=true) виден между гаражами. Основной корпус закрыт, раскладка окон и ограда оценочные. Независимые фото обоих адресов не найдены.
+
+Для экспорта запустить tools/rose-pair.py с bpy по очереди для 284493409 и 284493413. Сцены в models, наборы в maps/assets. Подключение и привязка ограждений в maps/center.html, maps/district.js и maps/east-houses.js. Реестр и точки замеров в survey, генерация через tools/city-inventory.py. В Chrome смотреть из (168,298) на (183,300), из (186,260) на (196,263), пройти через оба разрыва ограждений.
+
+Прошли sh tools/check-js.sh, tools/route-check.py, повторная генерация записей и шесть видов Chrome через tools/city-check.py --facades. На M4 при ширине 1152 замеры дали 59,98–60,03 FPS. В партии 22 из 35.

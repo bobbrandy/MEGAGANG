@@ -319,6 +319,19 @@ function eastHouse(id,edges,h){
  if(wings)for(const [i,...args] of wings)roseWing(edges[i],...args,'#'+eastHomes[id][3])
  const [face,setback,tone,wall,trim,style]=eastHomes[id],front=edges[face]
  const paint='#'+trim,roof='#'+tone,base='#80796e',iron='#434846'
+ if(id===284493409||id===284493413){
+  const two=id===284493413
+  const [x,z]=edges[0].at(edges[0].l,0)
+  openParkKit(two?'roseSixteen':'roseEight',two?roseSixteenKit:roseEightKit,x,z,0)
+  const uDoor=front.l*(two ? .5 : 11/12)
+  if(two)yardApproaches.push({id,front,uDoor,setback,walk:1.83})
+  const frame=parkFrame(front.x,front.z,front.A)
+  if(two){
+   const w=uDoor-1.42
+   for(const t of [w/2,front.l-w/2])frame.solid(t,-1.84,w,.13)
+  }else frame.solid(7.92,-3.1,15.84,.11)
+  return
+ }
  const four=id===284493404
  const street=four||id===284496634||id===284496632
  if(street){
@@ -329,7 +342,7 @@ function eastHouse(id,edges,h){
    if(name.endsWith('Site'))cityAdditions.push([name,x+u,y,z+v,a,1,1,true])
    else facadePart(name,x+u,y,z+v,a)
   }
- }else if(id===284493409)laneRoof(id,edges,h,roof,"#"+wall,[1,.32])
+ }
  else if(laneGables.has(id))laneRoof(id,edges,h,roof,"#"+wall)
  else pitchedRoof(id,h,roof,edges)
  const spacing=style===2?3.95:style===3?3.04:id%2?3.14:3.58
