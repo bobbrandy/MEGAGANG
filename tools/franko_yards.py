@@ -6,6 +6,45 @@ from flats_joinery import pane
 
 def walls(key,i,L,h,street):
     m=L/2
+    if key in ('nadr50','nadr52'):
+        for t in (.23,L-.23):
+            for row in range(10):
+                bar(t,.08,.19+row*.31,.58 if row%2 else .46,.17,.29,'f6eee1')
+        bar(m,.11,h-.23,L,.22,.16,'ede4d9')
+        for j in range(int(L/.29)):
+            bar(.15+j*.29,.12,h-.39,.14,.18,.17,'f0d7c0')
+        if not street and key=='nadr52' and i==0:
+            rod((L*.63,.24,2.4),(L*.63,.24,h+1.16),.097,'9e9a93')
+            bar(L*.63,.24,h+1.18,.32,.32,.08,'555354')
+    if key=='nadr38':
+        for t in (.26,L-.26):
+            for j in range(8):
+                bar(t,.07,.39+j*.34,.53,.15,.29,'d3dfeb' if j%2 else 'f1f0eb')
+        bar(m,.09,h-.14,L,.19,.12,'4a7fa2')
+    if key=='nadr48':
+        for row in range(16):
+            bar(m,.06,.37+row*.185,L,.065,.016,'c3c4b8')
+    if key=='frank37':
+        bar(m,.12,h-.23,L+.24,.32,.19,'f7f3e7')
+        if street:
+            # Glazed upper bay above the recessed entrance.
+            bar(m,.7,3.24,3.62,1.52,.23,'c9c6bb')
+            bar(m,.69,4.52,3.45,1.34,2.38,'51616d')
+            for j in range(6):bar(m-1.72+j*.688,1.38,4.52,.074,.1,2.4,'e7e8e4')
+            for z in (3.4,4.61,5.63):bar(m,1.38,z,3.54,.12,.08,'ededeb')
+            for t in (m-1.74,m+1.74):
+                for b in (.1,.69,1.35):bar(t,b,4.51,.08,.08,2.34,'ecece4')
+                bar(t,.7,4.61,.08,1.37,.08,'ecece4')
+            bar(m,.71,5.97,3.89,1.71,.56,'903933')
+            bar(m,.72,5.7,3.98,1.78,.09,'faf7ec')
+        else:
+            for t in (m-1.31,m+1.31):pane(t,4.61,1.1,'f6f5eb',1.72)
+    if key=='nadr39':
+        for j in range(21):bar(m,.013,.46+j*.14,L,.014,.013,'dfbc9e')
+        if street:pane(m,4.58,1.22,'e9e3da',1.37)
+    if key=='nadr41' and street:
+        bar(m,.35,2.91,L+.22,.86,.12,'435461')
+        for t in (.26,L-.26):bar(t,.72,1.43,.09,.09,2.97,'eee5db')
     if key=='frank6':
         bar(m,.04,4.33,L,.09,2.38,'dedbd4')
         if not street or i==3:
@@ -49,7 +88,7 @@ def walls(key,i,L,h,street):
         for x in (.26,L-.26):bar(x,.11,h/2,.3,.22,h,'c8b9ac')
 
 def window(key,t,j):
-    colors={'frank8':'8baacf','frank4':'4680ab' if j==3 else '655745',
+    colors={'nadr38':'5083a6','frank8':'8baacf','frank4':'4680ab' if j==3 else '655745',
             'frank19':'6291a4','nadr42':'e0d9ce','frank2':'55473b','lane3':'7d695b'}
     color=colors.get(key,'e9e9df')
     if key=='frank8' and j==0:
@@ -57,7 +96,7 @@ def window(key,t,j):
         bar(t,.28,1.12,.038,.06,2.26,'252f2c')
         for z in (.3,2):bar(t,.28,z,2.28,.05,.058,'293a33')
         return
-    w=2.06 if key=='nadr44' and j==0 else 1.08 if key in ('frank8','frank2','nadr42') else 1.37
+    w=2.06 if key in ('nadr44','nadr48') and j==0 else 1.08 if key in ('frank8','frank2','nadr42') else 1.37
     pane(t,1.69,w,color,1.55,3 if w>1.5 else 2)
     if key in ('frank8','frank19','nadr42'):
         bar(t,.2,2.56,w+.41,.16,.18,color)
@@ -80,7 +119,7 @@ def site(key,L,door,rails,areas):
         bar(t+1.01,.21,1.49,.62,.18,.61,'43515a')
         bar(t,.85,-.06,1.44,1.52,.13,'afa797')
         areas.append([t,.85,1.44,1.52])
-    if key=='nadr44':
+    if key in ('nadr44','nadr48'):
         for a,b in ((L/3+.16 if key=='frank8' else 0,door-1.42),(door+1.42,L)):
             if b-a<.4:continue
             for x in (a,b):
@@ -95,7 +134,7 @@ def site(key,L,door,rails,areas):
     if key=='frank8':
         areas.append([L/6,2.1,L/3,4.2])
         bar(L/6,2.1,-.051,L/3,4.2,.119,'938d85')
-    if key in ('frank8','frank4'):
+    if key in ('frank8','frank4','nadr38'):
         for a,b in ((L/3+.16 if key=='frank8' else 0,door-1.42),(door+1.42,L)):
             if b-a<.36:continue
             width=b-a

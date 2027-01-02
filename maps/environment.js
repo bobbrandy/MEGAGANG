@@ -181,6 +181,9 @@ function plantCard(m,x,y,z,w,h,angle,tint){
  m.setMatrixAt(m.count,placement.matrix);m.setColorAt(m.count++,tint)
 }
 function plantTree(x,z,type,h,turn){
+ // Kotliarevskoho 17: move two trees off the gable and side wall.
+ if(x===177&&z===991)[x,z]=[171,987]
+ if(Math.hypot(x-167.755,z-993.234)<.03)[x,z]=[164,992]
  if(z>930&&z<995&&southPaths.some(path=>g.isPointInPath(path,x,z)))return
  if(railClearance(x,z))return
  // Keep the museum street balustrade and its footway clear of tree trunks.

@@ -5,6 +5,41 @@ const clubFronts=new Map([
 const millEightDoors=[]
 const millBarriers=[]
 const sotniCourts={
+ 279648708:['kot50',kot50Kit,kot50Plot,1],
+ 279652079:['kot48',kot48Kit,kot48Plot,2],
+ 279652080:['kot46',kot46Kit,kot46Plot,0],
+ 279652083:['kot44',kot44Kit,kot44Plot,0],
+ 279652084:['kot52',kot52Kit,kot52Plot,1],
+ 279652085:['kot54',kot54Kit,kot54Plot,1],
+ 279652086:['kot52a',kot52aKit,kot52aPlot,3],
+ 279652087:['kot56',kot56Kit,kot56Plot,1],
+ 279652088:['kot58',kot58Kit,kot58Plot,1],
+ 279875367:['kot29',kot29Kit,kot29Plot,3],
+ 279875368:['kot31',kot31Kit,kot31Plot,3],
+ 279875369:['kot33',kot33Kit,kot33Plot,3],
+ 279648705:['kotFriend',kotFriendKit,kotFriendPlot,0],
+ 98649724:['kot42',kot42Kit,kot42Plot,2],
+ 279437488:['kot25lane',kot25laneKit,kot25lanePlot,2],
+ 279437489:['kot23',kot23Kit,kot23Plot,3],
+ 279437490:['kot23a',kot23aKit,kot23aPlot,3],
+ 279437491:['kot21',kot21Kit,kot21Plot,3],
+ 279437492:['kot19',kot19Kit,kot19Plot,2],
+ 279437493:['kot17a',kot17aKit,kot17aPlot,2],
+ 279437494:['kot17',kot17Kit,kot17Plot,2],
+ 279382363:['kot24',kot24Kit,kot24Plot,1],
+ 279382368:['kot30',kot30Kit,kot30Plot,1],
+ 279382369:['kot32',kot32Kit,kot32Plot,1],
+ 279382370:['kot34',kot34Kit,kot34Plot,1],
+ 279382371:['kot36',kot36Kit,kot36Plot,1],
+ 279382372:['kot40',kot40Kit,kot40Plot,1],
+ 287755274:['nadr39',nadr39Kit,nadr39Plot,0],
+ 287755273:['nadr41',nadr41Kit,nadr41Plot,0],
+ 287755272:['frank37',frank37Kit,frank37Plot,0],
+ 284913886:['frank10',frank10Kit,frank10Plot,0],
+ 287953603:['nadr38',nadr38Kit,nadr38Plot,1],
+ 287953594:['nadr48',nadr48Kit,nadr48Plot,2],
+ 287953591:['nadr50',nadr50Kit,nadr50Plot,2],
+ 287953588:['nadr52',nadr52Kit,nadr52Plot,2],
  288074900:['lane1',lane1Kit,lane1Plot,2],
  288074901:['lane3',lane3Kit,lane3Plot,3],
  284913881:['frank1',frank1Kit,frank1Plot,3],
@@ -152,7 +187,7 @@ function addSotniCourt(id,edges,[x,z]){
  if(name==='holubWorks'){
   facadePart(name+'Stairs',x,0,z)
   squareStairs.push({e,centre:doors[0],width:4.01,d:3.55,n:7,rise:.16,base:pad})
- }else if(name.startsWith('nech')||name.startsWith('lebLane')||name.startsWith('lebStreet')||/^(lane|frank|nadr)/.test(name)||name.startsWith('pek')||name.startsWith('holub')||name.startsWith('sim')){
+ }else if(name.startsWith('nech')||name.startsWith('lebLane')||name.startsWith('lebStreet')||/^(lane|frank|nadr|kot)/.test(name)||name.startsWith('pek')||name.startsWith('holub')||name.startsWith('sim')){
   for(const t of ({frank4:[2.2,11.8],lane3:[5.6],nadr40:[6.5],pek7:[1.07],pek9:[8.95],pek13:[12.3,18.3],pek6:[4.8],pek15:[2.5],holub15:[4.2],simFive:[1.37],simSeven:[3.8,18.1],simNine:[2.17],simEight:[10.23],lebStreetFive:[1.9],lebStreetSeven:[9.5],lebStreetFour:[1.6],lebLaneSeven:[2.15,6.8],lebLaneEleven:[8.4],nechFour:[1.24,9.89],nechSix:[1.42],nechThree:[1.65],nechFive:[10.7]})[name]||[]){
    const [u,v]=e.at(t,2.24)
    if(free(u,v))plantTree(u,v,1,6.11+t*.22,t)
