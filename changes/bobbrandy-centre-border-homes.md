@@ -33,3 +33,9 @@ tools/weir_lots.py генерирует models/weir* и maps/assets/weir*Kit.js.
 В tools/centre_flats.py отдельные профили остекления, угловых лоджий, откосов, входов, клумб и кровель. models/ct*, maps/assets/ct*Kit.js, maps/center.html и maps/mlynova.js заменяют прежнюю отрисовку, survey и tools/city-inventory.py сохраняют статусы. Для проверки открыть в Chrome x=738, z=790, пройти на север к Млиновой, 24. На [панораме у №26](https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.115354%2C49.790294&panorama%5Bdirection%5D=270%2C2&panorama%5Bfull%5D=true) видны светлый кирпич, роллеты, сплошное остекление и красная угловая секция. На №24 видны открытые балконы и розовый кирпич.
 
 У Ярослава Мудрого, 8 и Млиновой, 19 видимая этажность расходится с OSM. До подтверждения сохранены уровни реестра, обе записи спорные. Северный угловой корпус и Замковая, 5 оценочные. Независимые фото, год и тыл остаются на проверке. Проверены 28 видов, check-js, route-check, сетки Blender, инвентаризация, sector-progress и centre-audit. По 18 участкам 72 замера, 59,94–60,08 FPS.
+
+## Университет, 23 из 35
+
+Пять корпусов с участками в models/uni*, maps/assets/uni*Kit.js, tools/academic_lots.py, maps/campus.js, district.js и center.html. Обновлены реестр survey, CITY_PROGRESS.md и проверки в tools. У главного входа (419, 692) проверьте лестницу у стены и свободную часть прохода. По [фото 2010 года](https://commons.wikimedia.org/wiki/File:Bila_Tserkva_Agrarian_University_DSC_0694_32-103-0055.jpg) и панораме уточнены опоры. Фронтон, надпись, тылы и три соседних корпуса требуют сверки. Год панорамы неизвестен.
+
+Проверены check-js, route-check, сцены и экспорт 23 зданий, 92 вида Chrome с замерами. Худший p95 19,3 мс. Полной приёмки пока нет.

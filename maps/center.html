@@ -767,6 +767,11 @@ function batch(geo,color,x,y,z,angle=0){
 <script src="assets/ctTwentySixKit.js"></script>
 <script src="assets/ctCastleKit.js"></script>
 <script src="assets/ctNorthKit.js"></script>
+<script src="assets/uniArcKit.js"></script>
+<script src="assets/uniCourtKit.js"></script>
+<script src="assets/uniNorthKit.js"></script>
+<script src="assets/uniSouthKit.js"></script>
+<script src="assets/uniLaneKit.js"></script>
 <script src="assets/pressYardKit.js"></script>
 <script src="assets/komShedKit.js"></script>
 <script src="assets/komDepotKit.js"></script>
@@ -832,6 +837,7 @@ for(let [k,d,levels,bridge,id,kind] of data){
   details(id,kind,points,h,roof,heights);continue
  }
  if(id===108637775){details(id,kind,points,h,roof,heights);continue}
+ if(universityKits[id]){universityLot(id,points[0]);continue}
  if(centreFlats[id]){
   const [name,kit]=centreFlats[id],[x,z]=points[0]
   Object.assign(cityKit,kit)

@@ -292,7 +292,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 98649724,92.97,824.6,49.7900816,30.1063471,0/0,вулиця Котляревського,42,yes,869.47,,,,game,,kot42,estimated,tested
 98649867,340.61,619.87,49.7919222,30.1097863,0/0,Соборна площа,4,yes,1284.69,,,,game,https://ua.igotoworld.com/ua/poi_object/1863_belocerkovskiy-kraevedcheskiy-muzey.htm,hillMuseum,partial,tested
 98649872,382.74,586.96,49.7922181,30.1103714,0/0,,,yes,421.7,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110682%2C49.791967&panorama%5Bdirection%5D=324%2C4&panorama%5Bfull%5D=true,museumHome,partial,tested
-98649984,474.32,696.95,49.7912293,30.1116434,0/0,проспект Князя Володимира,2/1,university,2018.88,3,,,game,,base,,
+98649984,474.32,696.95,49.7912293,30.1116434,0/0,проспект Князя Володимира,2/1,university,2018.88,3,,,game,,uniArc,partial,tested
 98651904,2284.15,1248.93,49.7862666,30.1367788,2/1,,,yes,550.15,,,,game,,base,,
 98651907,2335.99,1217.43,49.7865497,30.1374988,2/1,,,garages,987.01,,,,game,,garageRow,estimated,
 98652697,1717.84,935.17,49.7890874,30.1289138,1/0,вулиця Людмили Павличенко,37,apartments,1151.81,5,hipped,,game,,lowrise,,
@@ -840,10 +840,10 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 131541087,1914.76,1204.74,49.7866639,30.1316486,1/1,,,yes,462.81,,,,game,,base,,
 131541184,1738.54,1150.24,49.7871539,30.1292012,1/1,,,yes,742.44,,,,game,,base,,
 131541317,1891.75,1415.44,49.7847695,30.1313291,1/1,,,service,312.99,,,,game,,base,,
-131542628,565.87,706.91,49.7911397,30.1129149,0/0,,,university,1409.04,,,,game,,base,,
+131542628,565.87,706.91,49.7911397,30.1129149,0/0,,,university,1409.04,,,,game,,uniCourt,estimated,tested
 131542629,719.84,755.96,49.7906988,30.1150532,0/0,Млинова вулиця,24,apartments,400.85,6,,,game,,ctTwentyFour,partial,tested
-131542630,531.06,662.04,49.7915431,30.1124314,0/0,,,university,924.3,,,,game,,base,,
-131542631,589.5,764.3,49.7906237,30.113243,0/0,,,university,1021.72,,,,game,,base,,
+131542630,531.06,662.04,49.7915431,30.1124314,0/0,,,university,924.3,,,,game,,uniNorth,estimated,tested
+131542631,589.5,764.3,49.7906237,30.113243,0/0,,,university,1021.72,,,,game,,uniSouth,partial,tested
 131542632,549.49,805.08,49.7902571,30.1126874,0/0,,,yes,939.93,,,,game,,zcWing,partial,tested
 131542633,599.28,798.72,49.7903143,30.1133788,0/0,,,yes,250.12,,,,game,,zcHall,partial,tested
 132077998,2568.12,-547.39,49.8024168,30.1407227,2/-1,Північна вулиця,1,apartments,1250.2,9,,,game,,prospect,,
@@ -1344,7 +1344,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 140987237,5885.44,1937.97,49.7800715,30.1867946,5/1,,,yes,66.64,1,,,game,,base,,
 140987238,5770.33,1924.92,49.7801888,30.185196,5/1,,,yes,72.14,1,,,game,,base,,
 141198975,-4143.7,-1230.01,49.8085542,30.0475069,-5/-2,вулиця Гайок,3,apartments,1106.88,4,,,game,,lowrise,,
-141244579,576.84,621.85,49.7919045,30.1130671,0/0,,,yes,436.8,,,,game,,base,,
+141244579,576.84,621.85,49.7919045,30.1130671,0/0,,,yes,436.8,,,,game,,uniLane,estimated,tested
 141244581,590.09,653.15,49.7916231,30.1132512,0/0,,,yes,305.73,,,,game,,cyDepot,estimated,tested
 141253196,5598.99,1738.54,49.7818646,30.1828164,5/1,,,industrial,1631.97,,,,game,,base,,
 141326386,2731.08,49.66,49.7970489,30.142986,2/0,Рибна вулиця,2,yes,922.42,,,,game,,base,,

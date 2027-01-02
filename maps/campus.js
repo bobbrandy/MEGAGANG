@@ -1,117 +1,29 @@
 // The three short mapped chords on the west front fit a circle of radius 18.54 m.
 // Portico offsets, colours and window axes are estimates from external views.
 let campusSteps=(x,z,y)=>y
-function campus(id,edges,heights){
- const main=id===98649984,central=id===131542628
- const h=heights.at(-1),stone='#a29b90',white='#fff4dc',ivory='#faf4e1',metal='#43505a'
- function windowBay(box,t,y,depth,width,span,formal){
-  const wy=y+span*.53,hh=span*.622
-  box(t,depth,wy,width+.24,hh+.24,.23,'#857e73')
-  box(t,depth+.13,wy,width+.14,hh+.14,.12,white)
-  box(t,depth+.21,wy,width,hh,.066,metal)
-  for(const s of [-1,1]){
-   box(t+s*width*.24,depth+.26,wy,width*.45,hh-.1,.048,'#607880')
-   box(t+s*(width*.5+.12),depth+.18,wy,.11,hh+.28,.23,ivory)
-  }
-  box(t,depth+.3,wy,.063,hh,.043,white)
-  box(t,depth+.3,wy+hh*.21,width,.072,.054,white)
-  box(t,depth+.23,wy-hh/2-.09,width+.51,.15,.41,white)
-  if(formal)box(t,depth+.25,wy+hh/2+.24,width+.6,.16,.51,white)
- }
- for(const e of edges){
-  const {l,boxAt:box}=e,m=l/2
-  if(main&&e.x<457&&e.x+e.dx*l<457&&l>7)continue
-  box(m,.08,.28,l+.13,.59,.22,stone)
-  for(const [y,b,d] of [[h-.5,.16,.32],[h-.19,.28,.62],[heights[1],.22,.39]])
-   box(m,.09,y,l+.34,b,d,white)
-  if(l<3.6)continue
-  const n=Math.max(1,Math.floor(l/(main?3.58:3.85)))
-  const entrance=central?e.dz<-.78&&Math.abs(e.z+e.dz*m-715)<2:
-    id===131542630?e.dx<-.7&&l>35:id===131542631&&e.dz<-.9&&l>47
-  for(let i=0;i<n;i++){
-   const t=l*(i+.5)/n
-   for(let j=0;j<heights.length-1;j++){
-    if(entrance&&!j&&Math.abs(t-m)<2.9)continue
-    windowBay(box,t,heights[j],.03,main?1.67:1.55,heights[j+1]-heights[j],j===1)
-   }
-  }
-  if(l>11){
-   for(const t of [.4,l-.4]){
-    box(t,.16,h/2,.67,h-.48,.41,white)
-    for(const y of [.65,h-.78])box(t,.2,y,.94,.29,.49,white)
-   }
-  }
-  if(entrance){
-   box(m,.19,1.56,3.98,3.13,.37,metal)
-   for(let j=-1;j<=1;j++)box(m+j*1.26,.42,1.59,1.18,2.81,.07,'#647880')
-   box(m,1.39,3.28,5.46,central?.13:.28,3.05,central?'#718992':white)
-   for(const dir of [-1,1]){
-    box(m+dir*2.52,2.7,1.63,.092,3.25,.092,metal)
-    box(m+dir*2.52,1.49,3.17,.102,.15,3.12,metal)
-   }
-   box(m,1.47,0,5.69,.29,3.13,stone)
-  }
- }
- if(!main)return
+const universityKits={
+ 98649984:['uniArc',uniArcKit],
+ 131542628:['uniCourt',uniCourtKit],
+ 131542630:['uniNorth',uniNorthKit],
+ 131542631:['uniSouth',uniSouthKit],
+ 141244579:['uniLane',uniLaneKit]
+}
+function universityLot(id,[x0,z0]){
+ const [key,kit]=universityKits[id]
+ Object.assign(cityKit,kit)
+ for(const part of ['House','Site'])facadePart(key+part,x0,0,z0)
+ if(id!==98649984)return
  const x=466.52,z=698.03,a=-1.689,w=.82,base=pad
- function frame(angle){
-  const s=Math.sin(angle),c=Math.cos(angle)
-  const at=(t,r)=>[x+r*s+t*c,z+r*c-t*s]
-  function put(g,t,r,y,color){
-   const [X,Z]=at(t,r)
-   batch(g,color,X,y,Z,angle)
-  }
-  function box(t,r,y,width,height,depth,col){
-   put(new T.BoxGeometry(width,height,depth),t,r,y,col)
-  }
-  return {at,box,put}
- }
- function band(r0,r1,y,height,col){
-  const shape=new T.Shape()
-  shape.absarc(0,0,r1,a-Math.PI/2-w,a-Math.PI/2+w,false)
-  shape.absarc(0,0,r0,a-Math.PI/2+w,a-Math.PI/2-w,true)
-  shape.closePath()
-  batch(new T.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,curveSegments:26}).rotateX(-Math.PI/2),col,x,y,z)
- }
- band(16.6,18.62,0,h,ivory)
- band(16.6,21.32,h-.68,1.67,white)
- band(16.6,21.62,h+.99,.28,metal)
- band(18.5,21.65,h-.85,.24,white)
- band(20.9,21.44,h+.75,.16,stone)
+ const at=(theta,r)=>[x+r*Math.sin(theta),z+r*Math.cos(theta)]
  const arc=new Path2D()
- for(let j=0;j<=36;j++){
-  const theta=a-w+2*w*j/36
-  arc.lineTo(...frame(theta).at(0,18.68))
- }
+ for(let j=0;j<=36;j++)arc.lineTo(...at(a-w+2*w*j/36,18.68))
  arc.closePath();indexWall(arc,[[x,z]],19)
- for(let i=-4;i<=4;i++){
-  const f=frame(a+i*.177)
-  for(let j=0;j<3;j++){
-   if(j===0&&Math.abs(i)<=1){
-    f.box(0,18.72,1.94,2.78,3.42,.24,'#534133')
-    for(const side of [-1,1]){
-     f.box(side*.64,18.87,2.16,1.13,2.14,.11,metal)
-     f.box(side*.14,18.97,1.81,.052,.56,.11,'#ccaf79')
-    }
-   }else windowBay(f.box,0,heights[j],18.67,1.46,heights[j+1]-heights[j],false)
-  }
- }
  for(let i=0;i<10;i++){
-  const f=frame(a+(i-4.5)*.177)
-  f.put(new T.CylinderGeometry(.41,.55,h-2.37,20),0,20.44,h/2+.06,white)
-  for(const [y,r,d] of [[.85,.78,.42],[1.11,.66,.17],[1.27,.61,.18],[h-1.42,.53,.2],[h-1.12,.64,.41],[h-.87,.8,.15]])
-   f.put(new T.CylinderGeometry(r,r,d,20),0,20.44,y,white)
-  const barrier=new Path2D()
-  barrier.arc(...f.at(0,20.44),.61,0,Math.PI*2);indexWall(barrier,[f.at(0,20.44)],.61)
+  const p=at(a+(i-4.5)*.177,20.44),barrier=new Path2D()
+  barrier.arc(...p,.61,0,Math.PI*2);indexWall(barrier,[p],.61)
  }
- const front=frame(a)
- front.put(new T.CylinderGeometry(.042,.055,4,8),0,20.72,h+3.03,metal)
- front.box(1.05,20.72,h+4.68,2.1,.65,.054,'#286ab0')
- front.box(1.05,20.72,h+4.03,2.1,.65,.054,'#f1c547')
- band(17.9,21.38,-1.16,1.85,stone)
- const [approachX,approachZ]=front.at(0,22.94)
+ const [approachX,approachZ]=at(a,22.94)
  const rise=(base+.69-elevation(approachX,approachZ))/5
- for(let j=0;j<4;j++)band(21.37+.39*j,21.77+.39*j,-1.16,1.85-rise*(j+1),j%2?'#b9b3a8':'#aaa69d')
  campusSteps=(X,Z,y)=>{
   const dx=X-x,dz=Z-z
   if(dx>=0||dx< -24||Math.abs(dz)>20||Math.abs(Math.atan2(dx,dz)-a)>w)return y
@@ -433,11 +345,5 @@ function hedgePlanting(){
  })
  for(const [x,z,h] of [[554,634,10],[552,640,8],[561,649,9],[567,653,11],[589,623,7],[600,640,7]]){
   if(free(x,z)&&!treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<4))plantTree(x,z,1,h,x*.49)
- }
-}
-function campusVents(e,h){
- for(const t of [5,11,16,24,30]){
-  e.boxAt(t,-2.62,h+1.01,.71,2.61,.78,'#a8a397')
-  e.boxAt(t,-2.62,h+2.35,.86,.14,.95,'#54585a')
  }
 }

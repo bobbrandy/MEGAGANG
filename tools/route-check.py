@@ -978,6 +978,11 @@ test.chaletPath=Array.from({length:40},(_,i)=>{
  return free(229.04+d*.571,430.89+d*.821)
 }).every(Boolean)
 test.zamAccess=zamAccess.map(({front,uDoor,length})=>length>15&&length<35&&Array.from({length:100},(_,j)=>free(...front.at(uDoor,.84+(length-.84)*j/99))).every(Boolean))
+// At 19.15 m the player overlaps the curved wall (18.68 m + 0.60 m radius).
+test.arcEntrance=Array.from({length:18},(_,j)=>{
+ const theta=-1.689,r=19.15+j*.24,x=466.52+r*Math.sin(theta),z=698.03+r*Math.cos(theta)
+ return free(x,z)===(j>0)&&Number.isFinite(campusSteps(x,z,elevation(x,z)))
+}).every(Boolean)
 test.campusRing=!free(570.29,635.96)&&Array.from({length:96},(_,j)=>free(570.29+4.88*Math.cos(j*Math.PI/48),635.96+4.88*Math.sin(j*Math.PI/48))).every(Boolean)
 test.campusPaths=[[[575,635.53],[582.6,632.03]],[[572.4,640.4],[577,647],[586.8,647.2],[587.3,648.1]]].map(path=>path.slice(1).every(([x,z],i)=>{
  const [u,v]=path[i]
@@ -1639,6 +1644,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert all(results["chaletBoundary"]) and all(results["chaletWalks"])
  assert results["chaletPath"] and results["boothWalk"] and len(results["chaletDoors"])==8 and all(ok for _,ok in results["chaletDoors"])
  assert results["zamAccess"]==[True,True]
+ assert results["arcEntrance"]
  assert results["campusRing"] and all(results["campusPaths"])
  assert len(results["southCourt"])==2 and all(r["blocked"]==0 and r["step"]<.08 for r in results["southCourt"])
  assert all(results["linkSides"]) and all(results["annexPath"])

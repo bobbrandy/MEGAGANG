@@ -703,11 +703,6 @@ function details(id,kind,points,h,roof,heights){
  if(precinctRoofs.has(id))precinctFacade(id,edges,heights)
  if(id===95928823)mudrohoTen()
  if(courtServices.has(id))return courtService(id,edges,h)
- if(kind==='university'){
-  campus(id,edges,heights)
-  pitchedRoof(id,h,roof,edges)
-  return
- }
 
  eastSquare(id,edges)
  if(id===96712970||id===287358269)return
@@ -813,7 +808,6 @@ function details(id,kind,points,h,roof,heights){
   main.boxAt(.57,.27,2.25,.84,.48,.08,'#f8f6df')
   letters(houseNumbers[id],.78,.42,'#22456a',X,2.25,Z,main.A+Math.PI)
  }
- if(id===141244579)campusVents(edges[4],h)
  if(id===141244581)laneRoof(id,edges,h,roof,'#c7bea9')
  else pitchedRoof(id,h,roof,edges)
  if(kind==='detached'||kind==='house'){
