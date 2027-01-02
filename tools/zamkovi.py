@@ -66,6 +66,16 @@ def walls(key,L,h,i,street):
         rod((.27,.25,.35),(.27,.62,.18),.069,'817b71',n=8)
 
 def site(key,L,t,areas):
+    if key in ('zcHall','zcWing'):
+        # Weathered grass verge stops short of the entrance.
+        for j in range(1,int(L)):
+            if abs(j-t)<1.9:continue
+            for k in range(3):
+                x=j+.23*k
+                d=.49+.23*((j+k)%4)
+                y=.13+.05*((2*j+k)%4)
+                rod((x,d,-.08),(x+.07,d+.03,y),.116,('807342','8d844e','64673b')[(j+k)%3],.014,4)
+        return
     x=.72 if t>L/2 else L-.72
     length=1.36 if L<9 else 2.12
     areas.append((x,1.61,1.16,length))
@@ -107,10 +117,30 @@ def workshop_bay(key,t,j,w,street):
         bar(x,.13,2.1,.28,.32,4.2,stone)
         bar(t,.11,.84,w,.29,.135,'cfc7b7')
         for k in range(3):bar(t,.12+k*.044,3.54+k*.13,w,.29,.102,stone)
+        if street:
+            # Thin exposed courses and chips in the whitewashed plinth.
+            for row in range(6):
+                for part in range(3):
+                    a=((j*19+row*13+part*7)%29)/29
+                    if a>.56:continue
+                    u=t-w*.38+(part+.45*a)*w*.29
+                    bar(u,.172,.07+row*.126,.235+.065*(row%2),.045,.102,
+                        ('b08363','a96c49','c4b099','bba28a')[(row+part+j)%4])
+            if key=='zcHall':
+                bar(t,.146,.74,w,.21,.084,'986749')
+                bar(t,.15,.66,w,.17,.053,'b98e64')
+            if j%5==1:
+                rod((x,.36,.25),(x,.36,4.27),.066,'6e4536')
+                rod((x,.36,.25),(x,.59,.14),.067,'6e4536')
+                for level in (.51,2.52,3.8):bar(x,.34,level,.194,.151,.05,'594f46')
         if key=='zcWing' and street and j in (2,3,4,6,7,10,11,13,14,15):
             bar(t,.04,2.2,w-.54,.08,2.42,'e2dece')
         else:
-            pane(t,2.19,1.56,'8a8275',2.22,3)
+            pane(t,2.19,1.56,'8a8275',2.22,2 if key=='zcHall' else 3)
+            if key=='zcHall':
+                for offset in (-.39,.39):
+                    bar(t+offset,.223,2.19,.018,.036,2.2,'ada598')
+                bar(t,.231,2.19,.064,.057,2.28,'ded7c7')
             for k in range(1,5):bar(t,.22,1.08+k*.44,1.56,.04,.038,'cdc4b1')
     elif key in ('zcGarage','zcStore'):
         if not street:
