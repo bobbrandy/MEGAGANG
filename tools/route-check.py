@@ -842,12 +842,12 @@ test.roseva=[-.79,0,.79].map(t=>{
  const heights=walk.map(p=>footHeight(...p))
  return [walk.every(p=>free(...p)),Math.max(...heights.slice(1).map((v,i)=>Math.abs(v-heights[i]))),heights[0],heights.at(-1)]
 })
-test.rosePaths=rosePaths.map(path=>{
+test.rosePaths=[...rosePaths,nwHallDrive].map(path=>{
  let blocked=0,trees=0,samples=0
  let step=0
  for(let i=1;i<path.length;i++){
   const [x,z]=path[i-1],[u,v]=path[i],l=Math.hypot(u-x,v-z),n=Math.ceil(l*10)
-  for(const side of [-.42,0,.42]){
+  for(const side of (path===nwHallDrive?[-1.62,-.81,0,.81,1.62]:[-.42,0,.42])){
    let prev=null
    for(let j=0;j<=n;j++){
     const a=x+(u-x)*j/n+side*(v-z)/l,b=z+(v-z)*j/n-side*(u-x)/l
@@ -1608,7 +1608,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
  assert results['house17']
  assert len(results['parkYardDoors'])==15 and all(ok and step<.05 for ok,step in results['parkYardDoors'])
  assert len(results['parkYardGap'])==3 and all(r['samples']>900 and not r['blocked'] and not r['trees'] for r in results['parkYardGap'])
- assert len(results['rosePaths'])==3
+ assert len(results['rosePaths'])==4
  assert all(r['samples']>900 and not r['blocked'] and not r['trees'] and r['step']<.05 for r in results['rosePaths'])
  assert {r['id'] for r in results['roseYards']}=={284496632,284496634,284493404}
  assert sum(len(r['wings']) for r in results['roseYards'])==6
@@ -1616,7 +1616,7 @@ with tempfile.TemporaryDirectory() as prof,tempfile.NamedTemporaryFile(mode='w',
   assert all(not blocked and step<.05 for blocked,step in r['doors'])
   assert all(all(w) for w in r['wings'])
  assert results["nwLink"]
- assert len(results["roseEvenAccess"])==11 and {284493410,284493418}.issubset({row[0] for row in results["roseEvenAccess"]}) and all(not any(row[1:]) for row in results["roseEvenAccess"])
+ assert len(results["roseEvenAccess"])==13 and {132151445,132151676,284493410,284493418}.issubset({row[0] for row in results["roseEvenAccess"]}) and all(not any(row[1:]) for row in results["roseEvenAccess"])
  assert len(results["roseOddAccess"])==4 and all(access and clear for _,access,clear in results["roseOddAccess"])
  assert results["roseRails"] and all(abs(start-.865)<.01 for _,_,start,_ in results["roseva"])
  assert all(results["roseEight"]) and all(ok and step<.05 for ok,step,_,_ in results["roseva"])

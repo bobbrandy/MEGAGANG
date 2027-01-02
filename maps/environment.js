@@ -326,6 +326,17 @@ function groundCover(){
   if(lawn(x,z)&&free(x,z)&&!treeSites.some(([u,v])=>Math.hypot(u-x,v-z)<2.5))plantTree(x,z,type,h,turn)
  }
  clearWalkTrees(lawn)
+ // Mask the Blender driveway in the grass cache without changing tree placement.
+ for(let j=1;j<nwHallDrive.length;j++){
+  const [x,z]=nwHallDrive[j-1],[u,v]=nwHallDrive[j]
+  const dx=u-x,dz=v-z,len2=dx*dx+dz*dz
+  for(let a=Math.floor((Math.min(x,u)-3)*3);a<=(Math.max(x,u)+3)*3;a++)
+   for(let b=Math.floor((Math.min(z,v)-3)*3);b<=(Math.max(z,v)+3)*3;b++){
+    const X=(a+.5)/3-x,Z=(b+.5)/3-z
+    const t=Math.max(0,Math.min(1,(X*dx+Z*dz)/len2))
+    if((X-t*dx)**2+(Z-t*dz)**2<2.46**2)pixels[4*(b*map.width+a)+1]=0
+   }
+ }
  for(const mesh of extraShrubs){
   mesh.userData.total=mesh.count
   groundBatch(mesh,18,4)()
