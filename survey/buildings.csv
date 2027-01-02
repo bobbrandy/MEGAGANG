@@ -292,7 +292,7 @@ osm,x,z,latitude,longitude,sector,street,number,type,area_m2,levels,roof,materia
 98649724,92.97,824.6,49.7900816,30.1063471,0/0,вулиця Котляревського,42,yes,869.47,,,,game,,kot42,estimated,tested
 98649867,340.61,619.87,49.7919222,30.1097863,0/0,Соборна площа,4,yes,1284.69,,,,game,https://ua.igotoworld.com/ua/poi_object/1863_belocerkovskiy-kraevedcheskiy-muzey.htm,hillMuseum,partial,tested
 98649872,382.74,586.96,49.7922181,30.1103714,0/0,,,yes,421.7,,,,game,https://yandex.com/maps/10369/bila-tserkva/?panorama%5Bpoint%5D=30.110682%2C49.791967&panorama%5Bdirection%5D=324%2C4&panorama%5Bfull%5D=true,museumHome,partial,tested
-98649984,474.32,696.95,49.7912293,30.1116434,0/0,проспект Князя Володимира,2/1,university,2018.88,3,,,game,,uniArc,partial,tested
+98649984,474.32,696.95,49.7912293,30.1116434,0/0,проспект Князя Володимира,2/1,university,2018.88,3,,,game,https://commons.wikimedia.org/wiki/File:Agricultural_University.jpg,uniArc,partial,tested
 98651904,2284.15,1248.93,49.7862666,30.1367788,2/1,,,yes,550.15,,,,game,,base,,
 98651907,2335.99,1217.43,49.7865497,30.1374988,2/1,,,garages,987.01,,,,game,,garageRow,estimated,
 98652697,1717.84,935.17,49.7890874,30.1289138,1/0,вулиця Людмили Павличенко,37,apartments,1151.81,5,hipped,,game,,lowrise,,

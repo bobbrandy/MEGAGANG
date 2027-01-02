@@ -92,6 +92,16 @@ with sync_playwright() as pw:
           }
           return free(...f.at(15.3,8.5))
         }'''), 'Museum neighbour entrances and fence'
+    if views and any(row['osm']=='98649984' for row in views):
+        assert tab.evaluate("""()=>{
+          const point=(a,r)=>[466.52+r*Math.sin(a),698.03+r*Math.cos(a)]
+          for(let i=0;i<10;i++)if(free(...point(-1.689+(i-4.5)*.177,20.44)))return false
+          for(let i=0;i<=200;i++){
+            const p=point(-1.689-.81+1.62*i/200,23.45)
+            if(!free(...p))return false
+          }
+          return true
+        }"""), 'University portico and outer walk'
     if views and any(row['osm']=='98649867' for row in views):
         assert tab.evaluate('''()=>{
           for(const t of [27.24,28.74,30.24]){

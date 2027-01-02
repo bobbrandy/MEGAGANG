@@ -41,3 +41,7 @@
 ### Соборная 1/1 · 13/35
 
 Переставил юго-западный ограничитель на 84 см к фасаду и добавил опорные пластины с крепежом в tools/social-house.py. Обновлены models/soborna-one-132151376.blend, maps/assets/sobornaOneSite.js, maps/district.js. Проверить проход от музея к торцу. В tools/city-check.py добавлена проверка непрерывности пути. Blender, check-js, route-check, пять кадров и три замера Chrome прошли. В survey/centre-walks.csv на way/1070821835 свободны все 655 точек. Результаты в survey/facade-performance.csv. На панораме виден номер 2, вид ограничителей у 1/1 остаётся оценочным.
+
+### Главный корпус БНАУ · 14/35
+
+По панораме и [фото Urc 7 от 06.09.2014](https://commons.wikimedia.org/wiki/File:Agricultural_University.jpg) смоделировал фонари на опорах и профили капителей. Обновлены tools/academic_lots.py, models/uniArc-98649984.blend, maps/assets/uniArcKit.js, tools/city-inventory.py, survey/buildings.csv, survey/photo-references.csv и CITY_PROGRESS.md. Для проверки обойти портик снаружи и подойти к центру. В tools/city-check.py проверены десять опор и 201 точка дуги. Исходная линия OSM остаётся пересечённой колоннами. Пройдены Blender, check-js, route-check, centre-audit и sector-progress. Осмотрено пять кадров, четыре замера Chrome в survey/facade-performance.csv. На фото другой фронтон с надписью, высота ступеней и тыльная часть не подтверждены.
