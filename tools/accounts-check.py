@@ -107,6 +107,20 @@ with sync_playwright() as pw:
         page.close()
     check_run(local)
     check_run(url)
+    # A browser-local profile must never start a world session.
+    page=visit(url)
+    requests=[]
+    page.on('request',lambda r: requests.append(r.url) if r.url.endswith('/api/world') else None)
+    page.keyboard.press('Escape')
+    page.click('#enterGuest')
+    page.evaluate("""()=>{
+      scene.requestPointerLock=()=>{}
+      onlineCity.setProfile({name:'Local',progress:{}})
+      menu(false)
+    }""")
+    page.wait_for_timeout(500)
+    assert not requests and page.text_content('#online')=='PvE' and page.evaluate('!selecting')
+    page.close()
     page=visit(url)
     auth(page,'login')
     assert page.evaluate("career.data.heroes.nikita.kills===80 && career.data.home==='center'")
